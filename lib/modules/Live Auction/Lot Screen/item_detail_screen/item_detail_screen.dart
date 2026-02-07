@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 
+import '../../../../core/constant/app_assets.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/Place_BidRow.dart';
 import '../../../../core/widgets/carousal_custom_containers widget.dart';
@@ -20,13 +21,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   int selectedIndex = 0;
 
   final List<String> images = [
-    "assets/images/clock.png",
-    "assets/images/clock1.png",
-    "assets/images/clock2.png",
-    "assets/images/clock3.png",
-    "assets/images/clock.png",
-    "assets/images/clock1.png",
-    "assets/images/clock2.png",
+    AppAssets.clock,
+    AppAssets.clock1,
+    AppAssets.clock2,
+    AppAssets.clock3,
+    AppAssets.clock,
+    AppAssets.clock1,
+    AppAssets.clock2,
   ];
 
   void openFilterBottomSheet(BuildContext context) {
