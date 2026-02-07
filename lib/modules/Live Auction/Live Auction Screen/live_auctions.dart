@@ -152,11 +152,11 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   crossAxisCount: 2,
                   crossAxisSpacing: 8,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.58, // tweak for card height
+                  childAspectRatio: 0.58,
                 ),
                 itemBuilder: (context, index) {
                   return CommonFilterCard(
-                    image: "assets/images/ProductBanner.png",
+                    image: AppAssets.fruitBasket,
                     timerText: "2h 15m",
                     title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
                     label: "Estimate Bid",
@@ -204,7 +204,6 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   color: Colors.grey.shade300,
                 ),
 
-                /// BID
                 Expanded(
                   child: BottomActionButton(
                     label: "Bid",
@@ -217,14 +216,12 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   ),
                 ),
 
-                /// Divider
                 VerticalDivider(
                   width: 16,
                   thickness: 1,
                   color: Colors.grey.shade300,
                 ),
 
-                /// FOLLOW
                 Expanded(
                   child: BottomActionButton(
                     label: "Follow",

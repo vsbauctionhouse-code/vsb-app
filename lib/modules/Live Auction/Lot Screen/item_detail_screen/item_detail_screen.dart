@@ -108,7 +108,6 @@ Potential buyers should inspect each watch to satisfy themselves as to condition
                 height: 200,
                 child: Row(
                   children: [
-                    /// MAIN IMAGE
                     Expanded(
                       child: Column(
                         children: [

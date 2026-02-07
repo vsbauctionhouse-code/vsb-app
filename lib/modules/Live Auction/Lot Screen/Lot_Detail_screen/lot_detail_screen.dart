@@ -2,6 +2,7 @@ import 'package:Galleria/modules/Live%20Auction/Lot%20Screen/item_detail_screen/
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 
+import '../../../../core/constant/app_assets.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/Place_BidRow.dart';
 import '../../../../core/widgets/carousal_custom_containers widget.dart';
@@ -126,7 +127,7 @@ Potential buyers should inspect each watch to satisfy themselves as to condition
                 ),
                 itemBuilder: (context, index) {
                   return LotDetailCard(
-                    image: "assets/images/ProductBanner.png",
+                    image: AppAssets.fruitBasket,
                     title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
                     label: "Estimate Bid",
                     onTap: () {
