@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/widgets/carousal_custom_containers widget.dart';
+import '../../../core/constant/colors.dart';
+import '../../../core/widgets/custom_back_buttons.dart';
+import '../../../core/widgets/customtext_fields.dart';
+
+class FollowAuctionScreen extends StatefulWidget {
+  const FollowAuctionScreen({super.key});
+
+  @override
+  State<FollowAuctionScreen> createState() => _FollowAuctionScreenState();
+}
+
+class _FollowAuctionScreenState extends State<FollowAuctionScreen> {
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: appBackground,
+        appBar: AppBar(
+          backgroundColor: appBackground,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+
+          leadingWidth: 44,
+
+          leading: Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: CustomBackButtons(),
+          ),
+
+          title: const Text(
+            "Live Auctions - Followed",
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: Colors.black,
+            ),
+          ),
+          centerTitle: true,
+          bottom:PreferredSize(
+            preferredSize: const Size.fromHeight(48),
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                color: Colors.white,
+              ),
+              child: TabBar(
+                indicator: const UnderlineTabIndicator(
+                  borderSide: BorderSide(
+                    width: 2.5,
+                    color: Colors.black,
+                  ),
+                ),
+
+                indicatorSize: TabBarIndicatorSize.tab,
+                labelColor: Colors.black,
+                unselectedLabelColor: Colors.grey,
+                labelStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+                tabs: const [
+                  Tab(text: "Followed Sku's"),
+                  Tab(text: "Followed Lot's"),
+                ],
+              ),
+            ),
+          ),
+        ),
+        body: const TabBarView(
+          physics: BouncingScrollPhysics(),
+          children: [
+            FollowSku(),
+            FollowSku(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+class FollowSku extends StatelessWidget {
+  const FollowSku({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 10),
+          child: Column(
+            children: [
+              SearchFilterRow(
+                onChanged: (value) {
+                  // search logic
+                },
+                onFilterTap: () {
+                  // openFilterBottomSheet(context);
+                },
+              ),
+
+              SizedBox(height: 10,),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                itemCount: 8, // number of categories
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 10,
+                  childAspectRatio: 0.58, // tweak for card height
+                ),
+                itemBuilder: (context, index) {
+                  return CommonFilterCard(
+                    image: "assets/images/ProductBanner.png",
+                    timerText: "2h 15m",
+                    title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
+                    label: "Estimate Bid",
+                    estimate: "Current Bid",
+                    amount: "500 INR",
+                    estAmount: "1000 INR",
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

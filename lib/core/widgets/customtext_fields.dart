@@ -1,0 +1,226 @@
+import 'package:flutter/material.dart';
+
+class CustomTextField extends StatelessWidget {
+  final String label;
+  final bool isRequired;
+  final String hintText;
+  final TextEditingController? controller;
+  final TextInputType keyboardType;
+  final bool obscureText;
+  final IconData? prefixIcon;
+
+  const CustomTextField({
+    super.key,
+    required this.label,
+    required this.hintText,
+    this.controller,
+    this.isRequired = false,
+    this.keyboardType = TextInputType.text,
+    this.obscureText = false,
+    this.prefixIcon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+
+        /// Label + Star
+        RichText(
+          text: TextSpan(
+            text: label,
+            style: const TextStyle(
+              color: Colors.black,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+            children: [
+              if (isRequired)
+                const TextSpan(
+                  text: " *",
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 6),
+
+        /// TextField
+        TextField(
+          controller: controller,
+          keyboardType: keyboardType,
+          obscureText: obscureText,
+          decoration: InputDecoration(
+            hintText: hintText,
+            hintStyle: TextStyle(color: Colors.grey,fontWeight: FontWeight.w400,fontSize: 12),
+            prefixIcon:
+            prefixIcon != null ? Icon(prefixIcon) : null,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Colors.grey),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Colors.blue),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 14,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class SearchFilterRow extends StatelessWidget {
+  final TextEditingController? controller;
+  final VoidCallback? onFilterTap;
+  final ValueChanged<String>? onChanged;
+
+  const SearchFilterRow({
+    super.key,
+    this.controller,
+    this.onFilterTap,
+    this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+
+        /// Search Field
+        Expanded(
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 0),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.grey.shade300),
+            ),
+            child: Row(
+              children: [
+                InkWell(
+                  onTap: (){},
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    height: 48,
+                    width: 42,
+                    decoration: BoxDecoration(
+                      color: Colors.black,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Center(
+                      child: Image.asset(
+                        'assets/images/search-status.png',
+                        height: 25,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    onChanged: onChanged,
+                    decoration: const InputDecoration(
+                      hintText: "Search here....",
+                     hintStyle: TextStyle(color: Colors.grey,fontSize: 12),
+                      border: InputBorder.none,
+                      isDense: true,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        const SizedBox(width: 6),
+
+        /// Filter Button
+        InkWell(
+          onTap: onFilterTap,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            height: 40,
+            width: 42,
+            decoration: BoxDecoration(
+              color: Colors.black,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Center(
+              child: Image.asset(
+                'assets/images/filter.png',
+                height: 35,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+
+class TitleActionRow extends StatelessWidget {
+  final String title;
+  final String actionText;
+  final VoidCallback onActionTap;
+  final TextStyle? titleStyle;
+  final TextStyle? actionStyle;
+
+  const TitleActionRow({
+    super.key,
+    required this.title,
+    required this.actionText,
+    required this.onActionTap,
+    this.titleStyle,
+    this.actionStyle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+
+        /// Title
+        Text(
+          title,
+          style: titleStyle ??
+              const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w400,
+                color: Colors.black,
+              ),
+        ),
+
+        /// Clickable Text
+        InkWell(
+          onTap: onActionTap,
+          child: Text(
+            actionText,
+            style: actionStyle ??
+                const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.grey,
+                ),
+          ),
+        ),
+      ],
+    );
+  }
+}
