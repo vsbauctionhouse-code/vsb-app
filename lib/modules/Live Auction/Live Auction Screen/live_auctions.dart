@@ -1,5 +1,5 @@
+import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
-
 import '../../../core/widgets/bottom_action_buttons.dart';
 import '../../../core/widgets/carousal_custom_containers widget.dart';
 import '../../../core/constant/colors.dart';
@@ -52,7 +52,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(16),
                       child:Image.asset(
-                        "assets/images/banner.png",
+                       AppAssets.fruitBasket,
                         fit: BoxFit.cover,
                         width: double.infinity,
                       ),
@@ -130,7 +130,6 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                         ),
                       ),
                     ),
-
                   ],
                 ),
               ),

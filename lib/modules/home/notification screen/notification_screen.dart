@@ -1,3 +1,4 @@
+import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/constant/colors.dart';
@@ -15,27 +16,27 @@ class _NotificationScreenState extends State<NotificationScreen> {
     {
       "message": "Hey Peter, we’ve got a new user research opportunity for you. Adam from The Mayor’s Office is looking for people like you.",
       "time": "1 month ago",
-      "image": "assets/images/user.png",
+      "image": AppAssets.oldUser,
     },
     {
       "message": "Hey Peter, we’ve got a new user research opportunity for you. ",
       "time": "5 month ago",
-      "image": "assets/images/user2.png",
+      "image":  AppAssets.specsUser,
     },
     {
       "message": "Hey Peter, we’ve got a new user research opportunity for you. ",
       "time": "1 month ago",
-      "image": "assets/images/user3.png",
+      "image":  AppAssets.youngUser,
     },
     {
       "message": "Hey Peter, we’ve got a new user research opportunity for you. ",
       "time": "5 month ago",
-      "image": "assets/images/user4.png",
+      "image":  AppAssets.userNew,
     },
     {
       "message": "Hey Peter, we’ve got a new user research opportunity for you. ",
       "time": "1 month ago",
-      "image": "assets/images/user.png",
+      "image":  AppAssets.oldUser,
     },
   ];
 

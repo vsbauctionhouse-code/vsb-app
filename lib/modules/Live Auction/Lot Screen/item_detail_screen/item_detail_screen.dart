@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 
-import '../../../../core/widgets/FilterBottomSheet.dart';
-import '../../../../core/widgets/PlaceBidRow.dart';
+import '../../../../core/widgets/Filter_BottomSheet.dart';
+import '../../../../core/widgets/Place_BidRow.dart';
 import '../../../../core/widgets/carousal_custom_containers widget.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';

@@ -1,7 +1,7 @@
 import 'package:Galleria/modules/Live%20Auction/Lot%20Screen/Lot_Detail_screen/lot_detail_screen.dart';
 import 'package:flutter/material.dart';
-
-import '../../../../core/widgets/FilterBottomSheet.dart';
+import '../../../../core/constant/app_assets.dart';
+import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/carousal_custom_containers widget.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
@@ -94,7 +94,7 @@ class _LotScreenState extends State<LotScreen> {
                 ),
                 itemBuilder: (context, index) {
                   return CommonFilterCard(
-                    image: "assets/images/ProductBanner.png",
+                    image: AppAssets.fruitBasket,
                     timerText: "2h 15m",
                     title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
                     label: "Estimate Bid",

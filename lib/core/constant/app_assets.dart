@@ -20,10 +20,14 @@ class AppAssets {
   static const quickAccessGirl = "$imagesBaseUrl/quick_access_girl.png";
 
   //todo: homeScreen
-
   static const auctionBanner = "$imagesBaseUrl/banner.png";
-   static const userColor = "$imagesBaseUrl/Profile Image.png";
+  static const userColor = "$imagesBaseUrl/Profile Image.png";
   static const bellIcon = "$imagesBaseUrl/Notification Icon.png";
   static const fruitBasket = "$imagesBaseUrl/ProductBanner.png";
 
+  //todo: notification
+  static const oldUser = "$imagesBaseUrl/user.png";
+  static const specsUser = "$imagesBaseUrl/user2.png";
+  static const youngUser = "$imagesBaseUrl/user3.png";
+  static const userNew = "$imagesBaseUrl/user4.png";
 }

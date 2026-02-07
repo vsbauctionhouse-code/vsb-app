@@ -2,7 +2,7 @@ import 'package:Galleria/modules/home/filter%20result/filter_result.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 
-import 'PlaceBidRow.dart';
+import 'Place_BidRow.dart';
 
 class FilterBottomSheet extends StatefulWidget {
   final ScrollController scrollController;

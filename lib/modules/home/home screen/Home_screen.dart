@@ -1,10 +1,8 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/modules/Live%20Auction/Live%20Auction%20Screen/live_auctions.dart';
 import 'package:Galleria/modules/home/notification%20screen/notification_screen.dart';
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
-
-import '../../../core/widgets/FilterBottomSheet.dart';
+import '../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../core/widgets/carousal_custom_containers widget.dart';
 import '../../../core/widgets/customtext_fields.dart';
 
