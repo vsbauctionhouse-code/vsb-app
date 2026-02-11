@@ -1,3 +1,4 @@
+import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/material.dart';
 
 class CustomTextField extends StatelessWidget {
@@ -200,9 +201,10 @@ class TitleActionRow extends StatelessWidget {
         Text(
           title,
           style: titleStyle ??
-              const TextStyle(
+               TextStyle(
                 fontSize: 15,
-                fontWeight: FontWeight.w400,
+                fontFamily: AppFonts.timesNewRoman,
+                fontWeight: FontWeight.w500,
                 color: Colors.black,
               ),
         ),
@@ -213,9 +215,10 @@ class TitleActionRow extends StatelessWidget {
           child: Text(
             actionText,
             style: actionStyle ??
-                const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
+                 TextStyle(
+                  fontSize: 13,
+                  fontFamily: AppFonts.timesNewRoman,
+                  fontWeight: FontWeight.w500,
                   color: Colors.grey,
                 ),
           ),

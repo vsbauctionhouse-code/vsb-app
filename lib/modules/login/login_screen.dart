@@ -3,7 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../../core/widgets/customtext_fields.dart';
 import '../OTP/otp_screen.dart';
-import '../home/home screen/Home_screen.dart';
+import '../home/home screen/page/Home_screen.dart';
 import '../sign up/Signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {

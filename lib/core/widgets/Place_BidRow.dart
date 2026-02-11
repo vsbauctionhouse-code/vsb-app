@@ -24,12 +24,14 @@ class PlaceBidRow extends StatelessWidget {
               decoration: const InputDecoration(
                 hintText: "Enter amount (INR)",
                 prefixText: "₹ ",
+
                 border: InputBorder.none,
                 isDense: true,
               ),
             ),
           ),
           const SizedBox(width: 8),
+
           SizedBox(
             height: 40,
             child: ElevatedButton(
@@ -39,7 +41,7 @@ class PlaceBidRow extends StatelessWidget {
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
               child: const Text(
@@ -75,11 +77,11 @@ class PayNowRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("\$ 2,230.00",style: TextStyle(
+                Text("\$ 2,230.00",style: TextStyle(fontSize: 13,
                           fontWeight: FontWeight.w600,color: Colors.black, ),
                 ),
             Text("Pay to start bidding",style: TextStyle(
-                fontWeight: FontWeight.w600,color: Colors.black)),
+                fontWeight: FontWeight.w600,color: Colors.black,fontSize: 14)),
               ],
             ),
           ),

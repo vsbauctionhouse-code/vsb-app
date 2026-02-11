@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constant/app_assets.dart';
 import '../../core/widgets/customtext_fields.dart';
 import '../OTP/otp_screen.dart';
-import '../home/home screen/Home_screen.dart';
+import '../home/home screen/page/Home_screen.dart';
 import '../login/login_screen.dart';
 
 class SignupScreen extends StatefulWidget {

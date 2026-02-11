@@ -19,6 +19,10 @@ class AppAssets {
   static const loginImage = "$imagesBaseUrl/signup_bg.png";
   static const quickAccessGirl = "$imagesBaseUrl/quick_access_girl.png";
 
+  //todo: background Pattern
+
+  static const bgImage = "$imagesBaseUrl/background_img.png";
+
   //todo: homeScreen
   static const auctionBanner = "$imagesBaseUrl/banner.png";
   static const userColor = "$imagesBaseUrl/Profile Image.png";
@@ -36,4 +40,5 @@ class AppAssets {
   static const clock1 = "$imagesBaseUrl/clock1.png";
   static const clock2 = "$imagesBaseUrl/clock2.png";
   static const clock3 = "$imagesBaseUrl/clock3.png";
+  static const lock = "$imagesBaseUrl/lock.png";
 }

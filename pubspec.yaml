@@ -65,7 +65,8 @@ flutter:
   assets:
    - assets/images/
    - assets/icons/
-   - assets/fonts/roboto/
+
+#   - assets/fonts/times_new_roman/
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
@@ -79,53 +80,23 @@ flutter:
   # "family" key with the font family name, and a "fonts" key with a
   # list giving the asset and other descriptors for the font. For
   fonts:
-    - family: Roboto
+    - family: TimesNewRoman
       fonts:
-        - asset: assets/fonts/roboto/Roboto-Thin.ttf
-          weight: 100
-        - asset: assets/fonts/roboto/Roboto-ThinItalic.ttf
-          weight: 100
-          style: italic
-        - asset: assets/fonts/roboto/Roboto-ExtraLight.ttf
-          weight: 200
-        - asset: assets/fonts/roboto/Roboto-ExtraLightItalic.ttf
-          weight: 200
-          style: italic
-        - asset: assets/fonts/roboto/Roboto-Light.ttf
-          weight: 300
-        - asset: assets/fonts/roboto/Roboto-LightItalic.ttf
-          weight: 300
-          style: italic
-        - asset: assets/fonts/roboto/Roboto-Regular.ttf
+        - asset: assets/fonts/times_new_roman/Times New Roman.ttf
           weight: 400
-        - asset: assets/fonts/roboto/Roboto-Italic.ttf
-          weight: 400
-          style: italic
-        - asset: assets/fonts/roboto/Roboto-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/roboto/Roboto-MediumItalic.ttf
+
+        - asset: assets/fonts/times_new_roman/Times New Roman Italic.ttf
           weight: 500
           style: italic
-        - asset: assets/fonts/roboto/Roboto-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/roboto/Roboto-SemiBoldItalic.ttf
-          weight: 600
-          style: italic
-        - asset: assets/fonts/roboto/Roboto-Bold.ttf
+
+        - asset: assets/fonts/times_new_roman/Times New Roman Bold.ttf
           weight: 700
-        - asset: assets/fonts/roboto/Roboto-BoldItalic.ttf
-          weight: 700
-          style: italic
-        - asset: assets/fonts/roboto/Roboto-ExtraBold.ttf
-          weight: 800
-        - asset: assets/fonts/roboto/Roboto-ExtraBoldItalic.ttf
+
+        - asset: assets/fonts/times_new_roman/Times New Roman Bold Italic.ttf
           weight: 800
           style: italic
-        - asset: assets/fonts/roboto/Roboto-Black.ttf
-          weight: 900
-        - asset: assets/fonts/roboto/Roboto-BlackItalic.ttf
-          weight: 900
-          style: italic
+
+
 
   # example:
   # fonts:

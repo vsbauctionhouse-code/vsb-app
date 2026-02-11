@@ -1,0 +1,255 @@
+import 'package:Galleria/core/constant/app_assets.dart';
+import 'package:Galleria/modules/Auctions/Upcoming%20Auctions/Upcoming%20Auction%20Screen/upcoming_auction_screen.dart';
+import 'package:Galleria/modules/home/notification%20screen/page/notification_screen.dart';
+import 'package:flutter/material.dart';
+import '../../../../core/common/dimensions.dart';
+import '../../../../core/common/navigation.dart';
+import '../../../../core/widgets/Filter_BottomSheet.dart';
+import '../../../../core/widgets/carousal_custom_cards widget.dart';
+import '../../../../core/widgets/custom_buttons.dart';
+import '../../../../core/widgets/customtext_fields.dart';
+import '../../../Auctions/Live Auction/Live Auction Screen/live_auctions.dart';
+import '../../../Auctions/Live Auction/live Auction All/live_auction_all.dart';
+import '../../../Auctions/Past Auction/past Auction All/past_auction_all.dart';
+import '../../../Auctions/Upcoming Auctions/Upcoming Auction All/upcoming_auction_all.dart';
+import '../../../Buy Now/View All/buy_now.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+
+  final List<String> sliderImages = [
+    AppAssets.auctionBanner,
+    AppAssets.auctionBanner,
+    AppAssets.auctionBanner,
+  ];
+
+  void openFilterBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.75,
+          minChildSize: 0.5,
+          maxChildSize: 0.9,
+          expand: false,
+          builder: (context, scrollController) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: FilterBottomSheet(scrollController: scrollController),
+            );
+          },
+        );
+      },
+    );
+  }
+
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        elevation: 2,
+        automaticallyImplyLeading: false,
+        titleSpacing: 0,
+
+        title: Row(
+          children: [
+            const SizedBox(width: 12),
+            const CircleAvatar(
+              radius: 18,
+              backgroundImage: AssetImage(AppAssets.userColor),
+            ),
+
+            const SizedBox(width: 10),
+
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                Text(
+                  'Hello User Name 👋',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.black,
+                  ),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'Let’s Make a Bid!',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.black,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: InkWell(
+              onTap: () {
+                changeScreen(context, const NotificationScreen());
+              },
+              borderRadius: BorderRadius.circular(30),
+              child: Image.asset(AppAssets.bellIcon,
+                height: 28,
+                width: 28,
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 10),
+          child: Column(
+            children: [
+              SearchFilterRow(
+                onChanged: (value) { },
+                onFilterTap: () {
+                  openFilterBottomSheet(context);
+                },
+              ),
+              const HeightGap(gap: 0.015),
+              TitleActionRow(
+                title: "Live Auctions",
+                actionText: "View All",
+                onActionTap: () {
+                    changeScreen(context, const LiveAuctionAll());
+                },
+              ),
+              CommonCarouselSection(
+                title: "Featured Auctions",
+                images: sliderImages,
+                bottomText: "1d 5h",
+                onTap: () {
+                  changeScreen(context, const LiveAuctions());
+                },
+              ),
+              const HeightGap(gap: 0.020),
+              TitleActionRow(
+                title: "Upcoming Auctions",
+                actionText: "View All",
+                onActionTap: () {
+                 changeScreen(context, const UpcomingAuctionAll());
+                },
+              ),
+              CommonCarouselSection(
+                title: "Featured Auctions",
+                images: sliderImages,
+                bottomText: "1d 5h",
+                onTap: () {
+                  changeScreen(context, const UpcomingAuctionScreen());
+                },
+              ),
+              const HeightGap(gap: 0.020),
+              TitleActionRow(
+                title: "Past Auctions",
+                actionText: "View All",
+                onActionTap: () {
+                 changeScreen(context, const PastAuctionAll());
+                },
+              ),
+              CommonCarouselSection(
+                title: "Featured Auctions",
+                images: sliderImages,
+                bottomText: "1d 5h",
+                onTap: () {
+                  changeScreen(context, const UpcomingAuctionScreen());
+                },
+              ),
+              const HeightGap(gap: 0.020),
+              TitleActionRow(
+                title: "Buy Now",
+                actionText: "View All",
+                onActionTap: () {
+                  changeScreen(context, BuyNow());
+                },
+              ),
+              const HeightGap(gap: 0.010),
+              SizedBox(
+                height: 285,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsets.zero,
+                  itemCount: 5,
+                  separatorBuilder: (context, index) => const SizedBox(width: 10),
+                  itemBuilder: (context, index) {
+                    return CommonItemCard(
+                      image: AppAssets.fruitBasket,
+                      title: "Vintage Watch Collection",
+                      label: "Current Bid",
+                      amount: "500 INR",
+                      buttonText: "Buy Now",
+                      onButtonTap: () {
+                        print("Bid clicked on item $index");
+                      },
+                      onFavouriteTap: () {
+                        print("Favourite clicked on item $index");
+                      },
+                    );
+                  },
+                ),
+              ),
+              const HeightGap(gap: 0.020),
+              TitleActionRow(
+                title: "Categories",
+                actionText: "View All",
+                onActionTap: () {
+                  // Navigate
+                },
+              ),
+              const HeightGap(gap: 0.010),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                itemCount: 4, // number of categories
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                  childAspectRatio: 0.72, // tweak for card height
+                ),
+                itemBuilder: (context, index) {
+                  return CommonCategoryCard(
+                    image: AppAssets.fruitBasket,
+                    title: "Automobiles",
+                    label: "48 items",
+                  );
+                },
+              ),
+              const HeightGap(gap: 0.020),
+              AppButton(
+                text: "Sell item with us",
+                onTap: () {
+                  print("Button tapped");
+                },
+              ),
+              const HeightGap(gap: 0.020),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

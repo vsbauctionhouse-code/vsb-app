@@ -1,8 +1,15 @@
-import 'package:Galleria/modules/home/filter%20result/filter_result.dart';
+import 'package:Galleria/core/constant/app_assets.dart';
+import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/modules/home/filter%20result/page/filter_result.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 
+import '../common/dimensions.dart';
+import '../common/navigation.dart';
+import '../constant/colors.dart';
 import 'Place_BidRow.dart';
+import 'custom_buttons.dart';
+import 'custom_rows.dart';
 
 class FilterBottomSheet extends StatefulWidget {
   final ScrollController scrollController;
@@ -227,15 +234,12 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.grey,
-                        minimumSize: const Size.fromHeight(45),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      onPressed: () {
+                    child:  AppButton(
+                      height: 40,
+                      backgroundColor: greyColor,
+                      text: "Clear All or close",
+                      fontSize: 16,fontWeight: FontWeight.w700,
+                      onTap: () {
                         Navigator.pop(context);
                         setState(() {
                           selectedCategory = "Category A";
@@ -246,34 +250,20 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                           selectedDate = null;
                         });
                       },
-                      child: const Text(
-                        "Clear All or close",
-                        style: TextStyle(color: Colors.white),
-                      ),
                     ),
+
 
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black,
-                        minimumSize: const Size.fromHeight(45),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const FilterResult(),
-                          ),
-                        );
+                    child:  AppButton(
+                      height: 40,
+                      backgroundColor: themeBlack,
+                      text: "Apply",
+                      fontSize: 16,fontWeight: FontWeight.w700,
+                      onTap: () {
+                        changeScreen(context, const FilterResult());
                       },
-                      child: const Text(
-                        "Apply",
-                        style: TextStyle(color: Colors.white),
-                      ),
                     ),
                   ),
                 ],
@@ -296,11 +286,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.black : Colors.white,
+          color: isSelected ? Colors.black : themegrey,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? Colors.black : Colors.grey.shade300,
-          ),
         ),
         child: Text(
           label,
@@ -359,9 +346,9 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
         controller: widget.scrollController,
         child: Padding(
           padding: EdgeInsets.only(
-            left: 12,
-            right: 12,
-            top: 12,
+            left: 2,
+            right: 2,
+            top: 2,
             bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
           child: Column(
@@ -380,33 +367,46 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                 ),
               ),
 
-              Center(child: Image.asset("assets/images/lock.png",height: 80,width: 80)),
+              Center(child: Image.asset(AppAssets.lock,height: 80,width: 80)),
               const SizedBox(height: 10),
               Center(
-                child: const Text(
+                child:  Text(
                   "Security Deposit Required",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman),
                 ),
               ),
 
               const SizedBox(height: 10),
               sectionTitle("To start bidding, a refundable security deposit is required. This helps maintain a safe and trusted bidding environment."),
-              Center(
-                child: const Text(
-                  "₹ 2,230.00 (Refundable)",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              Container(
+                color: Colors.black,
+                width: double.infinity,
+                child: Padding(
+                  padding: const EdgeInsets.all(4.0),
+                  child: Column(
+                    children: [
+                      Center(
+                        child: const Text(
+                          "₹ 2,230.00 (Refundable)",
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700,color: appWhite),
+                        ),
+                      ),
+                      Html(
+                        data: lotDescriptionHtml,
+                        style: {
+                          "li": Style(
+                            fontSize: FontSize(12),
+                            color: appWhite,
+                            padding: HtmlPaddings.only(left: 6),
+                          ),
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
-              Html(
-                data: lotDescriptionHtml,
-                style: {
-                  "li": Style(
-                    fontSize: FontSize(12),
-                    padding: HtmlPaddings.only(left: 6),
-                  ),
-                },
-              ),
+
               const Text(
                 "Refund Assurance",
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
@@ -445,7 +445,9 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
               ),
 
               PayNowRow(
-                onPlaceBid: () { },
+                onPlaceBid: () {
+                  Navigator.pop(context);
+                },
               ),
             ],
           ),
@@ -454,46 +456,397 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
     );
   }
 
-  Widget customChoiceChip({
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.black : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? Colors.black : Colors.grey.shade300,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: isSelected ? Colors.white : Colors.black,
-          ),
-        ),
-      ),
-    );
-  }
   Widget sectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         title,
-        style: const TextStyle(
+        style:  TextStyle(
           fontSize: 12,
-          fontWeight: FontWeight.w400,
+          fontFamily: AppFonts.timesNewRoman,
+          fontWeight: FontWeight.w500,
           color: Colors.black,
         ),
       ),
     );
   }
 
+}
+
+
+
+class BidHistorySheet extends StatefulWidget {
+  final ScrollController scrollController;
+
+  const BidHistorySheet({super.key, required this.scrollController});
+
+  @override
+  State<BidHistorySheet> createState() => _BidHistorySheet();
+}
+
+class _BidHistorySheet extends State<BidHistorySheet> {
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        controller: widget.scrollController,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 12,
+            right: 12,
+            top: 2,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+
+              Text(
+                "Bid History",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman),
+              ),
+
+              const SizedBox(height: 10),
+              HistoryRowContainer(
+                circleText: "1",
+                label: "This bid was placed by bidder nr: 2",
+                amount: "2,650 INR",
+                bottomRightText: "Dec 28 9:19 PM",
+                circleColor: themeBlack,
+              ),
+
+              const SizedBox(height: 20),
+              HistoryRowContainer(
+                circleText: "2",
+                label: "This bid was placed by bidder nr: 2",
+                amount: "2,650 INR",
+                bottomRightText: "Dec 28 9:19 PM",
+                circleColor: themeBlack,
+              ),
+              const SizedBox(height: 20),
+              HistoryRowContainer(
+                circleText: "3",
+                label: "This bid was placed by bidder nr: 2",
+                amount: "2,650 INR",
+                bottomRightText: "Dec 28 9:19 PM",
+                circleColor: themeBlack,
+              ),
+              const SizedBox(height: 20),
+              HistoryRowContainer(
+                circleText: "4",
+                label: "This bid was placed by bidder nr: 2",
+                amount: "2,650 INR",
+                bottomRightText: "Dec 28 9:19 PM",
+                circleColor: themeBlack,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+
+class ContactInfoSheet extends StatefulWidget {
+  final ScrollController scrollController;
+
+  const ContactInfoSheet({super.key, required this.scrollController});
+
+  @override
+  State<ContactInfoSheet> createState() => _ContactInfoSheet();
+}
+
+class _ContactInfoSheet extends State<ContactInfoSheet> {
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        controller: widget.scrollController,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 12,
+            right: 12,
+            top: 2,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+
+               Text(
+                "Contact info",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
+              ),
+
+              const HeightGap(gap: 0.020),
+
+               Text(
+                "Customer service",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman),
+              ),
+
+              const HeightGap(gap: 0.010),
+
+              RichText(
+                text: TextSpan(
+                  style:  TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    fontFamily: AppFonts.timesNewRoman,
+                    color: Colors.black,
+                  ),
+                  children: [
+                    const TextSpan(
+                      text:
+                      "Please contact Customer Support for inquiries regarding transport, payment and other questions.\n\n",
+                    ),
+                    const TextSpan(
+                      text: "Sweden\n",
+                      style: TextStyle(fontWeight: FontWeight.w400),
+                    ),
+                    const TextSpan(
+                      text:
+                      "Telephone hours: Monday – Friday 9 am – 1 pm\n+46 0-000 00 00\n\n",
+                    ),
+                    const TextSpan(
+                      text: "Finland\n",
+                      style: TextStyle(fontWeight: FontWeight.w400),
+                    ),
+                    const TextSpan(
+                      text:
+                      "Telephone hours: Monday – Friday 9 am – 1 pm\n+358-0-000 00 00\n\n",
+                    ),
+                    const TextSpan(
+                      text: "Location: Mastokatu 4-6, Helsinki - V7",
+                    ),
+                  ],
+                ),
+              ),
+
+              const HeightGap(gap: 0.030),
+
+              AppButton(
+                text: "Customer Service",fontWeight: FontWeight.w500,fontSize: 16,
+                onTap: () {
+                  print("Button tapped");
+                },
+              ),
+              const HeightGap(gap: 0.020),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class TransportCostSheet extends StatefulWidget {
+  final ScrollController scrollController;
+
+  const TransportCostSheet({super.key, required this.scrollController});
+
+  @override
+  State<TransportCostSheet> createState() => _TransportCostSheet();
+}
+
+class _TransportCostSheet extends State<TransportCostSheet> {
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        controller: widget.scrollController,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 12,
+            right: 12,
+            top: 2,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+
+               Text(
+                "What will the transport details?",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500,fontFamily: AppFonts.timesNewRoman),
+              ),
+
+              const HeightGap(gap: 0.020),
+
+              RichText(
+                text: TextSpan(
+                  style:  TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    fontFamily: AppFonts.timesNewRoman,
+                    color: Colors.black,
+                  ),
+                  children: [
+                    const TextSpan(
+                      text: "Packaging and insurance\n\n",
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const TextSpan(
+                      text:
+                      "All items sent from Bukowskis are fully insured and carefully inserted in discreet packaging to protect your unique item.\n\n",
+                    ),
+                    const TextSpan(
+                      text: "How do I book a transport?\n\n",
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const TextSpan(
+                      text:
+                      "When the payment is settled, you're welcome to book transport on My Pages\n\n",
+                    ),
+                    const TextSpan(
+                      text: "When will my item be delivered?\n\n",
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const TextSpan(
+                      text:
+                      "Your order will be prepared within 2-5 days after the transport is booked.  You will receive a message by mail, text or phone when your item is on  its way. Please note, when making payment via Klarna, that the address  for home delivery must be the same as your invoicing address.\n\n",
+                    ),
+                  ],
+                ),
+              ),
+
+              const HeightGap(gap: 0.020),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class PurchaseInfoSheet extends StatefulWidget {
+  final ScrollController scrollController;
+
+  const PurchaseInfoSheet({super.key, required this.scrollController});
+
+  @override
+  State<PurchaseInfoSheet> createState() => _PurchaseInfoSheet();
+}
+
+class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        controller: widget.scrollController,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 12,
+            right: 12,
+            top: 2,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+
+               Text(
+                "Purchasing info",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
+              ),
+
+              const HeightGap(gap: 0.020),
+
+              RichText(
+                text: TextSpan(
+                  style:  TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    fontFamily: AppFonts.timesNewRoman,
+                    color: Colors.black,
+                  ),
+                  children: [
+                    const TextSpan(
+                      text: "Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. \n\n",
+                    ),
+                    const TextSpan(
+                      text:
+                      "It has survived not  only five centuries, but also the leap into electronic typesetting,  remaining essentially unchanged. \n\n",
+                    ),
+                    const TextSpan(
+                      text: "It was popularised in the 1960s with  the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker  including versions of Lorem Ipsum.\n\n",
+                    ),
+                    const TextSpan(
+                      text:
+                      "Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. \n\n",
+                    ),
+                    const TextSpan(
+                      text: "It was popularised in the 1960s with  the release of Letraset sheets containing Lorem Ipsum passages, and more recently.\n\n",
+                    ),
+                  ],
+                ),
+              ),
+
+              const HeightGap(gap: 0.020),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
