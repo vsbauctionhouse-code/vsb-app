@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/common/navigation.dart';
 import '../../../../../core/constant/app_assets.dart';
 import '../../../../../core/constant/colors.dart';
 import '../../../../../core/widgets/Filter_BottomSheet.dart';
@@ -86,13 +87,13 @@ class _LotScreenState extends State<LotScreen> {
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                itemCount: 8, // number of categories
+                padding: EdgeInsets.zero,
+                itemCount: 4, // number of categories
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.58, // tweak for card height
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 10,
+                    mainAxisExtent: 280
                 ),
                 itemBuilder: (context, index) {
                   return CommonFilterCard(
@@ -104,12 +105,7 @@ class _LotScreenState extends State<LotScreen> {
                     amount: "500 INR",
                     estAmount: "1000 INR",
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const LotDetailScreen(),
-                        ),
-                      );
+                      changeScreen(context, LotDetailScreen());
                     },
                   );
                 },

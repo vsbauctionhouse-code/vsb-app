@@ -12,6 +12,7 @@ import '../../../Auctions/Live Auction/Live Auction Screen/live_auctions.dart';
 import '../../../Auctions/Live Auction/live Auction All/live_auction_all.dart';
 import '../../../Auctions/Past Auction/past Auction All/past_auction_all.dart';
 import '../../../Auctions/Upcoming Auctions/Upcoming Auction All/upcoming_auction_all.dart';
+import '../../../Bag/Your Bag/your_bag.dart';
 import '../../../Buy Now/View All/buy_now.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -47,6 +48,30 @@ class _HomeScreenState extends State<HomeScreen> {
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
               child: FilterBottomSheet(scrollController: scrollController),
+            );
+          },
+        );
+      },
+    );
+  }
+  void subCategorySheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.50,
+          minChildSize: 0.5,
+          maxChildSize: 0.9,
+          expand: false,
+          builder: (context, scrollController) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: SubCategorySheet(scrollController: scrollController),
             );
           },
         );
@@ -201,7 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       amount: "500 INR",
                       buttonText: "Buy Now",
                       onButtonTap: () {
-                        print("Bid clicked on item $index");
+                        changeScreen(context, YourBag());
                       },
                       onFavouriteTap: () {
                         print("Favourite clicked on item $index");
@@ -222,25 +247,30 @@ class _HomeScreenState extends State<HomeScreen> {
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 6),
+                padding: EdgeInsets.zero,
                 itemCount: 4, // number of categories
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.72, // tweak for card height
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 10,
+                    mainAxisExtent: 215
                 ),
                 itemBuilder: (context, index) {
                   return CommonCategoryCard(
                     image: AppAssets.fruitBasket,
                     title: "Automobiles",
                     label: "48 items",
+                    onTap: (){
+                      subCategorySheet(context);
+                      // changeScreen(context, LotDetailScreen());
+                      },
                   );
                 },
               ),
               const HeightGap(gap: 0.020),
               AppButton(
                 text: "Sell item with us",
+                height: 40,
                 onTap: () {
                   print("Button tapped");
                 },

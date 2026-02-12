@@ -27,19 +27,12 @@ class _OtpScreenState extends State<OtpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: Colors.white,
+       backgroundColor: Colors.white,
         body: Stack(
           children: [
-            Positioned.fill(
-              child: Image.asset(
-                AppAssets.bgImage,
-                fit: BoxFit.cover,
-              ),
-            ),
-            Positioned.fill(
-              child: Container(
-                color: Colors.white.withOpacity(0.65),
-              ),
+            Image.asset(
+              AppAssets.bgImage,
+              fit: BoxFit.cover,
             ),
             SafeArea(
               child: Padding(

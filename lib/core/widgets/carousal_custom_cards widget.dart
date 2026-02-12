@@ -157,7 +157,6 @@ class CommonItemCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
 
-          /// Image + Floating Widgets
           Stack(
             children: [
               ClipRRect(
@@ -276,9 +275,7 @@ class CommonItemCard extends StatelessWidget {
 
           AppButton(
             text: "Buy Now",
-            onTap: () {
-              print("Button tapped");
-            },
+            onTap:onButtonTap
           )
 
         ],
@@ -292,6 +289,7 @@ class CommonCategoryCard extends StatelessWidget {
   final String title;
   final String label;
   final VoidCallback? onFavouriteTap;
+  final VoidCallback? onTap;
 
   const CommonCategoryCard({
     super.key,
@@ -299,69 +297,73 @@ class CommonCategoryCard extends StatelessWidget {
     required this.title,
     required this.label,
     this.onFavouriteTap,
+    this.onTap
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.grey[50],
-      width: 200,
-      padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        color: Colors.grey[50],
+        width: 200,
+        padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
 
-          /// Image + Floating Widgets
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: image.startsWith('http')
-                    ? Image.network(
-                  image,
-                  height: 160,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                )
-                    : Image.asset(
-                  image,
-                  height: 160,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
+            /// Image + Floating Widgets
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: image.startsWith('http')
+                      ? Image.network(
+                    image,
+                    height: 160,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  )
+                      : Image.asset(
+                    image,
+                    height: 160,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
                 ),
-              ),
 
-            ],
-          ),
+              ],
+            ),
 
-          const SizedBox(height: 10),
+            const SizedBox(height: 10),
 
-          /// Title
-          Column(
-            children: [
-              Center(
-                child: Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+            /// Title
+            Column(
+              children: [
+                Center(
+                  child: Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+
+                Text(
+                  label,
                   style: const TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
-              ),
-              const SizedBox(height: 6),
-
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -948,7 +950,7 @@ class _DeliveryOptionSectionState extends State<DeliveryOptionSection> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(12),
-      color: lightGreyColor,
+      color: cardGrey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -959,7 +961,7 @@ class _DeliveryOptionSectionState extends State<DeliveryOptionSection> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 4),
+          const HeightGap(gap: 0.0010),
           const Text(
             "Choose one option to continue",
             style: TextStyle(
@@ -968,14 +970,14 @@ class _DeliveryOptionSectionState extends State<DeliveryOptionSection> {
 
             ),
           ),
-          const SizedBox(height: 12),
+          const HeightGap(gap: 0.010),
 
           /// Options
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: options.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, __) => const SizedBox(height: 4),
             itemBuilder: (context, index) {
               final isSelected = selectedIndex == index;
               return GestureDetector(
@@ -983,7 +985,7 @@ class _DeliveryOptionSectionState extends State<DeliveryOptionSection> {
                   setState(() => selectedIndex = index);
                 },
                 child: Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: isSelected ? Colors.black : appWhite,
                     borderRadius: BorderRadius.circular(6),
@@ -1009,13 +1011,13 @@ class _DeliveryOptionSectionState extends State<DeliveryOptionSection> {
                                     : themeBlack,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const HeightGap(gap: 0.010),
                             Text(
                               options[index]["subtitle"]!,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: isSelected
-                                    ? Colors.white70
+                                    ? appWhite
                                     : Colors.grey,
                               ),
                             ),
@@ -1039,6 +1041,126 @@ class _DeliveryOptionSectionState extends State<DeliveryOptionSection> {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+class ShippingAddSection extends StatefulWidget {
+  const ShippingAddSection({super.key});
+
+  @override
+  State<ShippingAddSection> createState() => _ShippingAddSectionState();
+}
+
+class _ShippingAddSectionState extends State<ShippingAddSection> {
+  bool isBillingSame = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: cardGrey,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: const [
+              Text(
+                "Shipping Address",
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Icon(Icons.edit, size: 18),
+            ],
+          ),
+
+          const SizedBox(height: 6),
+          const Text(
+            "285 CMT8, D.10, HCM city lorem ipsum lorem ipsum",
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.black87,
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          DashedDivider(color: greyColor),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                "Billing Address",
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Checkbox(
+                value: isBillingSame,
+                onChanged: (value) {
+                  setState(() {
+                    isBillingSame = value ?? false;
+                  });
+                },
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ],
+          ),
+          Text(
+            "Same as shipping address",
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.black54,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+class DashedDivider extends StatelessWidget {
+  final Color color;
+  final double height;
+
+  const DashedDivider({
+    super.key,
+    this.color = Colors.grey,
+    this.height = 1,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final dashWidth = 6.0;
+        final dashSpace = 4.0;
+        final dashCount =
+        (constraints.maxWidth / (dashWidth + dashSpace)).floor();
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: List.generate(dashCount, (_) {
+            return SizedBox(
+              width: dashWidth,
+              height: height,
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: color),
+              ),
+            );
+          }),
+        );
+      },
     );
   }
 }

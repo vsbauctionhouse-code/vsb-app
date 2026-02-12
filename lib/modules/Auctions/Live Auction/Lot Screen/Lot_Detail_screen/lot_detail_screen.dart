@@ -214,27 +214,30 @@ Potential buyers should inspect each watch to satisfy themselves as to condition
               ),
               const HeightGap(gap: 0.020),
 
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                itemCount: 4, // number of categories
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.99, // tweak for card height
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  itemCount: 4, // number of categories
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 10,
+                    mainAxisExtent: 155
+                  ),
+                  itemBuilder: (context, index) {
+                    return LotDetailCard(
+                      image: AppAssets.fruitBasket,
+                      title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
+                      label: "Estimate Bid",
+                      onTap: () {
+                        changeScreen(context, const ItemDetailScreen());
+                      },
+                    );
+                  },
                 ),
-                itemBuilder: (context, index) {
-                  return LotDetailCard(
-                    image: AppAssets.fruitBasket,
-                    title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
-                    label: "Estimate Bid",
-                    onTap: () {
-                      changeScreen(context, const ItemDetailScreen());
-                    },
-                  );
-                },
               ),
               const HeightGap(gap: 0.020),
               PriceRowContainer(
@@ -260,12 +263,12 @@ Potential buyers should inspect each watch to satisfy themselves as to condition
                 data: lotDescriptionHtml,
                 style: {
                   "p": Style(
-                    fontSize: FontSize(12),fontFamily: AppFonts.timesNewRoman,
+                    fontSize: FontSize(13),fontFamily: AppFonts.timesNewRoman,
                     lineHeight: LineHeight.number(1.5),
                     color: Colors.black87,
                   ),
                   "li": Style(
-                    fontSize: FontSize(12),fontFamily: AppFonts.timesNewRoman,
+                    fontSize: FontSize(13),fontFamily: AppFonts.timesNewRoman,
                     padding: HtmlPaddings.only(left: 6),
                   ),
                   "b": Style(

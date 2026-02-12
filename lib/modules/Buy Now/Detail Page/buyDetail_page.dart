@@ -1,7 +1,9 @@
+import 'package:Galleria/modules/Bag/Your%20Bag/your_bag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 
 import '../../../core/common/dimensions.dart';
+import '../../../core/common/navigation.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/Filter_BottomSheet.dart';
@@ -294,7 +296,6 @@ Wear due to age and use. The movement is running at the time of cataloguing, Buk
 
                   const SizedBox(width: 10),
 
-
                 ],
               ),
               Html(
@@ -339,7 +340,7 @@ Wear due to age and use. The movement is running at the time of cataloguing, Buk
                 height: 40,
                 backgroundColor: themeBlack,
                 onTap: () {
-                  print("Button tapped");
+                  changeScreen(context, YourBag());
                 },
               ),
             ],

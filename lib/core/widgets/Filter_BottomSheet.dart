@@ -4,6 +4,7 @@ import 'package:Galleria/modules/home/filter%20result/page/filter_result.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 
+import '../../modules/Category Result/category_result.dart';
 import '../common/dimensions.dart';
 import '../common/navigation.dart';
 import '../constant/colors.dart';
@@ -845,6 +846,173 @@ class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
               const HeightGap(gap: 0.020),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class SubCategorySheet extends StatefulWidget {
+  final ScrollController scrollController;
+
+  const SubCategorySheet({super.key, required this.scrollController});
+
+  @override
+  State<SubCategorySheet> createState() => _SubCategorySheet();
+}
+
+class _SubCategorySheet extends State<SubCategorySheet> {
+
+  final List<Map<String, String>> subCategories = [
+    {
+      "title": "Art","price": "48 Items","image": AppAssets.fruitBasket,
+    },
+    {
+      "title": "Antics", "price": "48 Items", "image": AppAssets.fruitBasket,
+    },
+    {
+      "title": "Automobiles", "price": "48 Items", "image": AppAssets.fruitBasket,
+    },
+    {
+      "title": "Electronics", "price": "48 Items", "image": AppAssets.fruitBasket,
+    },
+    {
+      "title": "Machinery", "price": "48 Items", "image": AppAssets.fruitBasket,
+    },
+    {
+      "title": "Real Estate", "price": "48 Items", "image": AppAssets.fruitBasket,
+    },
+    {
+      "title": "Real Estate", "price": "48 Items", "image": AppAssets.fruitBasket,
+    },
+    {
+      "title": "Real Estate", "price": "48 Items", "image": AppAssets.fruitBasket,
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        controller: widget.scrollController,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 12,
+            right: 12,
+            top: 2,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+
+              Text(
+                "Sub Category",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: AppFonts.timesNewRoman,
+                ),
+              ),
+
+              const HeightGap(gap: 0.020),
+
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                itemCount: 8, // number of categories
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 4,
+                    crossAxisSpacing: 6,
+                    mainAxisSpacing: 10,
+                    mainAxisExtent: 120
+                ),
+                itemBuilder: (context, index) {
+                  final item = subCategories[index];
+                  return _subCategoryCard(
+                    title: item["title"]!,
+                    price: item["price"]!,
+                    image: item["image"]!,
+                    onTap: () {
+                      changeScreen(context, CategoryResult());
+                    },
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _subCategoryCard({
+    required String title,
+    required String price,
+    required String image,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            /// Circular Image
+            ClipOval(
+              child: Image.asset(
+                image,
+                height: 44,
+                width: 44,
+                fit: BoxFit.cover,
+              ),
+            ),
+
+            const SizedBox(height: 4),
+
+            Text(
+              title,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+
+            const SizedBox(height: 2),
+
+            Text(
+              price,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: Colors.black,
+              ),
+            ),
+          ],
         ),
       ),
     );
