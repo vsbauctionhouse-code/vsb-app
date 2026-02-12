@@ -1,6 +1,7 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/modules/Auctions/Upcoming%20Auctions/Upcoming%20Auction%20Screen/upcoming_auction_screen.dart';
 import 'package:Galleria/modules/home/notification%20screen/page/notification_screen.dart';
+import 'package:Galleria/modules/sell%20with%20us/sell/sell_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/common/dimensions.dart';
 import '../../../../core/common/navigation.dart';
@@ -14,6 +15,7 @@ import '../../../Auctions/Past Auction/past Auction All/past_auction_all.dart';
 import '../../../Auctions/Upcoming Auctions/Upcoming Auction All/upcoming_auction_all.dart';
 import '../../../Bag/Your Bag/your_bag.dart';
 import '../../../Buy Now/View All/buy_now.dart';
+import '../../../Profile/ProfileScreen/profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -94,9 +96,12 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Row(
           children: [
             const SizedBox(width: 12),
-            const CircleAvatar(
-              radius: 18,
-              backgroundImage: AssetImage(AppAssets.userColor),
+            GestureDetector(
+              onTap: (){ changeScreen(context, ProfileScreen());},
+              child: const CircleAvatar(
+                radius: 18,
+                backgroundImage: AssetImage(AppAssets.userColor),
+              ),
             ),
 
             const SizedBox(width: 10),
@@ -145,7 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 10),
+          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
           child: Column(
             children: [
               SearchFilterRow(
@@ -272,7 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 text: "Sell item with us",
                 height: 40,
                 onTap: () {
-                  print("Button tapped");
+                  changeScreen(context, SellScreen());
                 },
               ),
               const HeightGap(gap: 0.020),

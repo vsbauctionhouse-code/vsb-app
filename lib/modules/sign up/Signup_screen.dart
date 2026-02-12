@@ -14,6 +14,7 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
+  final nameController = TextEditingController();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -90,6 +91,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 CustomTextField(
                   label: "Full Name",
                   hintText: "Enter full name",
+                  controller: nameController,
                   isRequired: true,
                   obscureText: true,
                 ),

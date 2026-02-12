@@ -144,27 +144,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
 
   final TextEditingController bidController = TextEditingController();
 
-  final String lotDescriptionHtml = """
-<p><b>Wear due to age and use.</b></p>
-
-<p>
-14K gold, lever escapement, circa 1907. Weight 155 g.<br>
-Case no. 93154, Movement no. 15658278.
-</p>
-
-<ul>
-  <li>The movement is running at the time of cataloguing</li>
-  <li>No guarantee of future function</li>
-  <li>Movement not tested for timekeeping accuracy</li>
-  <li>May require servicing at buyer’s expense</li>
-  <li>No warranty of water resistance</li>
-</ul>
-
-<p>
-Potential buyers should inspect each watch to satisfy themselves as to condition.
-</p>
-""";
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -193,6 +172,7 @@ Potential buyers should inspect each watch to satisfy themselves as to condition
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4.0,horizontal: 8),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -259,25 +239,121 @@ Potential buyers should inspect each watch to satisfy themselves as to condition
                 label: "Estimate",
                 amount: "10,000 INR",
               ),
-              Html(
-                data: lotDescriptionHtml,
-                style: {
-                  "p": Style(
-                    fontSize: FontSize(13),fontFamily: AppFonts.timesNewRoman,
-                    lineHeight: LineHeight.number(1.5),
-                    color: Colors.black87,
+              const HeightGap(gap: 0.010),
+              Text("Wear due to age and use.",style:TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
+              Text("14K gold, lever escapement, circa 1907. Weight 155 gCase no. 93154, Movement no. 15658278.",
+                style:TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
+              Row(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Icon(
+                      Icons.circle,
+                      size: 6,
+                      color: Colors.black,
+                    ),
                   ),
-                  "li": Style(
-                    fontSize: FontSize(13),fontFamily: AppFonts.timesNewRoman,
-                    padding: HtmlPaddings.only(left: 6),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text("The movement is running at the time of cataloguing",
+                      style:TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
                   ),
-                  "b": Style(
-                    fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman,
-                    color: Colors.black,
+                ],
+              ),
+              Row(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Icon(
+                      Icons.circle,
+                      size: 6,
+                      color: Colors.black,
+                    ),
                   ),
-                },
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text("No guarantee of future function",
+                      style:TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Icon(
+                      Icons.circle,
+                      size: 6,
+                      color: Colors.black,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text("Movement not tested for timekeeping accuracy",
+                      style:TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Icon(
+                      Icons.circle,
+                      size: 6,
+                      color: Colors.black,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text("May require servicing at buyer’s expense",
+                      style:TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
+                  ),
+                ],
+              ), Row(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Icon(
+                      Icons.circle,
+                      size: 6,
+                      color: Colors.black,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text("No warranty of water resistance",
+                      style:TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
+                  ),
+                ],
               ),
               const HeightGap(gap: 0.0010),
+              Text("Potential buyers should inspect each watch to satisfy themselves as to condition.",style:TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
+              const HeightGap(gap: 0.0020),
               InfoRowContainer(label: "What will the transport cost?",onTap: (){
                 transportCostSheet(context);
               },),

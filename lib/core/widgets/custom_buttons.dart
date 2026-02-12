@@ -53,3 +53,71 @@ class AppButton extends StatelessWidget {
     );
   }
 }
+
+
+class SwipeToStartButton extends StatefulWidget {
+  final VoidCallback onComplete;
+
+  const SwipeToStartButton({super.key, required this.onComplete});
+
+  @override
+  State<SwipeToStartButton> createState() => _SwipeToStartButtonState();
+}
+
+class _SwipeToStartButtonState extends State<SwipeToStartButton> {
+  double dragPosition = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxWidth = MediaQuery.of(context).size.width - 80;
+
+    return Container(
+      height: 50,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        color: Colors.black,
+      ),
+      child: Stack(
+        alignment: Alignment.centerLeft,
+        children: [
+          Center(
+            child: Text(
+              "Swipe to Start Submission",
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Colors.grey.shade200,
+              ),
+            ),
+          ),
+
+          GestureDetector(
+            onHorizontalDragUpdate: (details) {
+              setState(() {
+                dragPosition += details.delta.dx;
+                if (dragPosition < 0) dragPosition = 0;
+                if (dragPosition > maxWidth) dragPosition = maxWidth;
+              });
+            },
+            onHorizontalDragEnd: (_) {
+              if (dragPosition > maxWidth * 0.9) {
+                widget.onComplete();
+              }
+              setState(() => dragPosition = 0);
+            },
+            child: Container(
+              margin: EdgeInsets.only(left: dragPosition),
+              height: 44,
+              width: 44,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: appWhite,
+              ),
+              child: const Icon(Icons.arrow_forward, color: Colors.black),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

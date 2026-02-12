@@ -1,0 +1,408 @@
+import 'dart:io';
+
+import 'package:Galleria/core/constant/app_assets.dart';
+import 'package:flutter/material.dart';
+
+import '../../../core/constant/colors.dart';
+import '../../../core/widgets/custom_back_buttons.dart';
+import '../../../core/widgets/custom_buttons.dart';
+import '../../../core/widgets/customtext_fields.dart';
+
+class SubmissionForm extends StatefulWidget {
+  const SubmissionForm({super.key});
+
+  @override
+  State<SubmissionForm> createState() => _SubmissionFormState();
+}
+
+class _SubmissionFormState extends State<SubmissionForm> {
+
+  final List<String> assetImages = [
+    AppAssets.clock,
+    AppAssets.clock,
+    AppAssets.clock,
+    AppAssets.clock,
+  ];
+
+
+  String? selectedCategory;
+  String? selectCountry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: appWhite,
+      appBar: AppBar(
+        backgroundColor: appWhite,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leadingWidth: 44,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: CustomBackButtons(),
+        ),
+        title: const Text(
+          "Sell with Galleria VSB",
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: Colors.black,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _stepper(),
+              const SizedBox(height: 24),
+              _stepContent(),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: _bottomPriceBar(),
+    );
+  }
+  Widget _bottomPriceBar() {
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: appWhite,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 8,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: AppButton(
+          text: currentStep == 3 ? "Submit" : "Continue",
+          onTap: () {
+            if (currentStep < 3) {
+              setState(() {
+                currentStep++;
+              });
+            } else {
+              debugPrint("Final Submit");
+              // API call / Navigation
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+
+  int currentStep = 1;
+  Widget _stepper() {
+    return Row(
+      children: [
+        _stepCircle(step: 1, isActive: currentStep >= 1),
+        _stepLine(isActive: currentStep >= 2),
+        _stepCircle(step: 2, isActive: currentStep >= 2),
+        _stepLine(isActive: currentStep >= 3),
+        _stepCircle(step: 3, isActive: currentStep >= 3),
+      ],
+    );
+  }
+
+  Widget _stepCircle({required int step, required bool isActive}) {
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isActive ? Colors.black : Colors.grey.shade300,
+      ),
+      child: Center(
+        child: Text(
+          step.toString(),
+          style: TextStyle(
+            color: isActive ? Colors.white : Colors.black,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _stepLine({required bool isActive}) {
+    return Expanded(
+      child: Container(
+        height: 2,
+        color: isActive ? Colors.black : Colors.grey.shade300,
+      ),
+    );
+  }
+
+  Widget _stepContent() {
+    if (currentStep == 1) {
+      return  Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CustomTextField(
+            label: "Category",
+            hintText: "Select category",
+            isDropdown: true,
+            dropdownItems: ["Electronics", "Furniture", "Clothing"],
+            selectedValue: selectedCategory,
+            onChanged: (value) {
+              setState(() {
+                selectedCategory = value;
+              });
+            },
+          ),
+          SizedBox(height: 12),
+          CustomTextField(
+            label: "Description",
+            hintText: "Describe your item",
+            isDescription: true,
+            maxLines: 4,
+          ),
+        ],
+      );
+    } else if (currentStep == 2) {
+      return  Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Upload Photos",
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+          SizedBox(height: 8),
+          Text(
+            "Photos (3) & DocumentsMinimum 3 photos. Include front, back and details",
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
+          ),
+          SizedBox(height: 20),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: 4,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1,
+            ),
+            itemBuilder: (context, index) {
+              return _uploadImageBox(
+                onTap: () {
+                  debugPrint("Tapped box ${index + 1}");
+                  // open image picker here
+                },
+              );
+            },
+          ),
+
+          SizedBox(height: 10,),
+          Text(
+            "More Details about item",
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+          SizedBox(height: 10),
+          CustomTextField(
+            label: "Where is the item located?",
+            hintText: "Select Country",
+            isDropdown: true,
+            dropdownItems: ["India", "USA", "Canada"],
+            selectedValue: selectCountry,
+            onChanged: (value) {
+              setState(() {
+                selectCountry = value;
+              });
+            },
+          ),
+          SizedBox(height: 10),
+          CustomTextField(
+            label: "Where did you acquire it? (Optional)",
+            hintText: "eg, London, Washington DC",
+            isRequired: true,
+          ),
+          SizedBox(height: 10),
+          CustomTextField(
+            label: "Antique Listing Period",
+            hintText: "e.g. 1 month, 2 months",
+            isRequired: true,
+          )
+
+        ],
+      );
+    } else {
+      return  Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Category",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          SizedBox(height: 8),
+          Row(
+            children: [
+               Icon(
+                Icons.edit,
+                size: 25,
+                color: Colors.red,
+              ),
+              SizedBox(width: 4),
+              Text("Selected category will show here",
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),),
+            ],
+          ),
+          SizedBox(height: 10),
+          Text(
+            "Item Details",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+               Icon(
+                Icons.edit,
+                size: 25,
+                color: Colors.red,
+              ),
+              SizedBox(width: 4),
+              Expanded(
+                child: Text("Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. It has survived not  only five centuries",
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),),
+              ),
+            ],
+          ),
+          SizedBox(height: 8),
+          Text(
+            "Photos",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          SizedBox(height: 8),
+          Text("Photos Include front, back and details",
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),),
+          _assetImageGrid(),
+          SizedBox(height: 10),
+          Text(
+            "Where is the item located?",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          SizedBox(height: 4),
+          Row(
+            children: [
+              Icon(
+                Icons.edit,
+                size: 25,
+                color: Colors.red,
+              ),
+              SizedBox(width: 4),
+              Text("Argentina",
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),),
+            ],
+          ),
+          SizedBox(height: 10),
+          Text(
+            "Where did you acquire it? (Optional)",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          SizedBox(height: 4),
+          Row(
+            children: [
+              Icon(
+                Icons.edit,
+                size: 25,
+                color: Colors.red,
+              ),
+              SizedBox(width: 4),
+              Text("Acquire text here",
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),),
+            ],
+          ),
+          SizedBox(height: 10),
+        ],
+      );
+    }
+  }
+
+  Widget _uploadImageBox({required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFF3F4F6),
+              Color(0xFFE5E7EB),
+            ],
+          ),
+          border: Border.all(
+            color: Colors.grey.shade300,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+             Image.asset(
+              AppAssets.gallery,
+              height: 35,width: 35,
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              "Tap to add photos",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: Colors.black87,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _assetImageGrid() {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: assetImages.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        childAspectRatio: 1,
+      ),
+      itemBuilder: (context, index) {
+        return GestureDetector(
+          onTap: () {
+            debugPrint("Tapped image $index");
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade300),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(
+                assetImages[index],
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+
+}

@@ -34,6 +34,7 @@ class AppAssets {
   static const specsUser = "$imagesBaseUrl/user2.png";
   static const youngUser = "$imagesBaseUrl/user3.png";
   static const userNew = "$imagesBaseUrl/user4.png";
+  static const gallery = "$imagesBaseUrl/gallery.png";
 
   //todo: item detail
   static const clock = "$imagesBaseUrl/clock.png";

@@ -132,18 +132,6 @@ class _YourBagState extends State<YourBag> {
     );
   }
 }
-Widget _contactRow(String icon, String text) {
-  return Row(
-    children: [
-      Image.asset(icon, height: 20, width: 20),
-      const SizedBox(width: 10),
-      Text(
-        text,
-        style: const TextStyle(fontSize: 13),
-      ),
-    ],
-  );
-}
 
 Widget _bottomPriceBar() {
   return SafeArea(

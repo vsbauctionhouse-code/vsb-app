@@ -1,14 +1,27 @@
 import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/core/constant/colors.dart';
 import 'package:flutter/material.dart';
 
 class CustomTextField extends StatelessWidget {
   final String label;
   final bool isRequired;
   final String hintText;
+
+  /// TextField
   final TextEditingController? controller;
   final TextInputType keyboardType;
   final bool obscureText;
   final IconData? prefixIcon;
+
+  /// Dropdown
+  final bool isDropdown;
+  final List<String>? dropdownItems;
+  final String? selectedValue;
+  final ValueChanged<String?>? onChanged;
+
+  /// Description box
+  final bool isDescription;
+  final int maxLines;
 
   const CustomTextField({
     super.key,
@@ -19,6 +32,16 @@ class CustomTextField extends StatelessWidget {
     this.keyboardType = TextInputType.text,
     this.obscureText = false,
     this.prefixIcon,
+
+    // Dropdown
+    this.isDropdown = false,
+    this.dropdownItems,
+    this.selectedValue,
+    this.onChanged,
+
+    // Description
+    this.isDescription = false,
+    this.maxLines = 1,
   });
 
   @override
@@ -27,7 +50,7 @@ class CustomTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
 
-        /// Label + Star
+        /// Label + *
         RichText(
           text: TextSpan(
             text: label,
@@ -40,10 +63,7 @@ class CustomTextField extends StatelessWidget {
               if (isRequired)
                 const TextSpan(
                   text: " *",
-                  style: TextStyle(
-                    color: Colors.red,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(color: Colors.red),
                 ),
             ],
           ),
@@ -51,34 +71,76 @@ class CustomTextField extends StatelessWidget {
 
         const SizedBox(height: 6),
 
-        /// TextField
-        TextField(
-          controller: controller,
-          keyboardType: keyboardType,
-          obscureText: obscureText,
-          decoration: InputDecoration(
-            hintText: hintText,
-            hintStyle: TextStyle(color: Colors.grey,fontWeight: FontWeight.w400,fontSize: 12),
-            prefixIcon:
-            prefixIcon != null ? Icon(prefixIcon) : null,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.grey),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.blue),
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 14,
-            ),
-          ),
-        ),
+        /// FIELD TYPE SWITCH
+        isDropdown
+            ? _dropdownField()
+            : _textField(),
       ],
+    );
+  }
+
+  /// TEXT / DESCRIPTION FIELD
+  Widget _textField() {
+    return TextField(
+      controller: controller,
+      keyboardType:
+      isDescription ? TextInputType.multiline : keyboardType,
+      obscureText: obscureText,
+      maxLines: isDescription ? maxLines : 1,
+      decoration: _decoration(),
+    );
+  }
+
+  /// DROPDOWN FIELD
+  Widget _dropdownField() {
+    return DropdownButtonFormField<String>(
+    dropdownColor: Colors.white,
+      value: selectedValue,
+      items: dropdownItems
+          ?.map(
+            (item) => DropdownMenuItem(
+          value: item,
+          child: Text(item),
+        ),
+      )
+          .toList(),
+      onChanged: onChanged,
+      decoration: _decoration(),
+      hint: Text(
+        hintText,
+        style: const TextStyle(
+          color: Colors.grey,
+          fontSize: 12,
+        ),
+      ),
+    );
+  }
+
+  /// COMMON DECORATION
+  InputDecoration _decoration() {
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: const TextStyle(
+        color: Colors.grey,
+        fontSize: 12,
+        fontWeight: FontWeight.w400,
+      ),
+      prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Colors.grey),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: greyColor),
+      ),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 14,
+      ),
     );
   }
 }

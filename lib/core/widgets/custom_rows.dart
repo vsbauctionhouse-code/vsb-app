@@ -168,6 +168,90 @@ class HistoryRowContainer extends StatelessWidget {
   }
 }
 
+class desRowContainer extends StatelessWidget {
+  final String label;
+
+  final String? circleText;
+
+  final Color? backgroundColor;
+  final Color? labelColor;
+  final Color? amountColor;
+  final FontWeight? amountWeight;
+  final Color? circleColor;
+
+  const desRowContainer({
+    super.key,
+    required this.label,
+    this.circleText,
+    this.backgroundColor,
+    this.labelColor,
+    this.amountColor,
+    this.amountWeight,
+    this.circleColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          decoration: BoxDecoration(
+            color: backgroundColor ?? Colors.grey.shade100,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (circleText != null)
+                    Container(
+                      height: 30,
+                      width: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: circleColor ?? Colors.black,
+                      ),
+                      child: Text(
+                        circleText!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+
+                  if (circleText != null) const SizedBox(width: 10),
+
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: labelColor ?? Colors.black54,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class InfoRowContainer extends StatelessWidget {
   final String label;
