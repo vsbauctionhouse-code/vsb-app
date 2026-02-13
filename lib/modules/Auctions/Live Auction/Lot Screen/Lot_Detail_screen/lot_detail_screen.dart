@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_html/flutter_html.dart';
-
 import '../../../../../core/common/dimensions.dart';
 import '../../../../../core/common/navigation.dart';
 import '../../../../../core/constant/app_assets.dart';
@@ -244,116 +242,23 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
+              const HeightGap(gap: 0.010),
               Text("14K gold, lever escapement, circa 1907. Weight 155 gCase no. 93154, Movement no. 15658278.",
                 style:TextStyle(
                 fontSize: 13,
-                fontWeight: FontWeight.w400,
-                fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
-              Row(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 6),
-                    child: Icon(
-                      Icons.circle,
-                      size: 6,
-                      color: Colors.black,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text("The movement is running at the time of cataloguing",
-                      style:TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 6),
-                    child: Icon(
-                      Icons.circle,
-                      size: 6,
-                      color: Colors.black,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text("No guarantee of future function",
-                      style:TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 6),
-                    child: Icon(
-                      Icons.circle,
-                      size: 6,
-                      color: Colors.black,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text("Movement not tested for timekeeping accuracy",
-                      style:TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 6),
-                    child: Icon(
-                      Icons.circle,
-                      size: 6,
-                      color: Colors.black,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text("May require servicing at buyer’s expense",
-                      style:TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
-                  ),
-                ],
-              ), Row(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 6),
-                    child: Icon(
-                      Icons.circle,
-                      size: 6,
-                      color: Colors.black,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text("No warranty of water resistance",
-                      style:TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
-                  ),
-                ],
-              ),
+                fontWeight: FontWeight.w400, color: Colors.black,),),
+              const HeightGap(gap: 0.010),
+              bullet("The movement is running at the time of cataloguing",),
+              bullet("No guarantee of future function"),
+              bullet("Movement not tested for timekeeping accuracy"),
+              bullet("May require servicing at buyer’s expense"),
+              bullet("No warranty of water resistance"),
               const HeightGap(gap: 0.0010),
               Text("Potential buyers should inspect each watch to satisfy themselves as to condition.",style:TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w400,
                 fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
-              const HeightGap(gap: 0.0020),
+              const HeightGap(gap: 0.020),
               InfoRowContainer(label: "What will the transport cost?",onTap: (){
                 transportCostSheet(context);
               },),
@@ -373,14 +278,32 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
               const HeightGap(gap: 0.020),
               InfoCard(),
               const HeightGap(gap: 0.020),
-              PlaceBidRow(
-                controller: bidController,
-                onPlaceBid: () {
-                  openFilterBottomSheet(context);
-                },
-              ),
             ],
           ),
+        ),
+      ),
+      bottomNavigationBar: _bottomPriceBar(),
+    );
+  }
+  Widget _bottomPriceBar() {
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: appWhite,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 8,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child:PlaceBidRow(
+          controller: bidController,
+          onPlaceBid: () {
+            openFilterBottomSheet(context);
+          },
         ),
       ),
     );

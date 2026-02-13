@@ -1,14 +1,15 @@
+import 'package:Galleria/core/common/dimensions.dart';
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/bottom_action_buttons.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
-import '../../../../core/widgets/custom_back_buttons.dart';
+import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/customtext_fields.dart';
-import '../Bid Auction screen/Bid auction screen/bid_auction_screen.dart';
-import '../Lot Screen/Lot Screen/lot_screen.dart';
-import '../follow Auction screen/follow_auction_screen.dart';
+import '../Bid_Auction/Bid_auction_screen/bid_auction_screen.dart';
+import '../Lot Screen/Lot_Screen/lot_screen.dart';
+import '../follow_Auction_screen/follow_auction_screen.dart';
 
 class LiveAuctions extends StatefulWidget {
   const LiveAuctions({super.key});
@@ -21,29 +22,13 @@ class _LiveAuctionsState extends State<LiveAuctions> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: const Padding(
-          padding: EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
-        title: const Text(
-          "Live Auctions",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
-        ),
-        centerTitle: true,
+      appBar: const CustomAppBar(
+        title: "Live Auctions",
       ),
       backgroundColor: appWhite,
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0,vertical: 8.0),
+          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
           child: Column(
             children: [
               SizedBox(
@@ -66,7 +51,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                         padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
@@ -133,7 +118,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
+              const HeightGap(gap: 0.010),
               SearchFilterRow(
                 onChanged: (value) {
                   // search logic
@@ -142,7 +127,8 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   // openFilterBottomSheet(context);
                 },
               ),
-              SizedBox(height: 12,),
+              const HeightGap(gap: 0.010),
+
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -177,7 +163,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
             color: Colors.grey[50],
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 8,
                 offset: const Offset(0, -2),
               ),
@@ -206,10 +192,6 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     label: "Bid",
                     onTap: () {
                       changeScreen(context, const BidAuctionScreen());
-                      // Navigator.push(
-                      //   context,
-                      //   MaterialPageRoute(builder: (_) => const BidAuctionScreen()),
-                      // );
                     },
                   ),
                 ),
@@ -224,10 +206,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     label: "Follow",
                     onTap: () {
                       changeScreen(context, const FollowAuctionScreen());
-                      // Navigator.push(
-                      //   context,
-                      //   MaterialPageRoute(builder: (_) => const FollowAuctionScreen()),
-                      // );
+
                     },
                   ),
                 ),

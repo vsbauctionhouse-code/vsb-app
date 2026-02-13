@@ -146,7 +146,7 @@ class CommonItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 220, // VERY IMPORTANT
+      width: 220,
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade300),
         borderRadius: BorderRadius.circular(8),
@@ -229,7 +229,6 @@ class CommonItemCard extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          /// Title
           Text(
             title,
             maxLines: 2,
@@ -242,7 +241,6 @@ class CommonItemCard extends StatelessWidget {
 
           const SizedBox(height: 6),
 
-          /// Label + Amount
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -742,67 +740,72 @@ class AuctionCard extends StatelessWidget {
   final String title;
   final String time;
   final String image;
+  final VoidCallback ? OnTap;
 
   const AuctionCard({
     super.key,
     required this.title,
     required this.time,
     required this.image,
+    this.OnTap
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          /// Banner Image
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.asset(
-              image,
-              width: double.infinity,
-              height: 160,
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          const HeightGap(gap: 0.010),
-
-          /// Title + Timer
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
-                ),
+      child: GestureDetector(
+        onTap: OnTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// Banner Image
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.asset(
+                image,
+                width: double.infinity,
+                height: 160,
+                fit: BoxFit.cover,
               ),
-              Row(
-                children: const [
-                  Icon(
-                    Icons.access_time,
-                    size: 14,
-                    color: Colors.grey,
+            ),
+
+            const HeightGap(gap: 0.010),
+
+            /// Title + Timer
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
                   ),
-                  SizedBox(width: 4),
-                  Text(
-                    "1d 5h",
-                    style: TextStyle(
-                      fontSize: 12,
+                ),
+                Row(
+                  children: const [
+                    Icon(
+                      Icons.access_time,
+                      size: 14,
                       color: Colors.grey,
                     ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const HeightGap(gap: 0.015),
-        ],
+                    SizedBox(width: 4),
+                    Text(
+                      "1d 5h",
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const HeightGap(gap: 0.015),
+          ],
+        ),
       ),
     );
   }

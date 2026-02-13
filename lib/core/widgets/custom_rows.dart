@@ -497,3 +497,32 @@ class BillingContainer extends StatelessWidget {
     );
   }
 }
+
+
+Widget bullet(
+    String text, {
+      Color? textColor,
+    }) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "• ",
+          style: TextStyle(fontSize: 14,color:textColor ?? Colors.black ),
+        ),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.4,
+              color: textColor ?? Colors.black, // optional color
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}

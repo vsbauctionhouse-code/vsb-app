@@ -7,9 +7,6 @@ import '../../../../core/widgets/bottom_action_buttons.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
-import '../../Live Auction/Bid Auction screen/Bid auction screen/bid_auction_screen.dart';
-import '../../Live Auction/Lot Screen/Lot Screen/lot_screen.dart';
-import '../../Live Auction/follow Auction screen/follow_auction_screen.dart';
 import '../Upcoming Bid screen/upcoming_bid_screen.dart';
 import '../Upcoming Follow screen/upcoming_follow.dart';
 import '../Upcoming Lot Screen/upcoming_lot_screen.dart';
@@ -70,7 +67,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                         padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
@@ -159,7 +156,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
             color: Colors.grey[50],
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 8,
                 offset: const Offset(0, -2),
               ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_html/flutter_html.dart';
-
+import '../../../../../core/common/dimensions.dart';
 import '../../../../../core/constant/app_assets.dart';
 import '../../../../../core/constant/colors.dart';
 import '../../../../../core/widgets/Filter_BottomSheet.dart';
@@ -56,26 +55,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   }
   final TextEditingController bidController = TextEditingController();
 
-  final String lotDescriptionHtml = """
-<p><b>Wear due to age and use.</b></p>
-
-<p>
-14K gold, lever escapement, circa 1907. Weight 155 g.<br>
-Case no. 93154, Movement no. 15658278.
-</p>
-
-<ul>
-  <li>The movement is running at the time of cataloguing</li>
-  <li>No guarantee of future function</li>
-  <li>Movement not tested for timekeeping accuracy</li>
-  <li>May require servicing at buyer’s expense</li>
-  <li>No warranty of water resistance</li>
-</ul>
-
-<p>
-Potential buyers should inspect each watch to satisfy themselves as to condition.
-</p>
-""";
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -104,6 +83,7 @@ Potential buyers should inspect each watch to satisfy themselves as to condition
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4.0,horizontal: 8),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
                 height: 200,
@@ -122,7 +102,7 @@ Potential buyers should inspect each watch to satisfy themselves as to condition
                             ),
                           ),
 
-                          const SizedBox(height: 8),
+                          const HeightGap(gap: 0.010),
 
                           /// DOT INDICATOR
                           Row(
@@ -182,7 +162,7 @@ Potential buyers should inspect each watch to satisfy themselves as to condition
                                       height: 40,
                                       width: 40,
                                       decoration: BoxDecoration(
-                                        color: Colors.black.withOpacity(0.6),
+                                        color: Colors.black.withValues(alpha: 0.6),
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: Center(
@@ -239,64 +219,98 @@ Potential buyers should inspect each watch to satisfy themselves as to condition
                   ),
                 ],
               ),
-              SizedBox(height: 20),
+              const HeightGap(gap: 0.020),
               PriceRowContainer(
                 label: "Auction Closes",
                 amount: "Dec 23, 11:45 PM IST",
               ),
-              SizedBox(height: 10),
+              const HeightGap(gap: 0.010),
               PriceRowContainer(
                 label: "Reserved Price",
                 amount: "2,650 INR",
               ),
-              SizedBox(height: 10),
+              const HeightGap(gap: 0.010),
               PriceRowContainer(
                 label: "Estimate",
                 amount: "10,000 INR",
               ),
-              Html(
-                data: lotDescriptionHtml,
-                style: {
-                  "p": Style(
-                    fontSize: FontSize(12),
-                    lineHeight: LineHeight.number(1.5),
-                    color: Colors.black87,
-                  ),
-                  "li": Style(
-                    fontSize: FontSize(12),
-                    padding: HtmlPaddings.only(left: 6),
-                  ),
-                  "b": Style(
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black,
-                  ),
-                },
+              const HeightGap(gap: 0.010),
+              const Text(
+                "Wear due to age and use",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
               ),
+              const HeightGap(gap: 0.010),
+              const Text(
+                "14K gold, lever escapement, circa 1907. Weight 155 Case no. 93154, Movement no. 15658278.",
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.black87,
+                ),
+              ),
+              const HeightGap(gap: 0.010),
+              bullet("The movement is running at the time of cataloguing",),
+              bullet("No guarantee of future function"),
+              bullet("Movement not tested for timekeeping accuracy"),
+              bullet("May require servicing at buyer’s expense"),
+              bullet("No warranty of water resistance"),
+              const HeightGap(gap: 0.010),
+              const Text(
+                "Potential buyers should inspect each watch to satisfy themselves as to condition.",
+                textAlign: TextAlign.start,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.black87,
+                ),
+              ),
+              const HeightGap(gap: 0.010),
               InfoRowContainer(label: "What will the transport cost?",onTap: (){},),
-              SizedBox(height: 10),
+              const HeightGap(gap: 0.010),
               InfoRowContainer(label: "Purchasing info",onTap: (){},),
-              SizedBox(height: 10),
+              const HeightGap(gap: 0.010),
               InfoRowContainer(label: "Contact Info",onTap: (){},),
-              SizedBox(height: 10),
+              const HeightGap(gap: 0.010),
               InfoRowContainer(label: "Check Bid History (16)",onTap: (){},),
-              SizedBox(height: 20),
+              const HeightGap(gap: 0.020),
               InfoCard(),
-              SizedBox(height: 10),
+              const HeightGap(gap: 0.010),
               PriceRowContainer(
                 label: "Current Bid",
                 amount: "2,650 INR",
               ),
-              SizedBox(height: 10),
-              PlaceBidRow(
-                controller: bidController,
-                onPlaceBid: () {
-                  openFilterBottomSheet(context);
-                },
-              ),
+              const HeightGap(gap: 0.010),
             ],
           ),
+        ),
+      ),
+      bottomNavigationBar: _bottomPriceBar(),
+    );
+  }
+  Widget _bottomPriceBar() {
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: appWhite,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 8,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child:  PlaceBidRow(
+          controller: bidController,
+          onPlaceBid: () {
+            openFilterBottomSheet(context);
+          },
         ),
       ),
     );
   }
 }
+

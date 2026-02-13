@@ -1,10 +1,11 @@
-import 'package:Galleria/modules/sell%20with%20us/Submission%20Form/submission_form.dart';
 import 'package:flutter/material.dart';
+import '../../../core/common/dimensions.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/colors.dart';
-import '../../../core/widgets/custom_back_buttons.dart';
+import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
+import '../Submission_Form/submission_form.dart';
 
 class SellScreen extends StatefulWidget {
   const SellScreen({super.key});
@@ -18,25 +19,10 @@ class _SellScreenState extends State<SellScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: appWhite,
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
-        title: const Text(
-          "Sell with Galleria VSB",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
-        ),
-        centerTitle: true,
+      appBar: const CustomAppBar(
+        title: "Sell with Galleria VSB",
       ),
+
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
@@ -52,7 +38,7 @@ class _SellScreenState extends State<SellScreen> {
                 style: TextStyle(fontSize: 13),
               ),
 
-              const SizedBox(height: 20),
+              const HeightGap(gap: 0.020),
 
               _stepWithLine(
                 child: desRowContainer(
@@ -74,7 +60,7 @@ class _SellScreenState extends State<SellScreen> {
                 circleColor: themeBlack,
               ),
 
-              const SizedBox(height: 20),
+              const HeightGap(gap: 0.020),
 
               const Center(
                 child: Text(
@@ -83,7 +69,7 @@ class _SellScreenState extends State<SellScreen> {
                 ),
               ),
 
-              const SizedBox(height: 80), // space for bottom bar
+              const SizedBox(height: 80),
             ],
           ),
         ),
@@ -101,7 +87,7 @@ class _SellScreenState extends State<SellScreen> {
           color: appWhite,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 8,
               offset: const Offset(0, -2),
             ),

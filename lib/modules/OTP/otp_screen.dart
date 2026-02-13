@@ -1,11 +1,11 @@
 import 'package:Galleria/core/constant/app_assets.dart';
-import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:pinput/pinput.dart';
-
-import '../home/home screen/page/Home_screen.dart';
-import '../sign up/Signup_screen.dart';
+import '../../core/common/dimensions.dart';
+import '../../core/widgets/custom_buttons.dart';
+import '../home/home_screen/page/Home_screen.dart';
+import '../sign_up/Signup_screen.dart';
 
 class OtpScreen extends StatefulWidget {
   const OtpScreen({super.key});
@@ -27,7 +27,7 @@ class _OtpScreenState extends State<OtpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-       backgroundColor: Colors.white,
+        backgroundColor: Colors.white,
         body: Stack(
           children: [
             Image.asset(
@@ -41,28 +41,20 @@ class _OtpScreenState extends State<OtpScreen> {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
-                        Text(
-                          "Verify Your Account",
+                        Text("Verify Your Account",
                           style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w400,
-                              fontFamily:AppFonts.timesNewRoman
-                          ),
-                        ),
+                            fontSize: 20, fontWeight: FontWeight.w400,),),
 
-                        const SizedBox(height: 8),
+                        const HeightGap(gap: 0.010),
 
                         Text(
                           "Enter the 6-digit verification code sent to your registered email to continue securely.",
                           style: TextStyle(
-                            color: Colors.grey,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w400,
+                            color: Colors.grey,fontSize: 16,fontWeight: FontWeight.w400,
                           ),
                         ),
 
-                        const SizedBox(height: 10),
+                        const HeightGap(gap: 0.010),
                         Container(
                           alignment: Alignment.topLeft,
                           margin: const EdgeInsets.only(top: 10),
@@ -85,7 +77,7 @@ class _OtpScreenState extends State<OtpScreen> {
                                 Text(
                                   "Edit E-Mail",
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: 14,
                                     color: Colors.black,
                                     fontWeight: FontWeight.w400,
                                   ),
@@ -94,7 +86,7 @@ class _OtpScreenState extends State<OtpScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 20),
+                        const HeightGap(gap: 0.020),
                         Pinput(
                           length: 6,
                           controller: _otpController,
@@ -128,63 +120,38 @@ class _OtpScreenState extends State<OtpScreen> {
 
                         Container(
                           alignment: Alignment.center,
-                          margin: EdgeInsets.only(
-                              top: 10),
+                          margin: EdgeInsets.only(top: 10),
                           child:  RichText(text: TextSpan(
-                            text: 'Didn’t receive the code? ',style: const TextStyle(fontSize: 10,color: Colors.black),
+                            text: 'Didn’t receive the code? ',style: const TextStyle(fontSize: 14,color: Colors.black),
                             children:  <TextSpan>[
-                              TextSpan(text: ' Resend in 30 seconds.',style:const  TextStyle(fontSize: 12,color: Colors.black,fontWeight: FontWeight.bold),
-                                  recognizer:TapGestureRecognizer()..onTap= (){
-                                    // Navigator.pushReplacement(
-                                    //   context,
-                                    //   MaterialPageRoute(builder: (_) => const HomeScreen()),
-                                    // );
-                                  }  ),
+                              TextSpan(text: ' Resend in 30 seconds.',style:const  TextStyle(fontSize: 14,color: Colors.black,fontWeight: FontWeight.w700),
+                                  recognizer:TapGestureRecognizer()..onTap= (){ }  ),
                             ],
                           ),
                           ),
                         ),
-                        const SizedBox(height: 30),
+                        const HeightGap(gap: 0.3),
 
-                        /// Sign Up Button
-                        SizedBox(
-                          width: double.infinity,
-                          height: 50,
-                          child: ElevatedButton(
-                            onPressed: () {
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(builder: (_) => const HomeScreen()),
-                              );
+                        AppButton(
+                          text:  "Verify OTP",
+                          height: 40,
+                          onTap: () {
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(builder: (_) => const HomeScreen()),
+                            );
 
-                              print("OTP Verified: ${_otpController.text}");
-                            },
-
-                            style: ElevatedButton.styleFrom(backgroundColor: Colors.black,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: const Text(
-                              "Verify OTP",
-                              style: TextStyle(fontSize: 16,color: Colors.white,fontWeight: FontWeight.w500),
-                            ),
-                          ),
+                            // print("OTP Verified: ${_otpController.text}");
+                          },
                         ),
                         Container(
                           alignment: Alignment.center,
-                          margin: EdgeInsets.only(
-                              top: 10),
+                          margin: EdgeInsets.only(top: 10),
                           child:  RichText(text: TextSpan(
                             text: 'By continuing, you agree to our ',style: const TextStyle(fontSize: 10,color: Colors.black),
                             children:  <TextSpan>[
                               TextSpan(text: 'Terms & Privacy Policy.',style:const  TextStyle(fontSize: 12,color: Colors.black,fontWeight: FontWeight.bold),
-                                  recognizer:TapGestureRecognizer()..onTap= (){
-                                    // Navigator.pushReplacement(
-                                    //   context,
-                                    //   MaterialPageRoute(builder: (_) => const HomeScreen()),
-                                    // );
-                                  }  ),
+                                  recognizer:TapGestureRecognizer()..onTap= (){ }  ),
                             ],
                           ),
                           ),

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import '../../../core/common/dimensions.dart';
 import '../../../core/constant/app_assets.dart';
-import '../../sign up/Signup_screen.dart';
+import '../../sign_up/Signup_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -28,21 +29,31 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              AppAssets.splashLogo,
-              width: 160,
+      body: Stack(
+        children: [
+          Image.asset(
+            AppAssets.bgImage,
+            fit: BoxFit.cover,
+          ),
+          SafeArea(
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Image.asset(
+                    AppAssets.splashLogo,
+                    width: 160,
+                  ),
+                  const HeightGap(gap: 0.010),
+                  Image.asset(
+                    AppAssets.logoText,
+                    width: 180,
+                  ),
+                ],
+              ),
             ),
-            SizedBox(height: 10,),
-            Image.asset(
-              AppAssets.logoText,
-              width: 180,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

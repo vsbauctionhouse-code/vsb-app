@@ -1,7 +1,5 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/modules/Auctions/Upcoming%20Auctions/Upcoming%20Auction%20Screen/upcoming_auction_screen.dart';
-import 'package:Galleria/modules/home/notification%20screen/page/notification_screen.dart';
-import 'package:Galleria/modules/sell%20with%20us/sell/sell_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/common/dimensions.dart';
 import '../../../../core/common/navigation.dart';
@@ -9,13 +7,15 @@ import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
-import '../../../Auctions/Live Auction/Live Auction Screen/live_auctions.dart';
-import '../../../Auctions/Live Auction/live Auction All/live_auction_all.dart';
+import '../../../Auctions/Live Auction/Live_Auction_Screen/live_auctions.dart';
+import '../../../Auctions/Live Auction/live_Auction_All/live_auction_all.dart';
 import '../../../Auctions/Past Auction/past Auction All/past_auction_all.dart';
 import '../../../Auctions/Upcoming Auctions/Upcoming Auction All/upcoming_auction_all.dart';
 import '../../../Bag/Your Bag/your_bag.dart';
 import '../../../Buy Now/View All/buy_now.dart';
 import '../../../Profile/ProfileScreen/profile_screen.dart';
+import '../../../sell_with_us/sell/sell_screen.dart';
+import '../../notification_screen/page/notification_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -118,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: Colors.black,
                   ),
                 ),
-                SizedBox(height: 2),
+                HeightGap(gap: 0.0010),
                 Text(
                   'Let’s Make a Bid!',
                   style: TextStyle(
@@ -233,9 +233,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onButtonTap: () {
                         changeScreen(context, YourBag());
                       },
-                      onFavouriteTap: () {
-                        print("Favourite clicked on item $index");
-                      },
+                      onFavouriteTap: () { },
                     );
                   },
                 ),

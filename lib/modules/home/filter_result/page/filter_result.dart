@@ -22,9 +22,9 @@ class _FilterResultState extends State<FilterResult> {
       backgroundColor: Colors.transparent,
       builder: (_) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.75, // 👈 opens at 75%
-          minChildSize: 0.5,      // 👈 minimum height
-          maxChildSize: 0.9,      // 👈 max height (not full screen)
+          initialChildSize: 0.75,
+          minChildSize: 0.5,
+          maxChildSize: 0.9,
           expand: false,
           builder: (context, scrollController) {
             return Container(
@@ -75,7 +75,7 @@ class _FilterResultState extends State<FilterResult> {
                   // search logic
                 },
                 onFilterTap: () {
-                  openFilterBottomSheet(context);
+                  // openFilterBottomSheet(context);
                 },
               ),
 
@@ -86,10 +86,10 @@ class _FilterResultState extends State<FilterResult> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 itemCount: 8, // number of categories
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.58, // tweak for card height
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 10,
+                    mainAxisExtent: 279
                 ),
                 itemBuilder: (context, index) {
                   return CommonFilterCard(

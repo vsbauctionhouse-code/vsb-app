@@ -1,7 +1,5 @@
 import 'package:Galleria/modules/Bag/Your%20Bag/your_bag.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_html/flutter_html.dart';
-
 import '../../../core/common/dimensions.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/app_assets.dart';
@@ -129,24 +127,6 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
     );
   }
 
-  final String lotDescriptionHtml = """
-<p>
-14K gold, lever escapement, circa 1907. Weight 155 g.<br>
-Case no. 93154, Movement no. 15658278.
-</p>
-<p>
-Wear due to age and use. The movement is running at the time of cataloguing, Bukowskis does not  guarantee the future function of the movement. Please note that the  movement has not been tested for timekeeping accuracy and may need a  service at the buyer's expense. Watches have been opened to examine  movements therefore no warranties are made that the watches are  water-resistant. Potential buyers should inspect each watch to satisfy  themselves as to condition. For more information, please read our  Conditions of Purchase.
-</p>
-
-<ul>
-  <li>The movement is running at the time of cataloguing</li>
-  <li>No guarantee of future function</li>
-  <li>Movement not tested for timekeeping accuracy</li>
-  <li>May require servicing at buyer’s expense</li>
-  <li>No warranty of water resistance</li>
-</ul>
-
-""";
   final TextEditingController bidController = TextEditingController();
 
   @override
@@ -195,9 +175,7 @@ Wear due to age and use. The movement is running at the time of cataloguing, Buk
                             ),
                           ),
 
-                          const SizedBox(height: 8),
-
-                          /// DOT INDICATOR
+                          const HeightGap(gap: 0.010),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: List.generate(
@@ -294,29 +272,33 @@ Wear due to age and use. The movement is running at the time of cataloguing, Buk
                     ),
                   ),
 
-                  const SizedBox(width: 10),
-
                 ],
               ),
-              Html(
-                data: lotDescriptionHtml,
-                style: {
-                  "p": Style(
-                    fontSize: FontSize(12),
-                    lineHeight: LineHeight.number(1.5),
-                    color: Colors.black87,
-                  ),
-                  "li": Style(
-                    fontSize: FontSize(12),
-                    padding: HtmlPaddings.only(left: 6),
-                  ),
-                  "b": Style(
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black,
-                  ),
-                },
+              const HeightGap(gap: 0.010),
+              const Text(
+                "Wear due to age and use",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
               ),
-              const HeightGap(gap: 0.0010),
+              const HeightGap(gap: 0.010),
+              const Text(
+                "14K gold, lever escapement, circa 1907. Weight 155 Case no. 93154, Movement no. 15658278.",
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.black87,
+                ),
+              ),
+              const HeightGap(gap: 0.010),
+              bullet("The movement is running at the time of cataloguing",),
+              bullet("No guarantee of future function"),
+              bullet("Movement not tested for timekeeping accuracy"),
+              bullet("May require servicing at buyer’s expense"),
+              bullet("No warranty of water resistance"),
+              const HeightGap(gap: 0.010),
+
               InfoRowContainer(label: "What will the transport cost?",onTap: (){
                 transportCostSheet(context);
               },),
@@ -329,22 +311,40 @@ Wear due to age and use. The movement is running at the time of cataloguing, Buk
                 contactInfoSheet(context);
               },),
 
-              SizedBox(height: 20),
+              const HeightGap(gap: 0.020),
               InfoCard(),
-              SizedBox(height: 10),
+              const HeightGap(gap: 0.010),
               DeliveryOptionSection(),
 
-              SizedBox(height: 10),
-              AppButton(
-                text: "Buy Now",
-                height: 40,
-                backgroundColor: themeBlack,
-                onTap: () {
-                  changeScreen(context, YourBag());
-                },
-              ),
+              const HeightGap(gap: 0.030),
             ],
           ),
+        ),
+      ),
+      bottomNavigationBar: _bottomPriceBar(),
+    );
+  }
+  Widget _bottomPriceBar() {
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: appWhite,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 8,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child:  AppButton(
+          text: "Buy Now",
+          height: 40,
+          backgroundColor: themeBlack,
+          onTap: () {
+            changeScreen(context, YourBag());
+          },
         ),
       ),
     );

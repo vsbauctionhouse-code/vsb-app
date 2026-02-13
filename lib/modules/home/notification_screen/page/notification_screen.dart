@@ -63,51 +63,53 @@ class _NotificationScreenState extends State<NotificationScreen> {
         centerTitle: true,
       ),
       backgroundColor: appWhite,
-      body: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        itemCount: notifications.length,
-        separatorBuilder: (_, __) => const Divider(height: 20),
-        itemBuilder: (context, index) {
-          final item = notifications[index];
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: Colors.grey.shade200,
-                backgroundImage: AssetImage(item["image"]!),
-              ),
-
-              const SizedBox(width: 12),
-
-              /// Text Content
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item["message"]!,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey.shade600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-
-                    /// Time
-                    Text(
-                      item["time"]!,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade500,
-                      ),
-                    ),
-                  ],
+      body: SafeArea(
+        child: ListView.separated(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          itemCount: notifications.length,
+          separatorBuilder: (_, __) => const Divider(height: 20),
+          itemBuilder: (context, index) {
+            final item = notifications[index];
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 24,
+                  backgroundColor: Colors.grey.shade200,
+                  backgroundImage: AssetImage(item["image"]!),
                 ),
-              ),
-            ],
-          );
-        },
+
+                const SizedBox(width: 12),
+
+                /// Text Content
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item["message"]!,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+
+                      /// Time
+                      Text(
+                        item["time"]!,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

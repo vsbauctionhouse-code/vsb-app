@@ -11,7 +11,7 @@ class CustomTextField extends StatelessWidget {
   final TextEditingController? controller;
   final TextInputType keyboardType;
   final bool obscureText;
-  final IconData? prefixIcon;
+  final Widget? prefixIcon;
 
   /// Dropdown
   final bool isDropdown;
@@ -125,7 +125,7 @@ class CustomTextField extends StatelessWidget {
         fontSize: 12,
         fontWeight: FontWeight.w400,
       ),
-      prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
+      prefixIcon: prefixIcon,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
       ),
@@ -161,12 +161,10 @@ class SearchFilterRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-
         /// Search Field
         Expanded(
           child: Container(
             height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 0),
             decoration: BoxDecoration(
               color: Colors.grey.shade100,
               borderRadius: BorderRadius.circular(10),
@@ -175,10 +173,10 @@ class SearchFilterRow extends StatelessWidget {
             child: Row(
               children: [
                 InkWell(
-                  onTap: (){},
+                  onTap: () {},
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
-                    height: 48,
+                    height: 40,
                     width: 42,
                     decoration: BoxDecoration(
                       color: Colors.black,
@@ -187,7 +185,7 @@ class SearchFilterRow extends StatelessWidget {
                     child: Center(
                       child: Image.asset(
                         'assets/images/search-status.png',
-                        height: 25,
+                        height: 22,
                       ),
                     ),
                   ),
@@ -199,7 +197,10 @@ class SearchFilterRow extends StatelessWidget {
                     onChanged: onChanged,
                     decoration: const InputDecoration(
                       hintText: "Search here....",
-                     hintStyle: TextStyle(color: Colors.grey,fontSize: 12),
+                      hintStyle: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 12,
+                      ),
                       border: InputBorder.none,
                       isDense: true,
                     ),
@@ -210,24 +211,94 @@ class SearchFilterRow extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(width: 6),
+        /// Show Filter Button ONLY if onFilterTap is not null
+        if (onFilterTap != null) ...[
+          const SizedBox(width: 6),
+          InkWell(
+            onTap: onFilterTap,
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              height: 40,
+              width: 42,
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Center(
+                child: Image.asset(
+                  'assets/images/filter.png',
+                  height: 30,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
 
-        /// Filter Button
-        InkWell(
-          onTap: onFilterTap,
-          borderRadius: BorderRadius.circular(10),
+class MapFilterRow extends StatelessWidget {
+  final TextEditingController? controller;
+  final VoidCallback? onFilterTap;
+  final ValueChanged<String>? onChanged;
+
+  const MapFilterRow({
+    super.key,
+    this.controller,
+    this.onFilterTap,
+    this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        /// Search Field
+        Expanded(
           child: Container(
             height: 40,
-            width: 42,
             decoration: BoxDecoration(
-              color: Colors.black,
+              color: Colors.grey.shade100,
               borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.grey.shade300),
             ),
-            child: Center(
-              child: Image.asset(
-                'assets/images/filter.png',
-                height: 35,
-              ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    onChanged: onChanged,
+                    decoration: const InputDecoration(
+                      hintText: "Map Pin Address....",
+                      hintStyle: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 12,
+                      ),
+                      border: InputBorder.none,
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                InkWell(
+                  onTap: () {},
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    height: 40,
+                    width: 42,
+                    decoration: BoxDecoration(
+                      color: Colors.black,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Center(
+                      child: Icon(Icons.my_location,color: appWhite,
+                        size: 22,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -235,7 +306,6 @@ class SearchFilterRow extends StatelessWidget {
     );
   }
 }
-
 
 class TitleActionRow extends StatelessWidget {
   final String title;
@@ -264,7 +334,7 @@ class TitleActionRow extends StatelessWidget {
           title,
           style: titleStyle ??
                TextStyle(
-                fontSize: 15,
+                fontSize: 16,
                 fontFamily: AppFonts.timesNewRoman,
                 fontWeight: FontWeight.w500,
                 color: Colors.black,
@@ -278,7 +348,7 @@ class TitleActionRow extends StatelessWidget {
             actionText,
             style: actionStyle ??
                  TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontFamily: AppFonts.timesNewRoman,
                   fontWeight: FontWeight.w500,
                   color: Colors.grey,

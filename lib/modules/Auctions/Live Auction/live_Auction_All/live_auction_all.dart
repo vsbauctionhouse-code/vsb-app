@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-
-import '../../../../core/common/dimensions.dart';
+import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/app_assets.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
+import '../Live_Auction_Screen/live_auctions.dart';
 
 class LiveAuctionAll extends StatefulWidget {
   const LiveAuctionAll({super.key});
@@ -27,6 +27,7 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+
       appBar: AppBar(
         backgroundColor: appWhite,
         elevation: 0,
@@ -53,6 +54,7 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
         itemBuilder: (context, index) {
           final item = auctions[index];
           return AuctionCard(
+            OnTap: (){ changeScreen(context, const LiveAuctions());},
             title: item["title"]!,
             time: item["time"]!,
             image: item["image"]!,

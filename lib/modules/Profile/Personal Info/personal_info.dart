@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/common/dimensions.dart';
 import '../../../core/constant/colors.dart';
@@ -14,6 +17,20 @@ class PersonalInfo extends StatefulWidget {
 }
 
 class _PersonalInfoState extends State<PersonalInfo> {
+
+  File? _profileImage;
+  final ImagePicker _picker = ImagePicker();
+
+  Future<void> _pickImage() async {
+    final XFile? pickedFile =
+    await _picker.pickImage(source: ImageSource.gallery);
+
+    if (pickedFile != null) {
+      setState(() {
+        _profileImage = File(pickedFile.path);
+      });
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -47,36 +64,45 @@ class _PersonalInfoState extends State<PersonalInfo> {
                 child: Stack(
                   children: [
                     ClipRRect(
-                        borderRadius: BorderRadius.circular(75),
-                        child:  Image.asset(
-                          AppAssets.phoneUser,
-                          height: 120,
-                          width: 120,
-                          fit: BoxFit.cover,
-                        )),
-                    Positioned(
-                      right: 40,
-                      bottom: -4,
-                      child: GestureDetector(
-                        onTap: () {
+                      borderRadius: BorderRadius.circular(75),
+                      child: _profileImage != null
+                          ? Image.file(
+                        _profileImage!,
+                        height: 120,
+                        width: 120,
+                        fit: BoxFit.cover,
+                      )
+                          : Image.asset(
+                        AppAssets.phoneUser,
+                        height: 120,
+                        width: 120,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
 
-                        },
+                    Positioned(
+                      right: 4,
+                      bottom: 4,
+                      child: GestureDetector(
+                        onTap: _pickImage,
                         child: Container(
-                          padding: const EdgeInsets.all(5),
+                          padding: const EdgeInsets.all(6),
                           decoration: const BoxDecoration(
-                              color: Colors.black,
-                              shape: BoxShape.circle),
+                            color: Colors.black,
+                            shape: BoxShape.circle,
+                          ),
                           child: const Icon(
                             Icons.camera_alt_outlined,
                             color: Colors.white,
-                            size: 24,
+                            size: 22,
                           ),
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),
+
               const HeightGap(gap: 0.012),
 
               CustomTextField(

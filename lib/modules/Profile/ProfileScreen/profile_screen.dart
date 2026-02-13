@@ -1,9 +1,15 @@
+import 'package:Galleria/modules/Profile/About%20Us/about_us.dart';
+import 'package:Galleria/modules/Profile/Address%20Book/Address_Book/address_book.dart';
+import 'package:Galleria/modules/Profile/Terms%20&%20Condtition/terms_condition.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
+import '../Bidding/bidding_screen.dart';
+import '../Help and support/help_and_support.dart';
 import '../Personal Info/personal_info.dart';
+import '../Purchase History/purchase_history.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -49,9 +55,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ProfileTile(title: 'Personal Information', icon: Icons.person,ontap: () {
               changeScreen(context, const PersonalInfo());
             }),
-            ProfileTile(title: 'Bidding', ontap: () {},icon: Icons.person),
-            ProfileTile(title: 'Purchase History', ontap: () {},icon: Icons.person),
-            ProfileTile(title: 'Address Book', ontap: () {},icon: Icons.person),
+            ProfileTile(title: 'Bidding', ontap: () {
+              changeScreen(context, const BiddingScreen());
+            },icon: Icons.person),
+            ProfileTile(title: 'Purchase History', ontap: () {
+              changeScreen(context, PurchaseHistory());
+            },icon: Icons.person),
+            ProfileTile(title: 'Address Book', ontap: () {
+              changeScreen(context, AddressBook());
+            },icon: Icons.person),
 
             const SizedBox(height: 10),
             const Text(
@@ -60,9 +72,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 10),
 
-            ProfileTile(title: 'Help & Support', ontap: () {},icon: Icons.help),
-            ProfileTile(title: 'About Us', ontap: () {},icon: Icons.person),
-            ProfileTile(title: 'Terms & Conditions', ontap: () {},icon: Icons.person),
+            ProfileTile(title: 'Help & Support', ontap: () {
+              changeScreen(context, HelpAndSupport());},icon: Icons.help),
+            ProfileTile(title: 'About Us', ontap: () {
+              changeScreen(context, AboutUs());},icon: Icons.person),
+            ProfileTile(title: 'Terms & Conditions', ontap: () {
+              changeScreen(context, TermsCondition());
+            },icon: Icons.person),
 
           ],
         ),
@@ -101,7 +117,9 @@ class ProfileTile extends StatelessWidget {
 
         title: Text(
           title,
-          style: const TextStyle(fontFamily: 'semibold', fontSize: 15),
+          style: const TextStyle(
+              //fontFamily: 'semibold',
+            fontSize: 15),
         ),
         trailing: const Icon(
           Icons.arrow_forward_ios,

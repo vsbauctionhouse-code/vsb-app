@@ -25,9 +25,7 @@ class _FollowAuctionScreenState extends State<FollowAuctionScreen> {
           backgroundColor: appWhite,
           elevation: 0,
           scrolledUnderElevation: 0,
-
           leadingWidth: 44,
-
           leading: Padding(
             padding: const EdgeInsets.only(left: 8),
             child: CustomBackButtons(),

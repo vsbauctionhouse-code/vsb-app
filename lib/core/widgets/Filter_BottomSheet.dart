@@ -1,10 +1,8 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
-import 'package:Galleria/modules/home/filter%20result/page/filter_result.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_html/flutter_html.dart';
-
 import '../../modules/Category Result/category_result.dart';
+import '../../modules/home/filter_result/page/filter_result.dart';
 import '../common/dimensions.dart';
 import '../common/navigation.dart';
 import '../constant/colors.dart';
@@ -239,7 +237,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       height: 40,
                       backgroundColor: greyColor,
                       text: "Clear All or close",
-                      fontSize: 16,fontWeight: FontWeight.w700,
+                      fontSize: 15,fontWeight: FontWeight.w700,
                       onTap: () {
                         Navigator.pop(context);
                         setState(() {
@@ -261,7 +259,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       height: 40,
                       backgroundColor: themeBlack,
                       text: "Apply",
-                      fontSize: 16,fontWeight: FontWeight.w700,
+                      fontSize: 15,fontWeight: FontWeight.w700,
                       onTap: () {
                         changeScreen(context, const FilterResult());
                       },
@@ -276,30 +274,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     );
   }
 
-  Widget customChoiceChip({
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.black : themegrey,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: isSelected ? Colors.white : Colors.black,
-          ),
-        ),
-      ),
-    );
+
   }
   Widget sectionTitle(String title) {
     return Padding(
@@ -315,9 +290,32 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     );
   }
 
-}
 
 
+Widget customChoiceChip({
+  required String label,
+  required bool isSelected,
+  required VoidCallback onTap,
+}) {
+  return InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(20),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: isSelected ? Colors.black : themegrey,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: isSelected ? Colors.white : Colors.black,
+        ),
+      ),
+    ),
+  );}
 
 class BidInstructionSheet extends StatefulWidget {
   final ScrollController scrollController;
@@ -330,15 +328,6 @@ class BidInstructionSheet extends StatefulWidget {
 
 class _BidInstructionSheet extends State<BidInstructionSheet> {
 
-  final String lotDescriptionHtml = """
-
-<ul>
-  <li>This amount will be locked as a safety deposit</li>
-  <li>You can bid freely after payment</li>
-  <li>No charges will be deducted unless policy is violated</li>
-</ul>
-
-""";
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -350,7 +339,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
             left: 2,
             right: 2,
             top: 2,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+            bottom:0
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -369,7 +358,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
               ),
 
               Center(child: Image.asset(AppAssets.lock,height: 80,width: 80)),
-              const SizedBox(height: 10),
+              const HeightGap(gap: 0.010),
               Center(
                 child:  Text(
                   "Security Deposit Required",
@@ -377,7 +366,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                 ),
               ),
 
-              const SizedBox(height: 10),
+              const HeightGap(gap: 0.010),
               sectionTitle("To start bidding, a refundable security deposit is required. This helps maintain a safe and trusted bidding environment."),
               Container(
                 color: Colors.black,
@@ -392,59 +381,43 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700,color: appWhite),
                         ),
                       ),
-                      Html(
-                        data: lotDescriptionHtml,
-                        style: {
-                          "li": Style(
-                            fontSize: FontSize(12),
-                            color: appWhite,
-                            padding: HtmlPaddings.only(left: 6),
-                          ),
-                        },
-                      ),
+                      bullet("This amount will be locked as a safety deposit",textColor: appWhite),
+                      bullet("You can bid freely after payment",textColor: appWhite),
+                      bullet("No charges will be deducted unless policy is violated",textColor: appWhite),
                     ],
                   ),
                 ),
               ),
-
-
+              const HeightGap(gap: 0.010),
               const Text(
                 "Refund Assurance",
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               ),
-              Html(
-                data: lotDescriptionHtml,
-                style: {
-                  "li": Style(
-                    fontSize: FontSize(12),
-                    padding: HtmlPaddings.only(left: 6),
-                  ),
-                },
-              ),
+              bullet("This amount will be locked as a safety deposit"),
+              bullet("You can bid freely after payment"),
+              bullet("No charges will be deducted unless policy is violated"),
+              const HeightGap(gap: 0.010),
               const Text(
                 "Refunds are processed within 5–10 business days after account closure.",
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
               ),
+              const HeightGap(gap: 0.010),
               const Text(
                 "Why This Deposit?",
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               ),
-              Html(
-                data: lotDescriptionHtml,
-                style: {
-                  "li": Style(
-                    fontSize: FontSize(12),
-                    padding: HtmlPaddings.only(left: 6),
-                  ),
-                },
-              ),
+              const HeightGap(gap: 0.010),
+              bullet("This amount will be locked as a safety deposit"),
+              bullet("You can bid freely after payment"),
+              bullet("No charges will be deducted unless policy is violated"),
+              const HeightGap(gap: 0.010),
               Center(
                 child: const Text(
                   "By continuing, you agree to our Security Deposit Policy \nand Terms & Conditions",
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
                 ),
               ),
-
+              const HeightGap(gap: 0.040),
               PayNowRow(
                 onPlaceBid: () {
                   Navigator.pop(context);
@@ -659,7 +632,7 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
               AppButton(
                 text: "Customer Service",fontWeight: FontWeight.w500,fontSize: 16,
                 onTap: () {
-                  print("Button tapped");
+                  // print("Button tapped");
                 },
               ),
               const HeightGap(gap: 0.020),
