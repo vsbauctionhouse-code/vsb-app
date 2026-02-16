@@ -52,7 +52,6 @@ class BidItemCard extends StatelessWidget {
         child: Column(
           children: [
 
-            /// TOP CONTENT
             Padding(
               padding: const EdgeInsets.all(8),
               child: Row(
@@ -98,7 +97,7 @@ class BidItemCard extends StatelessWidget {
                                 Text(
                                   lastbid,
                                   style: const TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 14,
                                     color: Colors.grey,
                                   ),
                                 ),
@@ -106,7 +105,7 @@ class BidItemCard extends StatelessWidget {
                                 Text(
                                   amount,
                                   style: const TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -148,7 +147,7 @@ class BidItemCard extends StatelessWidget {
                       Text(
                         yourbid,
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 14,
                           color: Colors.black54,
                           fontWeight: FontWeight.w500,
                         ),
@@ -156,7 +155,7 @@ class BidItemCard extends StatelessWidget {
                       Text(
                         bidAmount,
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

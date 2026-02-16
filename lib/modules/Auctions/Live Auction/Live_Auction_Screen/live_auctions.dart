@@ -3,6 +3,7 @@ import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
+import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/bottom_action_buttons.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_appbar.dart';
@@ -19,6 +20,30 @@ class LiveAuctions extends StatefulWidget {
 }
 
 class _LiveAuctionsState extends State<LiveAuctions> {
+  void openFilterBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.75,
+          minChildSize: 0.5,
+          maxChildSize: 0.9,
+          expand: false,
+          builder: (context, scrollController) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: FilterBottomSheet(scrollController: scrollController),
+            );
+          },
+        );
+      },
+    );
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -124,7 +149,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   // search logic
                 },
                 onFilterTap: () {
-                  // openFilterBottomSheet(context);
+                  openFilterBottomSheet(context);
                 },
               ),
               const HeightGap(gap: 0.010),
@@ -138,7 +163,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     crossAxisCount: 2,
                     crossAxisSpacing: 8,
                     mainAxisSpacing: 10,
-                    mainAxisExtent: 280
+                    mainAxisExtent: 275
                 ),
                 itemBuilder: (context, index) {
                   return CommonFilterCard(

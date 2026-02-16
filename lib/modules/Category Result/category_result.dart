@@ -91,7 +91,7 @@ class _CategoryResultState extends State<CategoryResult> {
                     crossAxisCount: 2,
                     crossAxisSpacing: 8,
                     mainAxisSpacing: 10,
-                    mainAxisExtent: 280
+                    mainAxisExtent: 275
                 ),
                 itemBuilder: (context, index) {
                   return CommonFilterCard(

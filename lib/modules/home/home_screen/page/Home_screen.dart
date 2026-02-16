@@ -13,6 +13,7 @@ import '../../../Auctions/Past Auction/past Auction All/past_auction_all.dart';
 import '../../../Auctions/Upcoming Auctions/Upcoming Auction All/upcoming_auction_all.dart';
 import '../../../Bag/Your Bag/your_bag.dart';
 import '../../../Buy Now/View All/buy_now.dart';
+import '../../../Category Result/All_Category/all_category.dart';
 import '../../../Profile/ProfileScreen/profile_screen.dart';
 import '../../../sell_with_us/sell/sell_screen.dart';
 import '../../notification_screen/page/notification_screen.dart';
@@ -31,6 +32,8 @@ class _HomeScreenState extends State<HomeScreen> {
     AppAssets.auctionBanner,
     AppAssets.auctionBanner,
   ];
+
+  bool isFav = false;
 
   void openFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
@@ -80,7 +83,6 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -149,8 +151,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: SingleChildScrollView(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).padding.bottom + 16,
+        ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
           child: Column(
             children: [
               SearchFilterRow(
@@ -230,10 +235,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       label: "Current Bid",
                       amount: "500 INR",
                       buttonText: "Buy Now",
+                      isFavourite: isFav,
+                      onFavouriteTap: () {
+                        setState(() {
+                          isFav = !isFav;
+                        });
+                      },
                       onButtonTap: () {
                         changeScreen(context, YourBag());
                       },
-                      onFavouriteTap: () { },
                     );
                   },
                 ),
@@ -243,7 +253,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: "Categories",
                 actionText: "View All",
                 onActionTap: () {
-                  // Navigate
+                  changeScreen(context, AllCategory());
                 },
               ),
               const HeightGap(gap: 0.010),
@@ -265,7 +275,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     label: "48 items",
                     onTap: (){
                       subCategorySheet(context);
-                      // changeScreen(context, LotDetailScreen());
                       },
                   );
                 },

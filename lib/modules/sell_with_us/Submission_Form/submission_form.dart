@@ -2,10 +2,11 @@ import 'dart:io';
 
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
-
+import 'package:image_picker/image_picker.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/custom_buttons.dart';
+import '../../../core/widgets/custom_rows.dart';
 import '../../../core/widgets/customtext_fields.dart';
 
 class SubmissionForm extends StatefulWidget {
@@ -27,6 +28,49 @@ class _SubmissionFormState extends State<SubmissionForm> {
 
   String? selectedCategory;
   String? selectCountry;
+
+  final ImagePicker _picker = ImagePicker();
+  List<XFile> _images = [];
+
+  Future<void> _pickImage() async {
+    if (_images.length >= 4) return;
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) {
+        return SafeArea(
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: const Text("Gallery"),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickFromSource(ImageSource.gallery);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.camera_alt),
+                title: const Text("Camera"),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickFromSource(ImageSource.camera);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  bool isEditing = false;
+  final TextEditingController categoryController =
+  TextEditingController(text: "Selected category will show here");
+
 
   @override
   Widget build(BuildContext context) {
@@ -75,13 +119,14 @@ class _SubmissionFormState extends State<SubmissionForm> {
           color: appWhite,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 8,
               offset: const Offset(0, -2),
             ),
           ],
         ),
         child: AppButton(
+          height: 40,
           text: currentStep == 3 ? "Submit" : "Continue",
           onTap: () {
             if (currentStep < 3) {
@@ -175,7 +220,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
             "Upload Photos",
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
-          SizedBox(height: 8),
+          SizedBox(height: 6),
           Text(
             "Photos (3) & DocumentsMinimum 3 photos. Include front, back and details",
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
@@ -184,20 +229,18 @@ class _SubmissionFormState extends State<SubmissionForm> {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: 4,
+            itemCount: _images.length < 4 ? _images.length + 1 : 4,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 1,
+              mainAxisExtent: 160,
             ),
             itemBuilder: (context, index) {
-              return _uploadImageBox(
-                onTap: () {
-                  debugPrint("Tapped box ${index + 1}");
-                  // open image picker here
-                },
-              );
+              if (index < _images.length) {
+                return _imagePreviewBox(_images[index]);
+              }
+              return _uploadImageBox(onTap: _pickImage);
             },
           ),
 
@@ -243,47 +286,33 @@ class _SubmissionFormState extends State<SubmissionForm> {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           SizedBox(height: 8),
-          Row(
-            children: [
-               Icon(
-                Icons.edit,
-                size: 25,
-                color: Colors.red,
-              ),
-              SizedBox(width: 4),
-              Text("Selected category will show here",
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),),
-            ],
+          InlineEditText(
+            initialText: "Selected category will show here",
+            onChanged: (value) {
+              debugPrint("Updated text: $value");
+            },
           ),
           SizedBox(height: 10),
           Text(
             "Item Details",
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
-          SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-               Icon(
-                Icons.edit,
-                size: 25,
-                color: Colors.red,
-              ),
-              SizedBox(width: 4),
-              Expanded(
-                child: Text("Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. It has survived not  only five centuries",
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),),
-              ),
-            ],
+          SizedBox(height: 6),
+          InlineEditText(
+            initialText:"Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. It has survived not  only five centuries",
+            onChanged: (value) {
+              debugPrint("Updated text: $value");
+            },
           ),
           SizedBox(height: 8),
           Text(
             "Photos",
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
-          SizedBox(height: 8),
+          SizedBox(height: 4),
           Text("Photos Include front, back and details",
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),),
+          SizedBox(height: 4),
           _assetImageGrid(),
           SizedBox(height: 10),
           Text(
@@ -291,17 +320,11 @@ class _SubmissionFormState extends State<SubmissionForm> {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           SizedBox(height: 4),
-          Row(
-            children: [
-              Icon(
-                Icons.edit,
-                size: 25,
-                color: Colors.red,
-              ),
-              SizedBox(width: 4),
-              Text("Argentina",
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),),
-            ],
+          InlineEditText(
+            initialText: "Argentina",
+            onChanged: (value) {
+              debugPrint("Updated text: $value");
+            },
           ),
           SizedBox(height: 10),
           Text(
@@ -309,17 +332,11 @@ class _SubmissionFormState extends State<SubmissionForm> {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           SizedBox(height: 4),
-          Row(
-            children: [
-              Icon(
-                Icons.edit,
-                size: 25,
-                color: Colors.red,
-              ),
-              SizedBox(width: 4),
-              Text("Acquire text here",
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),),
-            ],
+          InlineEditText(
+            initialText: "Acquire text here",
+            onChanged: (value) {
+              debugPrint("Updated text: $value");
+            },
           ),
           SizedBox(height: 10),
         ],
@@ -368,6 +385,45 @@ class _SubmissionFormState extends State<SubmissionForm> {
     );
   }
 
+  Widget _imagePreviewBox(XFile image) {
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.file(
+            File(image.path),
+            width: double.infinity,
+            height: double.infinity,
+            fit: BoxFit.cover,
+          ),
+        ),
+        Positioned(
+          top: 6,
+          right: 6,
+          child: GestureDetector(
+            onTap: () {
+              setState(() {
+                _images.remove(image);
+              });
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              padding: const EdgeInsets.all(4),
+              child: const Icon(
+                Icons.close,
+                color: Colors.white,
+                size: 16,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _assetImageGrid() {
     return GridView.builder(
       shrinkWrap: true,
@@ -404,5 +460,20 @@ class _SubmissionFormState extends State<SubmissionForm> {
     );
   }
 
+  Future<void> _pickFromSource(ImageSource source) async {
+    final XFile? image = await _picker.pickImage(
+      source: source,
+      imageQuality: 80,
+    );
+
+    if (image != null) {
+      setState(() {
+        _images.add(image);
+      });
+    }
+  }
+
 
 }
+
+

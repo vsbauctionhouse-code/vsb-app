@@ -67,7 +67,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
 
-              const SizedBox(height: 10),
+              const HeightGap(gap: 0.030),
               sectionTitle("Sort By Category"),
 
               Wrap(
@@ -82,7 +82,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 }).toList(),
               ),
 
-              const SizedBox(height: 20),
+              const HeightGap(gap: 0.030),
 
               sectionTitle("By Pricing"),
 
@@ -98,7 +98,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 }).toList(),
               ),
 
-              const SizedBox(height: 20),
+              const HeightGap(gap: 0.030),
 
               sectionTitle("Sort By"),
 
@@ -113,7 +113,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 20),
+              const HeightGap(gap: 0.030),
 
               sectionTitle("Auction Status"),
 
@@ -135,7 +135,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 20),
+              const HeightGap(gap: 0.030),
 
               sectionTitle("Auction Type"),
 
@@ -157,7 +157,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 20),
+              const HeightGap(gap: 0.030),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -191,7 +191,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               ),
 
 
-              const SizedBox(height: 20),
+              const HeightGap(gap: 0.010),
 
               sectionTitle("Date Filter"),
 
@@ -227,7 +227,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 ),
               ),
 
-              const SizedBox(height: 24),
+              const HeightGap(gap: 0.020),
 
               /// Buttons
               Row(
@@ -282,7 +282,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       child: Text(
         title,
         style: const TextStyle(
-          fontSize: 14,
+          fontSize: 15,
           fontWeight: FontWeight.w500,
           color: Colors.black,
         ),
@@ -309,7 +309,7 @@ Widget customChoiceChip({
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: FontWeight.w500,
           color: isSelected ? Colors.white : Colors.black,
         ),
@@ -349,7 +349,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                 child: Container(
                   width: 40,
                   height: 4,
-                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  margin: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
                     color: Colors.grey.shade400,
                     borderRadius: BorderRadius.circular(10),
@@ -391,7 +391,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
               const HeightGap(gap: 0.010),
               const Text(
                 "Refund Assurance",
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
               bullet("This amount will be locked as a safety deposit"),
               bullet("You can bid freely after payment"),
@@ -399,12 +399,12 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
               const HeightGap(gap: 0.010),
               const Text(
                 "Refunds are processed within 5–10 business days after account closure.",
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500,fontStyle: FontStyle.italic,),
               ),
               const HeightGap(gap: 0.010),
               const Text(
                 "Why This Deposit?",
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
               const HeightGap(gap: 0.010),
               bullet("This amount will be locked as a safety deposit"),
@@ -414,7 +414,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
               Center(
                 child: const Text(
                   "By continuing, you agree to our Security Deposit Policy \nand Terms & Conditions",
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500,fontStyle: FontStyle.italic),
                 ),
               ),
               const HeightGap(gap: 0.040),
@@ -436,7 +436,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
       child: Text(
         title,
         style:  TextStyle(
-          fontSize: 12,
+          fontSize: 13,
           fontFamily: AppFonts.timesNewRoman,
           fontWeight: FontWeight.w500,
           color: Colors.black,
@@ -594,7 +594,7 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
               RichText(
                 text: TextSpan(
                   style:  TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w400,
                     fontFamily: AppFonts.timesNewRoman,
                     color: Colors.black,
@@ -687,7 +687,7 @@ class _TransportCostSheet extends State<TransportCostSheet> {
 
                Text(
                 "What will the transport details?",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500,fontFamily: AppFonts.timesNewRoman),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
               ),
 
               const HeightGap(gap: 0.020),
@@ -703,27 +703,27 @@ class _TransportCostSheet extends State<TransportCostSheet> {
                   children: [
                     const TextSpan(
                       text: "Packaging and insurance\n\n",
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                      style: TextStyle(fontWeight: FontWeight.w600,fontSize: 14),
                     ),
                     const TextSpan(
-                      text:
-                      "All items sent from Bukowskis are fully insured and carefully inserted in discreet packaging to protect your unique item.\n\n",
+                      text: "All items sent from Bukowskis are fully insured and carefully inserted in discreet packaging to protect your unique item.\n\n",
+                    style: TextStyle(fontSize: 14)
                     ),
                     const TextSpan(
                       text: "How do I book a transport?\n\n",
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 14,fontWeight: FontWeight.w600),
                     ),
                     const TextSpan(
-                      text:
-                      "When the payment is settled, you're welcome to book transport on My Pages\n\n",
+                      text: "When the payment is settled, you're welcome to book transport on My Pages\n\n",
+                    style: TextStyle(fontSize: 14)
                     ),
                     const TextSpan(
                       text: "When will my item be delivered?\n\n",
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                      style: TextStyle(fontWeight: FontWeight.w600,fontSize: 14),
                     ),
                     const TextSpan(
-                      text:
-                      "Your order will be prepared within 2-5 days after the transport is booked.  You will receive a message by mail, text or phone when your item is on  its way. Please note, when making payment via Klarna, that the address  for home delivery must be the same as your invoicing address.\n\n",
+                      text: "Your order will be prepared within 2-5 days after the transport is booked.  You will receive a message by mail, text or phone when your item is on  its way. Please note, when making payment via Klarna, that the address  for home delivery must be the same as your invoicing address.\n\n",
+                      style: TextStyle(fontSize: 14)
                     ),
                   ],
                 ),
@@ -789,7 +789,7 @@ class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
               RichText(
                 text: TextSpan(
                   style:  TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w400,
                     fontFamily: AppFonts.timesNewRoman,
                     color: Colors.black,

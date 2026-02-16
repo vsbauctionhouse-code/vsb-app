@@ -44,13 +44,13 @@ class _TermsConditionState extends State<TermsCondition> {
                 "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.",
                 textAlign: TextAlign.start,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   height: 1.4,
                   color: Colors.black87,
                 ),
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
 
               bullet("Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
               bullet("Praesent et nunc placerat, interdum erat sed, euismod risus."),
@@ -72,7 +72,7 @@ class _TermsConditionState extends State<TermsCondition> {
 
                 textAlign: TextAlign.start,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   height: 1.4,
                   color: Colors.black87,
                 ),

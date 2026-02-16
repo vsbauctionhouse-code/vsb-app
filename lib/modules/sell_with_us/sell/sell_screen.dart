@@ -35,7 +35,7 @@ class _SellScreenState extends State<SellScreen> {
               ),
               const Text(
                 "Just 3 steps and in less than 15 mins....",
-                style: TextStyle(fontSize: 13),
+                style: TextStyle(fontSize: 14),
               ),
 
               const HeightGap(gap: 0.020),
@@ -65,7 +65,7 @@ class _SellScreenState extends State<SellScreen> {
               const Center(
                 child: Text(
                   "Check the checklist before you begin.",
-                  style: TextStyle(fontSize: 13),
+                  style: TextStyle(fontSize: 14,fontStyle: FontStyle.italic),
                 ),
               ),
 

@@ -93,7 +93,7 @@ class _LotScreenState extends State<LotScreen> {
                     crossAxisCount: 2,
                     crossAxisSpacing: 8,
                     mainAxisSpacing: 10,
-                    mainAxisExtent: 280
+                    mainAxisExtent: 275
                 ),
                 itemBuilder: (context, index) {
                   return CommonFilterCard(

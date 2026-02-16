@@ -67,7 +67,7 @@ class _FilterResultState extends State<FilterResult> {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 10),
+          padding: const EdgeInsets.symmetric(vertical: 10,horizontal: 12),
           child: Column(
             children: [
               SearchFilterRow(
@@ -75,7 +75,7 @@ class _FilterResultState extends State<FilterResult> {
                   // search logic
                 },
                 onFilterTap: () {
-                  // openFilterBottomSheet(context);
+                   openFilterBottomSheet(context);
                 },
               ),
 
@@ -84,12 +84,12 @@ class _FilterResultState extends State<FilterResult> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                itemCount: 8, // number of categories
+                itemCount: 8,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: 8,
                     mainAxisSpacing: 10,
-                    mainAxisExtent: 279
+                    mainAxisExtent: 275
                 ),
                 itemBuilder: (context, index) {
                   return CommonFilterCard(

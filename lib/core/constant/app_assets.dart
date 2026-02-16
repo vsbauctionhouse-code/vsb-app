@@ -8,6 +8,7 @@ class AppAssets {
   static const profile = "$iconBaseUrl/profile-circle.png";
   static const sms = "$iconBaseUrl/sms.png";
   static const smsColored ="$iconBaseUrl/sms_colored.png";
+  static const edit ="$iconBaseUrl/edit.png";
   static const phoneUser = '$imagesBaseUrl/phoneuser.png';
 
   //todo: splash

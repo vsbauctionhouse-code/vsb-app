@@ -19,7 +19,7 @@ class AppButton extends StatelessWidget {
     required this.onTap,
     this.height = 36,
     this.radius = 8,
-    this.backgroundColor = themeBlack,
+    this.backgroundColor = Colors.black,
     this.textColor = appWhite,
     this.fontWeight = FontWeight.w600,
     this.fontSize = 14,
@@ -34,8 +34,7 @@ class AppButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isDisabled ? null : onTap,
         style: ElevatedButton.styleFrom(
-          backgroundColor:
-          isDisabled ? Colors.grey.shade400 : backgroundColor,
+          backgroundColor: backgroundColor,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius),
@@ -69,51 +68,74 @@ class _SwipeToStartButtonState extends State<SwipeToStartButton> {
 
   @override
   Widget build(BuildContext context) {
-    final maxWidth = MediaQuery.of(context).size.width - 80;
+    final double buttonHeight = 56;
+    final double knobSize = 44;
+    final double horizontalPadding = 6;
+
+    final maxWidth =
+        MediaQuery.of(context).size.width -
+            (horizontalPadding * 2) -
+            knobSize;
+
+    // Fade text as swipe progresses
+    final textOpacity = 1 - (dragPosition / maxWidth).clamp(0.0, 1.0);
 
     return Container(
-      height: 50,
+      height: buttonHeight,
+      padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
         color: Colors.black,
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Stack(
         alignment: Alignment.centerLeft,
         children: [
+          // Text with fade effect
           Center(
-            child: Text(
-              "Swipe to Start Submission",
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Colors.grey.shade200,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 100),
+              opacity: textOpacity,
+              child: Text(
+                "Swipe to Start Submission",
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey.shade200,
+                ),
               ),
             ),
           ),
 
+          // Swipe Knob
           GestureDetector(
             onHorizontalDragUpdate: (details) {
               setState(() {
                 dragPosition += details.delta.dx;
-                if (dragPosition < 0) dragPosition = 0;
-                if (dragPosition > maxWidth) dragPosition = maxWidth;
+                dragPosition = dragPosition.clamp(0, maxWidth);
               });
             },
             onHorizontalDragEnd: (_) {
               if (dragPosition > maxWidth * 0.9) {
                 widget.onComplete();
               }
+
+              // Reset smoothly
               setState(() => dragPosition = 0);
             },
-            child: Container(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
               margin: EdgeInsets.only(left: dragPosition),
-              height: 44,
-              width: 44,
-              decoration: BoxDecoration(
+              height: knobSize,
+              width: knobSize,
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: appWhite,
+                color: Colors.white,
               ),
-              child: const Icon(Icons.arrow_forward, color: Colors.black),
+              child: const Icon(
+                Icons.arrow_forward,
+                color: Colors.black,
+                size: 20,
+              ),
             ),
           ),
         ],

@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 
 
 enum SlideDirection {
-  left,
-  right,
-  top,
-  bottom,
-}
+  left, right,top,bottom}
 
 class SlideTransitionPageRoute extends PageRouteBuilder {
   final Widget page;

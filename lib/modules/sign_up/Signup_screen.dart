@@ -16,11 +16,52 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
+
   final nameController = TextEditingController();
+  final emailController = TextEditingController();
+
+  final ScrollController _scrollController = ScrollController();
+
+  final FocusNode _emailFocus = FocusNode();
+  final FocusNode _nameFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+
+    _emailFocus.addListener(() => _scrollToField(_emailFocus));
+    _nameFocus.addListener(() => _scrollToField(_nameFocus));
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    _scrollController.dispose();
+    _emailFocus.dispose();
+    _nameFocus.dispose();
+    super.dispose();
+  }
+
+  void _scrollToField(FocusNode focusNode) {
+    if (focusNode.hasFocus) {
+      Future.delayed(const Duration(milliseconds: 200), () {
+        Scrollable.ensureVisible(
+          focusNode.context!,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+          alignment: 0.3,
+        );
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+        resizeToAvoidBottomInset: true,
+        backgroundColor: Colors.white,
+        bottomNavigationBar: _bottomPriceBar(),
       body: Stack(
         children: [
           Image.asset(
@@ -31,6 +72,10 @@ class _SignupScreenState extends State<SignupScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: SingleChildScrollView(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 140,
+                ),
+                controller: _scrollController,
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -49,6 +94,7 @@ class _SignupScreenState extends State<SignupScreen> {
                               fontFamily: 'regular',
                               color: Colors.black,fontWeight: FontWeight.w400,
                               fontSize: 16,
+                              decoration: TextDecoration.underline,
                             ),
                           ),
                         ),
@@ -90,12 +136,18 @@ class _SignupScreenState extends State<SignupScreen> {
                       CustomTextField(
                         label: "E-mail",
                         hintText: "Enter email address",
-                        isRequired: false,
-                        // prefixIcon:  Image.asset(
-                        //   AppAssets.smsColored,height: 2,
-                        // ),
+                        controller: emailController,
+                        focusNode: _emailFocus,
+                        isRequired: true,
+                        prefixIcon: textFieldPrefix(
+                          icon: Image.asset(
+                            AppAssets.smsColored,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
                         keyboardType: TextInputType.emailAddress,
                       ),
+
 
                       const HeightGap(gap: 0.020),
 
@@ -103,42 +155,66 @@ class _SignupScreenState extends State<SignupScreen> {
                         label: "Full Name",
                         hintText: "Enter full name",
                         controller: nameController,
+                        focusNode: _nameFocus,
                         isRequired: true,
-                        obscureText: true,
                       ),
 
                       const HeightGap(gap: 0.1),
-
-                      AppButton(
-                        text:  "Continue",
-                        height: 40,
-                        onTap: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(builder: (_) => const OtpScreen()),
-                          );
-                        },
-                      ),
-                      Container(
-                        alignment: Alignment.center,
-                        margin: EdgeInsets.only(top: 10),
-                        child:  RichText(text: TextSpan(
-                          text: 'Already have an account? ',style: const TextStyle(fontSize: 12,color: Colors.black),
-                          children:  <TextSpan>[
-                            TextSpan(text: 'Login',style:const  TextStyle(fontSize: 14,color: Colors.black,fontWeight: FontWeight.bold),
-                                recognizer:TapGestureRecognizer()..onTap= (){
-                                  Navigator.pushReplacement(context,
-                                    MaterialPageRoute(builder: (_) => const LoginScreen()),
-                                  );
-                                }  ),
-                          ],
-                        ),
-                        ),
-                      ),]
+                    ]
                 ),),),),
         ],
       )
     );
   }
+  Widget _bottomPriceBar() {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.only(left: 12,right: 12, bottom: 10),
+          decoration: BoxDecoration(
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppButton(
+                text:  "Continue",
+                height: 40,
+                onTap: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const OtpScreen()),
+                  );
+                },
+              ),
+              Container(
+                alignment: Alignment.center,
+                margin: EdgeInsets.only(top: 10),
+                child:  RichText(text: TextSpan(
+                  text: 'Already have an account? ',style: const TextStyle(fontSize: 12,color: Colors.black),
+                  children:  <TextSpan>[
+                    TextSpan(text: 'Login',style:const  TextStyle(fontSize: 14,color: Colors.black,fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.underline,),
+                        recognizer:TapGestureRecognizer()..onTap= (){
+                          Navigator.pushReplacement(context,
+                            MaterialPageRoute(builder: (_) => const LoginScreen()),
+                          );
+                        }  ),
+                  ],
+                ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
+
+

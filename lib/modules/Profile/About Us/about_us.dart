@@ -52,7 +52,7 @@ class _AboutUsState extends State<AboutUs> {
                   border: Border.all(color: Colors.grey.shade300),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha: 0.05),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -62,14 +62,14 @@ class _AboutUsState extends State<AboutUs> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Image.asset(
-                      AppAssets.splashLogo, // replace with your asset
+                      AppAssets.splashLogo,
                       height: 120,
                     ),
 
                     const SizedBox(height: 10),
 
                     Image.asset(
-                      AppAssets.logoText, // replace with your asset
+                      AppAssets.logoText,
                       height: 30,
                     ),
 
@@ -97,7 +97,7 @@ class AboutGalleriaCard extends StatelessWidget {
           "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.",
           textAlign: TextAlign.start,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: 14,
             height: 1.4,
             color: Colors.black87,
           ),
@@ -118,7 +118,7 @@ class AboutGalleriaCard extends StatelessWidget {
 
           textAlign: TextAlign.start,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: 14,
             height: 1.4,
             color: Colors.black87,
           ),

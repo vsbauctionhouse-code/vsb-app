@@ -1,3 +1,4 @@
+import 'package:Galleria/core/common/navigation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constant/app_assets.dart';
@@ -87,10 +88,10 @@ class _UpcomingLotScreenState extends State<UpcomingLotScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 itemCount: 8, // number of categories
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.58, // tweak for card height
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 10,
+                    mainAxisExtent: 275
                 ),
                 itemBuilder: (context, index) {
                   return CommonFilterCard(
@@ -102,12 +103,7 @@ class _UpcomingLotScreenState extends State<UpcomingLotScreen> {
                     amount: "500 INR",
                     estAmount: "1000 INR",
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const LotDetailScreen(),
-                        ),
-                      );
+                      changeScreen(context, LotDetailScreen());
                     },
                   );
                 },

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/common/dimensions.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
@@ -40,18 +41,19 @@ class _YourBagState extends State<YourBag> {
         centerTitle: true,
       ),
       body: SingleChildScrollView(
+        physics: NeverScrollableScrollPhysics(),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2.0,horizontal: 12),
+          padding: const EdgeInsets.symmetric(vertical: 12.0,horizontal: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 10),
+              const HeightGap(gap: 0.010),
               ShippingAddSection(),
-              SizedBox(height: 10),
+              const HeightGap(gap: 0.020),
               imageRowSection(),
-              SizedBox(height: 10),
+              const HeightGap(gap: 0.020),
               BillingContainer(),
-              SizedBox(height: 10),
+              const HeightGap(gap: 0.020),
               Text(
                 "Have any questions?",
                 style: TextStyle(
@@ -60,7 +62,7 @@ class _YourBagState extends State<YourBag> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              SizedBox(height: 6),
+              const HeightGap(gap: 0.0030),
               Text(
                 "It has survived not  only five centuries, but also the leap into electronic typesetting,  remaining essentially unchanged. ",
                 style: TextStyle(
@@ -69,7 +71,7 @@ class _YourBagState extends State<YourBag> {
                   fontWeight: FontWeight.w400,
                 ),
               ),
-              SizedBox(height: 8,),
+              const HeightGap(gap: 0.010),
               Row(
                 children: [
                   Image.asset(
@@ -80,14 +82,14 @@ class _YourBagState extends State<YourBag> {
                   Text(
                     "+44 09876543210",
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Colors.black,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 8,),
+              const HeightGap(gap: 0.010),
               Row(
                 children: [
                   Image.asset(
@@ -98,14 +100,14 @@ class _YourBagState extends State<YourBag> {
                   Text(
                     "+44 09876543210",
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Colors.black,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 8,),
+              const HeightGap(gap: 0.010),
               Row(
                 children: [
                   Image.asset(
@@ -116,14 +118,14 @@ class _YourBagState extends State<YourBag> {
                   Text(
                     "example123@gmail.com",
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Colors.black,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 100),
+              const HeightGap(gap: 0.30),
             ],
           ),
         ),
@@ -141,7 +143,7 @@ Widget _bottomPriceBar() {
         color: appWhite,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),
@@ -159,6 +161,7 @@ Widget _bottomPriceBar() {
           const SizedBox(width: 12),
           Expanded(
             child: AppButton(
+              height: 40,
               text: "Proceed to Payment",
               onTap: () {
                 debugPrint("Proceed to payment");

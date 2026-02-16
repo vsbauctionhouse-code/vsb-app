@@ -2,6 +2,7 @@ import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constant/colors.dart';
+import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
@@ -15,6 +16,7 @@ class FollowAuctionScreen extends StatefulWidget {
 }
 
 class _FollowAuctionScreenState extends State<FollowAuctionScreen> {
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -84,12 +86,36 @@ class _FollowAuctionScreenState extends State<FollowAuctionScreen> {
 class FollowSku extends StatelessWidget {
   const FollowSku({super.key});
 
+  void openFilterBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.75,
+          minChildSize: 0.5,
+          maxChildSize: 0.9,
+          expand: false,
+          builder: (context, scrollController) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: FilterBottomSheet(scrollController: scrollController),
+            );
+          },
+        );
+      },
+    );
+  }
   @override
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 10),
+          padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 12),
           child: Column(
             children: [
               SearchFilterRow(
@@ -97,7 +123,7 @@ class FollowSku extends StatelessWidget {
                   // search logic
                 },
                 onFilterTap: () {
-                  // openFilterBottomSheet(context);
+                  openFilterBottomSheet(context);
                 },
               ),
 
@@ -106,12 +132,12 @@ class FollowSku extends StatelessWidget {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                itemCount: 8, // number of categories
+                itemCount: 8,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.58, // tweak for card height
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 10,
+                    mainAxisExtent: 275
                 ),
                 itemBuilder: (context, index) {
                   return CommonFilterCard(

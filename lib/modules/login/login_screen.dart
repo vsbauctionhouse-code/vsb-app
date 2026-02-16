@@ -19,7 +19,9 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+        resizeToAvoidBottomInset: true,
         backgroundColor: Colors.white,
+        bottomNavigationBar: _bottomPriceBar(),
         body: Stack(
           children: [
             Image.asset(
@@ -49,6 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               fontFamily: 'regular',
                               color: Colors.black,fontWeight: FontWeight.w400,
                               fontSize: 16,
+                              decoration: TextDecoration.underline,
                             ),
                           ),
                         ),
@@ -91,44 +94,72 @@ class _LoginScreenState extends State<LoginScreen> {
                         label: "E-mail",
                         hintText: "Enter email address",
                         isRequired: false,
-                        // prefixIcon:  Image.asset(
-                        //   AppAssets.smsColored, height: 2),
+                        prefixIcon: textFieldPrefix(
+                          icon: Image.asset(
+                            AppAssets.smsColored,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
                         keyboardType: TextInputType.emailAddress,
                       ),
 
                       const HeightGap(gap: 0.1),
 
-                      AppButton(
-                        text:  "Continue",
-                        height: 40,
-                        onTap: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(builder: (_) => const OtpScreen()),
-                          );
-                        },
-                      ),
-                      Container(
-                        alignment: Alignment.center,
-                        margin: EdgeInsets.only(
-                            top: 10),
-                        child:  RichText(text: TextSpan(
-                          text: 'Don’t have any account? ',style: const TextStyle(fontSize: 12,color: Colors.black),
-                          children:  <TextSpan>[
-                            TextSpan(text: 'SignUp',style:const  TextStyle(fontSize: 14,color: Colors.black,fontWeight: FontWeight.bold),
-                                recognizer:TapGestureRecognizer()..onTap= (){
-                                  Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(builder: (_) => const SignupScreen()),
-                                  );
-                                }  ),
-                          ],
-                        ),
-                        ),
-                      ),]
+                      ]
                 ),),),),
           ],
         )
+    );
+  }
+  Widget _bottomPriceBar() {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.only(left: 12,right: 12, bottom: 10),
+          decoration: BoxDecoration(
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppButton(
+                text:  "Continue",
+                height: 40,
+                onTap: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const OtpScreen()),
+                  );
+                },
+              ),
+              Container(
+                alignment: Alignment.center,
+                margin: EdgeInsets.only(
+                    top: 10),
+                child:  RichText(text: TextSpan(
+                  text: 'Don’t have any account? ',style: const TextStyle(fontSize: 12,color: Colors.black),
+                  children:  <TextSpan>[
+                    TextSpan(text: 'SignUp',style:const  TextStyle(fontSize: 14,color: Colors.black,fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.underline,),
+                        recognizer:TapGestureRecognizer()..onTap= (){
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(builder: (_) => const SignupScreen()),
+                          );
+                        }  ),
+                  ],
+                ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

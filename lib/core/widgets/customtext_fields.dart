@@ -12,6 +12,7 @@ class CustomTextField extends StatelessWidget {
   final TextInputType keyboardType;
   final bool obscureText;
   final Widget? prefixIcon;
+  final FocusNode? focusNode;
 
   /// Dropdown
   final bool isDropdown;
@@ -32,6 +33,8 @@ class CustomTextField extends StatelessWidget {
     this.keyboardType = TextInputType.text,
     this.obscureText = false,
     this.prefixIcon,
+    this.focusNode,
+
 
     // Dropdown
     this.isDropdown = false,
@@ -86,6 +89,7 @@ class CustomTextField extends StatelessWidget {
       keyboardType:
       isDescription ? TextInputType.multiline : keyboardType,
       obscureText: obscureText,
+      focusNode: focusNode,
       maxLines: isDescription ? maxLines : 1,
       decoration: _decoration(),
     );
@@ -110,7 +114,7 @@ class CustomTextField extends StatelessWidget {
         hintText,
         style: const TextStyle(
           color: Colors.grey,
-          fontSize: 12,
+          fontSize: 14,
         ),
       ),
     );
@@ -122,7 +126,7 @@ class CustomTextField extends StatelessWidget {
       hintText: hintText,
       hintStyle: const TextStyle(
         color: Colors.grey,
-        fontSize: 12,
+        fontSize: 14,
         fontWeight: FontWeight.w400,
       ),
       prefixIcon: prefixIcon,
@@ -143,6 +147,30 @@ class CustomTextField extends StatelessWidget {
       ),
     );
   }
+}
+
+Widget textFieldPrefix({
+  required Widget icon,
+}) {
+  return SizedBox(
+    width: 46, // controls spacing
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 18,
+          height: 18,
+          child: icon,
+        ),
+        const SizedBox(width: 8),
+        Container(
+          width: 1,
+          height: 24,
+          color: Colors.grey.shade400,
+        ),
+      ],
+    ),
+  );
 }
 
 class SearchFilterRow extends StatelessWidget {
@@ -199,7 +227,7 @@ class SearchFilterRow extends StatelessWidget {
                       hintText: "Search here....",
                       hintStyle: TextStyle(
                         color: Colors.grey,
-                        fontSize: 12,
+                        fontSize: 14,
                       ),
                       border: InputBorder.none,
                       isDense: true,
@@ -273,7 +301,7 @@ class MapFilterRow extends StatelessWidget {
                       hintText: "Map Pin Address....",
                       hintStyle: TextStyle(
                         color: Colors.grey,
-                        fontSize: 12,
+                        fontSize: 14,
                       ),
                       border: InputBorder.none,
                       isDense: true,
@@ -328,31 +356,22 @@ class TitleActionRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-
-        /// Title
         Text(
           title,
           style: titleStyle ??
                TextStyle(
-                fontSize: 16,
-                fontFamily: AppFonts.timesNewRoman,
-                fontWeight: FontWeight.w500,
-                color: Colors.black,
-              ),
+                fontSize: 16, fontFamily: AppFonts.timesNewRoman,
+                fontWeight: FontWeight.w500,color: Colors.black),
         ),
 
-        /// Clickable Text
         InkWell(
           onTap: onActionTap,
           child: Text(
             actionText,
             style: actionStyle ??
-                 TextStyle(
-                  fontSize: 14,
-                  fontFamily: AppFonts.timesNewRoman,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey,
-                ),
+                TextStyle(
+                    fontSize: 14, fontFamily: AppFonts.timesNewRoman,
+                    fontWeight: FontWeight.w500, color: Colors.grey),
           ),
         ),
       ],

@@ -26,7 +26,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
       backgroundColor: Colors.transparent,
       builder: (_) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.75,
+          initialChildSize: 0.90,
           minChildSize: 0.5,
           maxChildSize: 0.9,
           expand: false,
@@ -98,7 +98,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
       backgroundColor: Colors.transparent,
       builder: (_) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.50,
+          initialChildSize: 0.55,
           minChildSize: 0.5,
           maxChildSize: 0.9,
           expand: false,
@@ -122,7 +122,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
       backgroundColor: Colors.transparent,
       builder: (_) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.60,
+          initialChildSize: 0.65,
           minChildSize: 0.5,
           maxChildSize: 0.9,
           expand: false,
@@ -145,6 +145,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       backgroundColor: appWhite,
       appBar: AppBar(
         backgroundColor: appWhite,
@@ -158,17 +159,13 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
 
         title: const Text(
           "Lot Details",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w600,color: Colors.black),
         ),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4.0,horizontal: 8),
+          padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -177,23 +174,14 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                 children: [
                   Text("Lot name",
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600,),),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: Colors.black,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      "Follow",
-                      style: TextStyle(color: Colors.white,fontSize: 14),
-                    ),
-                  )
+
+                  const FollowButton(),
                 ],
               ),
-              const HeightGap(gap: 0.020),
+              const HeightGap(gap: 0.010),
 
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                padding: const EdgeInsets.symmetric(horizontal: 2.0),
                 child: GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -203,7 +191,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                     crossAxisCount: 2,
                     crossAxisSpacing: 8,
                     mainAxisSpacing: 10,
-                    mainAxisExtent: 155
+                    mainAxisExtent: 152
                   ),
                   itemBuilder: (context, index) {
                     return LotDetailCard(
@@ -239,13 +227,13 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
               ),
               const HeightGap(gap: 0.010),
               Text("Wear due to age and use.",style:TextStyle(
-                fontSize: 14,
+                fontSize: 16,
                 fontWeight: FontWeight.w600,
                 fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
               const HeightGap(gap: 0.010),
-              Text("14K gold, lever escapement, circa 1907. Weight 155 gCase no. 93154, Movement no. 15658278.",
+              Text("14K gold, lever escapement, circa 1907. Weight 155g Case no. 93154, Movement no. 15658278.",
                 style:TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.w400, color: Colors.black,),),
               const HeightGap(gap: 0.010),
               bullet("The movement is running at the time of cataloguing",),
@@ -286,26 +274,75 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
     );
   }
   Widget _bottomPriceBar() {
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: appWhite,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child:PlaceBidRow(
-          controller: bidController,
-          onPlaceBid: () {
-            openFilterBottomSheet(context);
-          },
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child:  SafeArea(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: appWhite,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 8,
+                offset: const Offset(0, -2),
+              ),
+            ],
+          ),
+          child:PlaceBidRow(
+            controller: bidController,
+            onPlaceBid: () {
+              openFilterBottomSheet(context);
+            },
+          ),
         ),
       ),
     );
   }
 }
+
+class FollowButton extends StatefulWidget {
+  const FollowButton({super.key});
+
+  @override
+  State<FollowButton> createState() => _FollowButtonState();
+}
+
+class _FollowButtonState extends State<FollowButton> {
+  bool isFollowing = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          isFollowing = !isFollowing;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        decoration: BoxDecoration(
+          color: isFollowing ? Colors.grey.shade300 : Colors.black,
+          borderRadius: BorderRadius.circular(20),
+          border: isFollowing
+              ? Border.all(color: Colors.black)
+              : null,
+        ),
+        child: Text(
+          isFollowing ? "Following" : "Follow",
+          style: TextStyle(
+            color: isFollowing ? Colors.black : Colors.white,
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+

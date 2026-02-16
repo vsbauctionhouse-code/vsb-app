@@ -7,6 +7,7 @@ import '../../../../../core/widgets/Place_BidRow.dart';
 import '../../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
+import '../Lot_Detail_screen/lot_detail_screen.dart';
 
 class ItemDetailScreen extends StatefulWidget {
   const ItemDetailScreen({super.key});
@@ -58,6 +59,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       backgroundColor: appWhite,
       appBar: AppBar(
         backgroundColor: appWhite,
@@ -203,20 +205,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
                   const SizedBox(width: 10),
 
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.black,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      "Follow",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
+                  const FollowButton(),
                 ],
               ),
               const HeightGap(gap: 0.020),
@@ -238,7 +227,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               const Text(
                 "Wear due to age and use",
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
                 ),
@@ -247,7 +236,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               const Text(
                 "14K gold, lever escapement, circa 1907. Weight 155 Case no. 93154, Movement no. 15658278.",
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   color: Colors.black87,
                 ),
               ),
@@ -262,7 +251,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                 "Potential buyers should inspect each watch to satisfy themselves as to condition.",
                 textAlign: TextAlign.start,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   color: Colors.black87,
                 ),
               ),
@@ -290,24 +279,31 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     );
   }
   Widget _bottomPriceBar() {
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: appWhite,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child:  PlaceBidRow(
-          controller: bidController,
-          onPlaceBid: () {
-            openFilterBottomSheet(context);
-          },
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: appWhite,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 8,
+                offset: const Offset(0, -2),
+              ),
+            ],
+          ),
+          child:  PlaceBidRow(
+            controller: bidController,
+            onPlaceBid: () {
+              openFilterBottomSheet(context);
+            },
+          ),
         ),
       ),
     );

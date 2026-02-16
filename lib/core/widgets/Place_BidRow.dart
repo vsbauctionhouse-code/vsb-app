@@ -78,11 +78,10 @@ class PayNowRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text("\$ 2,230.00",style: TextStyle(fontSize: 14,
-                          fontFamily: 'regular',
-                          fontWeight: FontWeight.w600,color: Colors.black, ),
+                          fontFamily: 'regular', fontWeight: FontWeight.w600,color: Colors.black, ),
                 ),
                 Text("Pay to start bidding",style: TextStyle(
-                fontWeight: FontWeight.w400,color: Colors.black,fontSize: 14)),
+                fontWeight: FontWeight.w400,color: Colors.black,fontSize: 15)),
               ],
             ),
           ),

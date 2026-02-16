@@ -42,7 +42,7 @@ class _AddressBookState extends State<AddressBook> {
           Expanded(
             child: ListView.separated(
               itemCount: addressList.length,
-              separatorBuilder: (_, __) => const Divider(height: 1),
+              separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, index) {
                 final item = addressList[index];
 
@@ -66,7 +66,7 @@ class _AddressBookState extends State<AddressBook> {
                           Text(
                             item.time,
                             style: TextStyle(
-                                fontSize: 11, color: Colors.grey.shade500),
+                                fontSize: 12, color: Colors.grey.shade500),
                           ),
                         ],
                       ),
@@ -85,10 +85,10 @@ class _AddressBookState extends State<AddressBook> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 2),
                             Text(
                               item.address,
-                              style: TextStyle(fontSize: 12,color: Colors.grey.shade600),
+                              style: TextStyle(fontSize: 13,color: Colors.grey.shade600),
                             ),
                           ],
                         ),
@@ -136,7 +136,7 @@ class _AddressBookState extends State<AddressBook> {
           color: appWhite,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 8,
               offset: const Offset(0, -2),
             ),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/app_assets.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
+import '../../Upcoming Auctions/Upcoming Auction Screen/upcoming_auction_screen.dart';
 
 class PastAuctionAll extends StatefulWidget {
   const PastAuctionAll({super.key});
@@ -51,6 +53,7 @@ class _PastAuctionAllState extends State<PastAuctionAll> {
         itemBuilder: (context, index) {
           final item = auctions[index];
           return AuctionCard(
+            OnTap: (){ changeScreen(context, const UpcomingAuctionScreen());},
             title: item["title"]!,
             time: item["time"]!,
             image: item["image"]!,

@@ -32,8 +32,7 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
-        const SizedBox(height: 12),
+        const HeightGap(gap: 0.015),
         GestureDetector(
           onTap: widget.onTap,
           child: CarouselSlider.builder(
@@ -63,9 +62,8 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
           ),
         ),
 
-        const SizedBox(height: 8),
+        const HeightGap(gap: 0.010),
 
-        /// Clock + Text
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -80,14 +78,14 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
               children: [
                 const Icon(
                   Icons.access_time,
-                  size: 14,
+                  size: 16,
                   color: Colors.grey,
                 ),
                 const SizedBox(width: 4),
                 Text(
                   widget.bottomText,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
                     color: Colors.grey,
                   ),
                 ),
@@ -96,9 +94,8 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
           ],
         ),
 
-        const SizedBox(height: 8),
+        const HeightGap(gap: 0.010),
 
-        /// Dots Indicator
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(
@@ -131,6 +128,7 @@ class CommonItemCard extends StatelessWidget {
   final String buttonText;
   final VoidCallback onButtonTap;
   final VoidCallback? onFavouriteTap;
+  final bool isFavourite;
 
   const CommonItemCard({
     super.key,
@@ -140,7 +138,8 @@ class CommonItemCard extends StatelessWidget {
     required this.amount,
     required this.buttonText,
     required this.onButtonTap,
-    this.onFavouriteTap,
+    required this.isFavourite,
+    required this.onFavouriteTap,
   });
 
   @override
@@ -176,7 +175,6 @@ class CommonItemCard extends StatelessWidget {
                 ),
               ),
 
-              /// Timer Capsule (left)
               Positioned(
                 top: 8,
                 left: 8,
@@ -184,19 +182,19 @@ class CommonItemCard extends StatelessWidget {
                   padding:
                   const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.7),
+                    color: Colors.white.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
                     children: const [
                       Icon(Icons.access_time,
                           size: 12, color: Colors.black),
-                      SizedBox(width: 4),
+                      SizedBox(width: 2),
                       Text(
                         "1d 5h",
                         style: TextStyle(
                           color: Colors.black,
-                          fontSize: 10,
+                          fontSize: 11,
                         ),
                       ),
                     ],
@@ -204,28 +202,33 @@ class CommonItemCard extends StatelessWidget {
                 ),
               ),
 
-              /// Favourite (right)
               Positioned(
                 top: 8,
                 right: 8,
                 child: InkWell(
                   onTap: onFavouriteTap,
+                  borderRadius: BorderRadius.circular(20),
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: const BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
-                      Icons.favorite_border,
-                      size: 16,
-                      color: Colors.black,
-                    ),
+                    child:AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      child: Icon(
+                        isFavourite ? Icons.favorite : Icons.favorite_border,
+                        key: ValueKey(isFavourite),
+                        size: 16,
+                        color: isFavourite ? Colors.red : Colors.black,
+                      ),
+                    )
                   ),
                 ),
               ),
             ],
           ),
+
 
           const SizedBox(height: 10),
 
@@ -234,12 +237,12 @@ class CommonItemCard extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
           ),
 
-          const SizedBox(height: 6),
+          const HeightGap(gap: 0.0020),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -247,21 +250,21 @@ class CommonItemCard extends StatelessWidget {
               Text(
                 label,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 15,
                   color: Colors.grey,
                 ),
               ),
               Text(
                 amount,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: FontWeight.w500,
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: 6),
+          const HeightGap(gap: 0.010),
 
           Divider(
             height: 1,
@@ -303,18 +306,21 @@ class CommonCategoryCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        color: Colors.grey[50],
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(8),
+          color: Colors.white,
+        ),
         width: 200,
         padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
 
-            /// Image + Floating Widgets
             Stack(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(8),
                   child: image.startsWith('http')
                       ? Image.network(
                     image,
@@ -344,17 +350,17 @@ class CommonCategoryCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w400,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-                const SizedBox(height: 6),
+                const HeightGap(gap: 0.0030),
 
                 Text(
                   label,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -409,7 +415,7 @@ class CommonFilterCard extends StatelessWidget {
               Stack(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.all(8.0),
+                    padding: const EdgeInsets.all(4.0),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
                       child: image.startsWith('http')
@@ -435,7 +441,7 @@ class CommonFilterCard extends StatelessWidget {
                       padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.7),
+                        color: Colors.white.withValues(alpha: 0.7),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
@@ -447,7 +453,7 @@ class CommonFilterCard extends StatelessWidget {
                             "2h 15m",
                             style: TextStyle(
                               color: Colors.black,
-                              fontSize: 10,
+                              fontSize: 11,
                             ),
                           ),
                         ],
@@ -457,8 +463,8 @@ class CommonFilterCard extends StatelessWidget {
       
                 ],
               ),
-      
-              const SizedBox(height: 8),
+
+              const HeightGap(gap: 0.010),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4.0),
                 child: Text(
@@ -466,13 +472,13 @@ class CommonFilterCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
       
-              const SizedBox(height: 6),
+              const SizedBox(height: 2),
       
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4.0),
@@ -482,23 +488,21 @@ class CommonFilterCard extends StatelessWidget {
                     Text(
                       label,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         color: Colors.grey,
                       ),
                     ),
                     Text(
                       amount,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
                 ),
               ),
-      
-              const SizedBox(height: 5),
-      
+              const HeightGap(gap: 0.0040),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -515,14 +519,14 @@ class CommonFilterCard extends StatelessWidget {
                     Text(
                       estimate,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         color: Colors.black54,
                       ),
                     ),
                     Text(
                       estAmount,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: Colors.black,
                       ),
@@ -558,44 +562,35 @@ class LotDetailCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: Container(
-        width: 220, // VERY IMPORTANT
+        width: 220,
         decoration: BoxDecoration(
           border: Border.all(color: Colors.grey.shade300),
           borderRadius: BorderRadius.circular(8),
           color: Colors.white,
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(0, 2, 0, 0),
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
-                  Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.asset(
-                        image,
-                        height: 100,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                child: Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(image,
+                  height: 100,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
 
-              const SizedBox(height: 6),
             ],
           ),
         ),
@@ -615,7 +610,7 @@ class InfoCard extends StatelessWidget {
       color: Colors.grey[50],
       width: double.infinity,
       child: Padding(
-        padding: const EdgeInsets.all(8.0),
+        padding: const EdgeInsets.all(6.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -667,7 +662,7 @@ class InfoCard extends StatelessWidget {
                                 Text(
                                   "Lorem Ipsum Dollar",
                                   style:  TextStyle(
-                                    fontSize: 14,fontFamily: AppFonts.timesNewRoman,
+                                    fontSize: 15,fontFamily: AppFonts.timesNewRoman,
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -690,7 +685,7 @@ class InfoCard extends StatelessWidget {
                                 Text(
                                   "+44 09876543210",
                                   style:  TextStyle(
-                                    fontSize: 14,fontFamily: AppFonts.timesNewRoman,
+                                    fontSize: 15,fontFamily: AppFonts.timesNewRoman,
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -714,7 +709,7 @@ class InfoCard extends StatelessWidget {
                                 Text(
                                   "example123@gmail.com",
                                   style:  TextStyle(
-                                    fontSize: 14,fontFamily: AppFonts.timesNewRoman,
+                                    fontSize: 15,fontFamily: AppFonts.timesNewRoman,
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -884,7 +879,7 @@ class BuyNowCard extends StatelessWidget {
                 ),
               ),
 
-              const HeightGap(gap: 0.010),
+              const HeightGap(gap: 0.0026),
 
               Container(
                 width: double.infinity,
@@ -892,8 +887,8 @@ class BuyNowCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.grey.shade200,
                   borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(8),
-                    bottomRight: Radius.circular(8),
+                    bottomLeft: Radius.circular(7),
+                    bottomRight: Radius.circular(7),
                   ),
                 ),
                 child: Row(
@@ -1084,16 +1079,16 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
             ],
           ),
 
-          const SizedBox(height: 6),
+          const HeightGap(gap: 0.0030),
           const Text(
             "285 CMT8, D.10, HCM city lorem ipsum lorem ipsum",
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 13,
               color: Colors.black87,
             ),
           ),
 
-          const SizedBox(height: 12),
+          const HeightGap(gap: 0.010),
 
           DashedDivider(color: greyColor),
 
@@ -1108,6 +1103,7 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
                 ),
               ),
               Checkbox(
+                activeColor: Colors.black,
                 value: isBillingSame,
                 onChanged: (value) {
                   setState(() {
@@ -1121,7 +1117,7 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
           Text(
             "Same as shipping address",
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 13,
               color: Colors.black54,
             ),
           ),

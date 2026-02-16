@@ -1,6 +1,7 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/common/dimensions.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 
@@ -65,7 +66,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       backgroundColor: appWhite,
       body: SafeArea(
         child: ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           itemCount: notifications.length,
           separatorBuilder: (_, __) => const Divider(height: 20),
           itemBuilder: (context, index) {
@@ -81,7 +82,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
                 const SizedBox(width: 12),
 
-                /// Text Content
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,17 +89,17 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       Text(
                         item["message"]!,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           color: Colors.grey.shade600,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const HeightGap(gap: 0.010),
 
                       /// Time
                       Text(
                         item["time"]!,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 13,
                           color: Colors.grey.shade500,
                         ),
                       ),

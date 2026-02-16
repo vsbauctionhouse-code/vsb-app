@@ -37,7 +37,7 @@ class PriceRowContainer extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 14,
               color: labelColor ?? Colors.black54,
               fontWeight: FontWeight.w500,
             ),
@@ -45,7 +45,7 @@ class PriceRowContainer extends StatelessWidget {
           Text(
             amount,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 14,
               color: amountColor ?? Colors.black,
               fontWeight: amountWeight ?? FontWeight.w600,
             ),
@@ -127,7 +127,7 @@ class HistoryRowContainer extends StatelessWidget {
                         Text(
                           label,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 13,
                             color: labelColor ?? Colors.black54,
                             fontWeight: FontWeight.w500,
                           ),
@@ -155,9 +155,10 @@ class HistoryRowContainer extends StatelessWidget {
             child: Text(
               bottomRightText!,
               style:  TextStyle(
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: FontWeight.w500,
                 fontFamily: AppFonts.timesNewRoman,
+                fontStyle: FontStyle.italic,
                 color: Colors.black54,
               ),
             ),
@@ -235,7 +236,7 @@ class desRowContainer extends StatelessWidget {
                         Text(
                           label,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             color: labelColor ?? Colors.black54,
                             fontWeight: FontWeight.w500,
                           ),
@@ -288,14 +289,14 @@ class InfoRowContainer extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontSize: 12,fontFamily: AppFonts.timesNewRoman,
+                fontSize: 13,fontFamily: AppFonts.timesNewRoman,
                 color: labelColor ?? appWhite,
                 fontWeight: FontWeight.w500,
               ),
             ),
             Icon(
                 Icons.arrow_forward_ios,
-                size: 12, color: appWhite
+                size: 13, color: appWhite
             ),
           ],
         ),
@@ -329,7 +330,7 @@ class _imageRowSectionState extends State<imageRowSection> {
               ),
               child: Image.asset(
                 AppAssets.clock1,
-                height: 70,width: 70,
+                height: 80,width: 70,
               ),
             ),
             Expanded(child: Column(
@@ -347,28 +348,28 @@ class _imageRowSectionState extends State<imageRowSection> {
                 const Text(
                   "Black Epsom Birkin 25 Gold Hardware, 2007",
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
                     color: Colors.black87,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
 
                 DashedDivider(color: greyColor),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
                       "Qty. 1",
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
                     Text(
                       "Remove",
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         color: Colors.red,
                       ),
                     ),
@@ -409,17 +410,17 @@ class BillingContainer extends StatelessWidget {
               Text(
                 "House Cleaning",
                 style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.black54,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               Text(
                 "\$125.00",
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   color: Colors.black,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
@@ -431,17 +432,17 @@ class BillingContainer extends StatelessWidget {
               Text(
                 "Taxes",
                 style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.black54,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               Text(
                 "\$125.00",
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   color: Colors.black,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
@@ -453,17 +454,17 @@ class BillingContainer extends StatelessWidget {
               Text(
                 "Shipping Cost",
                 style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.black54,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               Text(
                 "\$125.00",
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   color: Colors.black,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
@@ -475,17 +476,17 @@ class BillingContainer extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "Total Cost",
+                "Total Amount",
                 style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.black54,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               Text(
                 "\$125.00",
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   color: Colors.black,
                   fontWeight: FontWeight.w600,
                 ),
@@ -516,7 +517,7 @@ Widget bullet(
           child: Text(
             text,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 14,
               height: 1.4,
               color: textColor ?? Colors.black, // optional color
             ),
@@ -525,4 +526,90 @@ Widget bullet(
       ],
     ),
   );
+}
+
+class InlineEditText extends StatefulWidget {
+  final String initialText;
+  final ValueChanged<String>? onChanged;
+  final TextStyle? textStyle;
+
+  const InlineEditText({
+    super.key,
+    required this.initialText,
+    this.onChanged,
+    this.textStyle,
+  });
+
+  @override
+  State<InlineEditText> createState() => _InlineEditTextState();
+}
+
+class _InlineEditTextState extends State<InlineEditText> {
+  late TextEditingController _controller;
+  bool isEditing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialText);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _finishEditing() {
+    setState(() => isEditing = false);
+    widget.onChanged?.call(_controller.text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        setState(() => isEditing = true);
+      },
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Image.asset(
+            AppAssets.edit,
+            height: 20,
+            width: 20,
+          ),
+
+          const SizedBox(width: 6),
+
+          Expanded(
+            child: isEditing
+                ? TextField(
+              controller: _controller,
+              autofocus: true,
+              style: widget.textStyle ??
+                  const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                  ),
+              decoration: const InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+              ),
+              onSubmitted: (_) => _finishEditing(),
+              onEditingComplete: _finishEditing,
+            )
+                : Text(
+              _controller.text,
+              style: widget.textStyle ??
+                  const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                  ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

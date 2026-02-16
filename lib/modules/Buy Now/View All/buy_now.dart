@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
+import '../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/customtext_fields.dart';
-import '../../Auctions/Live Auction/Lot Screen/Lot_Detail_screen/lot_detail_screen.dart';
 import '../Detail Page/buyDetail_page.dart';
 
 class BuyNow extends StatefulWidget {
@@ -17,6 +17,30 @@ class BuyNow extends StatefulWidget {
 }
 
 class _BuyNowState extends State<BuyNow> {
+  void openFilterBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.75,
+          minChildSize: 0.5,
+          maxChildSize: 0.9,
+          expand: false,
+          builder: (context, scrollController) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: FilterBottomSheet(scrollController: scrollController),
+            );
+          },
+        );
+      },
+    );
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -51,7 +75,7 @@ class _BuyNowState extends State<BuyNow> {
                   // search logic
                 },
                 onFilterTap: () {
-                  // openFilterBottomSheet(context);
+                  openFilterBottomSheet(context);
                 },
               ),
 
@@ -62,10 +86,10 @@ class _BuyNowState extends State<BuyNow> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 itemCount: 8, // number of categories
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.68, // tweak for card height
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 10,
+                    mainAxisExtent: 233
                 ),
                 itemBuilder: (context, index) {
                   return BuyNowCard(

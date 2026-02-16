@@ -89,7 +89,7 @@ class _HelpAndSupportState extends State<HelpAndSupport> {
               Text(
                 "Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s. ",
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   color: Colors.black,
                   fontWeight: FontWeight.w400,
                 ),
@@ -172,7 +172,7 @@ class _FaqTile extends StatelessWidget {
               Text(
                 item.answer,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   color: Colors.black87,
                 ),
               ),

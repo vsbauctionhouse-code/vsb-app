@@ -30,30 +30,6 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
     AppAssets.clock1,
     AppAssets.clock2,
   ];
-  void openFilterBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.75,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: BidInstructionSheet(scrollController: scrollController),
-            );
-          },
-        );
-      },
-    );
-  }
   void contactInfoSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -85,7 +61,7 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
       backgroundColor: Colors.transparent,
       builder: (_) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.50,
+          initialChildSize: 0.55,
           minChildSize: 0.5,
           maxChildSize: 0.9,
           expand: false,
@@ -109,7 +85,7 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
       backgroundColor: Colors.transparent,
       builder: (_) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.60,
+          initialChildSize: 0.65,
           minChildSize: 0.5,
           maxChildSize: 0.9,
           expand: false,
@@ -157,6 +133,7 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4.0,horizontal: 8),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
                 height: 200,
@@ -227,7 +204,6 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
                                     ),
                                   ),
 
-                                  /// +5 OVERLAY
                                   if (isLast)
                                     Container(
                                       height: 40,
@@ -276,27 +252,26 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
               ),
               const HeightGap(gap: 0.010),
               const Text(
-                "Wear due to age and use",
+                "14K gold, lever escapement, circa 1907. Weight 155 \nCase no. 93154, Movement no. 15658278.",
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
                   color: Colors.black87,
                 ),
               ),
               const HeightGap(gap: 0.010),
               const Text(
-                "14K gold, lever escapement, circa 1907. Weight 155 Case no. 93154, Movement no. 15658278.",
+                "Wear due to age and use. The movement is running at the time of cataloguing, Bukowskis does not  guarantee the future function of the movement. Please note that the  movement has not been tested for timekeeping accuracy and may need a  service at the buyer's expense. Watches have been opened to examine  movements therefore no warranties are made that the watches are  water-resistant. Potential buyers should inspect each watch to satisfy  themselves as to condition. For more information, please read our  Conditions of Purchase.",
                 style: TextStyle(
                   fontSize: 13,
                   color: Colors.black87,
                 ),
               ),
               const HeightGap(gap: 0.010),
-              bullet("The movement is running at the time of cataloguing",),
-              bullet("No guarantee of future function"),
-              bullet("Movement not tested for timekeeping accuracy"),
-              bullet("May require servicing at buyer’s expense"),
-              bullet("No warranty of water resistance"),
+              bullet("Wear due to age and use.",),
+              bullet("The movement is running at the time of cataloguing, Bukowskis does not  guarantee the future function of the movement. "),
+              bullet("Please note that the  movement has not been tested for timekeeping accuracy and may need a  service at the buyer's expense. "),
+              bullet("Watches have been opened to examine  movements therefore no warranties are made that the watches are  water-resistant. "),
+              bullet("Potential buyers should inspect each watch to satisfy  themselves as to condition. For more information, please read our  Conditions of Purchase."),
               const HeightGap(gap: 0.010),
 
               InfoRowContainer(label: "What will the transport cost?",onTap: (){

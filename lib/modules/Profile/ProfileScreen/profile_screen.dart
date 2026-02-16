@@ -2,7 +2,6 @@ import 'package:Galleria/modules/Profile/About%20Us/about_us.dart';
 import 'package:Galleria/modules/Profile/Address%20Book/Address_Book/address_book.dart';
 import 'package:Galleria/modules/Profile/Terms%20&%20Condtition/terms_condition.dart';
 import 'package:flutter/material.dart';
-
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
@@ -52,7 +51,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 20),
 
-            ProfileTile(title: 'Personal Information', icon: Icons.person,ontap: () {
+            ProfileTile(title: 'Profile Information', icon: Icons.person,ontap: () {
               changeScreen(context, const PersonalInfo());
             }),
             ProfileTile(title: 'Bidding', ontap: () {
@@ -70,7 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               "Policies",
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
 
             ProfileTile(title: 'Help & Support', ontap: () {
               changeScreen(context, HelpAndSupport());},icon: Icons.help),
@@ -117,14 +116,10 @@ class ProfileTile extends StatelessWidget {
 
         title: Text(
           title,
-          style: const TextStyle(
-              //fontFamily: 'semibold',
-            fontSize: 15),
+          style: const TextStyle(fontSize: 15),
         ),
         trailing: const Icon(
-          Icons.arrow_forward_ios,
-          color: themeBlack,
-          size: 20,
+          Icons.arrow_forward_ios,color: themeBlack,size: 20,
         ),
       ),
     );
