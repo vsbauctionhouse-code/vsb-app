@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pinput/pinput.dart';
 import '../../core/common/dimensions.dart';
 import '../../core/widgets/custom_buttons.dart';
@@ -60,7 +61,7 @@ class _OtpScreenState extends State<OtpScreen> {
     return Scaffold(
         resizeToAvoidBottomInset: true,
         backgroundColor: Colors.white,
-        bottomNavigationBar: _bottomPriceBar(),
+        bottomNavigationBar: _bottomBar(),
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -126,6 +127,9 @@ class _OtpScreenState extends State<OtpScreen> {
                           length: 6,
                           controller: _otpController,
                           keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
                           showCursor: true,
                           defaultPinTheme: PinTheme(
                             width: 48,
@@ -199,7 +203,7 @@ class _OtpScreenState extends State<OtpScreen> {
     );
   }
 
-  Widget _bottomPriceBar() {
+  Widget _bottomBar() {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return AnimatedPadding(
@@ -250,5 +254,4 @@ class _OtpScreenState extends State<OtpScreen> {
       ),
     );
   }
-
 }

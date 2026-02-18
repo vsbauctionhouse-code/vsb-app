@@ -53,7 +53,9 @@ class _PastAuctionAllState extends State<PastAuctionAll> {
         itemBuilder: (context, index) {
           final item = auctions[index];
           return AuctionCard(
-            OnTap: (){ changeScreen(context, const UpcomingAuctionScreen());},
+            OnTap: (){ changeScreen(context, const UpcomingAuctionScreen(
+                appBarTitle: "Past Auctions"
+            ));},
             title: item["title"]!,
             time: item["time"]!,
             image: item["image"]!,

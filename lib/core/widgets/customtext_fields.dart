@@ -6,6 +6,10 @@ class CustomTextField extends StatelessWidget {
   final String label;
   final bool isRequired;
   final String hintText;
+  final bool readOnly;
+  final bool enabled;
+  final VoidCallback? onTap;
+
 
   /// TextField
   final TextEditingController? controller;
@@ -13,6 +17,7 @@ class CustomTextField extends StatelessWidget {
   final bool obscureText;
   final Widget? prefixIcon;
   final FocusNode? focusNode;
+  final inputFormatters;
 
   /// Dropdown
   final bool isDropdown;
@@ -34,6 +39,12 @@ class CustomTextField extends StatelessWidget {
     this.obscureText = false,
     this.prefixIcon,
     this.focusNode,
+    this. inputFormatters,
+
+    // NEW
+    this.readOnly = false,
+    this.enabled = true,
+    this.onTap,
 
 
     // Dropdown
@@ -90,8 +101,12 @@ class CustomTextField extends StatelessWidget {
       isDescription ? TextInputType.multiline : keyboardType,
       obscureText: obscureText,
       focusNode: focusNode,
+      inputFormatters: inputFormatters,
       maxLines: isDescription ? maxLines : 1,
       decoration: _decoration(),
+      readOnly: readOnly,
+      enabled: enabled,
+      onTap: onTap,
     );
   }
 

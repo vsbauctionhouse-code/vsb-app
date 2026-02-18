@@ -40,21 +40,21 @@ class _SellScreenState extends State<SellScreen> {
 
               const HeightGap(gap: 0.020),
 
-              _stepWithLine(
-                child: desRowContainer(
+              SellRow(
                   circleText: "1",
                   label: "Describe the item",
                   circleColor: themeBlack,
                 ),
-              ),
-              _stepWithLine(
-                child: desRowContainer(
+              _dashedLine(),
+
+              SellRow(
                   circleText: "2",
                   label: "Upload 3-5 Photos",
                   circleColor: themeBlack,
                 ),
-              ),
-              desRowContainer(
+              _dashedLine(),
+
+              SellRow(
                 circleText: "3",
                 label: "Review and Submit",
                 circleColor: themeBlack,
@@ -62,14 +62,30 @@ class _SellScreenState extends State<SellScreen> {
 
               const HeightGap(gap: 0.020),
 
-              const Center(
-                child: Text(
-                  "Check the checklist before you begin.",
-                  style: TextStyle(fontSize: 14,fontStyle: FontStyle.italic),
+             Center(
+              child: RichText(
+                text: TextSpan(
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontStyle: FontStyle.italic,
+                    color: Colors.black,
+
+                  ),
+                  children: [
+                    TextSpan(text: "Check the "),
+                    TextSpan(
+                      text: "checklist",
+                      style: TextStyle(
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                    TextSpan(text: " before you begin."),
+                  ],
                 ),
               ),
+            ),
 
-              const SizedBox(height: 80),
+            const SizedBox(height: 80),
             ],
           ),
         ),
@@ -101,38 +117,24 @@ class _SellScreenState extends State<SellScreen> {
       ),
     );
   }
-}
 
-
-class VerticalDashedLine extends StatelessWidget {
-  final double height;
-
-  const VerticalDashedLine({super.key, this.height = 30});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-
-      children: List.generate(
-        6,
-            (index) => Container(
-          margin: const EdgeInsets.symmetric(vertical: 2),
-          width: 2,
-          height: 4,
-          color: Colors.grey,
+  Widget _dashedLine() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 18),
+      child: Column(
+        children: List.generate(
+          6,
+              (_) => Container(
+            margin: const EdgeInsets.symmetric(vertical: 2),
+            height: 4,
+            width: 2,
+            color: themeBlack.withValues(alpha: 0.4),
+          ),
         ),
       ),
     );
   }
+
 }
 
-Widget _stepWithLine({required Widget child}) {
-  return Column(
-    children: [
-      child,
-      const SizedBox(height: 1),
-      const VerticalDashedLine(),
-      const SizedBox(height: 1),
-    ],
-  );
-}
+

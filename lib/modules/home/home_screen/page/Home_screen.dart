@@ -7,13 +7,13 @@ import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
-import '../../../Auctions/Live Auction/Live_Auction_Screen/live_auctions.dart';
-import '../../../Auctions/Live Auction/live_Auction_All/live_auction_all.dart';
-import '../../../Auctions/Past Auction/past Auction All/past_auction_all.dart';
+import '../../../Auctions/Live_Auction/Live_Auction_Screen/live_auctions.dart';
+import '../../../Auctions/Live_Auction/live_Auction_All/live_auction_all.dart';
+import '../../../Auctions/Past Auction/past_Auction_All/past_auction_all.dart';
 import '../../../Auctions/Upcoming Auctions/Upcoming Auction All/upcoming_auction_all.dart';
 import '../../../Bag/Your Bag/your_bag.dart';
 import '../../../Buy Now/View All/buy_now.dart';
-import '../../../Category Result/All_Category/all_category.dart';
+import '../../../Category_Result/All_Category/all_category.dart';
 import '../../../Profile/ProfileScreen/profile_screen.dart';
 import '../../../sell_with_us/sell/sell_screen.dart';
 import '../../notification_screen/page/notification_screen.dart';
@@ -193,7 +193,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 images: sliderImages,
                 bottomText: "1d 5h",
                 onTap: () {
-                  changeScreen(context, const UpcomingAuctionScreen());
+                  changeScreen(context, const UpcomingAuctionScreen(
+                      appBarTitle: "Upcoming Auctions"
+                  ));
                 },
               ),
               const HeightGap(gap: 0.020),
@@ -209,7 +211,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 images: sliderImages,
                 bottomText: "1d 5h",
                 onTap: () {
-                  changeScreen(context, const UpcomingAuctionScreen());
+                  changeScreen(context, const UpcomingAuctionScreen(
+                      appBarTitle: "Past Auctions"
+                  ));
                 },
               ),
               const HeightGap(gap: 0.020),

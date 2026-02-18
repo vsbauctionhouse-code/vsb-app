@@ -61,112 +61,105 @@ class _SignupScreenState extends State<SignupScreen> {
     return Scaffold(
         resizeToAvoidBottomInset: true,
         backgroundColor: Colors.white,
-        bottomNavigationBar: _bottomPriceBar(),
-      body: Stack(
-        children: [
-          Image.asset(
-            AppAssets.bgImage,
-            fit: BoxFit.cover,
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: SingleChildScrollView(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom + 140,
-                ),
-                controller: _scrollController,
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Align(
-                        alignment: Alignment.topRight,
-                        child: TextButton(
-                          onPressed: () {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(builder: (_) => const HomeScreen()),
-                            );
-                          },
-                          child: const Text(
-                            "Skip",
-                            style: TextStyle(
-                              fontFamily: 'regular',
-                              color: Colors.black,fontWeight: FontWeight.w400,
-                              fontSize: 16,
-                              decoration: TextDecoration.underline,
+        bottomNavigationBar: _bottomBar(),
+        body: Stack(
+          children: [
+            Image.asset(
+              AppAssets.bgImage,
+              fit: BoxFit.cover,
+            ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: SingleChildScrollView(
+                  // physics: NeverScrollableScrollPhysics(),
+                  // padding: EdgeInsets.only(
+                  //   bottom: MediaQuery.of(context).viewInsets.bottom + 140,
+                  // ),
+                  controller: _scrollController,
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Align(
+                          alignment: Alignment.topRight,
+                          child: TextButton(
+                            onPressed: () {
+                              Navigator.pushReplacement(context,
+                                MaterialPageRoute(builder: (_) => const HomeScreen()),
+                              );
+                              },
+                            child: const Text("Skip",
+                              style: TextStyle(
+                                fontFamily: 'regular',
+                                color: Colors.black,fontWeight: FontWeight.w400, fontSize: 16,
+                                decoration: TextDecoration.underline,
+                              ),
                             ),
                           ),
                         ),
-                      ),
 
-                      const HeightGap(gap: 0.030),
+                        const HeightGap(gap: 0.030),
 
-                      Center(
-                        child: Image.asset(
-                          AppAssets.loginImage,
-                          height: 210,
-                        ),
-                      ),
-
-                      const HeightGap(gap: 0.030),
-
-                      Text(
-                        "Welcome to Smart Auctions",
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontFamily: 'regular',
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-
-                      const HeightGap(gap: 0.0020),
-
-                      Text(
-                        "Sign in or create an account to explore live auctions, place bids, and win securely.",
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-
-                      const HeightGap(gap: 0.030),
-
-                      CustomTextField(
-                        label: "E-mail",
-                        hintText: "Enter email address",
-                        controller: emailController,
-                        focusNode: _emailFocus,
-                        isRequired: true,
-                        prefixIcon: textFieldPrefix(
-                          icon: Image.asset(
-                            AppAssets.smsColored,
-                            fit: BoxFit.contain,
+                        Center(
+                          child: Image.asset(
+                            AppAssets.loginImage,
+                            height: 210,
                           ),
                         ),
-                        keyboardType: TextInputType.emailAddress,
-                      ),
 
+                        const HeightGap(gap: 0.030),
 
-                      const HeightGap(gap: 0.020),
+                        Text(
+                          "Welcome to Smart Auctions",
+                          style: TextStyle(
+                            fontSize: 20, fontFamily: 'regular',
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
 
-                      CustomTextField(
-                        label: "Full Name",
-                        hintText: "Enter full name",
-                        controller: nameController,
-                        focusNode: _nameFocus,
-                        isRequired: true,
-                      ),
+                        const HeightGap(gap: 0.0020),
 
-                      const HeightGap(gap: 0.1),
-                    ]
-                ),),),),
-        ],
-      )
+                        Text(
+                          "Sign in or create an account to explore live auctions, place bids, and win securely.",
+                          style: TextStyle(
+                            color: Colors.grey, fontSize: 16,fontWeight: FontWeight.w400),
+                        ),
+
+                        const HeightGap(gap: 0.030),
+
+                        CustomTextField(
+                          label: "E-mail",
+                          hintText: "Enter email address",
+                          controller: emailController,
+                          focusNode: _emailFocus,
+                          isRequired: true,
+                          prefixIcon: textFieldPrefix(
+                            icon: Image.asset(
+                              AppAssets.smsColored,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                          keyboardType: TextInputType.emailAddress,
+                        ),
+
+                        const HeightGap(gap: 0.020),
+
+                        CustomTextField(
+                          label: "Full Name",
+                          hintText: "Enter full name",
+                          controller: nameController,
+                          focusNode: _nameFocus,
+                          isRequired: true,
+                        ),
+
+                        const HeightGap(gap: 0.1),
+                      ]
+                  ),),),),
+          ],
+        )
     );
   }
-  Widget _bottomPriceBar() {
+  Widget _bottomBar() {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return AnimatedPadding(

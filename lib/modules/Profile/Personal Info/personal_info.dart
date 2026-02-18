@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/common/dimensions.dart';
@@ -17,6 +18,8 @@ class PersonalInfo extends StatefulWidget {
 }
 
 class _PersonalInfoState extends State<PersonalInfo> {
+
+  final TextEditingController dobController = TextEditingController();
 
   File? _profileImage;
   final ImagePicker _picker = ImagePicker();
@@ -114,23 +117,47 @@ class _PersonalInfoState extends State<PersonalInfo> {
               CustomTextField(
                 label: "Email",
                 hintText: "Enter Email",
-                keyboardType: TextInputType.emailAddress,
-                isRequired: true,
+                keyboardType: TextInputType.none,
+                readOnly: true,        // 👈 non-tappable
+                enabled: false,
+                isRequired: false,
               ),
               const HeightGap(gap: 0.015),
               CustomTextField(
                 label: "Mobile Number",
                 hintText: "Enter Mobile Number",
                 keyboardType: TextInputType.phone,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ],
                 isRequired: true,
               ),
               const HeightGap(gap: 0.015),
               CustomTextField(
                 label: "D.O.B",
-                hintText: "Enter D.O.B",
-                keyboardType: TextInputType.datetime,
+                hintText: "Select D.O.B",
+                keyboardType: TextInputType.none,
                 isRequired: true,
+                readOnly: true, // 👈 prevent keyboard
+                onTap: () async {
+                  DateTime? pickedDate = await showDatePicker(
+                    context: context,
+                    initialDate: DateTime.now(),
+                    firstDate: DateTime(1900),
+                    lastDate: DateTime.now(), // 👈 NOT more than current date
+                  );
+
+                  if (pickedDate != null) {
+                    dobController.text =
+                    "${pickedDate.day.toString().padLeft(2, '0')}-"
+                        "${pickedDate.month.toString().padLeft(2, '0')}-"
+                        "${pickedDate.year}";
+                  }
+                },
+                controller: dobController,
               ),
+
               const HeightGap(gap: 0.020),
             ],
           ),

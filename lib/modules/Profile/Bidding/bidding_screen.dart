@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
-import '../../Auctions/Live Auction/Bid_Auction/Bid_All_screen/all_Bid_screen.dart';
-import '../../Auctions/Live Auction/Bid_Auction/Bid_auction_screen/bid_auction_screen.dart';
+import '../../Auctions/Live_Auction/Bid_Auction/Bid_All_screen/all_Bid_screen.dart';
+import '../../Auctions/Live_Auction/Bid_Auction/Bid_auction_screen/bid_auction_screen.dart';
 
 class BiddingScreen extends StatefulWidget {
   const BiddingScreen({super.key});

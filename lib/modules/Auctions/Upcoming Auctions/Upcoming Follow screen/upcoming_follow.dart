@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
-import '../../Live Auction/follow_Auction_screen/follow_auction_screen.dart';
+import '../../Live_Auction/follow_Auction_screen/follow_auction_screen.dart';
 
 class UpcomingFollow extends StatefulWidget {
   const UpcomingFollow({super.key});

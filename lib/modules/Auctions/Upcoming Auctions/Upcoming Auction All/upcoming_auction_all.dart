@@ -53,7 +53,8 @@ class _UpcomingAuctionAllState extends State<UpcomingAuctionAll> {
         itemBuilder: (context, index) {
           final item = auctions[index];
           return AuctionCard(
-            OnTap: (){ changeScreen(context, const UpcomingAuctionScreen());},
+            OnTap: (){ changeScreen(context, const UpcomingAuctionScreen(
+                appBarTitle: "Upcoming Auctions"));},
             title: item["title"]!,
             time: item["time"]!,
             image: item["image"]!,

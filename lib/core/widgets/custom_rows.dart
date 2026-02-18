@@ -169,7 +169,7 @@ class HistoryRowContainer extends StatelessWidget {
   }
 }
 
-class desRowContainer extends StatelessWidget {
+class SellRow extends StatelessWidget {
   final String label;
 
   final String? circleText;
@@ -180,7 +180,7 @@ class desRowContainer extends StatelessWidget {
   final FontWeight? amountWeight;
   final Color? circleColor;
 
-  const desRowContainer({
+  const SellRow({
     super.key,
     required this.label,
     this.circleText,
@@ -305,15 +305,15 @@ class InfoRowContainer extends StatelessWidget {
   }
 }
 
-class imageRowSection extends StatefulWidget {
+class ImageRowSection extends StatefulWidget {
 
-  const imageRowSection({super.key});
+  const ImageRowSection({super.key});
 
   @override
-  State<imageRowSection> createState() => _imageRowSectionState();
+  State<ImageRowSection> createState() => _ImageRowSectionState();
 }
 
-class _imageRowSectionState extends State<imageRowSection> {
+class _ImageRowSectionState extends State<ImageRowSection> {
   bool isBillingSame = false;
 
   @override
@@ -498,7 +498,6 @@ class BillingContainer extends StatelessWidget {
     );
   }
 }
-
 
 Widget bullet(
     String text, {

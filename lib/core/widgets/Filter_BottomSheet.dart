@@ -1,7 +1,7 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/material.dart';
-import '../../modules/Category Result/category_result.dart';
+import '../../modules/Category_Result/category_result.dart';
 import '../../modules/home/filter_result/page/filter_result.dart';
 import '../common/dimensions.dart';
 import '../common/navigation.dart';

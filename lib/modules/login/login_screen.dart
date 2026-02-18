@@ -16,12 +16,21 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+
+  final nameController = TextEditingController();
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
         resizeToAvoidBottomInset: true,
         backgroundColor: Colors.white,
-        bottomNavigationBar: _bottomPriceBar(),
+        bottomNavigationBar: _bottomBar(),
         body: Stack(
           children: [
             Image.asset(
@@ -94,6 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         label: "E-mail",
                         hintText: "Enter email address",
                         isRequired: false,
+                        controller: nameController,
                         prefixIcon: textFieldPrefix(
                           icon: Image.asset(
                             AppAssets.smsColored,
@@ -111,7 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
         )
     );
   }
-  Widget _bottomPriceBar() {
+  Widget _bottomBar() {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return AnimatedPadding(

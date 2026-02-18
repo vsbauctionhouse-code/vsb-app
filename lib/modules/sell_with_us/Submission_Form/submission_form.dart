@@ -4,7 +4,7 @@ import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/constant/colors.dart';
-import '../../../core/widgets/custom_back_buttons.dart';
+import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
 import '../../../core/widgets/customtext_fields.dart';
@@ -25,12 +25,11 @@ class _SubmissionFormState extends State<SubmissionForm> {
     AppAssets.clock,
   ];
 
-
   String? selectedCategory;
   String? selectCountry;
 
   final ImagePicker _picker = ImagePicker();
-  List<XFile> _images = [];
+  final List<XFile> _images = [];
 
   Future<void> _pickImage() async {
     if (_images.length >= 4) return;
@@ -67,33 +66,13 @@ class _SubmissionFormState extends State<SubmissionForm> {
     );
   }
 
-  bool isEditing = false;
-  final TextEditingController categoryController =
-  TextEditingController(text: "Selected category will show here");
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       backgroundColor: appWhite,
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
-        title: const Text(
-          "Sell with Galleria VSB",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
-        ),
-        centerTitle: true,
+      appBar: const CustomAppBar(
+        title: "Sell with Galleria VSB",
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -112,37 +91,42 @@ class _SubmissionFormState extends State<SubmissionForm> {
     );
   }
   Widget _bottomPriceBar() {
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: appWhite,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: AppButton(
-          height: 40,
-          text: currentStep == 3 ? "Submit" : "Continue",
-          onTap: () {
-            if (currentStep < 3) {
-              setState(() {
-                currentStep++;
-              });
-            } else {
-              debugPrint("Final Submit");
-              // API call / Navigation
-            }
-          },
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: appWhite,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 8,
+                offset: const Offset(0, -2),
+              ),
+            ],
+          ),
+          child: AppButton(
+            height: 40,
+            text: currentStep == 3 ? "Submit" : "Continue",
+            onTap: () {
+              if (currentStep < 3) {
+                setState(() {
+                  currentStep++;
+                });
+              } else {
+                debugPrint("Final Submit");
+              }
+            },
+          ),
         ),
       ),
     );
   }
-
 
   int currentStep = 1;
   Widget _stepper() {

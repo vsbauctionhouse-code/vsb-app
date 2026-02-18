@@ -1,13 +1,12 @@
 import 'package:Galleria/core/common/navigation.dart';
 import 'package:flutter/material.dart';
-
 import '../../../../core/constant/app_assets.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
-import '../../Live Auction/Lot Screen/Lot_Detail_screen/lot_detail_screen.dart';
+import '../../Live_Auction/Lot_Screen/Lot_Detail_screen/lot_detail_screen.dart';
 
 class UpcomingLotScreen extends StatefulWidget {
   const UpcomingLotScreen({super.key});

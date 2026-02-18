@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../core/common/navigation.dart';
 import '../../core/constant/app_assets.dart';
 import '../../core/constant/colors.dart';
@@ -7,7 +6,7 @@ import '../../core/widgets/Filter_BottomSheet.dart';
 import '../../core/widgets/carousal_custom_cards widget.dart';
 import '../../core/widgets/custom_back_buttons.dart';
 import '../../core/widgets/customtext_fields.dart';
-import '../Auctions/Live Auction/Lot Screen/Lot_Detail_screen/lot_detail_screen.dart';
+import '../Auctions/Live_Auction/Lot_Screen/Lot_Detail_screen/lot_detail_screen.dart';
 
 class CategoryResult extends StatefulWidget {
   const CategoryResult({super.key});

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
@@ -7,7 +6,7 @@ import '../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/customtext_fields.dart';
-import '../Detail Page/buyDetail_page.dart';
+import '../Detail_Page/buyDetail_page.dart';
 
 class BuyNow extends StatefulWidget {
   const BuyNow({super.key});

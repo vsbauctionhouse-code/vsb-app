@@ -9,7 +9,8 @@ import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/customtext_fields.dart';
 import '../Bid_Auction/Bid_auction_screen/bid_auction_screen.dart';
-import '../Lot Screen/Lot_Screen/lot_screen.dart';
+import '../Lot_Screen/Lot_Detail_screen/lot_detail_screen.dart';
+import '../Lot_Screen/Lot_Screen/lot_screen.dart';
 import '../follow_Auction_screen/follow_auction_screen.dart';
 
 class LiveAuctions extends StatefulWidget {
@@ -68,7 +69,6 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                         width: double.infinity,
                       ),
                     ),
-
                     Positioned(
                       top: 8,
                       left: 8,
@@ -174,6 +174,9 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     estimate: "Current Bid",
                     amount: "500 INR",
                     estAmount: "1000 INR",
+                    onTap: () {
+                      changeScreen(context, LotDetailScreen());
+                    },
                   );
                 },
               ),

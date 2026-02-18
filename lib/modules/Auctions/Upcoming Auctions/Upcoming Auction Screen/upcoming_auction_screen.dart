@@ -6,14 +6,19 @@ import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/bottom_action_buttons.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
+import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
+import '../../Live_Auction/Lot_Screen/Lot_Detail_screen/lot_detail_screen.dart';
 import '../Upcoming Bid screen/upcoming_bid_screen.dart';
 import '../Upcoming Follow screen/upcoming_follow.dart';
 import '../Upcoming Lot Screen/upcoming_lot_screen.dart';
 
 class UpcomingAuctionScreen extends StatefulWidget {
-  const UpcomingAuctionScreen({super.key});
+  final String appBarTitle;
+
+  const UpcomingAuctionScreen({super.key,
+    required this.appBarTitle,});
 
   @override
   State<UpcomingAuctionScreen> createState() => _UpcomingAuctionScreenState();
@@ -48,25 +53,28 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: const Padding(
-          padding: EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
-        title: const Text(
-          "Upcoming Auctions",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
-        ),
-        centerTitle: true,
+      appBar: CustomAppBar(
+        title: widget.appBarTitle,
       ),
+      // appBar: AppBar(
+      //   backgroundColor: appWhite,
+      //   elevation: 0,
+      //   scrolledUnderElevation: 0,
+      //   leadingWidth: 44,
+      //   leading: const Padding(
+      //     padding: EdgeInsets.only(left: 8),
+      //     child: CustomBackButtons(),
+      //   ),
+      //   title: const Text(
+      //     "Upcoming Auctions",
+      //     style: TextStyle(
+      //       fontSize: 18,
+      //       fontWeight: FontWeight.w600,
+      //       color: Colors.black,
+      //     ),
+      //   ),
+      //   centerTitle: true,
+      // ),
       backgroundColor: appWhite,
       body: SingleChildScrollView(
         child: Padding(
@@ -168,6 +176,9 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                     estimate: "Current Bid",
                     amount: "500 INR",
                     estAmount: "1000 INR",
+                    onTap: () {
+                      changeScreen(context, LotDetailScreen());
+                    },
                   );
                 },
               ),

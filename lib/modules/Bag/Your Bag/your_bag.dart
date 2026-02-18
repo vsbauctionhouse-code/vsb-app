@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../../core/common/dimensions.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
@@ -50,7 +49,7 @@ class _YourBagState extends State<YourBag> {
               const HeightGap(gap: 0.010),
               ShippingAddSection(),
               const HeightGap(gap: 0.020),
-              imageRowSection(),
+              ImageRowSection(),
               const HeightGap(gap: 0.020),
               BillingContainer(),
               const HeightGap(gap: 0.020),
