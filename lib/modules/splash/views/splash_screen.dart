@@ -13,17 +13,18 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
   @override
-  void initState() {
-    super.initState();
 
-    // Delay for splash
-    Timer(const Duration(seconds: 2), () {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const SignupScreen()),
-      );
-    });
-  }
+  // void initState() {
+  //   super.initState();
+  //
+  //   // Delay for splash
+  //   Timer(const Duration(seconds: 2), () {
+  //     Navigator.pushReplacement(
+  //       context,
+  //       MaterialPageRoute(builder: (_) => const SignupScreen()),
+  //     );
+  //   });
+  // }
 
   @override
   Widget build(BuildContext context) {

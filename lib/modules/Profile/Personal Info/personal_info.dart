@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/common/dimensions.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
+import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/customtext_fields.dart';
 
 class PersonalInfo extends StatefulWidget {
@@ -57,6 +58,7 @@ class _PersonalInfoState extends State<PersonalInfo> {
         ),
         centerTitle: true,
       ),
+      bottomNavigationBar: _bottomBar(),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
@@ -161,6 +163,29 @@ class _PersonalInfoState extends State<PersonalInfo> {
               const HeightGap(gap: 0.020),
             ],
           ),
+        ),
+      ),
+    );
+  }
+  Widget _bottomBar() {
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: appWhite,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 8,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: AppButton(
+          text:  "Save",
+          onTap: () {
+            // changeScreen(context, AddAddress());
+          },
         ),
       ),
     );

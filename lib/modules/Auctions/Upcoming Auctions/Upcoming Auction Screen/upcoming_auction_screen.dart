@@ -7,7 +7,6 @@ import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/bottom_action_buttons.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_appbar.dart';
-import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
 import '../../Live_Auction/Lot_Screen/Lot_Detail_screen/lot_detail_screen.dart';
 import '../Upcoming Bid screen/upcoming_bid_screen.dart';

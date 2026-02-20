@@ -125,10 +125,10 @@ class _AddressBookState extends State<AddressBook> {
 
       ],
       ),
-      bottomNavigationBar: _bottomPriceBar(),
+      bottomNavigationBar: _bottomBar(),
     );
   }
-  Widget _bottomPriceBar() {
+  Widget _bottomBar() {
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

@@ -1,122 +1,168 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import '../../../core/Launcher/app_launcher.dart';
+import '../../../core/api/api_service.dart';
 import '../../../core/common/navigation.dart';
+import '../../../core/common/toaster.dart';
+import '../../../core/constant/api_url.dart';
+import '../../OTP/otp_screen.dart';
+import '../../home/home_screen/page/Home_screen.dart';
+import '../../login/login_screen.dart';
+
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider() {
-    checkLogin();
+    checkAuthState();
   }
 
-  // Controllers
-  final nameController = TextEditingController();
-  final emailController = TextEditingController();
+  // ---------------- CONTROLLERS ----------------
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController otpController = TextEditingController();
 
-  // Loaders
-  bool loginLoader = false;
+  // ---------------- LOADERS ----------------
   bool signupLoader = false;
+  bool loginLoader = false;
+  bool otpLoader = false;
 
-  // State
-  bool alreadyLogin = false;
-  bool isGuest = false;
-
-  // ---------------- SETTERS ----------------
-
-  setLoginLoader(bool value) {
-    loginLoader = value;
-    notifyListeners();
-  }
-
-  setSignupLoader(bool value) {
+  void setSignupLoader(bool value) {
     signupLoader = value;
     notifyListeners();
   }
 
-  clearControllers() {
-    nameController.clear();
-    emailController.clear();
+  void setLoginLoader(bool value) {
+    loginLoader = value;
     notifyListeners();
+  }
+
+  void setOtpLoader(bool value) {
+    otpLoader = value;
+    notifyListeners();
+  }
+
+  // ---------------- AUTH STATE ----------------
+  bool isSignedUp = false;
+  bool isLoggedIn = false;
+  bool isOtpVerified = false;
+
+  // ---------------- SIGNUP ----------------
+  Future<void> signupApi(BuildContext context) async {
+    setSignupLoader(true);
+
+    await callPostJsonApi(
+      ApiConstants.signup,
+      context,
+      {
+        "email": emailController.text.trim(),
+        "fullName": nameController.text.trim(), // ✅ fixed key
+      },
+      onSuccess: (res) async {
+        if (res['code'] == 201) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setBool("is_signed_up", true);
+
+          nameController.clear();
+          emailController.clear();
+
+          if (context.mounted) {
+            changeScreen(context, const OtpScreen());
+          }
+        } else {
+          showSnackBar(res['message'], context);
+        }
+      },
+    );
+
+    setSignupLoader(false);
   }
 
   // ---------------- LOGIN ----------------
-  Future<void> login(BuildContext context) async {
+  Future<void> loginApi(BuildContext context) async {
     setLoginLoader(true);
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await callPostJsonApi(
+      ApiConstants.login,
+      context,
+      {
+        "email": emailController.text.trim(),
+      },
+      onSuccess: (res) async {
+        if (res['code'] == 200 || res['code'] == 201) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString("user_email", emailController.text.trim());
 
-    await prefs.setString("name", nameController.text.trim());
-    await prefs.setBool("is_guest", false);
+          emailController.clear();
 
-    alreadyLogin = true;
-    isGuest = false;
+          if (context.mounted) {
+            changeScreen(context, const OtpScreen());
+          }
+        } else {
+          showSnackBar(res['message'], context);
+        }
+      },
+    );
 
-    clearControllers();
     setLoginLoader(false);
-
-    if (context.mounted) {
-      // changeScreen(context, const HomePage());
-    }
   }
 
-  // ---------------- SIGNUP ----------------
-  Future<void> signup(BuildContext context) async {
-    setSignupLoader(true);
+  // ---------------- OTP VERIFY ----------------
+  Future<void> otpVerifyApi(BuildContext context) async {
+    setOtpLoader(true);
 
-    SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance();
+    final email = prefs.getString("user_email");
 
-    await prefs.setString("name", nameController.text.trim());
-    await prefs.setString("email", emailController.text.trim());
-    await prefs.setBool("is_guest", false);
+    await callPostJsonApi(
+      ApiConstants.otpVerify,
+      context,
+      {
+        "email": email, // ✅ required
+        "otp": otpController.text.trim(),
+      },
+      onSuccess: (res) async {
+        if (res['code'] == 200 || res['code'] == 201) {
+          await prefs.setBool("is_otp_verified", true);
 
-    alreadyLogin = true;
-    isGuest = false;
+          otpController.clear();
 
-    clearControllers();
-    setSignupLoader(false);
+          if (context.mounted) {
+            changeScreen(context, const HomeScreen());
+          }
+        } else {
+          showSnackBar(res['message'], context);
+        }
+      },
+    );
 
-    if (context.mounted) {
-      // changeScreen(context, const HomePage());
-    }
+    setOtpLoader(false);
   }
 
-  // ---------------- SKIP ----------------
-  Future<void> skipLogin(BuildContext context) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
+  // ---------------- CHECK AUTH STATE ----------------
+  Future<void> checkAuthState() async {
+    final prefs = await SharedPreferences.getInstance();
 
-    await prefs.setBool("is_guest", true);
-
-    alreadyLogin = true;
-    isGuest = true;
-
-    if (context.mounted) {
-      // changeScreen(context, const HomePage());
-    }
-
-    notifyListeners();
-  }
-
-  // ---------------- CHECK LOGIN ----------------
-  Future<void> checkLogin() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-
-    alreadyLogin = prefs.containsKey("name");
-    isGuest = prefs.getBool("is_guest") ?? false;
+    isSignedUp = prefs.getBool("is_signed_up") ?? false;
+    isLoggedIn = prefs.getString("token") != null;
+    isOtpVerified = prefs.getBool("is_otp_verified") ?? false;
 
     notifyListeners();
   }
 
   // ---------------- LOGOUT ----------------
   Future<void> logout(BuildContext context) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
 
-    alreadyLogin = false;
-    isGuest = false;
-
     if (context.mounted) {
-      // changeScreen(context, const AuthPage());
+      changeScreen(context, const AppLauncher());
     }
+  }
 
-    notifyListeners();
+  @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    otpController.dispose();
+    super.dispose();
   }
 }

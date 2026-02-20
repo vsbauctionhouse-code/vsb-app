@@ -1,9 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/Launcher/app_launcher.dart';
 import '../../core/common/dimensions.dart';
+import '../../core/common/toaster.dart';
 import '../../core/constant/app_assets.dart';
 import '../../core/widgets/custom_buttons.dart';
 import '../../core/widgets/customtext_fields.dart';
+import '../Authentication/provider/auth_provider.dart';
 import '../OTP/otp_screen.dart';
 import '../home/home_screen/page/Home_screen.dart';
 import '../login/login_screen.dart';
@@ -17,9 +22,6 @@ class SignupScreen extends StatefulWidget {
 
 class _SignupScreenState extends State<SignupScreen> {
 
-  final nameController = TextEditingController();
-  final emailController = TextEditingController();
-
   final ScrollController _scrollController = ScrollController();
 
   final FocusNode _emailFocus = FocusNode();
@@ -28,15 +30,12 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   void initState() {
     super.initState();
-
     _emailFocus.addListener(() => _scrollToField(_emailFocus));
     _nameFocus.addListener(() => _scrollToField(_nameFocus));
   }
 
   @override
   void dispose() {
-    nameController.dispose();
-    emailController.dispose();
     _scrollController.dispose();
     _emailFocus.dispose();
     _nameFocus.dispose();
@@ -58,10 +57,12 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+
     return Scaffold(
         resizeToAvoidBottomInset: true,
         backgroundColor: Colors.white,
-        bottomNavigationBar: _bottomBar(),
+        bottomNavigationBar: _bottomBar(auth),
         body: Stack(
           children: [
             Image.asset(
@@ -72,10 +73,6 @@ class _SignupScreenState extends State<SignupScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: SingleChildScrollView(
-                  // physics: NeverScrollableScrollPhysics(),
-                  // padding: EdgeInsets.only(
-                  //   bottom: MediaQuery.of(context).viewInsets.bottom + 140,
-                  // ),
                   controller: _scrollController,
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,11 +80,24 @@ class _SignupScreenState extends State<SignupScreen> {
                         Align(
                           alignment: Alignment.topRight,
                           child: TextButton(
-                            onPressed: () {
-                              Navigator.pushReplacement(context,
-                                MaterialPageRoute(builder: (_) => const HomeScreen()),
-                              );
-                              },
+                            onPressed: () async {
+                              final prefs =
+                              await SharedPreferences.getInstance();
+                              await prefs.setBool(PrefKeys.isSignedUp, false);
+
+                              if (context.mounted) {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (_) => const AppLauncher()),
+                                );
+                              }
+                            },
+                            // onPressed: () {
+                            //   Navigator.pushReplacement(context,
+                            //     MaterialPageRoute(builder: (_) => const HomeScreen()),
+                            //   );
+                            //   },
                             child: const Text("Skip",
                               style: TextStyle(
                                 fontFamily: 'regular',
@@ -130,7 +140,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         CustomTextField(
                           label: "E-mail",
                           hintText: "Enter email address",
-                          controller: emailController,
+                          controller: auth.emailController,
                           focusNode: _emailFocus,
                           isRequired: true,
                           prefixIcon: textFieldPrefix(
@@ -147,7 +157,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         CustomTextField(
                           label: "Full Name",
                           hintText: "Enter full name",
-                          controller: nameController,
+                          controller: auth.nameController,
                           focusNode: _nameFocus,
                           isRequired: true,
                         ),
@@ -159,47 +169,65 @@ class _SignupScreenState extends State<SignupScreen> {
         )
     );
   }
-  Widget _bottomBar() {
+  /// 🔹 Bottom Bar
+  Widget _bottomBar(AuthProvider auth) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return AnimatedPadding(
       duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOut,
       padding: EdgeInsets.only(bottom: bottomInset),
       child: SafeArea(
         top: false,
         child: Container(
-          padding: const EdgeInsets.only(left: 12,right: 12, bottom: 10),
-          decoration: BoxDecoration(
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              /// 🔹 Continue Button
               AppButton(
-                text:  "Continue",
+                text: auth.signupLoader ? "Please wait..." : "Continue",
                 height: 40,
-                onTap: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const OtpScreen()),
-                  );
+                onTap: auth.signupLoader
+                    ? null
+                    : () {
+                  if (auth.emailController.text.isEmpty ||
+                      auth.nameController.text.isEmpty) {
+                    showSnackBar(
+                        "Please fill all required fields", context);
+                    return;
+                  }
+
+                  auth.signupApi(context);
                 },
               ),
-              Container(
-                alignment: Alignment.center,
-                margin: EdgeInsets.only(top: 10),
-                child:  RichText(text: TextSpan(
-                  text: 'Already have an account? ',style: const TextStyle(fontSize: 12,color: Colors.black),
-                  children:  <TextSpan>[
-                    TextSpan(text: 'Login',style:const  TextStyle(fontSize: 14,color: Colors.black,fontWeight: FontWeight.bold,
-                      decoration: TextDecoration.underline,),
-                        recognizer:TapGestureRecognizer()..onTap= (){
-                          Navigator.pushReplacement(context,
-                            MaterialPageRoute(builder: (_) => const LoginScreen()),
+
+              const SizedBox(height: 10),
+
+              /// 🔹 Login
+              RichText(
+                text: TextSpan(
+                  text: 'Already have an account? ',
+                  style:
+                  const TextStyle(fontSize: 12, color: Colors.black),
+                  children: [
+                    TextSpan(
+                      text: 'Login',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        decoration: TextDecoration.underline,
+                        color: Colors.black,
+                      ),
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = () {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const LoginScreen()),
                           );
-                        }  ),
+                        },
+                    ),
                   ],
-                ),
                 ),
               ),
             ],

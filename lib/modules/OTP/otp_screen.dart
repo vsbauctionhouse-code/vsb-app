@@ -5,8 +5,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pinput/pinput.dart';
+import 'package:provider/provider.dart';
 import '../../core/common/dimensions.dart';
+import '../../core/common/toaster.dart';
 import '../../core/widgets/custom_buttons.dart';
+import '../Authentication/provider/auth_provider.dart';
 import '../home/home_screen/page/Home_screen.dart';
 import '../sign_up/Signup_screen.dart';
 
@@ -18,19 +21,9 @@ class OtpScreen extends StatefulWidget {
 }
 
 class _OtpScreenState extends State<OtpScreen> {
-
-  late Timer _timer;
+  Timer? _timer;
   int _secondsRemaining = 30;
   bool _canResend = false;
-
-  final TextEditingController _otpController = TextEditingController();
-
-  @override
-  void dispose() {
-    _otpController.dispose();
-    _timer.cancel();
-    super.dispose();
-  }
 
   @override
   void initState() {
@@ -38,30 +31,42 @@ class _OtpScreenState extends State<OtpScreen> {
     _startResendTimer();
   }
 
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
   void _startResendTimer() {
-    _secondsRemaining = 30;
-    _canResend = false;
+    _timer?.cancel();
+
+    setState(() {
+      _secondsRemaining = 30;
+      _canResend = false;
+    });
 
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+
       if (_secondsRemaining == 0) {
         timer.cancel();
-        setState(() {
-          _canResend = true;
-        });
+        setState(() => _canResend = true);
       } else {
-        setState(() {
-          _secondsRemaining--;
-        });
+        setState(() => _secondsRemaining--);
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
     return Scaffold(
         resizeToAvoidBottomInset: true,
         backgroundColor: Colors.white,
-        bottomNavigationBar: _bottomBar(),
+        bottomNavigationBar: _bottomBar(auth),
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -125,28 +130,14 @@ class _OtpScreenState extends State<OtpScreen> {
                         const HeightGap(gap: 0.020),
                         Pinput(
                           length: 6,
-                          controller: _otpController,
+                          controller: auth.otpController,
                           keyboardType: TextInputType.number,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
                           ],
                           showCursor: true,
-                          defaultPinTheme: PinTheme(
-                            width: 48,
-                            height: 50,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(38),
-                              border: Border.all(color: Colors.grey),
-                            ),
-                          ),
-                          focusedPinTheme: PinTheme(
-                            width: 48,
-                            height: 56,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(38),
-                              border: Border.all(color: Colors.black),
-                            ),
-                          ),
+                          defaultPinTheme: _pinTheme(Colors.grey),
+                          focusedPinTheme: _pinTheme(Colors.black),
                           submittedPinTheme: PinTheme(
                             width: 48,
                             height: 56,
@@ -203,50 +194,41 @@ class _OtpScreenState extends State<OtpScreen> {
     );
   }
 
-  Widget _bottomBar() {
+  Widget _bottomBar(AuthProvider auth) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return AnimatedPadding(
       duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOut,
       padding: EdgeInsets.only(bottom: bottomInset),
       child: SafeArea(
         top: false,
         child: Container(
-          padding: const EdgeInsets.only(left: 12,right: 12, bottom: 10),
-          decoration: BoxDecoration(
-          ),
+          padding:
+          const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               AppButton(
-                text: "Verify OTP",
-                textColor: Colors.white,
+                text:
+                auth.otpLoader ? "Verifying..." : "Verify OTP",
                 height: 40,
-                onTap: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const HomeScreen()),
-                  );
+                onTap: auth.otpLoader
+                    ? null
+                    : () {
+                  if (auth.otpController.text.length != 6) {
+                    showSnackBar(
+                        "Enter valid 6-digit OTP", context);
+                    return;
+                  }
+                  auth.otpVerifyApi(context);
                 },
               ),
+
               const SizedBox(height: 10),
-              RichText(
-                text: TextSpan(
-                  text: 'By continuing, you agree to our ',
-                  style: const TextStyle(fontSize: 12, color: Colors.black),
-                  children: [
-                    TextSpan(
-                      text: 'Terms & Privacy Policy.',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        decoration: TextDecoration.underline,
-                      ),
-                      recognizer: TapGestureRecognizer()..onTap = () {},
-                    ),
-                  ],
-                ),
+
+              const Text(
+                "By continuing, you agree to our Terms & Privacy Policy.",
+                style: TextStyle(fontSize: 12),
               ),
             ],
           ),
@@ -254,4 +236,13 @@ class _OtpScreenState extends State<OtpScreen> {
       ),
     );
   }
+
+  PinTheme _pinTheme(Color borderColor) => PinTheme(
+    width: 48,
+    height: 56,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(38),
+      border: Border.all(color: borderColor),
+    ),
+  );
 }
