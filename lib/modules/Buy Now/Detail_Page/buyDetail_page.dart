@@ -5,7 +5,6 @@ import '../../../core/common/navigation.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/Filter_BottomSheet.dart';
-import '../../../core/widgets/Place_BidRow.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/custom_buttons.dart';
@@ -287,7 +286,12 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
               },),
 
               const HeightGap(gap: 0.020),
-              InfoCard(),
+              InfoCard(
+                sellerName: "",
+                sellerMobile: "",
+                sellerImage: "",
+                sellerEmail: "",
+              ),
               const HeightGap(gap: 0.010),
               DeliveryOptionSection(),
 

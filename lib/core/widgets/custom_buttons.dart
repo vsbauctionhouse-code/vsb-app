@@ -12,6 +12,7 @@ class AppButton extends StatelessWidget {
   final FontWeight fontWeight;
   final double fontSize;
   final bool isDisabled;
+  final bool isLoading;
 
   const AppButton({
     super.key,
@@ -24,6 +25,7 @@ class AppButton extends StatelessWidget {
     this.fontWeight = FontWeight.w600,
     this.fontSize = 14,
     this.isDisabled = false,
+    this.isLoading = false,
   });
 
   @override
@@ -32,7 +34,7 @@ class AppButton extends StatelessWidget {
       width: double.infinity,
       height: height,
       child: ElevatedButton(
-        onPressed: isDisabled ? null : onTap,
+        onPressed: (isDisabled || isLoading) ? null : onTap,
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor,
           elevation: 0,
@@ -40,11 +42,21 @@ class AppButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(radius),
           ),
         ),
-        child: Text(
+        child: isLoading
+            ? const SizedBox(
+          height: 20,
+          width: 20,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: Colors.white,
+          ),
+        )
+            : Text(
           text,
           style: TextStyle(
             fontSize: fontSize,
             color: textColor,
+            fontFamily: 'regular',
             fontWeight: fontWeight,
           ),
         ),

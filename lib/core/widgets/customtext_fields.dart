@@ -375,8 +375,8 @@ class TitleActionRow extends StatelessWidget {
           title,
           style: titleStyle ??
                TextStyle(
-                fontSize: 16, fontFamily: AppFonts.timesNewRoman,
-                fontWeight: FontWeight.w500,color: Colors.black),
+                fontSize: 15, fontFamily: AppFonts.timesNewRoman,
+                fontWeight: FontWeight.w400,color: Colors.black),
         ),
 
         InkWell(

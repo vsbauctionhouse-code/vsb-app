@@ -7,6 +7,7 @@ import '../../core/widgets/carousal_custom_cards widget.dart';
 import '../../core/widgets/custom_back_buttons.dart';
 import '../../core/widgets/customtext_fields.dart';
 import '../Auctions/Live_Auction/Lot_Screen/Lot_Detail_screen/lot_detail_screen.dart';
+import '../Auctions/Live_Auction/Lot_Screen/item_detail_screen/item_detail_screen.dart';
 
 class CategoryResult extends StatefulWidget {
   const CategoryResult({super.key});
@@ -102,7 +103,7 @@ class _CategoryResultState extends State<CategoryResult> {
                     amount: "500 INR",
                     estAmount: "1000 INR",
                     onTap: () {
-                      changeScreen(context, LotDetailScreen());
+                      // changeScreen(context, const ItemDetailScreen());
                     },
                   );
                 },

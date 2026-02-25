@@ -13,7 +13,7 @@ void showSnackBar(String message, BuildContext context,
     ),
     duration: const Duration(seconds: 3),
     behavior: SnackBarBehavior.floating,
-    backgroundColor: isFailed ? themeRed : themeYellow,
+    backgroundColor: isFailed ? Colors.green : themeYellow,
   );
 
   scaffoldMessenger.showSnackBar(snackBar);

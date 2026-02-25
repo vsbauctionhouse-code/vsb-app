@@ -1,10 +1,12 @@
 import 'package:Galleria/core/common/navigation.dart';
 import 'package:Galleria/modules/Profile/Address%20Book/Add%20Address/add_address.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/custom_buttons.dart';
+import '../provider/address_provider.dart';
 
 class AddressBook extends StatefulWidget {
   const AddressBook({super.key});
@@ -14,6 +16,16 @@ class AddressBook extends StatefulWidget {
 }
 
 class _AddressBookState extends State<AddressBook> {
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      Provider.of<AddressProvider>(context, listen: false)
+          .fetchUserAddresses();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,86 +52,107 @@ class _AddressBookState extends State<AddressBook> {
       body: Column(
         children: [
           Expanded(
-            child: ListView.separated(
-              itemCount: addressList.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                final item = addressList[index];
+            child: Consumer<AddressProvider>(
+              builder: (context, provider, child) {
+                final addressList = provider.userAddressResponse.data ?? [];
 
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Column(
-                        children: [
-                          CircleAvatar(
-                            radius: 16,
-                            backgroundColor: Colors.black,
-                            child: Icon(
-                              item.icon,
-                              size: 16,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            item.time,
-                            style: TextStyle(
-                                fontSize: 12, color: Colors.grey.shade500),
-                          ),
-                        ],
-                      ),
+                if (addressList.isEmpty) {
+                  return const Center(child: Text("No Address Found"));
+                }
 
-                      const SizedBox(width: 12),
+                return ListView.separated(
+                  itemCount: addressList.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final address = addressList[index];
+                    final isSelected = provider.selectedAddress?.id == address.id;
 
-                      /// Text Content
-                      Expanded(
-                        child: Column(
+                    return InkWell(
+                      onTap: () {
+                        provider.selectAddress(address);
+                      },
+                      child: Container(
+                        color: isSelected ? Colors.grey.shade100 : Colors.transparent,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              item.title,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+
+                            Column(
+                              children: [
+                                CircleAvatar(
+                                  radius: 16,
+                                  backgroundColor: Colors.black,
+                                  child: Icon(
+                                    address.addressType == "work"
+                                        ? Icons.work
+                                        : Icons.home,
+                                    size: 16,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 6), Text( "23 Km", style: TextStyle( fontSize: 12, color: Colors.grey.shade500), ),
+                              ],
+                            ),
+
+                            const SizedBox(width: 12),
+
+                            /// Address Text
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    address.addressType?.toUpperCase() ?? "",
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    "${address.addressLine1 ?? ''}, "
+                                        "${address.addressLine2 ?? ''}, "
+                                        "${address.locality ?? ''} - "
+                                        "${address.pincode ?? ''}",
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: Colors.grey.shade600,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              item.address,
-                              style: TextStyle(fontSize: 13,color: Colors.grey.shade600),
+
+                            /// Menu
+                            PopupMenuButton<String>(
+                              icon: const Icon(Icons.more_vert, size: 18),
+                              padding: EdgeInsets.zero,
+                              onSelected: (value) {
+                                if (value == 'Edit') {
+                                  // TODO: Edit Address
+                                } else if (value == 'Delete') {
+                                  // TODO: Delete Address
+                                }
+                              },
+                              itemBuilder: (context) => const [
+                                PopupMenuItem(
+                                  value: 'Edit',
+                                  child: Text('Edit'),
+                                ),
+                                PopupMenuItem(
+                                  value: 'Delete',
+                                  child: Text('Delete'),
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ),
-
-                      PopupMenuButton<String>(
-                        icon: const Icon(Icons.more_vert, size: 18),
-                        padding: EdgeInsets.zero,
-                        onSelected: (value) {
-                          if (value == 'Edit') {
-                            // Handle edit
-                          } else if (value == 'Delete') {
-                            // Handle delete
-                          }
-                        },
-                        itemBuilder: (context) => const [
-                          PopupMenuItem(
-                            value: 'Edit',
-                            child: Text('Edit'),
-                          ),
-                          PopupMenuItem(
-                            value: 'Delete',
-                            child: Text('Delete'),
-                          ),
-                        ],
-                      ),
-
-                    ],
-                  ),
+                    );
+                  },
                 );
-                },
+              },
             ),
           ),
 

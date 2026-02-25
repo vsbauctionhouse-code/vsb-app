@@ -8,5 +8,13 @@ class ApiConstants {
   static const login = '$apiBaseUrl/login';
   static const signup = '$apiBaseUrl/signup';
   static const otpVerify = '$apiBaseUrl/verify-otp';
-
+  static const userProfile ='$apiBaseUrl/profile-details';
+  static const updateProfile ='$apiBaseUrl/update-profile';
+  static const userAddress ='$apiBaseUrl/user-address';
+  static const addAddress ='$apiBaseUrl/add-address';
+  static const auctionList ='$apiBaseUrl/auction-list';
+  static const productsByAuction ='$apiBaseUrl/products-by-auction';
+  static const lotsByAuction ='$apiBaseUrl/lots-by-auction';
+  static const productDetails ='$apiBaseUrl/product-details';
+  static const lotDetails = '$apiBaseUrl/lot-details';
 }

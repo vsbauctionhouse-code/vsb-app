@@ -7,13 +7,9 @@ import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
 import '../../OTP/otp_screen.dart';
 import '../../home/home_screen/page/Home_screen.dart';
-import '../../login/login_screen.dart';
 
 
 class AuthProvider extends ChangeNotifier {
-  AuthProvider() {
-    checkAuthState();
-  }
 
   // ---------------- CONTROLLERS ----------------
   final TextEditingController nameController = TextEditingController();
@@ -40,11 +36,6 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------------- AUTH STATE ----------------
-  bool isSignedUp = false;
-  bool isLoggedIn = false;
-  bool isOtpVerified = false;
-
   // ---------------- SIGNUP ----------------
   Future<void> signupApi(BuildContext context) async {
     setSignupLoader(true);
@@ -54,12 +45,14 @@ class AuthProvider extends ChangeNotifier {
       context,
       {
         "email": emailController.text.trim(),
-        "fullName": nameController.text.trim(), // ✅ fixed key
+        "fullName": nameController.text.trim(),
       },
       onSuccess: (res) async {
         if (res['code'] == 201) {
           final prefs = await SharedPreferences.getInstance();
-          await prefs.setBool("is_signed_up", true);
+
+          await prefs.setBool(PrefKeys.isSignedUp, true);
+          await prefs.setString("user_email", emailController.text.trim());
 
           nameController.clear();
           emailController.clear();
@@ -89,6 +82,8 @@ class AuthProvider extends ChangeNotifier {
       onSuccess: (res) async {
         if (res['code'] == 200 || res['code'] == 201) {
           final prefs = await SharedPreferences.getInstance();
+
+          await prefs.setBool(PrefKeys.isSignedUp, true); // ✅ important
           await prefs.setString("user_email", emailController.text.trim());
 
           emailController.clear();
@@ -112,16 +107,32 @@ class AuthProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final email = prefs.getString("user_email");
 
+    if (email == null) {
+      showSnackBar("Session expired. Please login again.", context);
+      setOtpLoader(false);
+      return;
+    }
+
     await callPostJsonApi(
       ApiConstants.otpVerify,
       context,
       {
-        "email": email, // ✅ required
+        "email": email,
         "otp": otpController.text.trim(),
       },
       onSuccess: (res) async {
         if (res['code'] == 200 || res['code'] == 201) {
-          await prefs.setBool("is_otp_verified", true);
+
+          final token = res['data']?['token'];
+
+          if (token == null || token.toString().isEmpty) {
+            showSnackBar("Token not received from server", context);
+            return;
+          }
+
+          await prefs.setString(PrefKeys.token, token);
+          await prefs.setBool(PrefKeys.isOtpVerified, true);
+          await prefs.remove("user_email");
 
           otpController.clear();
 
@@ -135,17 +146,6 @@ class AuthProvider extends ChangeNotifier {
     );
 
     setOtpLoader(false);
-  }
-
-  // ---------------- CHECK AUTH STATE ----------------
-  Future<void> checkAuthState() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    isSignedUp = prefs.getBool("is_signed_up") ?? false;
-    isLoggedIn = prefs.getString("token") != null;
-    isOtpVerified = prefs.getBool("is_otp_verified") ?? false;
-
-    notifyListeners();
   }
 
   // ---------------- LOGOUT ----------------

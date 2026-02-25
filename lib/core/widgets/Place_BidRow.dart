@@ -21,10 +21,10 @@ class PlaceBidRow extends StatelessWidget {
             child: TextField(
               controller: controller,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
+              decoration:  InputDecoration(
                 hintText: "Enter amount (INR)",
                 prefixText: "₹ ",
-
+                hintStyle: TextStyle(fontFamily: 'regular',color: Colors.grey[400]),
                 border: InputBorder.none,
                 isDense: true,
               ),
@@ -44,10 +44,17 @@ class PlaceBidRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              child: const Text(
-                "Place Bid",
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,color: Colors.white),
+              child: Row(
+                children: [
+                  Icon(Icons.lock,color: Colors.white,),
+                  SizedBox(width: 4),
+                  const Text(
+                    "Place Bid",
+                    style: TextStyle(
+                      fontFamily: 'regular',
+                      fontWeight: FontWeight.w600,color: Colors.white),
+                  ),
+                ],
               ),
             ),
           ),
@@ -101,7 +108,8 @@ class PayNowRow extends StatelessWidget {
               child: const Text(
                 "Pay Now",
                 style: TextStyle(
-                    fontWeight: FontWeight.w600,color: Colors.white),
+                    fontWeight: FontWeight.w600,color: Colors.white,
+                fontFamily: 'regular'),
               ),
             ),
           ),

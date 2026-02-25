@@ -1,6 +1,7 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/modules/Auctions/Upcoming%20Auctions/Upcoming%20Auction%20Screen/upcoming_auction_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/common/dimensions.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
@@ -11,10 +12,13 @@ import '../../../Auctions/Live_Auction/Live_Auction_Screen/live_auctions.dart';
 import '../../../Auctions/Live_Auction/live_Auction_All/live_auction_all.dart';
 import '../../../Auctions/Past Auction/past_Auction_All/past_auction_all.dart';
 import '../../../Auctions/Upcoming Auctions/Upcoming Auction All/upcoming_auction_all.dart';
+import '../../../Auctions/provider/auction_provider.dart';
 import '../../../Bag/Your Bag/your_bag.dart';
+import '../../../Buy Now/Detail_Page/buyDetail_page.dart';
 import '../../../Buy Now/View All/buy_now.dart';
 import '../../../Category_Result/All_Category/all_category.dart';
-import '../../../Profile/ProfileScreen/profile_screen.dart';
+import '../../../Profile/Profile/provider/profile_provider.dart';
+import '../../../Profile/Profile/screen/profile_screen.dart';
 import '../../../sell_with_us/sell/sell_screen.dart';
 import '../../notification_screen/page/notification_screen.dart';
 
@@ -26,6 +30,20 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ProfileProvider>().fetchProfile(context);
+
+      final auctionProvider = context.read<AuctionProvider>();
+      auctionProvider.fetchAuctions("live");
+      auctionProvider.fetchAuctions("upcoming");
+      auctionProvider.fetchAuctions("past");
+    });
+  }
 
   final List<String> sliderImages = [
     AppAssets.auctionBanner,
@@ -95,44 +113,99 @@ class _HomeScreenState extends State<HomeScreen> {
         automaticallyImplyLeading: false,
         titleSpacing: 0,
 
-        title: Row(
-          children: [
-            const SizedBox(width: 12),
-            GestureDetector(
-              onTap: (){ changeScreen(context, ProfileScreen());},
-              child: const CircleAvatar(
-                radius: 18,
-                backgroundImage: AssetImage(AppAssets.userColor),
-              ),
-            ),
+        title: Consumer<ProfileProvider>(
+          builder: (context, profileProvider, _) {
+            final profile = profileProvider.profile;
 
-            const SizedBox(width: 10),
+            return Row(
+              children: [
+                const SizedBox(width: 12),
 
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: const [
-                Text(
-                  'Hello User Name 👋',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black,
+                GestureDetector(
+                  onTap: () {
+                    changeScreen(context, ProfileScreen());
+                  },
+                  child: CircleAvatar(
+                    radius: 18,
+                    backgroundImage: profile?.profilePhoto != null &&
+                        profile!.profilePhoto!.isNotEmpty
+                        ? NetworkImage(profile.profilePhoto!)
+                        : const AssetImage(AppAssets.userColor)
+                    as ImageProvider,
                   ),
                 ),
-                HeightGap(gap: 0.0010),
-                Text(
-                  'Let’s Make a Bid!',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.black,
-                  ),
+
+                const SizedBox(width: 10),
+
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      profileProvider.isLoading
+                          ? "Loading..."
+                          : "Hello ${profile?.fullName ?? "User"} 👋",
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.black,
+                      ),
+                    ),
+
+                    const HeightGap(gap: 0.0010),
+
+                    const Text(
+                      'Let’s Make a Bid!',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
                 ),
               ],
-            ),
-          ],
+            );
+          },
         ),
+        // title: Row(
+        //   children: [
+        //     const SizedBox(width: 12),
+        //     GestureDetector(
+        //       onTap: (){ changeScreen(context, ProfileScreen());},
+        //       child: const CircleAvatar(
+        //         radius: 18,
+        //         backgroundImage: AssetImage(AppAssets.userColor),
+        //       ),
+        //     ),
+        //
+        //     const SizedBox(width: 10),
+        //
+        //     Column(
+        //       crossAxisAlignment: CrossAxisAlignment.start,
+        //       mainAxisSize: MainAxisSize.min,
+        //       children: const [
+        //         Text(
+        //           'Hello User Name 👋',
+        //           style: TextStyle(
+        //             fontSize: 16,
+        //             fontWeight: FontWeight.w700,
+        //             color: Colors.black,
+        //           ),
+        //         ),
+        //         HeightGap(gap: 0.0010),
+        //         Text(
+        //           'Let’s Make a Bid!',
+        //           style: TextStyle(
+        //             fontSize: 14,
+        //             fontWeight: FontWeight.w400,
+        //             color: Colors.black,
+        //           ),
+        //         ),
+        //       ],
+        //     ),
+        //   ],
+        // ),
 
         actions: [
           Padding(
@@ -172,12 +245,25 @@ class _HomeScreenState extends State<HomeScreen> {
                     changeScreen(context, const LiveAuctionAll());
                 },
               ),
-              CommonCarouselSection(
-                title: "Featured Auctions",
-                images: sliderImages,
-                bottomText: "1d 5h",
-                onTap: () {
-                  changeScreen(context, const LiveAuctions());
+              Consumer<AuctionProvider>(
+                builder: (context, provider, _) {
+                  return CommonCarouselSection(
+                    sectionTitle: "Live Auctions",
+                    isLoading: provider.isLoadingLive,
+                    auctions: provider.liveAuctions,
+                    onAuctionTap: (auction) {
+                      context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
+
+                      changeScreen(
+                        context,
+                        LiveAuctions(
+                          auctionId: auction.id,
+                          banner: auction.auctionImage,
+                          endDate: auction.endDate,
+                        ),
+                      );
+                    },
+                  );
                 },
               ),
               const HeightGap(gap: 0.020),
@@ -188,14 +274,26 @@ class _HomeScreenState extends State<HomeScreen> {
                  changeScreen(context, const UpcomingAuctionAll());
                 },
               ),
-              CommonCarouselSection(
-                title: "Featured Auctions",
-                images: sliderImages,
-                bottomText: "1d 5h",
-                onTap: () {
-                  changeScreen(context, const UpcomingAuctionScreen(
-                      appBarTitle: "Upcoming Auctions"
-                  ));
+              Consumer<AuctionProvider>(
+                builder: (context, provider, _) {
+                  return CommonCarouselSection(
+                    sectionTitle: "Upcoming Auctions",
+                    isLoading: provider.isLoadingUpcoming,
+                    auctions: provider.upcomingAuctions,
+                    onAuctionTap: (auction) {
+                      context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
+
+                      changeScreen(
+                        context,
+                        UpcomingAuctionScreen(
+                          appBarTitle: "Upcoming Auctions",
+                          auctionId: auction.id,
+                          banner: auction.auctionImage,
+                          endDate: auction.endDate,
+                        ),
+                      );
+                    },
+                  );
                 },
               ),
               const HeightGap(gap: 0.020),
@@ -206,14 +304,28 @@ class _HomeScreenState extends State<HomeScreen> {
                  changeScreen(context, const PastAuctionAll());
                 },
               ),
-              CommonCarouselSection(
-                title: "Featured Auctions",
-                images: sliderImages,
-                bottomText: "1d 5h",
-                onTap: () {
-                  changeScreen(context, const UpcomingAuctionScreen(
-                      appBarTitle: "Past Auctions"
-                  ));
+              Consumer<AuctionProvider>(
+                builder: (context, provider, _) {
+                  return CommonCarouselSection(
+                    sectionTitle: "Past Auctions",
+                    isLoading: provider.isLoadingLive,
+                    auctions: provider.pastAuctions,
+                    onAuctionTap: (auction) {
+                      context
+                          .read<AuctionProvider>()
+                          .fetchProductsByAuction(auction.id);
+
+                      changeScreen(
+                        context,
+                        UpcomingAuctionScreen(
+                          appBarTitle: "Past Auctions",
+                          auctionId: auction.id,
+                          banner: auction.auctionImage,
+                          endDate: auction.endDate,
+                        ),
+                      );
+                    },
+                  );
                 },
               ),
               const HeightGap(gap: 0.020),
@@ -236,7 +348,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     return CommonItemCard(
                       image: AppAssets.fruitBasket,
                       title: "Vintage Watch Collection",
-                      label: "Current Bid",
+                      label: "Price",
                       amount: "500 INR",
                       buttonText: "Buy Now",
                       isFavourite: isFav,
@@ -245,6 +357,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           isFav = !isFav;
                         });
                       },
+                      onTap:(){ changeScreen(context, BuyDetailPage());},
                       onButtonTap: () {
                         changeScreen(context, YourBag());
                       },

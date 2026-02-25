@@ -2,13 +2,13 @@ import 'package:Galleria/modules/Profile/About%20Us/about_us.dart';
 import 'package:Galleria/modules/Profile/Address%20Book/Address_Book/address_book.dart';
 import 'package:Galleria/modules/Profile/Terms%20&%20Condtition/terms_condition.dart';
 import 'package:flutter/material.dart';
-import '../../../core/common/navigation.dart';
-import '../../../core/constant/colors.dart';
-import '../../../core/widgets/custom_back_buttons.dart';
-import '../Bidding/bidding_screen.dart';
-import '../Help and support/help_and_support.dart';
-import '../Personal Info/personal_info.dart';
-import '../Purchase History/purchase_history.dart';
+import '../../../../core/common/navigation.dart';
+import '../../../../core/constant/colors.dart';
+import '../../../../core/widgets/custom_back_buttons.dart';
+import '../../Bidding/bidding_screen.dart';
+import '../../Help and support/help_and_support.dart';
+import '../../Personal Info/personal_info.dart';
+import '../../Purchase History/purchase_history.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -50,7 +50,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 20),
-
             ProfileTile(title: 'Profile Information', icon: Icons.person,ontap: () {
               changeScreen(context, const PersonalInfo());
             }),
@@ -78,6 +77,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ProfileTile(title: 'Terms & Conditions', ontap: () {
               changeScreen(context, TermsCondition());
             },icon: Icons.person),
+            ProfileTile(title: 'Logout', ontap: () {
+              // changeScreen(context, TermsCondition());
+            },icon: Icons.logout),
 
           ],
         ),

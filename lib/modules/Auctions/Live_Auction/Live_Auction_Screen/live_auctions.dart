@@ -1,6 +1,7 @@
 import 'package:Galleria/core/common/dimensions.dart';
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
@@ -8,13 +9,22 @@ import '../../../../core/widgets/bottom_action_buttons.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/customtext_fields.dart';
+import '../../provider/auction_provider.dart';
 import '../Bid_Auction/Bid_auction_screen/bid_auction_screen.dart';
-import '../Lot_Screen/Lot_Detail_screen/lot_detail_screen.dart';
 import '../Lot_Screen/Lot_Screen/lot_screen.dart';
+import '../Lot_Screen/item_detail_screen/item_detail_screen.dart';
 import '../follow_Auction_screen/follow_auction_screen.dart';
 
 class LiveAuctions extends StatefulWidget {
-  const LiveAuctions({super.key});
+  final String auctionId;
+  final String banner;
+  final DateTime? endDate;
+
+  const LiveAuctions({
+    super.key,
+    required this.auctionId,
+    required this.banner,
+    required this.endDate,});
 
   @override
   State<LiveAuctions> createState() => _LiveAuctionsState();
@@ -45,6 +55,29 @@ class _LiveAuctionsState extends State<LiveAuctions> {
       },
     );
   }
+
+  String getTimeLeft(DateTime? endDate) {
+    if (endDate == null) return "";
+
+    final difference = endDate.difference(DateTime.now());
+
+    if (difference.isNegative) return "Ended";
+
+    final days = difference.inDays;
+    final hours = difference.inHours % 24;
+
+    return "${days}d ${hours}h";
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    Future.microtask(() {
+      context.read<AuctionProvider>().fetchProductsByAuction(widget.auctionId);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,49 +85,88 @@ class _LiveAuctionsState extends State<LiveAuctions> {
         title: "Live Auctions",
       ),
       backgroundColor: appWhite,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
-          child: Column(
-            children: [
-              SizedBox(
-                height: 189,
-                child: Stack(
+      body: Consumer<AuctionProvider>(
+          builder: (context, provider, _) {
+            final isLoading = provider.isProductLoading(widget.auctionId);
+            final products = provider.getProducts(widget.auctionId);
+            final error = provider.getProductError(widget.auctionId);
+
+            if (isLoading) {
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
+            }
+
+            if (error != null) {
+              return Center(
+                child: Text(
+                  error,
+                  style: const TextStyle(color: Colors.red),
+                ),
+              );
+            }
+
+            if (products.isEmpty) {
+              return const Center(
+                child: Text(
+                  "No products found",
+                  style: TextStyle(fontSize: 16),
+                ),
+              );
+            }
+
+            return SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
+                child: Column(
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child:Image.asset(
-                       AppAssets.auctionBanner,
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                      ),
-                    ),
-                    Positioned(
-                      top: 8,
-                      left: 8,
-                      child: Container(
-                        padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          children: const [
-                            Icon(Icons.access_time, size: 12, color: Colors.black),
-                            SizedBox(width: 4),
-                            Text(
-                              "1d 5h",
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 10,
+                    SizedBox(
+                      height: 189,
+                      child: Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Image.network(
+                              widget.banner,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              errorBuilder: (context, error, stackTrace) {
+                                return const Center(
+                                  child: Icon(Icons.image, size: 40, color: Colors.grey),
+                                );
+                              },
+                              loadingBuilder: (context, child, loadingProgress) {
+                                if (loadingProgress == null) return child;
+                                return const Center(
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                );
+                              },
+                            ),
+                          ),
+                          Positioned(
+                            top: 8,
+                            left: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.9),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                children:  [
+                                  Icon(Icons.access_time, size: 12, color: Colors.black),
+                                  SizedBox(width: 4),
+                                  Text(getTimeLeft(widget.endDate),
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Positioned(
+                          ),
+                          Positioned(
                       top: 8,
                       right: 8,
                       child: Material(
@@ -116,7 +188,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                         ),
                       ),
                     ),
-                    Positioned(
+                          Positioned(
                       bottom: 8,
                       left: 8,
                       child: InkWell(
@@ -140,15 +212,15 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                         ),
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const HeightGap(gap: 0.010),
-              SearchFilterRow(
-                onChanged: (value) {
-                  // search logic
-                },
-                onFilterTap: () {
+                        ],
+                      ),
+                    ),
+                    const HeightGap(gap: 0.010),
+                    SearchFilterRow(
+                      onChanged: (value) {
+                        // search logic
+                      },
+                      onFilterTap: () {
                   openFilterBottomSheet(context);
                 },
               ),
@@ -158,24 +230,30 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 padding: EdgeInsets.zero,
-                itemCount: 4,
+                itemCount: products.length,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: 8,
                     mainAxisSpacing: 10,
-                    mainAxisExtent: 275
+                    mainAxisExtent: 255
                 ),
                 itemBuilder: (context, index) {
+                  final product = products[index];
                   return CommonFilterCard(
-                    image: AppAssets.fruitBasket,
-                    timerText: "2h 15m",
-                    title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
-                    label: "Estimate Bid",
+                    image: product.productPhotos.isNotEmpty
+                        ? product.productPhotos.first
+                        : AppAssets.fruitBasket,
+                    timerText: getTimeLeft(widget.endDate),
+                    title: product.productName,
+                    label: "Estimate Price",
                     estimate: "Current Bid",
-                    amount: "500 INR",
-                    estAmount: "1000 INR",
+                    amount: "₹${product.estimatePrice}",
+                    estAmount: "₹${product.estimatePrice}",
                     onTap: () {
-                      changeScreen(context, LotDetailScreen());
+                      changeScreen(context, ItemDetailScreen(
+                          productId: product.id,
+                          auctionTime:getTimeLeft(widget.endDate),
+                      ));
                     },
                   );
                 },
@@ -183,7 +261,8 @@ class _LiveAuctionsState extends State<LiveAuctions> {
             ],
           ),
         ),
-      ),
+      );
+    }),
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -204,7 +283,11 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   child: BottomActionButton(
                     label: "Lot",
                     onTap: () {
-                      changeScreen(context, const LotScreen());
+                      changeScreen(context,  LotScreen(
+                        auctionId: widget.auctionId,
+                        appBarTitle: "Live Auctions",
+                        auctionTime:getTimeLeft(widget.endDate),
+                      ));
                     },
                   ),
                 ),
@@ -233,7 +316,9 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   child: BottomActionButton(
                     label: "Follow",
                     onTap: () {
-                      changeScreen(context, const FollowAuctionScreen());
+                      changeScreen(context, const FollowAuctionScreen(
+                        appBarTitle:  "Live Auctions - Followed",
+                      ));
 
                     },
                   ),

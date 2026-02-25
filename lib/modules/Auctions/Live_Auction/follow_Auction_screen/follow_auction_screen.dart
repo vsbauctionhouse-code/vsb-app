@@ -1,15 +1,17 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
-
+import '../Lot_Screen/item_detail_screen/item_detail_screen.dart';
 
 class FollowAuctionScreen extends StatefulWidget {
-  const FollowAuctionScreen({super.key});
+  final String appBarTitle;
+  const FollowAuctionScreen({super.key,required this.appBarTitle});
 
   @override
   State<FollowAuctionScreen> createState() => _FollowAuctionScreenState();
@@ -33,8 +35,8 @@ class _FollowAuctionScreenState extends State<FollowAuctionScreen> {
             child: CustomBackButtons(),
           ),
 
-          title: const Text(
-            "Live Auctions - Followed",
+          title:  Text(
+            widget.appBarTitle,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
@@ -141,6 +143,11 @@ class FollowSku extends StatelessWidget {
                 ),
                 itemBuilder: (context, index) {
                   return CommonFilterCard(
+                    onTap: () {
+                      // changeScreen(context, ItemDetailScreen(
+                      //   productId: ,
+                      // ));
+                    },
                     image: AppAssets.fruitBasket,
                     timerText: "2h 15m",
                     title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",

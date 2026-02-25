@@ -2,48 +2,83 @@ import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/constant/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:shimmer/shimmer.dart';
+import '../../modules/Auctions/model/auction_model.dart';
 import '../common/dimensions.dart';
 import '../constant/app_assets.dart';
 import 'custom_buttons.dart';
 
 class CommonCarouselSection extends StatefulWidget {
-  final String title;
-  final List<String> images;
-  final String bottomText;
-  final VoidCallback? onTap;
+  final String sectionTitle;
+  final List<Auction> auctions;
+  final bool isLoading;
+  final Function(Auction auction) onAuctionTap;
 
   const CommonCarouselSection({
     super.key,
-    required this.title,
-    required this.images,
-    required this.bottomText,
-    this.onTap,
+    required this.sectionTitle,
+    required this.auctions,
+    required this.isLoading,
+    required this.onAuctionTap,
   });
 
   @override
-  State<CommonCarouselSection> createState() => _CommonCarouselSectionState();
+  State<CommonCarouselSection> createState() =>
+      _CommonCarouselSectionState();
 }
 
-class _CommonCarouselSectionState extends State<CommonCarouselSection> {
+class _CommonCarouselSectionState
+    extends State<CommonCarouselSection> {
   int _currentIndex = 0;
+
+  String getTimeLeft(DateTime? endDate) {
+    if (endDate == null) return "";
+
+    final difference = endDate.difference(DateTime.now());
+
+    if (difference.isNegative) return "Ended";
+
+    final days = difference.inDays;
+    final hours = difference.inHours % 24;
+
+    return "${days}d ${hours}h";
+  }
 
   @override
   Widget build(BuildContext context) {
+    /// ✨ SHIMMER
+    if (widget.isLoading) {
+      return _buildShimmer();
+    }
+
+    if (widget.auctions.isEmpty) {
+      return const SizedBox();
+    }
+
+    final currentAuction = widget.auctions[_currentIndex];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const HeightGap(gap: 0.015),
+
+        /// 🎠 CAROUSEL
         GestureDetector(
-          onTap: widget.onTap,
+          onTap: () =>
+              widget.onAuctionTap(currentAuction),
           child: CarouselSlider.builder(
-            itemCount: widget.images.length,
-            itemBuilder: (context, index, realIndex) {
+            itemCount: widget.auctions.length,
+            itemBuilder: (context, index, _) {
+              final auction = widget.auctions[index];
+
               return ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child:Image.asset(
-                  widget.images[index],
-                  fit: BoxFit.cover,
+                borderRadius: BorderRadius.circular(8),
+                child: Image.network(
+                  auction.auctionImage,
                   width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) =>
+                  const Center(child: Icon(Icons.image)),
                 ),
               );
             },
@@ -52,11 +87,8 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
               height: 180,
               viewportFraction: 0.95,
               enlargeCenterPage: true,
-              autoPlayInterval: const Duration(seconds: 2),
-              onPageChanged: (index, reason) {
-                setState(() {
-                  _currentIndex = index;
-                });
+              onPageChanged: (index, _) {
+                setState(() => _currentIndex = index);
               },
             ),
           ),
@@ -64,30 +96,29 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
 
         const HeightGap(gap: 0.010),
 
+        /// 📝 TITLE + TIMER
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              widget.title,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
+            Expanded(
+              child: Text(
+                currentAuction.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600),
               ),
             ),
             Row(
               children: [
-                const Icon(
-                  Icons.access_time,
-                  size: 16,
-                  color: Colors.grey,
-                ),
+                const Icon(Icons.access_time,
+                    size: 16, color: Colors.grey),
                 const SizedBox(width: 4),
                 Text(
-                  widget.bottomText,
+                  getTimeLeft(currentAuction.endDate),
                   style: const TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey,
-                  ),
+                      fontSize: 13, color: Colors.grey),
                 ),
               ],
             ),
@@ -96,13 +127,15 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
 
         const HeightGap(gap: 0.010),
 
+        /// 🔘 INDICATORS
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(
-            widget.images.length,
+            widget.auctions.length,
                 (index) => AnimatedContainer(
               duration: const Duration(milliseconds: 300),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
+              margin:
+              const EdgeInsets.symmetric(horizontal: 4),
               height: 6,
               width: _currentIndex == index ? 18 : 6,
               decoration: BoxDecoration(
@@ -116,9 +149,70 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
         ),
       ],
     );
-  }
+  }}
+Widget _buildShimmer() {
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    child: Shimmer.fromColors(
+      baseColor: Colors.grey.shade300,
+      highlightColor: Colors.grey.shade100,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          shimmerBox(
+            height: 180,
+            radius: BorderRadius.circular(8),
+          ),
+          const HeightGap(gap: 0.012),
+          Row(
+            mainAxisAlignment:
+            MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: shimmerBox(height: 16),
+              ),
+              const SizedBox(width: 12),
+              shimmerBox(height: 14, width: 50),
+            ],
+          ),
+          const HeightGap(gap: 0.012),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(
+              3,
+                  (index) => Container(
+                margin:
+                const EdgeInsets.symmetric(horizontal: 4),
+                height: 6,
+                width: index == 0 ? 18 : 6,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius:
+                  BorderRadius.circular(10),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
+Widget shimmerBox({
+  double height = 12,
+  double width = double.infinity,
+  BorderRadius? radius,
+}) {
+  return Container(
+    height: height,
+    width: width,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: radius ?? BorderRadius.circular(6),
+    ),
+  );
+}
 
 class CommonItemCard extends StatelessWidget {
   final String image;
@@ -129,6 +223,7 @@ class CommonItemCard extends StatelessWidget {
   final VoidCallback onButtonTap;
   final VoidCallback? onFavouriteTap;
   final bool isFavourite;
+  final VoidCallback? onTap;
 
   const CommonItemCard({
     super.key,
@@ -140,146 +235,150 @@ class CommonItemCard extends StatelessWidget {
     required this.onButtonTap,
     required this.isFavourite,
     required this.onFavouriteTap,
+    this.onTap
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 220,
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(8),
-        color: Colors.white,
-      ),
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 220,
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(8),
+          color: Colors.white,
+        ),
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
 
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: image.startsWith('http')
-                    ? Image.network(
-                  image,
-                  height: 160,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                )
-                    : Image.asset(
-                  image,
-                  height: 160,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
-              ),
-
-              Positioned(
-                top: 8,
-                left: 8,
-                child: Container(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    children: const [
-                      Icon(Icons.access_time,
-                          size: 12, color: Colors.black),
-                      SizedBox(width: 2),
-                      Text(
-                        "1d 5h",
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: image.startsWith('http')
+                      ? Image.network(
+                    image,
+                    height: 160,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  )
+                      : Image.asset(
+                    image,
+                    height: 160,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
                   ),
                 ),
-              ),
 
-              Positioned(
-                top: 8,
-                right: 8,
-                child: InkWell(
-                  onTap: onFavouriteTap,
-                  borderRadius: BorderRadius.circular(20),
+                Positioned(
+                  top: 8,
+                  left: 8,
                   child: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                    child:AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      child: Icon(
-                        isFavourite ? Icons.favorite : Icons.favorite_border,
-                        key: ValueKey(isFavourite),
-                        size: 16,
-                        color: isFavourite ? Colors.red : Colors.black,
-                      ),
-                    )
+                    child: Row(
+                      children: const [
+                        Icon(Icons.access_time,
+                            size: 12, color: Colors.black),
+                        SizedBox(width: 2),
+                        Text(
+                          "1d 5h",
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
 
-
-          const SizedBox(height: 10),
-
-          Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: InkWell(
+                    onTap: onFavouriteTap,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child:AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        child: Icon(
+                          isFavourite ? Icons.favorite : Icons.favorite_border,
+                          key: ValueKey(isFavourite),
+                          size: 16,
+                          color: isFavourite ? Colors.red : Colors.black,
+                        ),
+                      )
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
 
-          const HeightGap(gap: 0.0020),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: Colors.grey,
-                ),
+            const SizedBox(height: 10),
+
+            Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
               ),
-              Text(
-                amount,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
+            ),
+
+            const HeightGap(gap: 0.0020),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: Colors.grey,
+                  ),
                 ),
-              ),
-            ],
-          ),
+                Text(
+                  amount,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
 
-          const HeightGap(gap: 0.010),
+            const HeightGap(gap: 0.010),
 
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: Colors.grey.shade300,
-          ),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: Colors.grey.shade300,
+            ),
 
-          const SizedBox(height: 6),
+            const SizedBox(height: 6),
 
-          AppButton(
-            text: "Buy Now",
-            onTap:onButtonTap
-          )
+            AppButton(
+              text: "Buy Now",
+              onTap:onButtonTap
+            )
 
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -445,12 +544,12 @@ class CommonFilterCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
-                        children: const [
+                        children:  [
                           Icon(Icons.access_time,
                               size: 12, color: Colors.black),
                           SizedBox(width: 2),
                           Text(
-                            "2h 15m",
+                            timerText,
                             style: TextStyle(
                               color: Colors.black,
                               fontSize: 11,
@@ -575,12 +674,18 @@ class LotDetailCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Image.asset(image,
-                  height: 100,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
+                child: _buildImage(),
               ),
+              // ClipRRect(
+              //   borderRadius: BorderRadius.circular(8),
+              //   child:
+              //
+              //   Image.asset(image,
+              //     height: 100,
+              //     width: double.infinity,
+              //     fit: BoxFit.cover,
+              //   ),
+              // ),
               Text(
                 title,
                 maxLines: 2,
@@ -597,12 +702,51 @@ class LotDetailCard extends StatelessWidget {
       ),
     );
   }
+  Widget _buildImage() {
+    if (image.startsWith('http')) {
+      return Image.network(
+        image,
+        height: 100,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return const SizedBox(
+            height: 100,
+            child: Center(
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          );
+        },
+        errorBuilder: (context, error, stackTrace) {
+          return Image.asset(
+            AppAssets.fruitBasket,
+            height: 100,
+            width: double.infinity,
+            fit: BoxFit.cover,
+          );
+        },
+      );
+    }
+
+    /// fallback for local assets
+    return Image.asset(
+      image,
+      height: 100,
+      width: double.infinity,
+      fit: BoxFit.cover,
+    );
+  }
 }
 
 class InfoCard extends StatelessWidget {
-  const InfoCard({
-    super.key,
-  });
+  final String? sellerName;
+  final String? sellerMobile;
+  final String? sellerEmail;
+  final String? sellerImage;
+
+  const InfoCard({super.key,required this.sellerMobile,required this.sellerEmail,
+  required this.sellerImage,required this.sellerName});
 
   @override
   Widget build(BuildContext context) {
@@ -633,10 +777,19 @@ class InfoCard extends StatelessWidget {
                   /// Image
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: Image.asset( AppAssets.phoneUser,
+                    child: sellerImage != null && sellerImage!.isNotEmpty
+                        ? Image.network(
+                      sellerImage!,
                       height: 80,
                       width: 90,
                       fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) =>
+                          Image.asset(AppAssets.phoneUser, height: 80, width: 90),
+                    )
+                        : Image.asset(
+                      AppAssets.phoneUser,
+                      height: 80,
+                      width: 90,
                     ),
                   ),
 
@@ -660,7 +813,7 @@ class InfoCard extends StatelessWidget {
                                 ),
                                 SizedBox(width: 6,),
                                 Text(
-                                  "Lorem Ipsum Dollar",
+                                  sellerName ??"Lorem Ipsum Dollar",
                                   style:  TextStyle(
                                     fontSize: 15,fontFamily: AppFonts.timesNewRoman,
                                     fontWeight: FontWeight.w400,
@@ -683,7 +836,7 @@ class InfoCard extends StatelessWidget {
                                 ),
                                 SizedBox(width: 6,),
                                 Text(
-                                  "+44 09876543210",
+                                  sellerMobile ??"+44 09876543210",
                                   style:  TextStyle(
                                     fontSize: 15,fontFamily: AppFonts.timesNewRoman,
                                     fontWeight: FontWeight.w400,
@@ -707,7 +860,7 @@ class InfoCard extends StatelessWidget {
                                 ),
                                 SizedBox(width: 6,),
                                 Text(
-                                  "example123@gmail.com",
+                                  sellerEmail??"example123@gmail.com",
                                   style:  TextStyle(
                                     fontSize: 15,fontFamily: AppFonts.timesNewRoman,
                                     fontWeight: FontWeight.w400,

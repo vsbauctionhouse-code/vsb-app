@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
+import 'package:provider/provider.dart';
 import '../../../../../core/common/dimensions.dart';
 import '../../../../../core/constant/app_assets.dart';
 import '../../../../../core/constant/colors.dart';
@@ -7,16 +9,31 @@ import '../../../../../core/widgets/Place_BidRow.dart';
 import '../../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
+import '../../../provider/auction_provider.dart';
 import '../Lot_Detail_screen/lot_detail_screen.dart';
 
 class ItemDetailScreen extends StatefulWidget {
-  const ItemDetailScreen({super.key});
+  final String productId;
+  final String auctionTime;
+  const ItemDetailScreen({super.key,required this.productId,
+  required this.auctionTime});
 
   @override
   State<ItemDetailScreen> createState() => _ItemDetailScreenState();
 }
 
 class _ItemDetailScreenState extends State<ItemDetailScreen> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    Future.microtask(() {
+      context
+          .read<AuctionProvider>()
+          .fetchProductDetails(widget.productId);
+    });
+  }
 
   int selectedIndex = 0;
 
@@ -58,227 +75,247 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      backgroundColor: appWhite,
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
+    return Consumer<AuctionProvider>(
+        builder: (context, provider, _) {
+          final isLoading = provider.isProductDetailsLoading(widget.productId);
+          final error = provider.getProductDetailsError(widget.productId);
+          final product = provider.getProductDetails(widget.productId);
 
-        title: const Text(
-          "Item Details",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4.0,horizontal: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                height: 200,
-                child: Row(
+          if (isLoading) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          if (error != null) {
+            return Scaffold(
+              body: Center(child: Text(error)),
+            );
+          }
+
+          if (product == null) {
+            return const Scaffold(
+              body: Center(child: Text("No product details found")),
+            );
+          }
+
+          final images = product.productPhotos;
+
+          return Scaffold(
+            resizeToAvoidBottomInset: true,
+            backgroundColor: appWhite,
+            appBar: AppBar(
+              backgroundColor: appWhite,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              leadingWidth: 44,
+              leading: Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: CustomBackButtons(),
+              ),
+              title: const Text(
+                "Item Details",
+                style: TextStyle(fontSize: 18,fontWeight: FontWeight.w600,color: Colors.black),
+              ),
+              centerTitle: true,
+            ),
+            body: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4.0,horizontal: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
+                    SizedBox(
+                      height: 200,
+                      child: Row(
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.asset(
-                              images[selectedIndex],
-                              height: 180,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
+                          Expanded(
+                            child: Column(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Image.network(
+                                    images[selectedIndex],
+                                    height: 180, width: double.infinity,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) =>
+                                    const Icon(Icons.image),
+                                  ),
+                                ),
+                                const HeightGap(gap: 0.010),
+                                /// DOT INDICATOR
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: List.generate(
+                                    images.length,
+                                        (index) => Container(
+                                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                                          height: 6,
+                                          width: selectedIndex == index ? 18 : 6,
+                                          decoration: BoxDecoration(
+                                            color: selectedIndex == index
+                                                ? Colors.black
+                                                : Colors.grey.shade400,
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                        ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
+                          const SizedBox(width: 8),
+                          SizedBox(
+                            width: 50,
+                            child: ListView.builder(
+                              itemCount: images.length > 4 ? 4 : images.length,
+                              itemBuilder: (context, index) {
+                                final bool isLast = index == 3 && images.length > 4;
 
-                          const HeightGap(gap: 0.010),
-
-                          /// DOT INDICATOR
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(
-                              images.length,
-                                  (index) => Container(
-                                margin: const EdgeInsets.symmetric(horizontal: 3),
-                                height: 6,
-                                width: selectedIndex == index ? 18 : 6,
-                                decoration: BoxDecoration(
-                                  color: selectedIndex == index
-                                      ? Colors.black
-                                      : Colors.grey.shade400,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
+                                return GestureDetector(
+                                  onTap: () {
+                                    if (!isLast) {
+                                      setState(() => selectedIndex = index);
+                                    }
+                                    },
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 6),
+                                    child: Stack(
+                                      children: [
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.circular(8),
+                                          child: Image.network(
+                                            images[index],
+                                            height: 40, width: 40,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
+                                        /// +5 OVERLAY
+                                        if (isLast)
+                                          Container(
+                                            height: 40,
+                                            width: 40,
+                                            decoration: BoxDecoration(
+                                              color: Colors.black.withValues(alpha: 0.6),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                "+${images.length - 4}",
+                                                style: const TextStyle(
+                                                    color: Colors.white,fontWeight: FontWeight.bold),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                                },
                             ),
                           ),
                         ],
                       ),
                     ),
-
-                    const SizedBox(width: 8),
-
-                    SizedBox(
-                      width: 50,
-                      child: ListView.builder(
-                        itemCount: images.length > 4 ? 4 : images.length,
-                        itemBuilder: (context, index) {
-                          final bool isLast =
-                              index == 3 && images.length > 4;
-
-                          return GestureDetector(
-                            onTap: () {
-                              if (!isLast) {
-                                setState(() => selectedIndex = index);
-                              }
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: Stack(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: Image.asset(
-                                      images[index],
-                                      height: 40,
-                                      width: 40,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-
-                                  /// +5 OVERLAY
-                                  if (isLast)
-                                    Container(
-                                      height: 40,
-                                      width: 40,
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withValues(alpha: 0.6),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          "+${images.length - 4}",
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            product.productName,
+                            // "Waltham, pocket watch,\n hunter, 56.5 mm.",
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        const FollowButton(),
+                      ],
                     ),
+                    const HeightGap(gap: 0.020),
+                    PriceRowContainer(
+                      label: "Auction Closes",
+                      amount: widget.auctionTime, //"Dec 23, 11:45 PM IST",
+                    ),
+                    const HeightGap(gap: 0.010),
+                    PriceRowContainer(
+                      label: "Reserved Price",
+                      amount:  "${product.reservePrice} INR",
+                    ),
+                    const HeightGap(gap: 0.010),
+                    PriceRowContainer(
+                      label: "Estimate",
+                      amount: "${product.estimatePrice} INR",
+                    ),
+                    const HeightGap(gap: 0.010),
+                    Html(
+                      data: product.productDescription,// ?? "",
+                    ),
+                    // const Text(
+              //   "Wear due to age and use",
+              //   style: TextStyle(
+              //     fontSize: 14,
+              //     fontWeight: FontWeight.w600,
+              //     color: Colors.black87,
+              //   ),
+              // ),
+              // const HeightGap(gap: 0.010),
+              // const Text(
+              //   "14K gold, lever escapement, circa 1907. Weight 155 Case no. 93154, Movement no. 15658278.",
+              //   style: TextStyle(
+              //     fontSize: 14,
+              //     color: Colors.black87,
+              //   ),
+              // ),
+              // const HeightGap(gap: 0.010),
+              // bullet("The movement is running at the time of cataloguing",),
+              // bullet("No guarantee of future function"),
+              // bullet("Movement not tested for timekeeping accuracy"),
+              // bullet("May require servicing at buyer’s expense"),
+              // bullet("No warranty of water resistance"),
+              // const HeightGap(gap: 0.010),
+              // const Text(
+              //   "Potential buyers should inspect each watch to satisfy themselves as to condition.",
+              //   textAlign: TextAlign.start,
+              //   style: TextStyle(
+              //     fontSize: 14,
+              //     color: Colors.black87,
+              //   ),
+              // ),
+                    const HeightGap(gap: 0.010),
+                    InfoRowContainer(label: "What will the transport cost?",onTap: (){},),
+                    const HeightGap(gap: 0.010),
+                    InfoRowContainer(label: "Purchasing info",onTap: (){},),
+                    const HeightGap(gap: 0.010),
+                    InfoRowContainer(label: "Contact Info",onTap: (){},),
+                    const HeightGap(gap: 0.010),
+                    InfoRowContainer(label: "Check Bid History (16)",onTap: (){},),
+                    const HeightGap(gap: 0.020),
+                    InfoCard(
+                      sellerName: product.sellerInfo.sellerName,
+                      sellerMobile: product.sellerInfo.sellerMobile,
+                      sellerEmail: product.sellerInfo.sellerEmail,
+                      sellerImage: product.sellerInfo.sellerPhoto,
+                    ),
+                    const HeightGap(gap: 0.010),
+                    PriceRowContainer(
+                      label: "Current Bid",
+                      amount: "2,650 INR",
+                    ),
+                    const HeightGap(gap: 0.010),
                   ],
                 ),
               ),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      "Waltham, pocket watch,\n hunter, 56.5 mm.",
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(width: 10),
-
-                  const FollowButton(),
-                ],
-              ),
-              const HeightGap(gap: 0.020),
-              PriceRowContainer(
-                label: "Auction Closes",
-                amount: "Dec 23, 11:45 PM IST",
-              ),
-              const HeightGap(gap: 0.010),
-              PriceRowContainer(
-                label: "Reserved Price",
-                amount: "2,650 INR",
-              ),
-              const HeightGap(gap: 0.010),
-              PriceRowContainer(
-                label: "Estimate",
-                amount: "10,000 INR",
-              ),
-              const HeightGap(gap: 0.010),
-              const Text(
-                "Wear due to age and use",
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-              ),
-              const HeightGap(gap: 0.010),
-              const Text(
-                "14K gold, lever escapement, circa 1907. Weight 155 Case no. 93154, Movement no. 15658278.",
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black87,
-                ),
-              ),
-              const HeightGap(gap: 0.010),
-              bullet("The movement is running at the time of cataloguing",),
-              bullet("No guarantee of future function"),
-              bullet("Movement not tested for timekeeping accuracy"),
-              bullet("May require servicing at buyer’s expense"),
-              bullet("No warranty of water resistance"),
-              const HeightGap(gap: 0.010),
-              const Text(
-                "Potential buyers should inspect each watch to satisfy themselves as to condition.",
-                textAlign: TextAlign.start,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black87,
-                ),
-              ),
-              const HeightGap(gap: 0.010),
-              InfoRowContainer(label: "What will the transport cost?",onTap: (){},),
-              const HeightGap(gap: 0.010),
-              InfoRowContainer(label: "Purchasing info",onTap: (){},),
-              const HeightGap(gap: 0.010),
-              InfoRowContainer(label: "Contact Info",onTap: (){},),
-              const HeightGap(gap: 0.010),
-              InfoRowContainer(label: "Check Bid History (16)",onTap: (){},),
-              const HeightGap(gap: 0.020),
-              InfoCard(),
-              const HeightGap(gap: 0.010),
-              PriceRowContainer(
-                label: "Current Bid",
-                amount: "2,650 INR",
-              ),
-              const HeightGap(gap: 0.010),
-            ],
-          ),
-        ),
-      ),
-      bottomNavigationBar: _bottomPriceBar(),
-    );
+            ),
+            bottomNavigationBar: _bottomBar(),
+          );
+        });
   }
-  Widget _bottomPriceBar() {
+  Widget _bottomBar() {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return AnimatedPadding(

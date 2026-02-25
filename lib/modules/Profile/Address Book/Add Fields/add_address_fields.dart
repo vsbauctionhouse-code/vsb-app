@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/common/dimensions.dart';
+import '../../../../core/common/toaster.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
+import '../provider/address_provider.dart';
 
 class AddAddressFields extends StatefulWidget {
   const AddAddressFields({super.key});
@@ -14,12 +17,48 @@ class AddAddressFields extends StatefulWidget {
 }
 
 class _AddAddressFieldsState extends State<AddAddressFields> {
+
+
   String selectedAddressType = "Home";
   final addressType = ["Home", "Office", "Others"];
   final address1 = TextEditingController();
   final address2 = TextEditingController();
   final locality = TextEditingController();
   final pincode = TextEditingController();
+
+
+  void _saveAddress(BuildContext context) {
+    if (address1.text.trim().isEmpty) {
+      showSnackBar("Please enter Address Line 1", context);
+      return;
+    }
+
+    if (locality.text.trim().isEmpty) {
+      showSnackBar("Please enter Locality", context);
+      return;
+    }
+
+    if (pincode.text.trim().isEmpty || pincode.text.length != 6) {
+      showSnackBar("Please enter valid Pincode", context);
+      return;
+    }
+
+    final body = {
+      "addressLine1": address1.text.trim(),
+      "addressLine2": address2.text.trim(),
+      "locality": locality.text.trim(),
+      "pincode": pincode.text.trim(),
+      "addressType": selectedAddressType.toLowerCase(), // home/work/others
+      "isPrimary": "false",
+    };
+
+    Provider.of<AddressProvider>(context, listen: false)
+        .addUserAddress(
+      context: context,
+      body: body,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -96,25 +135,56 @@ class _AddAddressFieldsState extends State<AddAddressFields> {
   }
   Widget _bottomPriceBar() {
     return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: appWhite,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, -2),
+      child: Consumer<AddressProvider>(
+        builder: (context, provider, _) {
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: appWhite,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 8,
+                  offset: const Offset(0, -2),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: AppButton(
-          backgroundColor: Colors.black,
-          text:  "Save Address",
-          onTap: () { },
-        ),
+            child: AppButton(
+              backgroundColor: Colors.black,
+              text: provider.isAddingAddress
+                  ? "Saving..."
+                  : "Save Address",
+              isLoading: provider.isAddingAddress,
+              onTap: provider.isAddingAddress
+                  ? null
+                  : () => _saveAddress(context),
+            ),
+          );
+        },
       ),
     );
   }
+  // Widget _bottomPriceBar() {
+  //   return SafeArea(
+  //     child: Container(
+  //       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+  //       decoration: BoxDecoration(
+  //         color: appWhite,
+  //         boxShadow: [
+  //           BoxShadow(
+  //             color: Colors.black.withValues(alpha: 0.08),
+  //             blurRadius: 8,
+  //             offset: const Offset(0, -2),
+  //           ),
+  //         ],
+  //       ),
+  //       child: AppButton(
+  //         backgroundColor: Colors.black,
+  //         text:  "Save Address",
+  //         onTap: () { },
+  //       ),
+  //     ),
+  //   );
+  // }
 }
 

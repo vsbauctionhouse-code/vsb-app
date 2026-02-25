@@ -1,17 +1,21 @@
-import 'package:Galleria/providers/counter_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/Launcher/app_launcher.dart';
 import 'core/constant/app_fonts.dart';
+import 'modules/Auctions/provider/auction_provider.dart';
 import 'modules/Authentication/provider/auth_provider.dart';
+import 'modules/Profile/Address Book/provider/address_provider.dart';
+import 'modules/Profile/Profile/provider/profile_provider.dart';
 import 'modules/splash/views/splash_screen.dart';
 
 void main() {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => CounterProvider()),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (context) => ProfileProvider()),
+        ChangeNotifierProvider(create: (context) => AddressProvider()),
+        ChangeNotifierProvider(create: (context) => AuctionProvider())
 
       ],
       child: SafeArea(

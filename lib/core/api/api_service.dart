@@ -2,13 +2,11 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../common/toaster.dart';
 
 Future<dynamic> callGetApi(String endpoint) async {
@@ -454,5 +452,64 @@ Future<void> callMultiplePostApi(
     if (kDebugMode) {
       print('Exception: $e');
     }
+  }
+}
+
+Future<void> callPatchApi(
+    String endpoint,
+    BuildContext context,
+    Map<String, String> body, {
+      Map<String, File>? filesWithKeys,
+      required void Function(Map<String, dynamic>) onSuccess,
+    }) async {
+  final prefs = await SharedPreferences.getInstance();
+  final authToken = prefs.getString("token");
+
+  if (authToken == null) {
+    showSnackBar("Session expired. Please login again.", context);
+    return;
+  }
+
+  try {
+    final request = http.MultipartRequest(
+      'PATCH',
+      Uri.parse(endpoint),
+    );
+
+    // 🚨 IMPORTANT: NO Bearer
+    request.headers.addAll({
+      "Authorization": authToken,
+      "Accept": "application/json",
+    });
+
+    request.fields.addAll(body);
+
+    if (filesWithKeys != null) {
+      for (final entry in filesWithKeys.entries) {
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            entry.key,
+            entry.value.path,
+          ),
+        );
+      }
+    }
+
+    final response = await request.send();
+    final responseBody = await response.stream.bytesToString();
+
+    debugPrint("PATCH STATUS: ${response.statusCode}");
+    debugPrint("PATCH RESPONSE: $responseBody");
+
+    final decoded = jsonDecode(responseBody);
+
+    if (response.statusCode == 200) {
+      onSuccess(decoded);
+    } else {
+      showSnackBar(decoded['message'] ?? "Unauthorized", context);
+    }
+  } catch (e) {
+    showSnackBar("Server error. Try again.", context);
+    debugPrint("PATCH Exception: $e");
   }
 }

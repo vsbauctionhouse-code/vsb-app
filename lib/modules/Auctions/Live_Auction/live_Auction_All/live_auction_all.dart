@@ -27,7 +27,6 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-
       appBar: AppBar(
         backgroundColor: appWhite,
         elevation: 0,
@@ -39,11 +38,7 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
         ),
         title: const Text(
           "Live Auctions",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w600,color: Colors.black),
         ),
         centerTitle: true,
       ),
@@ -54,7 +49,11 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
         itemBuilder: (context, index) {
           final item = auctions[index];
           return AuctionCard(
-            OnTap: (){ changeScreen(context, const LiveAuctions());},
+            // OnTap: (){ changeScreen(context,  LiveAuctions(
+            //   auctionId: 'auction.id',
+            //   banner: 'auction.auctionImage',
+            //   endDate: 'auction.endDate',
+            // ));},
             title: item["title"]!,
             time: item["time"]!,
             image: item["image"]!,

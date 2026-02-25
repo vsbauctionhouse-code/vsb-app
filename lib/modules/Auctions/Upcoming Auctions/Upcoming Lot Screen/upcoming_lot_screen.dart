@@ -102,7 +102,10 @@ class _UpcomingLotScreenState extends State<UpcomingLotScreen> {
                     amount: "500 INR",
                     estAmount: "1000 INR",
                     onTap: () {
-                      changeScreen(context, LotDetailScreen());
+                      changeScreen(context, LotDetailScreen(
+                        lotId: "",
+                        auctionTime: "",
+                      ));
                     },
                   );
                 },
