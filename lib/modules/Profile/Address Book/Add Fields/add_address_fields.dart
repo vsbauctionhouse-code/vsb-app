@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/common/dimensions.dart';
@@ -10,7 +12,9 @@ import '../../../../core/widgets/customtext_fields.dart';
 import '../provider/address_provider.dart';
 
 class AddAddressFields extends StatefulWidget {
-  const AddAddressFields({super.key});
+  final lat;
+  final long;
+  const AddAddressFields({super.key,required this.lat,required this.long});
 
   @override
   State<AddAddressFields> createState() => _AddAddressFieldsState();
@@ -48,8 +52,9 @@ class _AddAddressFieldsState extends State<AddAddressFields> {
       "addressLine2": address2.text.trim(),
       "locality": locality.text.trim(),
       "pincode": pincode.text.trim(),
-      "addressType": selectedAddressType.toLowerCase(), // home/work/others
+      "addressType": selectedAddressType.toLowerCase(),
       "isPrimary": "false",
+      "coordinates": jsonEncode([widget.lat, widget.long]),
     };
 
     Provider.of<AddressProvider>(context, listen: false)

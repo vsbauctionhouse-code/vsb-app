@@ -2,7 +2,6 @@ class AppAssets {
   static const imagesBaseUrl = 'assets/images';
   static const iconBaseUrl = 'assets/icons';
 
-
   //todo : lot detail screen
   static const call = "$iconBaseUrl/call.png";
   static const profile = "$iconBaseUrl/profile-circle.png";
@@ -37,6 +36,7 @@ class AppAssets {
   static const youngUser = "$imagesBaseUrl/user3.png";
   static const userNew = "$imagesBaseUrl/user4.png";
   static const gallery = "$imagesBaseUrl/gallery.png";
+  static const imageNotFound = "$imagesBaseUrl/image_not_found.png";
 
   //todo: item detail
   static const clock = "$imagesBaseUrl/clock.png";

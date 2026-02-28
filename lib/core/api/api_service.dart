@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -12,7 +11,6 @@ import '../common/toaster.dart';
 Future<dynamic> callGetApi(String endpoint) async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
   var authToken = prefs.getString("token");
-  // var language = prefs.getString("language_code");
   final headers = {
     'Content-Type': 'application/json',
     if (authToken != null) 'Authorization': authToken,
@@ -61,8 +59,7 @@ Future<void> callPostApi(
 
   if (connectivityResults.contains(ConnectivityResult.none)) {
     if (context.mounted) {
-      showSnackBar(
-          'No internet connection. Please check your network.', context);
+      showSnackBar('No internet connection. Please check your network.', context);
     }
     return;
   }
@@ -98,7 +95,7 @@ Future<void> callPostApi(
     }
     if (response.statusCode == 200 || response.statusCode == 201) {
       onSuccess(jsonData);
-    } else if (response.statusCode == 429) {
+    } else if (response.statusCode == 400) {
       if (context.mounted) {
         showSnackBar('Server load issue found', context);
       }
@@ -131,8 +128,7 @@ Future<void> callPutMultipartApi(
 
   if (connectivityResults.contains(ConnectivityResult.none)) {
     if (context.mounted) {
-      showSnackBar(
-          'No internet connection. Please check your network.', context);
+      showSnackBar('No internet connection. Please check your network.', context);
     }
     return;
   }
@@ -169,7 +165,7 @@ Future<void> callPutMultipartApi(
     }
     if (response.statusCode == 200 || response.statusCode == 201) {
       onSuccess(jsonData);
-    } else if (response.statusCode == 429) {
+    } else if (response.statusCode == 400) {
       if (context.mounted) {
         showSnackBar('Server load issue found', context);
       }
@@ -216,10 +212,7 @@ Future<void> uploadMultipleImagesApi(
       var stream = http.ByteStream(file.openRead());
       var length = await file.length();
       var multipartFile = http.MultipartFile(
-        docKey,
-        stream,
-        length,
-        // filename: basename(file.path),
+        docKey,stream, length,
       );
       request.files.add(multipartFile);
     }
@@ -267,8 +260,7 @@ Future<void> callPostJsonApi(
 
   if (connectivityResults.contains(ConnectivityResult.none)) {
     if (context.mounted) {
-      showSnackBar(
-          'No internet connection. Please check your network.', context);
+      showSnackBar('No internet connection. Please check your network.', context);
     }
     return;
   }
@@ -366,7 +358,7 @@ Future<void> callPutApi(
       print('PUT response body: ${response.body}');
     }
 
-    if (response.statusCode == 200 || response.statusCode == 204) {
+    if (response.statusCode == 200 || response.statusCode == 201) {
       final jsonResponse = jsonDecode(response.body);
       onSuccess(jsonResponse);
     } else if (response.statusCode == 400) {
@@ -396,8 +388,7 @@ Future<void> callMultiplePostApi(
       Map<String, List<File>>? filesWithKeys,
     }) async
 {
-  final List<ConnectivityResult> connectivityResults =
-  await Connectivity().checkConnectivity();
+  final List<ConnectivityResult> connectivityResults = await Connectivity().checkConnectivity();
 
   if (connectivityResults.contains(ConnectivityResult.none)) {
     if (context.mounted) {
@@ -461,7 +452,8 @@ Future<void> callPatchApi(
     Map<String, String> body, {
       Map<String, File>? filesWithKeys,
       required void Function(Map<String, dynamic>) onSuccess,
-    }) async {
+    }) async
+{
   final prefs = await SharedPreferences.getInstance();
   final authToken = prefs.getString("token");
 
@@ -476,7 +468,6 @@ Future<void> callPatchApi(
       Uri.parse(endpoint),
     );
 
-    // 🚨 IMPORTANT: NO Bearer
     request.headers.addAll({
       "Authorization": authToken,
       "Accept": "application/json",
@@ -503,7 +494,7 @@ Future<void> callPatchApi(
 
     final decoded = jsonDecode(responseBody);
 
-    if (response.statusCode == 200) {
+    if (response.statusCode == 200 ||response.statusCode == 201) {
       onSuccess(decoded);
     } else {
       showSnackBar(decoded['message'] ?? "Unauthorized", context);

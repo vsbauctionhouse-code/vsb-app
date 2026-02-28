@@ -11,9 +11,14 @@ import '../../../provider/auction_provider.dart';
 import '../Lot_Detail_screen/lot_detail_screen.dart';
 
 class LotScreen extends StatefulWidget {
-  final String auctionId; final String appBarTitle;
+  final String auctionId;
+  final String appBarTitle;
   final String auctionTime;
-  const LotScreen({super.key,required this.auctionId,required this.appBarTitle,required this.auctionTime});
+
+  const LotScreen({
+    super.key,
+    required this.auctionId,
+    required this.appBarTitle,required this.auctionTime});
 
   @override
   State<LotScreen> createState() => _LotScreenState();
@@ -88,9 +93,7 @@ class _LotScreenState extends State<LotScreen> {
                 child: Column(
                   children: [
                     SearchFilterRow(
-                      onChanged: (value) {
-                        // search logic
-                      },
+                      onChanged: (value) { },
                       onFilterTap: () {
                         openFilterBottomSheet(context);
                         },
@@ -109,10 +112,9 @@ class _LotScreenState extends State<LotScreen> {
                           mainAxisSpacing: 10,
                           mainAxisExtent: 275,
                         ),
-                        itemBuilder: (_, __) =>
+                        itemBuilder: (_, _) =>
                         const LotCardShimmer(),
                       )
-                    /// ❌ ERROR
                     else if (error != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 40),
@@ -156,7 +158,10 @@ class _LotScreenState extends State<LotScreen> {
                               onTap: () {
                                 changeScreen(context, LotDetailScreen(
                                   lotId: lot.id,
-                                  auctionTime:widget.auctionTime));
+                                    auctionId: widget.auctionId,
+                                    showBottomBar:
+                                    widget.appBarTitle.trim().toLowerCase() == "live auctions",
+                                    auctionTime:widget.auctionTime));
                                 },
                             );
                             },),

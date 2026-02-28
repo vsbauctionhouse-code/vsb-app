@@ -34,7 +34,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ProfileProvider>().fetchProfile(context);
 
@@ -44,12 +43,6 @@ class _HomeScreenState extends State<HomeScreen> {
       auctionProvider.fetchAuctions("past");
     });
   }
-
-  final List<String> sliderImages = [
-    AppAssets.auctionBanner,
-    AppAssets.auctionBanner,
-    AppAssets.auctionBanner,
-  ];
 
   bool isFav = false;
 
@@ -116,11 +109,9 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Consumer<ProfileProvider>(
           builder: (context, profileProvider, _) {
             final profile = profileProvider.profile;
-
             return Row(
               children: [
                 const SizedBox(width: 12),
-
                 GestureDetector(
                   onTap: () {
                     changeScreen(context, ProfileScreen());
@@ -253,7 +244,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     auctions: provider.liveAuctions,
                     onAuctionTap: (auction) {
                       context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
-
                       changeScreen(
                         context,
                         LiveAuctions(

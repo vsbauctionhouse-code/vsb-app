@@ -190,9 +190,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                     ),
                     const SizedBox(height: 10),
                     SearchFilterRow(
-                      onChanged: (value) {
-                        // search logic
-                      },
+                      onChanged: (value) {},
                       onFilterTap: () {
                         openFilterBottomSheet(context);},
                     ),
@@ -225,8 +223,10 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                             changeScreen(
                               context,
                               ItemDetailScreen(
-                                  productId: product.id,
+                                productId: product.id,
+                                auctionId: widget.auctionId,
                                 auctionTime:getTimeLeft(widget.endDate),
+                                showBottomBar: false,
                               ),
                             );
                             },
@@ -268,9 +268,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                   ),
                 ),
 
-                VerticalDivider(
-                  width: 16, thickness: 1, color: Colors.grey.shade300,
-                ),
+                VerticalDivider(width: 16, thickness: 1, color: Colors.grey.shade300),
 
                 Expanded(
                   child: BottomActionButton(
@@ -281,9 +279,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                   ),
                 ),
 
-                VerticalDivider(
-                  width: 16, thickness: 1, color: Colors.grey.shade300,
-                ),
+                VerticalDivider(width: 16, thickness: 1, color: Colors.grey.shade300),
 
                 Expanded(
                   child: BottomActionButton(
@@ -292,7 +288,6 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                       changeScreen(context, FollowAuctionScreen(
                         appBarTitle:  "${widget.appBarTitle} - Followed",
                       ));
-
                     },
                   ),
                 ),

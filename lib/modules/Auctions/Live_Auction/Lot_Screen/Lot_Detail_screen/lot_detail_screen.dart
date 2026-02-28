@@ -1,22 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../../../../core/common/dimensions.dart';
 import '../../../../../core/common/navigation.dart';
 import '../../../../../core/constant/app_assets.dart';
-import '../../../../../core/constant/app_fonts.dart';
 import '../../../../../core/constant/colors.dart';
 import '../../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../../core/widgets/Place_BidRow.dart';
 import '../../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
+import '../../../../Profile/Profile/provider/profile_provider.dart';
+import '../../../deposit/provider/bidPayment_Provider.dart';
 import '../../../provider/auction_provider.dart';
 import '../item_detail_screen/item_detail_screen.dart';
 
 class LotDetailScreen extends StatefulWidget {
-  final String lotId;final String auctionTime;
-  const LotDetailScreen({super.key,required this.lotId,required this.auctionTime});
+  final String lotId;
+  final String auctionTime;
+  final bool showBottomBar;
+  final String auctionId;
+
+  const LotDetailScreen({super.key,required this.lotId,required this.auctionTime,
+  this.showBottomBar = true, required this.auctionId});
 
   @override
   State<LotDetailScreen> createState() => _LotDetailScreenState();
@@ -150,8 +157,14 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
   void initState() {
     super.initState();
 
-    Future.microtask(() {
-      context.read<AuctionProvider>().fetchLotDetails(widget.lotId);
+    Future.microtask(() async {
+      final provider = context.read<AuctionProvider>();
+      await provider.fetchLotDetails(widget.lotId);
+
+      final lot = provider.getLotDetails(widget.lotId);
+      if (lot != null) {
+        provider.fetchProductsByIds(lot.productIds ?? []);
+      }
     });
   }
 
@@ -159,37 +172,12 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
   Widget build(BuildContext context) {
     return Consumer<AuctionProvider>(
         builder: (context, provider, _) {
-          final isLoading =
-          provider.isLotDetailsLoading(widget.lotId);
 
-          final error =
-          provider.getLotDetailsError(widget.lotId);
-
+          final isLoading = provider.isLotDetailsLoading(widget.lotId);
+          final error = provider.getLotDetailsError(widget.lotId);
           final lot = provider.getLotDetails(widget.lotId);
-
-          if (lot != null) {
-            provider.fetchProductsByIds(lot.productIds ?? []);
-          }
-
-          final products = provider.getProductsByIds(lot?.productIds ?? []);
-
-          if (isLoading) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
-
-          if (error != null) {
-            return Scaffold(
-              body: Center(child: Text(error)),
-            );
-          }
-
-          if (lot == null) {
-            return const Scaffold(
-              body: Center(child: Text("No lot details found")),
-            );
-          }
+          final products =
+          provider.getProductsByIds(lot?.productIds ?? []);
 
           return Scaffold(
             resizeToAvoidBottomInset: true,
@@ -209,7 +197,13 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
               ),
               centerTitle: true,
             ),
-            body: SingleChildScrollView(
+            body: error != null
+                ? Center(child: Text(error))
+                : (isLoading && lot == null)
+                ? _buildShimmer()
+                : lot == null
+                ? const Center(child: Text("No lot details found"))
+                :SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 12),
                 child: Column(
@@ -252,11 +246,13 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                             onTap: () {
                               changeScreen(context, ItemDetailScreen(
                                 productId: product.id,
+                                auctionId: "",
+                                showBottomBar: false,
                                 auctionTime: widget.auctionTime,
                               ));
-                              },
+                            },
                           );
-                          },
+                        },
                       ),
                     ),
                     const HeightGap(gap: 0.020),
@@ -281,22 +277,22 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                     ),
                     const HeightGap(gap: 0.010),
                     // Text("Wear due to age and use.", style: TextStyle(
-              //   fontSize: 16,
-              //   fontWeight: FontWeight.w600,
-              //   fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
-              // const HeightGap(gap: 0.010),
-              // Text(
-              //   "14K gold, lever escapement, circa 1907. Weight 155g Case no. 93154, Movement no. 15658278.",
-              //   style: TextStyle(
-              //     fontSize: 14,
-              //     fontWeight: FontWeight.w400, color: Colors.black,),),
-              // const HeightGap(gap: 0.010),
-              // bullet("The movement is running at the time of cataloguing",),
-              // bullet("No guarantee of future function"),
-              // bullet("Movement not tested for timekeeping accuracy"),
-              // bullet("May require servicing at buyer’s expense"),
-              // bullet("No warranty of water resistance"),
-              // const HeightGap(gap: 0.0010),
+                    //   fontSize: 16,
+                    //   fontWeight: FontWeight.w600,
+                    //   fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
+                    // const HeightGap(gap: 0.010),
+                    // Text(
+                    //   "14K gold, lever escapement, circa 1907. Weight 155g Case no. 93154, Movement no. 15658278.",
+                    //   style: TextStyle(
+                    //     fontSize: 14,
+                    //     fontWeight: FontWeight.w400, color: Colors.black,),),
+                    // const HeightGap(gap: 0.010),
+                    // bullet("The movement is running at the time of cataloguing",),
+                    // bullet("No guarantee of future function"),
+                    // bullet("Movement not tested for timekeeping accuracy"),
+                    // bullet("May require servicing at buyer’s expense"),
+                    // bullet("No warranty of water resistance"),
+                    // const HeightGap(gap: 0.0010),
                     Html(
                       data: lot.lotDescription ?? "",
                     ),
@@ -306,7 +302,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                     // const HeightGap(gap: 0.020),
                     InfoRowContainer(
                       label: "What will the transport cost?", onTap: () {
-                        transportCostSheet(context);},),
+                      transportCostSheet(context);},),
                     const HeightGap(gap: 0.010),
                     InfoRowContainer(label: "Purchasing info", onTap: () {
                       purchaseInfoSheet(context);},),
@@ -329,11 +325,14 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                 ),
               ),
             ),
-            bottomNavigationBar: _bottomPriceBar(),
+            bottomNavigationBar: widget.showBottomBar ? _bottomPriceBar() : null,
+            // bottomNavigationBar: _bottomPriceBar(),
           );
         });
   }
   Widget _bottomPriceBar() {
+    final profileProvider = context.watch<ProfileProvider>();
+    final depositPaid = profileProvider.profile?.depositPaid ?? false;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return AnimatedPadding(
@@ -355,12 +354,221 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
           ),
           child:PlaceBidRow(
             controller: bidController,
-            onPlaceBid: () {
+            depositPaid: depositPaid,
+            onLockedTap: () {
               openFilterBottomSheet(context);
+            },
+            onPlaceBid: () async {
+              final enteredAmount = int.tryParse(bidController.text.trim()) ?? 0;
+
+              final success = await showVerifyPaymentDialog(
+                context,
+                amount: enteredAmount,
+                auctionId: widget.auctionId,
+                lotId: widget.lotId,
+                sellerId:"",
+              );
+
+              if (success == true) {
+                FocusScope.of(context).unfocus();
+                bidController.clear();   // ✅ now valid
+              }
             },
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildShimmer() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          Shimmer.fromColors(
+            baseColor: Colors.grey.shade300,
+            highlightColor: Colors.grey.shade100,
+            child: Container(
+              height: 20,
+              width: 150,
+              color: Colors.white,
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: 4,
+            gridDelegate:
+            const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 10,
+              mainAxisExtent: 152,
+            ),
+            itemBuilder: (_, _) {
+              return Shimmer.fromColors(
+                baseColor: Colors.grey.shade300,
+                highlightColor: Colors.grey.shade100,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<bool?> showVerifyPaymentDialog(
+      BuildContext context, {
+        required int amount,
+        required String auctionId,
+        required String lotId,
+        required String sellerId,
+      }) {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xFF1E1E2C),
+                  Color(0xFF2D2D44),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+
+                Align(
+                  alignment: Alignment.topRight,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                /// Title
+                const Text(
+                  "Verify Your Payment",
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 18, horizontal: 20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white24),
+                  ),
+                  child: Column(
+                    children: [
+                      const Text(
+                        "Bid Amount",
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text("₹ $amount",
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.greenAccent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      final bidProvider = context.read<BidPaymentProvider>();
+
+                      final success = await bidProvider.payForBid(
+                        context: context,
+                        amount: amount,
+                        auctionId: auctionId,
+                        lotId:lotId,
+                        sellerId: sellerId,
+                      );
+
+                      if (success) {
+                        Navigator.pop(context, true); // ✅ return true
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      backgroundColor: Colors.greenAccent,
+                      elevation: 8,
+                      shadowColor: Colors.greenAccent.withValues(alpha: 0.6),
+                    ),
+                    child: const Text(
+                      "Pay Now",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                /// Small Note
+                const Text(
+                  "Secure payment gateway enabled",
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.white54,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

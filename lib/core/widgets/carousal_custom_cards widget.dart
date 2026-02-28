@@ -23,8 +23,7 @@ class CommonCarouselSection extends StatefulWidget {
   });
 
   @override
-  State<CommonCarouselSection> createState() =>
-      _CommonCarouselSectionState();
+  State<CommonCarouselSection> createState() => _CommonCarouselSectionState();
 }
 
 class _CommonCarouselSectionState
@@ -46,7 +45,6 @@ class _CommonCarouselSectionState
 
   @override
   Widget build(BuildContext context) {
-    /// ✨ SHIMMER
     if (widget.isLoading) {
       return _buildShimmer();
     }
@@ -64,8 +62,7 @@ class _CommonCarouselSectionState
 
         /// 🎠 CAROUSEL
         GestureDetector(
-          onTap: () =>
-              widget.onAuctionTap(currentAuction),
+          onTap: () => widget.onAuctionTap(currentAuction),
           child: CarouselSlider.builder(
             itemCount: widget.auctions.length,
             itemBuilder: (context, index, _) {
@@ -77,8 +74,10 @@ class _CommonCarouselSectionState
                   auction.auctionImage,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                  const Center(child: Icon(Icons.image)),
+                  errorBuilder: (_, _,_) =>
+                      Image.asset(AppAssets.imageNotFound,
+                          width: double.infinity,
+                          fit: BoxFit.cover),
                 ),
               );
             },
@@ -149,7 +148,100 @@ class _CommonCarouselSectionState
         ),
       ],
     );
-  }}
+  }
+}
+
+
+class AuctionCard extends StatelessWidget {
+  final Auction auction;
+  final VoidCallback onAuctionTap;
+
+  const AuctionCard({
+    super.key,
+    required this.auction,
+    required this.onAuctionTap,
+  });
+
+  String getTimeLeft(DateTime? endDate) {
+    if (endDate == null) return "";
+
+    final difference = endDate.difference(DateTime.now());
+
+    if (difference.isNegative) return "Ended";
+
+    final days = difference.inDays;
+    final hours = difference.inHours % 24;
+
+    return "${days}d ${hours}h";
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: GestureDetector(
+        onTap: onAuctionTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// Banner Image
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.network(
+                auction.auctionImage,
+                width: double.infinity,
+                height: 160,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) =>
+                    Image.asset(AppAssets.imageNotFound,
+                        width: double.infinity,
+                        height: 160,
+                        fit: BoxFit.cover),
+              ),
+            ),
+
+            const HeightGap(gap: 0.010),
+
+            /// Title + Timer
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    auction.title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.access_time,
+                      size: 14,
+                      color: Colors.grey,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      getTimeLeft(auction.endDate),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+
+            const HeightGap(gap: 0.015),
+          ],
+        ),
+      ),
+    );
+  }
+}
 Widget _buildShimmer() {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -203,7 +295,8 @@ Widget shimmerBox({
   double height = 12,
   double width = double.infinity,
   BorderRadius? radius,
-}) {
+})
+{
   return Container(
     height: height,
     width: width,
@@ -523,13 +616,22 @@ class CommonFilterCard extends StatelessWidget {
                         height: 160,
                         width: double.infinity,
                         fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Image.asset(
+                            AppAssets.imageNotFound,
+                            height: 160,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          );
+                        },
                       )
                           : Image.asset(
-                        image,
+                        image.isNotEmpty ? image : AppAssets.imageNotFound,
                         height: 160,
                         width: double.infinity,
                         fit: BoxFit.cover,
                       ),
+
                     ),
                   ),
       
@@ -783,7 +885,7 @@ class InfoCard extends StatelessWidget {
                       height: 80,
                       width: 90,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
+                      errorBuilder: (_, _, _) =>
                           Image.asset(AppAssets.phoneUser, height: 80, width: 90),
                     )
                         : Image.asset(
@@ -884,80 +986,7 @@ class InfoCard extends StatelessWidget {
   }
 }
 
-class AuctionCard extends StatelessWidget {
-  final String title;
-  final String time;
-  final String image;
-  final VoidCallback ? OnTap;
 
-  const AuctionCard({
-    super.key,
-    required this.title,
-    required this.time,
-    required this.image,
-    this.OnTap
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: GestureDetector(
-        onTap: OnTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            /// Banner Image
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Image.asset(
-                image,
-                width: double.infinity,
-                height: 160,
-                fit: BoxFit.cover,
-              ),
-            ),
-
-            const HeightGap(gap: 0.010),
-
-            /// Title + Timer
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black,
-                  ),
-                ),
-                Row(
-                  children: const [
-                    Icon(
-                      Icons.access_time,
-                      size: 14,
-                      color: Colors.grey,
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      "1d 5h",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const HeightGap(gap: 0.015),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class BuyNowCard extends StatelessWidget {
   final String image;
@@ -1128,7 +1157,7 @@ class _DeliveryOptionSectionState extends State<DeliveryOptionSection> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: options.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 4),
+            separatorBuilder: (_, _) => const SizedBox(height: 4),
             itemBuilder: (context, index) {
               final isSelected = selectedIndex == index;
               return GestureDetector(

@@ -32,18 +32,12 @@ class _AppLauncherState extends State<AppLauncher> {
     final prefs = await SharedPreferences.getInstance();
 
     final String? token = prefs.getString(PrefKeys.token);
-    final bool isSignedUp =
-        prefs.getBool(PrefKeys.isSignedUp) ?? false;
-    final bool isOtpVerified =
-        prefs.getBool(PrefKeys.isOtpVerified) ?? false;
+    final bool isSignedUp = prefs.getBool(PrefKeys.isSignedUp) ?? false;
+    final bool isOtpVerified = prefs.getBool(PrefKeys.isOtpVerified) ?? false;
 
     // 🔍 Debug (optional)
-    debugPrint("""
-    AppLauncher State:
-    token: $token
-    isSignedUp: $isSignedUp
-    isOtpVerified: $isOtpVerified
-    """);
+    debugPrint(""" AppLauncher State: token: $token
+    isSignedUp: $isSignedUp isOtpVerified: $isOtpVerified """);
 
     if (!mounted) return;
 

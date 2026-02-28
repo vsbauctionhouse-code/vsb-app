@@ -93,7 +93,10 @@ class _AddAddressState extends State<AddAddress> {
           backgroundColor: Colors.black,
           text:  "Add Address",
           onTap: () {
-            changeScreen(context, AddAddressFields());
+            changeScreen(context, AddAddressFields(
+              lat:latitude!,
+              long:longitude!
+            ));
           },
         ),
       ),

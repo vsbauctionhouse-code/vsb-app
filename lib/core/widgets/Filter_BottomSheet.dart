@@ -1,6 +1,8 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/modules/Auctions/deposit/provider/deposit_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../modules/Category_Result/category_result.dart';
 import '../../modules/home/filter_result/page/filter_result.dart';
 import '../common/dimensions.dart';
@@ -274,7 +276,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     );
   }
 
-
   }
   Widget sectionTitle(String title) {
     return Padding(
@@ -329,105 +330,125 @@ class BidInstructionSheet extends StatefulWidget {
 class _BidInstructionSheet extends State<BidInstructionSheet> {
 
   @override
+  void initState() {
+    super.initState();
+
+    Future.microtask(() {
+      context.read<DepositProvider>().fetchDepositDetails(context);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        controller: widget.scrollController,
-        child: Padding(
-          padding: EdgeInsets.only(
-            left: 2,
-            right: 2,
-            top: 2,
-            bottom:0
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade400,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-
-              Center(child: Image.asset(AppAssets.lock,height: 80,width: 80)),
-              const HeightGap(gap: 0.010),
-              Center(
-                child:  Text(
-                  "Security Deposit Required",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman),
-                ),
-              ),
-
-              const HeightGap(gap: 0.010),
-              sectionTitle("To start bidding, a refundable security deposit is required. This helps maintain a safe and trusted bidding environment."),
-              Container(
-                color: Colors.black,
-                width: double.infinity,
-                child: Padding(
-                  padding: const EdgeInsets.all(4.0),
-                  child: Column(
-                    children: [
-                      Center(
-                        child: const Text(
-                          "₹ 2,230.00 (Refundable)",
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700,color: appWhite),
+    return Consumer<DepositProvider>(
+        builder: (context, provider, _) {
+          final amount = provider.depositAmount;
+          return SafeArea(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              controller: widget.scrollController,
+              child: Padding(
+                padding: EdgeInsets.only(left: 2, right: 2, top: 2, bottom: 0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.symmetric(vertical: 10),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade400,
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      bullet("This amount will be locked as a safety deposit",textColor: appWhite),
-                      bullet("You can bid freely after payment",textColor: appWhite),
-                      bullet("No charges will be deducted unless policy is violated",textColor: appWhite),
-                    ],
-                  ),
+                    ),
+
+                    Center(child: Image.asset(AppAssets.lock, height: 80, width: 80)),
+                    const HeightGap(gap: 0.010),
+                    Center(
+                      child: Text("Security Deposit Required",
+                        style: TextStyle(fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            fontFamily: AppFonts.timesNewRoman),
+                      ),
+                    ),
+
+                    const HeightGap(gap: 0.010),
+                    sectionTitle("To start bidding, a refundable security deposit is required. This helps maintain a safe and trusted bidding environment."),
+                    Container(
+                      color: Colors.black,
+                      width: double.infinity,
+                      child: Padding(
+                        padding: const EdgeInsets.all(4.0),
+                        child: Column(
+                          children: [
+                            Center(
+                              child: provider.isLoading
+                                  ? const CircularProgressIndicator(
+                                  color: Colors.white)
+                                  : Text("₹ ${amount.toDouble().toStringAsFixed(2)} (Refundable)",
+                                style: const TextStyle(
+                                  fontSize: 18,fontWeight: FontWeight.w700,color: appWhite,),
+                              ),
+                            ),
+                            bullet("This amount will be locked as a safety deposit",
+                                textColor: appWhite),
+                            bullet("You can bid freely after payment",
+                                textColor: appWhite),
+                            bullet("No charges will be deducted unless policy is violated",
+                                textColor: appWhite),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const HeightGap(gap: 0.010),
+                    const Text(
+                      "Refund Assurance",
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
+                    bullet("This amount will be locked as a safety deposit"),
+                    bullet("You can bid freely after payment"),
+                    bullet("No charges will be deducted unless policy is violated"),
+                    const HeightGap(gap: 0.010),
+                    const Text("Refunds are processed within 5–10 business days after account closure.",
+                      style: TextStyle(fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        fontStyle: FontStyle.italic,),
+                    ),
+                    const HeightGap(gap: 0.010),
+                    const Text("Why This Deposit?",
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
+                    const HeightGap(gap: 0.010),
+                    bullet("This amount will be locked as a safety deposit"),
+                    bullet("You can bid freely after payment"),
+                    bullet("No charges will be deducted unless policy is violated"),
+                    const HeightGap(gap: 0.010),
+                    Center(
+                      child: const Text(
+                        "By continuing, you agree to our Security Deposit Policy \nand Terms & Conditions",
+                        style: TextStyle(fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            fontStyle: FontStyle.italic),
+                      ),
+                    ),
+                    const HeightGap(gap: 0.040),
+                    PayNowRow(
+                      amount: amount,
+                    ),
+                    // PayNowRow(
+                    //   onPlaceBid: () {
+                    //     Navigator.pop(context);
+                    //   },
+                    // ),
+                  ],
                 ),
               ),
-              const HeightGap(gap: 0.010),
-              const Text(
-                "Refund Assurance",
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-              ),
-              bullet("This amount will be locked as a safety deposit"),
-              bullet("You can bid freely after payment"),
-              bullet("No charges will be deducted unless policy is violated"),
-              const HeightGap(gap: 0.010),
-              const Text(
-                "Refunds are processed within 5–10 business days after account closure.",
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500,fontStyle: FontStyle.italic,),
-              ),
-              const HeightGap(gap: 0.010),
-              const Text(
-                "Why This Deposit?",
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-              ),
-              const HeightGap(gap: 0.010),
-              bullet("This amount will be locked as a safety deposit"),
-              bullet("You can bid freely after payment"),
-              bullet("No charges will be deducted unless policy is violated"),
-              const HeightGap(gap: 0.010),
-              Center(
-                child: const Text(
-                  "By continuing, you agree to our Security Deposit Policy \nand Terms & Conditions",
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500,fontStyle: FontStyle.italic),
-                ),
-              ),
-              const HeightGap(gap: 0.040),
-              PayNowRow(
-                onPlaceBid: () {
-                  Navigator.pop(context);
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+            ),
+          );
+        });
   }
 
   Widget sectionTitle(String title) {
@@ -457,7 +478,6 @@ class BidHistorySheet extends StatefulWidget {
   @override
   State<BidHistorySheet> createState() => _BidHistorySheet();
 }
-
 class _BidHistorySheet extends State<BidHistorySheet> {
 
   @override
@@ -545,7 +565,6 @@ class ContactInfoSheet extends StatefulWidget {
   @override
   State<ContactInfoSheet> createState() => _ContactInfoSheet();
 }
-
 class _ContactInfoSheet extends State<ContactInfoSheet> {
 
   @override
@@ -653,7 +672,6 @@ class TransportCostSheet extends StatefulWidget {
   @override
   State<TransportCostSheet> createState() => _TransportCostSheet();
 }
-
 class _TransportCostSheet extends State<TransportCostSheet> {
 
   @override
@@ -747,7 +765,6 @@ class PurchaseInfoSheet extends StatefulWidget {
   @override
   State<PurchaseInfoSheet> createState() => _PurchaseInfoSheet();
 }
-
 class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
 
   @override
@@ -834,7 +851,6 @@ class SubCategorySheet extends StatefulWidget {
   @override
   State<SubCategorySheet> createState() => _SubCategorySheet();
 }
-
 class _SubCategorySheet extends State<SubCategorySheet> {
 
   final List<Map<String, String>> subCategories = [

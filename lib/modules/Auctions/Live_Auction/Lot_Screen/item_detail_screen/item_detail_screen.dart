@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../../../../core/common/dimensions.dart';
 import '../../../../../core/constant/app_assets.dart';
 import '../../../../../core/constant/colors.dart';
@@ -9,14 +10,19 @@ import '../../../../../core/widgets/Place_BidRow.dart';
 import '../../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
+import '../../../../Profile/Profile/provider/profile_provider.dart';
+import '../../../deposit/provider/bidPayment_Provider.dart';
 import '../../../provider/auction_provider.dart';
 import '../Lot_Detail_screen/lot_detail_screen.dart';
 
 class ItemDetailScreen extends StatefulWidget {
   final String productId;
   final String auctionTime;
-  const ItemDetailScreen({super.key,required this.productId,
-  required this.auctionTime});
+  final bool showBottomBar;
+  final String auctionId;
+
+  const ItemDetailScreen({super.key,required this.productId,required this.auctionId,
+  required this.auctionTime,this.showBottomBar = true});
 
   @override
   State<ItemDetailScreen> createState() => _ItemDetailScreenState();
@@ -27,11 +33,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   @override
   void initState() {
     super.initState();
-
     Future.microtask(() {
-      context
-          .read<AuctionProvider>()
-          .fetchProductDetails(widget.productId);
+      context.read<AuctionProvider>().fetchProductDetails(widget.productId);
     });
   }
 
@@ -81,26 +84,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           final error = provider.getProductDetailsError(widget.productId);
           final product = provider.getProductDetails(widget.productId);
 
-          if (isLoading) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
-
-          if (error != null) {
-            return Scaffold(
-              body: Center(child: Text(error)),
-            );
-          }
-
-          if (product == null) {
-            return const Scaffold(
-              body: Center(child: Text("No product details found")),
-            );
-          }
-
-          final images = product.productPhotos;
-
+          final images = product?.productPhotos ?? [];
           return Scaffold(
             resizeToAvoidBottomInset: true,
             backgroundColor: appWhite,
@@ -119,7 +103,15 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               ),
               centerTitle: true,
             ),
-            body: SingleChildScrollView(
+            body: error != null
+                ? Center(child: Text(error))
+                : (isLoading && product == null)
+                ? _buildShimmer()
+                : product == null
+                ? const Center(
+              child: Text("No product details found"),
+            )
+                : SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4.0,horizontal: 8),
                 child: Column(
@@ -311,11 +303,19 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                 ),
               ),
             ),
-            bottomNavigationBar: _bottomBar(),
+            bottomNavigationBar: widget.showBottomBar ? _bottomBar() : null,
+            // bottomNavigationBar: _bottomBar(),
           );
         });
   }
+
   Widget _bottomBar() {
+    final profileProvider = context.watch<ProfileProvider>();
+    final auctionProvider = context.watch<AuctionProvider>();
+
+    final depositPaid = profileProvider.profile?.depositPaid ?? false;
+    final product = auctionProvider.getProductDetails(widget.productId);
+
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return AnimatedPadding(
@@ -335,14 +335,231 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               ),
             ],
           ),
-          child:  PlaceBidRow(
+          child: PlaceBidRow(
             controller: bidController,
-            onPlaceBid: () {
+            depositPaid: depositPaid,
+            onLockedTap: () {
               openFilterBottomSheet(context);
-            },
+              },
+            onPlaceBid: () async {
+              final enteredAmount = int.tryParse(bidController.text.trim()) ?? 0;
+
+              if (product == null) return;
+              final sellerId = product.sellerInfo.id;
+
+              final success = await showVerifyPaymentDialog(
+                context,
+                amount: enteredAmount,
+                auctionId: widget.auctionId,
+                productId: widget.productId,
+                sellerId: sellerId,
+              );
+              if (success == true) {
+                FocusScope.of(context).unfocus();
+                bidController.clear();
+              }
+              },
           ),
         ),
       ),
+    );
+  }
+  Widget _buildShimmer() {
+    return SingleChildScrollView(
+      padding:
+      const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          // Image shimmer
+          Shimmer.fromColors(
+            baseColor: Colors.grey.shade300,
+            highlightColor: Colors.grey.shade100,
+            child: Container(
+              height: 220,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // Title shimmer
+          Shimmer.fromColors(
+            baseColor: Colors.grey.shade300,
+            highlightColor: Colors.grey.shade100,
+            child: Container(
+              height: 20,
+              width: 200,
+              color: Colors.white,
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          // Price shimmer
+          Shimmer.fromColors(
+            baseColor: Colors.grey.shade300,
+            highlightColor: Colors.grey.shade100,
+            child: Container(
+              height: 18,
+              width: 120,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<bool?> showVerifyPaymentDialog(
+      BuildContext context, {
+        required int amount,
+        required String auctionId,
+        required String productId,
+        required String sellerId,
+      }) {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xFF1E1E2C),
+                  Color(0xFF2D2D44),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+
+                /// Close Button
+                Align(
+                  alignment: Alignment.topRight,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                /// Title
+                const Text(
+                  "Verify Your Payment",
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                /// Amount Container
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 18, horizontal: 20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white24),
+                  ),
+                  child: Column(
+                    children: [
+                      const Text(
+                        "Bid Amount",
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text("₹ $amount",
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.greenAccent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                /// Pay Now Button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () async {
+
+                      final bidProvider = context.read<BidPaymentProvider>();
+                      final success = await bidProvider.payForBid(
+                        context: context,
+                        amount: amount,
+                        auctionId: auctionId,
+                        productId: productId,
+                        sellerId: sellerId,
+                      );
+
+                      if (success) {
+                        Navigator.pop(context, true); // ✅ return true
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      backgroundColor: Colors.greenAccent,
+                      elevation: 8,
+                      shadowColor: Colors.greenAccent.withValues(alpha: 0.6),
+                    ),
+                    child: const Text(
+                      "Pay Now",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                /// Small Note
+                const Text(
+                  "Secure payment gateway enabled",
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.white54,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

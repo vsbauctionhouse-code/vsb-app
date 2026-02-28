@@ -94,6 +94,7 @@ class _HelpAndSupportState extends State<HelpAndSupport> {
                   fontWeight: FontWeight.w400,
                 ),
               ),
+              const HeightGap(gap: 0.010),
               ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),

@@ -110,14 +110,11 @@ class AuctionProvider extends ChangeNotifier {
   }
 
   /// Getter helpers
-  List<AuctionProduct> getProducts(String auctionId) =>
-      auctionProducts[auctionId] ?? [];
+  List<AuctionProduct> getProducts(String auctionId) => auctionProducts[auctionId] ?? [];
 
-  bool isProductLoading(String auctionId) =>
-      productLoading[auctionId] ?? false;
+  bool isProductLoading(String auctionId) => productLoading[auctionId] ?? false;
 
-  String? getProductError(String auctionId) =>
-      productErrors[auctionId];
+  String? getProductError(String auctionId) => productErrors[auctionId];
 
   void clearProducts(String auctionId) {
     auctionProducts.remove(auctionId);
@@ -129,14 +126,11 @@ class AuctionProvider extends ChangeNotifier {
 
   /// ---------------- LOTS (Same Scalable Structure) ----------------
 
-  List<AuctionLot> getLots(String auctionId) =>
-      auctionLots[auctionId] ?? [];
+  List<AuctionLot> getLots(String auctionId) => auctionLots[auctionId] ?? [];
 
-  bool isLotLoading(String auctionId) =>
-      lotLoading[auctionId] ?? false;
+  bool isLotLoading(String auctionId) => lotLoading[auctionId] ?? false;
 
-  String? getLotError(String auctionId) =>
-      lotErrors[auctionId];
+  String? getLotError(String auctionId) => lotErrors[auctionId];
 
   void clearLots(String auctionId) {
     auctionLots.remove(auctionId);
@@ -185,14 +179,11 @@ class AuctionProvider extends ChangeNotifier {
 
   /// ---------------- PRODUCT DETAILS (GETTERS) ----------------
 
-  bool isProductDetailsLoading(String productId) =>
-      productDetailsLoading[productId] ?? false;
+  bool isProductDetailsLoading(String productId) => productDetailsLoading[productId] ?? false;
 
-  String? getProductDetailsError(String productId) =>
-      productDetailsErrors[productId];
+  String? getProductDetailsError(String productId) => productDetailsErrors[productId];
 
-  ProductDetails? getProductDetails(String productId) =>
-      productDetailsMap[productId];
+  ProductDetails? getProductDetails(String productId) => productDetailsMap[productId];
 
   Future<void> fetchProductDetails(String productId) async {
     if (productDetailsLoading[productId] == true) return;

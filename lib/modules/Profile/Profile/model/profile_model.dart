@@ -4,6 +4,7 @@ class UserProfileModel {
   final String mobile;
   final String dob;
   final String? profilePhoto;
+  final bool depositPaid;
 
   UserProfileModel({
     required this.fullName,
@@ -11,6 +12,7 @@ class UserProfileModel {
     required this.mobile,
     required this.dob,
     this.profilePhoto,
+    required this.depositPaid,
   });
 
   factory UserProfileModel.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,7 @@ class UserProfileModel {
       mobile: json['mobile'] ?? '',
       dob: json['dob'] ?? '',
       profilePhoto: json['profilePhoto'],
+      depositPaid: json['depositPaid'] ?? false,
     );
   }
 }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/Launcher/app_launcher.dart';
 import 'core/constant/app_fonts.dart';
+import 'modules/Auctions/deposit/provider/bidPayment_Provider.dart';
+import 'modules/Auctions/deposit/provider/deposit_provider.dart';
 import 'modules/Auctions/provider/auction_provider.dart';
 import 'modules/Authentication/provider/auth_provider.dart';
 import 'modules/Profile/Address Book/provider/address_provider.dart';
@@ -15,8 +17,9 @@ void main() {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (context) => ProfileProvider()),
         ChangeNotifierProvider(create: (context) => AddressProvider()),
-        ChangeNotifierProvider(create: (context) => AuctionProvider())
-
+        ChangeNotifierProvider(create: (context) => AuctionProvider()),
+        ChangeNotifierProvider(create: (context) => DepositProvider()),
+        ChangeNotifierProvider(create: (context) => BidPaymentProvider()),
       ],
       child: SafeArea(
         top: false,

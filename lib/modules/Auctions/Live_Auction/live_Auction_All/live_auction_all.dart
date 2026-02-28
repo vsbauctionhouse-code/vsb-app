@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/common/navigation.dart';
-import '../../../../core/constant/app_assets.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
+import '../../provider/auction_provider.dart';
 import '../Live_Auction_Screen/live_auctions.dart';
 
 class LiveAuctionAll extends StatefulWidget {
@@ -15,14 +16,15 @@ class LiveAuctionAll extends StatefulWidget {
 
 class _LiveAuctionAllState extends State<LiveAuctionAll> {
 
-  final List<Map<String, String>> auctions = List.generate(
-    5,
-        (index) => {
-      "title": "Featured Auctions",
-      "time": "1d 5h",
-      "image": AppAssets.auctionBanner,
-    },
-  );
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final auctionProvider = context.read<AuctionProvider>();
+      auctionProvider.fetchAuctions("live");
+    });
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -43,20 +45,52 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
         centerTitle: true,
       ),
       backgroundColor: appWhite,
-      body: ListView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        itemCount: auctions.length,
-        itemBuilder: (context, index) {
-          final item = auctions[index];
-          return AuctionCard(
-            // OnTap: (){ changeScreen(context,  LiveAuctions(
-            //   auctionId: 'auction.id',
-            //   banner: 'auction.auctionImage',
-            //   endDate: 'auction.endDate',
-            // ));},
-            title: item["title"]!,
-            time: item["time"]!,
-            image: item["image"]!,
+      body: Consumer<AuctionProvider>(
+        builder: (context, provider, _) {
+          if (provider.isLoadingLive) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          if (provider.errorMessage != null) {
+            return Center(
+              child: Text(
+                provider.errorMessage!,
+                style: const TextStyle(color: Colors.red),
+              ),
+            );
+          }
+
+          final auctions = provider.liveAuctions;
+
+          if (auctions.isEmpty) {
+            return const Center(
+              child: Text("No live auctions found"),
+            );
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            itemCount: auctions.length,
+            itemBuilder: (context, index) {
+              final auction = auctions[index];
+
+              return AuctionCard(
+                auction: auction,
+                onAuctionTap: () {
+                  context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
+                  changeScreen(
+                    context,
+                    LiveAuctions(
+                      auctionId: auction.id,
+                      banner: auction.auctionImage,
+                      endDate: auction.endDate,
+                    ),
+                  );
+                },
+              );
+            },
           );
         },
       ),

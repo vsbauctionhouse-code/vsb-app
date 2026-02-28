@@ -17,4 +17,7 @@ class ApiConstants {
   static const lotsByAuction ='$apiBaseUrl/lots-by-auction';
   static const productDetails ='$apiBaseUrl/product-details';
   static const lotDetails = '$apiBaseUrl/lot-details';
+  static const depositDetails = '$apiBaseUrl/deposit-details';
+  static const createOrder = '$apiBaseUrl/create-order';
+  static const verifyPayment ='$apiBaseUrl/verify-payment';
 }

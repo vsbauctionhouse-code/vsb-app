@@ -72,7 +72,6 @@ class _LiveAuctionsState extends State<LiveAuctions> {
   @override
   void initState() {
     super.initState();
-
     Future.microtask(() {
       context.read<AuctionProvider>().fetchProductsByAuction(widget.auctionId);
     });
@@ -252,7 +251,9 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     onTap: () {
                       changeScreen(context, ItemDetailScreen(
                           productId: product.id,
+                          auctionId:widget.auctionId,
                           auctionTime:getTimeLeft(widget.endDate),
+
                       ));
                     },
                   );
@@ -326,10 +327,8 @@ class _LiveAuctionsState extends State<LiveAuctions> {
               ],
             ),
           ),
-
         ),
       ),
-
     );
   }
 }

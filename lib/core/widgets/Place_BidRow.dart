@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../modules/Auctions/deposit/provider/deposit_provider.dart';
+import '../../modules/Profile/Profile/provider/profile_provider.dart';
 
 class PlaceBidRow extends StatelessWidget {
   final TextEditingController controller;
+  final bool depositPaid;
+  final VoidCallback onLockedTap;
   final VoidCallback onPlaceBid;
 
   const PlaceBidRow({
     super.key,
     required this.controller,
+    required this.depositPaid,
+    required this.onLockedTap,
     required this.onPlaceBid,
   });
 
@@ -21,38 +29,46 @@ class PlaceBidRow extends StatelessWidget {
             child: TextField(
               controller: controller,
               keyboardType: TextInputType.number,
-              decoration:  InputDecoration(
+              decoration: InputDecoration(
                 hintText: "Enter amount (INR)",
                 prefixText: "₹ ",
-                hintStyle: TextStyle(fontFamily: 'regular',color: Colors.grey[400]),
+                hintStyle: TextStyle(
+                    fontFamily: 'regular',
+                    color: Colors.grey[400]),
                 border: InputBorder.none,
                 isDense: true,
               ),
             ),
           ),
+
           const SizedBox(width: 8),
 
           SizedBox(
             height: 40,
             child: ElevatedButton(
-              onPressed: onPlaceBid,
+              onPressed: depositPaid ? onPlaceBid : onLockedTap,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.black,
                 elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding:
+                const EdgeInsets.symmetric(horizontal: 20),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.lock,color: Colors.white,),
-                  SizedBox(width: 4),
-                  const Text(
-                    "Place Bid",
-                    style: TextStyle(
+                  if (!depositPaid) ...[
+                    const Icon(Icons.lock, color: Colors.white, size: 18),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(
+                    depositPaid ? "Place Bid" : "Pay Deposit",
+                    style: const TextStyle(
                       fontFamily: 'regular',
-                      fontWeight: FontWeight.w600,color: Colors.white),
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
                   ),
                 ],
               ),
@@ -64,57 +80,161 @@ class PlaceBidRow extends StatelessWidget {
   }
 }
 
-class PayNowRow extends StatelessWidget {
+// class PayNowRow extends StatelessWidget {
+//   final VoidCallback onPlaceBid;
+//
+//   const PayNowRow({super.key, required this.onPlaceBid,});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Container(
+//       padding: const EdgeInsets.all(4),
+//       color: Colors.grey[50],
+//       child: Row(
+//         children: [
+//           Expanded(
+//             child: Column(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 Text("\$ 2,230.00",style: TextStyle(fontSize: 14,
+//                   fontFamily: 'regular', fontWeight: FontWeight.w600,color: Colors.black, ),
+//                 ),
+//                 Text("Pay to start bidding",style: TextStyle(
+//                 fontWeight: FontWeight.w400,color: Colors.black,fontSize: 15)),
+//               ],
+//             ),
+//           ),
+//           const SizedBox(width: 8),
+//           SizedBox(
+//             height: 40,
+//             child: ElevatedButton(
+//               onPressed: onPlaceBid,
+//               style: ElevatedButton.styleFrom(
+//                 backgroundColor: Colors.black,
+//                 elevation: 0,
+//                 padding: const EdgeInsets.symmetric(horizontal: 20),
+//                 shape: RoundedRectangleBorder(
+//                   borderRadius: BorderRadius.circular(4),
+//                 ),
+//               ),
+//               child: const Text("Pay Now",
+//                 style: TextStyle(
+//                     fontWeight: FontWeight.w600,color: Colors.white,
+//                     fontFamily: 'regular'),
+//               ),
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
 
-  final VoidCallback onPlaceBid;
+class PayNowRow extends StatelessWidget {
+  final int amount;
 
   const PayNowRow({
     super.key,
-    required this.onPlaceBid,
+    required this.amount,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      color: Colors.grey[50],
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text("\$ 2,230.00",style: TextStyle(fontSize: 14,
-                          fontFamily: 'regular', fontWeight: FontWeight.w600,color: Colors.black, ),
-                ),
-                Text("Pay to start bidding",style: TextStyle(
-                fontWeight: FontWeight.w400,color: Colors.black,fontSize: 15)),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          SizedBox(
-            height: 40,
-            child: ElevatedButton(
-              onPressed: onPlaceBid,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
+    return Consumer<DepositProvider>(
+      builder: (context, provider, _) {
+        return Container(
+          padding: const EdgeInsets.all(4),
+          color: Colors.grey[50],
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "₹ ${amount.toStringAsFixed(2)}",
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black,
+                      ),
+                    ),
+                    const Text(
+                      "Pay to start bidding",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w400,
+                        color: Colors.black,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              child: const Text(
-                "Pay Now",
-                style: TextStyle(
-                    fontWeight: FontWeight.w600,color: Colors.white,
-                fontFamily: 'regular'),
+              const SizedBox(width: 8),
+              SizedBox(
+                height: 40,
+                child: ElevatedButton(
+                  onPressed: provider.isPaymentLoading
+                      ? null
+                      : () async {
+
+                    /// 🔥 Step 1: Create Order
+                    final orderId = await provider.createOrder(
+                      context,
+                      amount,
+                    );
+
+                    if (orderId != null) {
+
+                      /// 🔥 Step 2: Verify Payment (STATIC)
+                      final success =
+                      await provider.verifyPayment(
+                        context,
+                        orderId,
+                      );
+
+                      if (success) {
+
+                        /// 🔥 Step 3: Refresh Profile
+                        await context
+                            .read<ProfileProvider>()
+                            .fetchProfile(context);
+
+                        Navigator.pop(context);
+                      }
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    elevation: 0,
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 20),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  child: provider.isPaymentLoading
+                      ? const SizedBox(
+                    height: 18,
+                    width: 18,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                      : const Text(
+                    "Pay Now",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
