@@ -47,21 +47,14 @@ class _FilterResultState extends State<FilterResult> {
         backgroundColor: appWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
-
         leadingWidth: 44,
-
         leading: Padding(
           padding: const EdgeInsets.only(left: 8),
           child: CustomBackButtons(),
         ),
 
-        title: const Text(
-          "Filter Result",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+        title: const Text("Filter Result",
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),
@@ -99,7 +92,7 @@ class _FilterResultState extends State<FilterResult> {
                     label: "Estimate Bid",
                     estimate: "Current Bid",
                     amount: "500 INR",
-                    estAmount: "1000 INR",
+                    bidAmount: "1000 INR",
                   );
                 },
               ),

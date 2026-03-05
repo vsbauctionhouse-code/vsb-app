@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
@@ -7,6 +8,7 @@ import '../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/customtext_fields.dart';
 import '../Detail_Page/buyDetail_page.dart';
+import '../provider/buyNow_provider.dart';
 
 class BuyNow extends StatefulWidget {
   const BuyNow({super.key});
@@ -16,6 +18,17 @@ class BuyNow extends StatefulWidget {
 }
 
 class _BuyNowState extends State<BuyNow> {
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      context.read<BuyNowProvider>().fetchBuyNowList();
+    });
+  }
+
+  bool isFav = false;
+
   void openFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -54,11 +67,7 @@ class _BuyNowState extends State<BuyNow> {
         ),
         title: const Text(
           "Buy Now",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),
@@ -79,30 +88,58 @@ class _BuyNowState extends State<BuyNow> {
               ),
 
               SizedBox(height: 10,),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                itemCount: 8, // number of categories
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 10,
-                    mainAxisExtent: 233
-                ),
-                itemBuilder: (context, index) {
-                  return BuyNowCard(
-                    image: AppAssets.fruitBasket,
-                    timerText: "2h 15m",
-                    title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
-                    estimate: "Price",
-                    estAmount: "500 INR",
-                    onTap: () {
-                      changeScreen(context, BuyDetailPage());
-                    },
-                  );
-                },
-              ),
+              Consumer<BuyNowProvider>(
+                  builder: (context, provider, _) {
+                    if (provider.isLoading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (provider.errorMessage != null) {
+                      return Center(child: Text(provider.errorMessage!));
+                    }
+
+                    if (provider.buyNowList.isEmpty) {
+                      return const Center(
+                          child: Text("No Buy Now items available"));
+                    }
+
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      itemCount: provider.buyNowList.length,
+
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 10,
+                          mainAxisExtent: 213
+                      ),
+                      itemBuilder: (context, index) {
+                        final item = provider.buyNowList[index];
+                        return BuyNowCard(
+                          image:  item.productPhotos.isNotEmpty
+                              ? item.productPhotos.first
+                              : AppAssets.fruitBasket,
+                          timerText: "",
+                          isFavourite: isFav,
+                          onFavouriteTap: () {
+                            setState(() {
+                              isFav = !isFav;
+                            });
+                          },
+                          title: item.productName,
+                          estimate: "Price",
+                          estAmount: "₹ ${item.sellPrice}",
+                          onTap: () {
+                            changeScreen(context, BuyDetailPage(
+                              productId: item.id,
+                            ));
+                            },
+                        );
+                        },
+                    );
+                  })
             ],
           ),
         ),

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../constant/app_assets.dart';
+import '../constant/colors.dart';
+
 class BidItemCard extends StatelessWidget {
   final String image;
   final String title;
@@ -32,12 +35,26 @@ class BidItemCard extends StatelessWidget {
 
     Color statusColor;
 
-    if (status.toLowerCase() == "you win") {
+    String normalizedStatus = status.toUpperCase();
+
+    if (normalizedStatus == "YOU WIN") {
       statusColor = Colors.green;
-    } else if (status.toLowerCase() == "you loss") {
+    } else if (normalizedStatus == "YOU LOSS") {
       statusColor = Colors.red;
     } else {
       statusColor = Colors.black;
+    }
+
+    String baseUrl = "http://192.168.1.16:5000";
+
+    String finalImageUrl = "";
+
+    if (image.startsWith("http")) {
+      finalImageUrl = image;
+    } else if (image.startsWith("/")) {
+      finalImageUrl = "$baseUrl$image";
+    } else {
+      finalImageUrl = image;
     }
 
     return Padding(
@@ -60,10 +77,25 @@ class BidItemCard extends StatelessWidget {
                   /// Image
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: Image.asset(
-                      image,
-                      height: 70,
-                      width: 90,
+                    child: finalImageUrl.startsWith("http")
+                        ? Image.network(
+                      finalImageUrl,
+                      height: 61,
+                      width: 81,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Image.asset(
+                          AppAssets.imageNotFound,
+                          height: 61,
+                          width: 81,
+                          fit: BoxFit.cover,
+                        );
+                      },
+                    )
+                        : Image.asset(
+                      AppAssets.imageNotFound,
+                      height: 61,
+                      width: 81,
                       fit: BoxFit.cover,
                     ),
                   ),
@@ -88,7 +120,6 @@ class BidItemCard extends StatelessWidget {
 
                         const SizedBox(height: 6),
 
-                        /// Last Bid + Amount
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -114,9 +145,9 @@ class BidItemCard extends StatelessWidget {
                             Text(
                               status,
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: 12,
                                 color: statusColor,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
@@ -130,9 +161,9 @@ class BidItemCard extends StatelessWidget {
 
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),
+              padding:  EdgeInsets.fromLTRB(6, 8, 6, 4),
               decoration: BoxDecoration(
-                color: Colors.grey.shade200,
+                color: containerGrey,
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(8),
                   bottomRight: Radius.circular(8),
@@ -147,7 +178,7 @@ class BidItemCard extends StatelessWidget {
                       Text(
                         yourbid,
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: 13,
                           color: Colors.black54,
                           fontWeight: FontWeight.w500,
                         ),
@@ -164,7 +195,7 @@ class BidItemCard extends StatelessWidget {
 
                   const SizedBox(height: 8),
 
-                  if (status.toLowerCase() == "you loss") ...[
+                  if (normalizedStatus == "YOU LOSS") ...[
                     const SizedBox(height: 4),
 
                     SizedBox(
@@ -183,6 +214,7 @@ class BidItemCard extends StatelessWidget {
                           buttonText,
                           style: const TextStyle(
                             fontSize: 14,
+                            fontFamily: 'regular',
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                           ),
@@ -204,14 +236,12 @@ class BidItemCard extends StatelessWidget {
 class PurchaseHisCard extends StatelessWidget {
   final String image;
   final String title;
-  final String lastbid;
   final String amount;
 
   const PurchaseHisCard({
     super.key,
     required this.image,
     required this.title,
-    required this.lastbid,
     required this.amount,
   });
 
@@ -241,12 +271,28 @@ class PurchaseHisCard extends StatelessWidget {
                   /// Image
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: Image.asset(
+                    child: image.startsWith('http')
+                        ? Image.network(
                       image,
                       height: 70,
                       width: 90,
                       fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Image.asset(
+                          AppAssets.imageNotFound,
+                          height: 160,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                        );
+                      },
+                    )
+                        : Image.asset(
+                      image.isNotEmpty ? image : AppAssets.imageNotFound,
+                      height: 70,
+                      width: 90,
+                      fit: BoxFit.cover,
                     ),
+
                   ),
 
                   const SizedBox(width: 10),
@@ -267,7 +313,7 @@ class PurchaseHisCard extends StatelessWidget {
                           ),
                         ),
 
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 8),
 
                         /// Last Bid + Amount
                         Row(
@@ -276,15 +322,16 @@ class PurchaseHisCard extends StatelessWidget {
                             Row(
                               children: [
                                 Text(
-                                  lastbid,
+                                  "Purchase Price",
                                   style: const TextStyle(
                                     fontSize: 14,
-                                    color: Colors.grey,
+                                    fontFamily: 'regular',
+                                    color: themeBlack,
                                   ),
                                 ),
                                 SizedBox(width: 6,),
                                 Text(
-                                  amount,
+                                  '$amount INR',
                                   style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,

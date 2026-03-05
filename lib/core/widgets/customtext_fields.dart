@@ -1,5 +1,6 @@
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/constant/colors.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 
 class CustomTextField extends StatelessWidget {
@@ -110,30 +111,43 @@ class CustomTextField extends StatelessWidget {
     );
   }
 
-  /// DROPDOWN FIELD
   Widget _dropdownField() {
-    return DropdownButtonFormField<String>(
-    dropdownColor: Colors.white,
-      value: selectedValue,
-      items: dropdownItems
-          ?.map(
-            (item) => DropdownMenuItem(
-          value: item,
-          child: Text(item),
-        ),
-      )
-          .toList(),
+    return DropdownSearch<String>(
+      items: (filter, infiniteScrollProps) => dropdownItems ?? [],
+      selectedItem: selectedValue,
       onChanged: onChanged,
-      decoration: _decoration(),
-      hint: Text(
-        hintText,
-        style: const TextStyle(
-          color: Colors.grey,
-          fontSize: 14,
-        ),
+      popupProps: const PopupProps.menu(
+        showSearchBox: true,
+      ),
+      decoratorProps: DropDownDecoratorProps(
+        decoration: _decoration(),
       ),
     );
   }
+  /// DROPDOWN FIELD
+  // Widget _dropdownField() {
+  //   return DropdownButtonFormField<String>(
+  //   dropdownColor: Colors.white,
+  //     value: selectedValue,
+  //     items: dropdownItems
+  //         ?.map(
+  //           (item) => DropdownMenuItem(
+  //         value: item,
+  //         child: Text(item),
+  //       ),
+  //     )
+  //         .toList(),
+  //     onChanged: onChanged,
+  //     decoration: _decoration(),
+  //     hint: Text(
+  //       hintText,
+  //       style: const TextStyle(
+  //         color: Colors.grey,
+  //         fontSize: 14,
+  //       ),
+  //     ),
+  //   );
+  // }
 
   /// COMMON DECORATION
   InputDecoration _decoration() {

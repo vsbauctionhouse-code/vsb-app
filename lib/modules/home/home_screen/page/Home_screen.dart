@@ -16,6 +16,7 @@ import '../../../Auctions/provider/auction_provider.dart';
 import '../../../Bag/Your Bag/your_bag.dart';
 import '../../../Buy Now/Detail_Page/buyDetail_page.dart';
 import '../../../Buy Now/View All/buy_now.dart';
+import '../../../Buy Now/provider/buyNow_provider.dart';
 import '../../../Category_Result/All_Category/all_category.dart';
 import '../../../Profile/Profile/provider/profile_provider.dart';
 import '../../../Profile/Profile/screen/profile_screen.dart';
@@ -41,6 +42,8 @@ class _HomeScreenState extends State<HomeScreen> {
       auctionProvider.fetchAuctions("live");
       auctionProvider.fetchAuctions("upcoming");
       auctionProvider.fetchAuctions("past");
+
+      context.read<BuyNowProvider>().fetchBuyNowList();
     });
   }
 
@@ -159,44 +162,6 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           },
         ),
-        // title: Row(
-        //   children: [
-        //     const SizedBox(width: 12),
-        //     GestureDetector(
-        //       onTap: (){ changeScreen(context, ProfileScreen());},
-        //       child: const CircleAvatar(
-        //         radius: 18,
-        //         backgroundImage: AssetImage(AppAssets.userColor),
-        //       ),
-        //     ),
-        //
-        //     const SizedBox(width: 10),
-        //
-        //     Column(
-        //       crossAxisAlignment: CrossAxisAlignment.start,
-        //       mainAxisSize: MainAxisSize.min,
-        //       children: const [
-        //         Text(
-        //           'Hello User Name 👋',
-        //           style: TextStyle(
-        //             fontSize: 16,
-        //             fontWeight: FontWeight.w700,
-        //             color: Colors.black,
-        //           ),
-        //         ),
-        //         HeightGap(gap: 0.0010),
-        //         Text(
-        //           'Let’s Make a Bid!',
-        //           style: TextStyle(
-        //             fontSize: 14,
-        //             fontWeight: FontWeight.w400,
-        //             color: Colors.black,
-        //           ),
-        //         ),
-        //       ],
-        //     ),
-        //   ],
-        // ),
 
         actions: [
           Padding(
@@ -327,34 +292,63 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
               const HeightGap(gap: 0.010),
-              SizedBox(
-                height: 285,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.zero,
-                  itemCount: 5,
-                  separatorBuilder: (context, index) => const SizedBox(width: 10),
-                  itemBuilder: (context, index) {
-                    return CommonItemCard(
-                      image: AppAssets.fruitBasket,
-                      title: "Vintage Watch Collection",
-                      label: "Price",
-                      amount: "500 INR",
-                      buttonText: "Buy Now",
-                      isFavourite: isFav,
-                      onFavouriteTap: () {
-                        setState(() {
-                          isFav = !isFav;
-                        });
-                      },
-                      onTap:(){ changeScreen(context, BuyDetailPage());},
-                      onButtonTap: () {
-                        changeScreen(context, YourBag());
-                      },
+              Consumer<BuyNowProvider>(
+                  builder: (context, provider, _) {
+                    if (provider.isLoading) {
+                      return const SizedBox(
+                        height: 285,
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    if (provider.errorMessage != null) {
+                      return SizedBox(
+                        height: 285,
+                        child: Center(child: Text(provider.errorMessage!)),
+                      );
+                    }
+                    if (provider.buyNowList.isEmpty) {
+                      return const SizedBox(
+                        height: 285,
+                        child: Center(child: Text("No Buy Now items available")),
+                      );
+                    }
+                    return SizedBox(
+                      height: 285,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: EdgeInsets.zero,
+                        itemCount: provider.buyNowList.length,
+                        separatorBuilder: (context, index) =>
+                        const SizedBox(width: 10),
+                        itemBuilder: (context, index) {
+                          final item = provider.buyNowList[index];
+                          return CommonItemCard(
+                            image: item.productPhotos.isNotEmpty
+                                ? item.productPhotos.first
+                                : AppAssets.fruitBasket,
+                            title: item.productName,
+                            label: "Price",
+                            amount: "₹ ${item.sellPrice}",
+                            buttonText: "Buy Now",
+                            isFavourite: isFav,
+                            onFavouriteTap: () {
+                              setState(() {
+                                isFav = !isFav;
+                              });
+                              },
+                            onTap: () {
+                              changeScreen(context, BuyDetailPage(
+                                  productId: item.id
+                              ));
+                              },
+                            onButtonTap: () {
+                              changeScreen(context, YourBag());
+                              },
+                          );
+                          },
+                      ),
                     );
-                  },
-                ),
-              ),
+                  }),
               const HeightGap(gap: 0.020),
               TitleActionRow(
                 title: "Categories",

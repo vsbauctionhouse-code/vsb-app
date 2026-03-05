@@ -27,13 +27,8 @@ class _BiddingScreenState extends State<BiddingScreen> {
             padding: const EdgeInsets.only(left: 8),
             child: CustomBackButtons(),
           ),
-          title: const Text(
-            "Bidding",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: Colors.black,
-            ),
+          title: const Text("Bidding",
+            style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
           ),
           centerTitle: true,
 

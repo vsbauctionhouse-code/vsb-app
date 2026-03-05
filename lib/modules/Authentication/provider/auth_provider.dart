@@ -5,8 +5,8 @@ import '../../../core/api/api_service.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
-import '../../OTP/otp_screen.dart';
 import '../../home/home_screen/page/Home_screen.dart';
+import '../screens/OTP/otp_screen.dart';
 
 
 class AuthProvider extends ChangeNotifier {
@@ -151,10 +151,16 @@ class AuthProvider extends ChangeNotifier {
   // ---------------- LOGOUT ----------------
   Future<void> logout(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
+
+    await prefs.remove(PrefKeys.token);
+    await prefs.remove(PrefKeys.isOtpVerified);
+    await prefs.remove(PrefKeys.isSignedUp);
 
     if (context.mounted) {
-      changeScreen(context, const AppLauncher());
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const AppLauncher()),
+            (route) => false,
+      );
     }
   }
 

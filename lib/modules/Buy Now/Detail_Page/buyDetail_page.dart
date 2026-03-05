@@ -1,34 +1,37 @@
 import 'package:Galleria/modules/Bag/Your%20Bag/your_bag.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
+import 'package:provider/provider.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../../core/common/dimensions.dart';
 import '../../../core/common/navigation.dart';
-import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
+import '../../Auctions/provider/auction_provider.dart';
 
 class BuyDetailPage extends StatefulWidget {
-  const BuyDetailPage({super.key});
+  final String productId;
+  const BuyDetailPage({super.key,required this.productId});
 
   @override
   State<BuyDetailPage> createState() => _BuyDetailPageState();
 }
 
 class _BuyDetailPageState extends State<BuyDetailPage> {
-  int selectedIndex = 0;
 
-  final List<String> images = [
-    AppAssets.clock,
-    AppAssets.clock1,
-    AppAssets.clock2,
-    AppAssets.clock3,
-    AppAssets.clock,
-    AppAssets.clock1,
-    AppAssets.clock2,
-  ];
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      context.read<AuctionProvider>().fetchProductDetails(widget.productId);
+    });
+
+  }
+  int selectedIndex = 0;
   void contactInfoSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -106,202 +109,208 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: appWhite,
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
+    return Consumer<AuctionProvider>(
+        builder: (context, provider, _) {
+          final isLoading = provider.isProductDetailsLoading(widget.productId);
+          final error = provider.getProductDetailsError(widget.productId);
+          final product = provider.getProductDetails(widget.productId);
 
-        title: const Text(
-          "Item Details",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4.0,horizontal: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                height: 200,
-                child: Row(
+
+          final images = product?.productPhotos ?? [];
+          return Scaffold(
+            backgroundColor: appWhite,
+            appBar: AppBar(
+              backgroundColor: appWhite,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              leadingWidth: 44,
+              leading: Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: CustomBackButtons(),
+              ),
+              title: const Text("Item Details",
+                style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
+              ),
+              centerTitle: true,
+            ),
+            body:  error != null
+                ? Center(child: Text(error))
+                : (isLoading && product == null)
+                ? _buildShimmer()
+                : product == null
+                ? const Center(
+              child: Text("No product details found"),
+            ) : SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.asset(
-                              images[selectedIndex],
-                              height: 180,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-
-                          const HeightGap(gap: 0.010),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(
-                              images.length,
-                                  (index) => Container(
-                                margin: const EdgeInsets.symmetric(horizontal: 3),
-                                height: 6,
-                                width: selectedIndex == index ? 18 : 6,
-                                decoration: BoxDecoration(
-                                  color: selectedIndex == index
-                                      ? Colors.black
-                                      : Colors.grey.shade400,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(width: 8),
-
                     SizedBox(
-                      width: 50,
-                      child: ListView.builder(
-                        itemCount: images.length > 4 ? 4 : images.length,
-                        itemBuilder: (context, index) {
-                          final bool isLast =
-                              index == 3 && images.length > 4;
-
-                          return GestureDetector(
-                            onTap: () {
-                              if (!isLast) {
-                                setState(() => selectedIndex = index);
-                              }
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: Stack(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: Image.asset(
-                                      images[index],
-                                      height: 40,
-                                      width: 40,
+                      height: 200,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              children: [
+                                ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.network(
+                                      images[selectedIndex],
+                                      height: 180, width: double.infinity,
                                       fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) =>
+                                      const Icon(Icons.image),
                                     ),
                                   ),
-
-                                  if (isLast)
-                                    Container(
-                                      height: 40,
-                                      width: 40,
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withOpacity(0.6),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          "+${images.length - 4}",
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.bold,
-                                          ),
+                                const HeightGap(gap: 0.010),
+                                /// DOT INDICATOR
+                                Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: List.generate(
+                                      images.length,
+                                          (index) => Container(
+                                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                                        height: 6,
+                                        width: selectedIndex == index ? 18 : 6,
+                                        decoration: BoxDecoration(
+                                          color: selectedIndex == index
+                                              ? Colors.black
+                                              : Colors.grey.shade400,
+                                          borderRadius: BorderRadius.circular(10),
                                         ),
                                       ),
                                     ),
-                                ],
+                                  ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(width: 8),
+                          SizedBox(
+                              width: 50,
+                              child: ListView.builder(
+                                itemCount: images.length > 4 ? 4 : images.length,
+                                itemBuilder: (context, index) {
+                                  final bool isLast = index == 3 && images.length > 4;
+
+                                  return GestureDetector(
+                                    onTap: () {
+                                      if (!isLast) {
+                                        setState(() => selectedIndex = index);
+                                      }
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(bottom: 6),
+                                      child: Stack(
+                                        children: [
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(8),
+                                            child: Image.network(
+                                              images[index],
+                                              height: 40, width: 40,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          ),
+                                          /// +5 OVERLAY
+                                          if (isLast)
+                                            Container(
+                                              height: 40,
+                                              width: 40,
+                                              decoration: BoxDecoration(
+                                                color: Colors.black.withValues(alpha: 0.6),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  "+${images.length - 4}",
+                                                  style: const TextStyle(
+                                                      color: Colors.white,fontWeight: FontWeight.bold),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
-                          );
-                        },
+                        ],
                       ),
                     ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            product.productName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 16,fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const HeightGap(gap: 0.010),
+                    Html(
+                      data: product.productDescription,// ?? "",
+                    ),
+                    // const Text(
+                      //   "14K gold, lever escapement, circa 1907. Weight 155 \nCase no. 93154, Movement no. 15658278.",
+                      //   style: TextStyle(
+                      //     fontSize: 13,
+                      //     color: Colors.black87,
+                      //   ),
+                      // ),
+                      // const HeightGap(gap: 0.010),
+                      // const Text(
+                      //   "Wear due to age and use. The movement is running at the time of cataloguing, Bukowskis does not  guarantee the future function of the movement. Please note that the  movement has not been tested for timekeeping accuracy and may need a  service at the buyer's expense. Watches have been opened to examine  movements therefore no warranties are made that the watches are  water-resistant. Potential buyers should inspect each watch to satisfy  themselves as to condition. For more information, please read our  Conditions of Purchase.",
+                      //   style: TextStyle(
+                      //     fontSize: 13,
+                      //     color: Colors.black87,
+                      //   ),
+                      // ),
+                      // const HeightGap(gap: 0.010),
+                      // bullet("Wear due to age and use.",),
+                      // bullet(
+                      //     "The movement is running at the time of cataloguing, Bukowskis does not  guarantee the future function of the movement. "),
+                      // bullet(
+                      //     "Please note that the  movement has not been tested for timekeeping accuracy and may need a  service at the buyer's expense. "),
+                      // bullet(
+                      //     "Watches have been opened to examine  movements therefore no warranties are made that the watches are  water-resistant. "),
+                      // bullet(
+                      //     "Potential buyers should inspect each watch to satisfy  themselves as to condition. For more information, please read our  Conditions of Purchase."),
+                    const HeightGap(gap: 0.010),
+                    InfoRowContainer(
+                      label: "What will the transport cost?", onTap: () {
+                        transportCostSheet(context);
+                        },),
+                    const HeightGap(gap: 0.010),
+                    InfoRowContainer(label: "Purchasing info", onTap: () {
+                      purchaseInfoSheet(context);
+                      },),
+                    const HeightGap(gap: 0.010),
+                    InfoRowContainer(label: "Contact Info", onTap: () {
+                      contactInfoSheet(context);
+                      },),
+                    const HeightGap(gap: 0.020),
+                    InfoCard(
+                      sellerName: product.sellerInfo.sellerName,
+                      sellerMobile: product.sellerInfo.sellerMobile,
+                      sellerEmail: product.sellerInfo.sellerEmail,
+                      sellerImage: product.sellerInfo.sellerPhoto,
+                    ),
+                    const HeightGap(gap: 0.010),
+                    DeliveryOptionSection(),
+                    const HeightGap(gap: 0.030),
                   ],
                 ),
               ),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      "Waltham, pocket watch,\n hunter, 56.5 mm.",
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-
-                ],
-              ),
-              const HeightGap(gap: 0.010),
-              const Text(
-                "14K gold, lever escapement, circa 1907. Weight 155 \nCase no. 93154, Movement no. 15658278.",
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.black87,
-                ),
-              ),
-              const HeightGap(gap: 0.010),
-              const Text(
-                "Wear due to age and use. The movement is running at the time of cataloguing, Bukowskis does not  guarantee the future function of the movement. Please note that the  movement has not been tested for timekeeping accuracy and may need a  service at the buyer's expense. Watches have been opened to examine  movements therefore no warranties are made that the watches are  water-resistant. Potential buyers should inspect each watch to satisfy  themselves as to condition. For more information, please read our  Conditions of Purchase.",
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.black87,
-                ),
-              ),
-              const HeightGap(gap: 0.010),
-              bullet("Wear due to age and use.",),
-              bullet("The movement is running at the time of cataloguing, Bukowskis does not  guarantee the future function of the movement. "),
-              bullet("Please note that the  movement has not been tested for timekeeping accuracy and may need a  service at the buyer's expense. "),
-              bullet("Watches have been opened to examine  movements therefore no warranties are made that the watches are  water-resistant. "),
-              bullet("Potential buyers should inspect each watch to satisfy  themselves as to condition. For more information, please read our  Conditions of Purchase."),
-              const HeightGap(gap: 0.010),
-
-              InfoRowContainer(label: "What will the transport cost?",onTap: (){
-                transportCostSheet(context);
-              },),
-              const HeightGap(gap: 0.010),
-              InfoRowContainer(label: "Purchasing info",onTap: (){
-                purchaseInfoSheet(context);
-              },),
-              const HeightGap(gap: 0.010),
-              InfoRowContainer(label: "Contact Info",onTap: (){
-                contactInfoSheet(context);
-              },),
-
-              const HeightGap(gap: 0.020),
-              InfoCard(
-                sellerName: "",
-                sellerMobile: "",
-                sellerImage: "",
-                sellerEmail: "",
-              ),
-              const HeightGap(gap: 0.010),
-              DeliveryOptionSection(),
-
-              const HeightGap(gap: 0.030),
-            ],
-          ),
-        ),
-      ),
-      bottomNavigationBar: _bottomPriceBar(),
-    );
+            ),
+            bottomNavigationBar: _bottomPriceBar(),
+          );
+        });
   }
   Widget _bottomPriceBar() {
     return SafeArea(
@@ -311,7 +320,7 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
           color: appWhite,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 8,
               offset: const Offset(0, -2),
             ),
@@ -325,6 +334,58 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
             changeScreen(context, YourBag());
           },
         ),
+      ),
+    );
+  }
+
+  Widget _buildShimmer() {
+    return SingleChildScrollView(
+      padding:
+      const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          // Image shimmer
+          Shimmer.fromColors(
+            baseColor: Colors.grey.shade300,
+            highlightColor: Colors.grey.shade100,
+            child: Container(
+              height: 220,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // Title shimmer
+          Shimmer.fromColors(
+            baseColor: Colors.grey.shade300,
+            highlightColor: Colors.grey.shade100,
+            child: Container(
+              height: 20,
+              width: 200,
+              color: Colors.white,
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          // Price shimmer
+          Shimmer.fromColors(
+            baseColor: Colors.grey.shade300,
+            highlightColor: Colors.grey.shade100,
+            child: Container(
+              height: 18,
+              width: 120,
+              color: Colors.white,
+            ),
+          ),
+        ],
       ),
     );
   }

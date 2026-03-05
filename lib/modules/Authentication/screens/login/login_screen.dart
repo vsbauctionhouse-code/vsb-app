@@ -3,14 +3,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../core/Launcher/app_launcher.dart';
-import '../../core/common/dimensions.dart';
-import '../../core/common/toaster.dart';
-import '../../core/widgets/custom_buttons.dart';
-import '../../core/widgets/customtext_fields.dart';
-import '../Authentication/provider/auth_provider.dart';
-import '../OTP/otp_screen.dart';
-import '../home/home_screen/page/Home_screen.dart';
+import '../../../../core/Launcher/app_launcher.dart';
+import '../../../../core/common/dimensions.dart';
+import '../../../../core/common/toaster.dart';
+import '../../../../core/widgets/custom_buttons.dart';
+import '../../../../core/widgets/customtext_fields.dart';
+import '../../provider/auth_provider.dart';
 import '../sign_up/Signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -21,8 +19,6 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-
-  // final nameController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {

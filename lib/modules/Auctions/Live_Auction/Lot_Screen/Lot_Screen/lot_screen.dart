@@ -7,6 +7,7 @@ import '../../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../../core/widgets/customtext_fields.dart';
+import '../../../deposit/provider/currentBid_provider.dart';
 import '../../../provider/auction_provider.dart';
 import '../Lot_Detail_screen/lot_detail_screen.dart';
 
@@ -71,13 +72,8 @@ class _LotScreenState extends State<LotScreen> {
           padding: const EdgeInsets.only(left: 8),
           child: CustomBackButtons(),
         ),
-        title: Text(
-          "${widget.appBarTitle} - Lot",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+        title: Text("${widget.appBarTitle} - Lot",
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),
@@ -145,26 +141,45 @@ class _LotScreenState extends State<LotScreen> {
                           ),
                           itemBuilder: (context, index) {
                             final lot = lots[index];
-                            return CommonFilterCard(
-                              image: lot.lotImage,
-                              //image: AppAssets.fruitBasket,
-                              timerText: widget.auctionTime,
-                              title: lot.lotName,
-                              // title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
-                              label: "Estimate Price",
-                              estimate: "Current Bid",
-                              amount: "₹ ${lot.estimatePrice}",
-                              estAmount: "1000 INR",
-                              onTap: () {
-                                changeScreen(context, LotDetailScreen(
-                                  lotId: lot.id,
+                            return ChangeNotifierProvider(
+                                create: (_) => CurrentBidProvider()
+                                  ..fetchCurrentBid(
                                     auctionId: widget.auctionId,
-                                    showBottomBar:
-                                    widget.appBarTitle.trim().toLowerCase() == "live auctions",
-                                    auctionTime:widget.auctionTime));
-                                },
+                                    lotId: lot.id,
+                                  ),
+                                child: Consumer<CurrentBidProvider>(
+                                    builder: (context, bidProvider, _) {
+                                      String bidText = "₹0";
+
+                                      if (bidProvider.isLoading) {
+                                        bidText = "Loading...";
+                                      } else if (bidProvider.errorMessage != null) {
+                                        bidText = "₹0";
+                                      } else {
+                                        bidText = "₹${bidProvider.currentBid}";
+                                      }
+                                      return CommonFilterCard(
+                                        image: lot.lotImage,
+                                        timerText: widget.auctionTime,
+                                        title: lot.lotName,
+                                        label: "Estimate Price",
+                                        estimate: "Current Bid",
+                                        amount: "₹ ${lot.estimatePrice}",
+                                        bidAmount: bidText,
+                                        onTap: () {
+                                          changeScreen(context, LotDetailScreen(
+                                              lotId: lot.id,
+                                              auctionId: widget.auctionId,
+                                              showBottomBar:
+                                              widget.appBarTitle.trim().toLowerCase() == "live auctions",
+                                              auctionTime:widget.auctionTime));
+                                          },
+                                      );
+                                      },
+                                ),
                             );
-                            },),
+                            },
+                        )
                   ],
                 ),
               ),

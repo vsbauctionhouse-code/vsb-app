@@ -1,6 +1,6 @@
 class ApiConstants {
   // static const String baseUrl = 'https://society-backend-ei43.onrender.com';
-  static const String baseUrl = 'http://192.168.1.13:5000';
+  static const String baseUrl = 'http://192.168.1.16:5000';
   static const String imageUrl = '$baseUrl/uploads/';
   static const String apiBaseUrl = '$baseUrl/api/user';
 
@@ -18,6 +18,15 @@ class ApiConstants {
   static const productDetails ='$apiBaseUrl/product-details';
   static const lotDetails = '$apiBaseUrl/lot-details';
   static const depositDetails = '$apiBaseUrl/deposit-details';
-  static const createOrder = '$apiBaseUrl/create-order';
+  static const orderDeposit = '$apiBaseUrl/create-order-deposit';
+  static const verifyDeposit = '$apiBaseUrl/verify-payment-deposit';
+  static const createOrder = '$apiBaseUrl/place-bid';
   static const verifyPayment ='$apiBaseUrl/verify-payment';
+  static const currentBid ='$apiBaseUrl/current-bid';
+  static const buyNow ='$apiBaseUrl/buy-now';
+  static const userBids ='$apiBaseUrl/user-bids';
+  static const faq ='$apiBaseUrl/faq';
+  static const aboutUs ='$apiBaseUrl/about-us';
+  static const termsCondition ='$apiBaseUrl/terms-and-condition';
+  static const purchaseHistory ='$apiBaseUrl/purchase-history';
 }

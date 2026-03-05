@@ -2,10 +2,13 @@ import 'package:Galleria/modules/Profile/About%20Us/about_us.dart';
 import 'package:Galleria/modules/Profile/Address%20Book/Address_Book/address_book.dart';
 import 'package:Galleria/modules/Profile/Terms%20&%20Condtition/terms_condition.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
+import '../../../Authentication/provider/auth_provider.dart';
 import '../../Bidding/bidding_screen.dart';
+import '../../Favourites/favourites.dart';
 import '../../Help and support/help_and_support.dart';
 import '../../Personal Info/personal_info.dart';
 import '../../Purchase History/purchase_history.dart';
@@ -33,11 +36,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         title: const Text(
           "Profile",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),
@@ -62,10 +61,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ProfileTile(title: 'Address Book', ontap: () {
               changeScreen(context, AddressBook());
             },icon: Icons.person),
+            ProfileTile(title: 'Favourites', ontap: () {
+              changeScreen(context, Favourites());
+            },icon: Icons.favorite),
 
             const SizedBox(height: 10),
-            const Text(
-              "Policies",
+            const Text("Policies",
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
@@ -78,7 +79,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               changeScreen(context, TermsCondition());
             },icon: Icons.person),
             ProfileTile(title: 'Logout', ontap: () {
-              // changeScreen(context, TermsCondition());
+              context.read<AuthProvider>().logout(context);
             },icon: Icons.logout),
 
           ],

@@ -9,6 +9,7 @@ import '../../../../core/widgets/bottom_action_buttons.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/customtext_fields.dart';
+import '../../deposit/provider/currentBid_provider.dart';
 import '../../provider/auction_provider.dart';
 import '../Bid_Auction/Bid_auction_screen/bid_auction_screen.dart';
 import '../Lot_Screen/Lot_Screen/lot_screen.dart';
@@ -220,50 +221,72 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                         // search logic
                       },
                       onFilterTap: () {
-                  openFilterBottomSheet(context);
-                },
-              ),
-              const HeightGap(gap: 0.010),
+                        openFilterBottomSheet(context);
+                        },
+                    ),
+                    const HeightGap(gap: 0.010),
 
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                itemCount: products.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 10,
-                    mainAxisExtent: 255
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.zero,
+                      itemCount: products.length,
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 10,
+                          mainAxisExtent: 255
+                      ),
+                      itemBuilder: (context, index) {
+                        final product = products[index];
+
+                        return ChangeNotifierProvider(
+                          create: (_) => CurrentBidProvider()
+                            ..fetchCurrentBid(
+                              auctionId: widget.auctionId,
+                              productId: product.id,
+                            ),
+                          child: Consumer<CurrentBidProvider>(
+                            builder: (context, bidProvider, _) {
+                              String bidText = "₹0";
+
+                              if (bidProvider.isLoading) {
+                                bidText = "Loading...";
+                              } else if (bidProvider.errorMessage != null) {
+                                bidText = "₹0";
+                              } else {
+                                bidText = "₹${bidProvider.currentBid}";
+                              }
+                              return CommonFilterCard(
+                                image: product.productPhotos.isNotEmpty
+                                    ? product.productPhotos.first
+                                    : AppAssets.fruitBasket,
+                                timerText: getTimeLeft(widget.endDate),
+                                title: product.productName,
+                                label: "Estimate Price",
+                                estimate: "Current Bid",
+                                amount: "₹${product.estimatePrice}",
+                                bidAmount: bidText,
+                                onTap: () {
+                                  changeScreen(context, ItemDetailScreen(
+                                    productId: product.id,
+                                    auctionId:widget.auctionId,
+                                    auctionTime:getTimeLeft(widget.endDate),
+
+                                  ),
+                                  );
+                                  },
+                              );
+                              },
+                          ),
+                        );
+                        },
+                    ),
+                  ],
                 ),
-                itemBuilder: (context, index) {
-                  final product = products[index];
-                  return CommonFilterCard(
-                    image: product.productPhotos.isNotEmpty
-                        ? product.productPhotos.first
-                        : AppAssets.fruitBasket,
-                    timerText: getTimeLeft(widget.endDate),
-                    title: product.productName,
-                    label: "Estimate Price",
-                    estimate: "Current Bid",
-                    amount: "₹${product.estimatePrice}",
-                    estAmount: "₹${product.estimatePrice}",
-                    onTap: () {
-                      changeScreen(context, ItemDetailScreen(
-                          productId: product.id,
-                          auctionId:widget.auctionId,
-                          auctionTime:getTimeLeft(widget.endDate),
-
-                      ));
-                    },
-                  );
-                },
               ),
-            ],
-          ),
-        ),
-      );
-    }),
+            );
+          }),
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -303,7 +326,9 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   child: BottomActionButton(
                     label: "Bid",
                     onTap: () {
-                      changeScreen(context, const BidAuctionScreen());
+                      changeScreen(context, BidAuctionScreen(
+                        auctionId: widget.auctionId,
+                      ));
                     },
                   ),
                 ),

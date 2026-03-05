@@ -11,6 +11,7 @@ import '../../../../core/widgets/customtext_fields.dart';
 import '../../Live_Auction/Lot_Screen/Lot_Screen/lot_screen.dart';
 import '../../Live_Auction/Lot_Screen/item_detail_screen/item_detail_screen.dart';
 import '../../Live_Auction/follow_Auction_screen/follow_auction_screen.dart';
+import '../../deposit/provider/currentBid_provider.dart';
 import '../../provider/auction_provider.dart';
 import '../Upcoming Bid screen/upcoming_bid_screen.dart';
 
@@ -73,9 +74,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
     super.initState();
 
     Future.microtask(() {
-      context
-          .read<AuctionProvider>()
-          .fetchProductsByAuction(widget.auctionId);
+      context.read<AuctionProvider>().fetchProductsByAuction(widget.auctionId);
     });
   }
 
@@ -209,27 +208,47 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                       itemBuilder: (context, index) {
                         final product = products[index];
 
-                        return CommonFilterCard(
-                          image: product.productPhotos.isNotEmpty
-                              ? product.productPhotos.first
-                              : AppAssets.fruitBasket,
-                          timerText:getTimeLeft(widget.endDate),
-                          title: product.productName,
-                          label: "Estimate Price",
-                          estimate: "Current Bid",
-                          amount: "₹${product.estimatePrice}",
-                          estAmount: "₹${product.estimatePrice}",
-                          onTap: () {
-                            changeScreen(
-                              context,
-                              ItemDetailScreen(
-                                productId: product.id,
-                                auctionId: widget.auctionId,
-                                auctionTime:getTimeLeft(widget.endDate),
-                                showBottomBar: false,
-                              ),
-                            );
-                            },
+                        return ChangeNotifierProvider(
+                          create: (_) => CurrentBidProvider()
+                            ..fetchCurrentBid(
+                              auctionId: widget.auctionId,
+                              productId: product.id,
+                            ),
+                          child: Consumer<CurrentBidProvider>(
+                            builder: (context, bidProvider, _) {
+                              String bidText = "₹0";
+
+                              if (bidProvider.isLoading) {
+                                bidText = "Loading...";
+                              } else if (bidProvider.errorMessage != null) {
+                                bidText = "₹0";
+                              } else {
+                                bidText = "₹${bidProvider.currentBid}";
+                              }
+                              return CommonFilterCard(
+                                image: product.productPhotos.isNotEmpty
+                                    ? product.productPhotos.first
+                                    : AppAssets.fruitBasket,
+                                timerText:getTimeLeft(widget.endDate),
+                                title: product.productName,
+                                label: "Estimate Price",
+                                estimate: "Current Bid",
+                                amount: "₹${product.estimatePrice}",
+                                bidAmount: bidText,
+                                onTap: () {
+                                  changeScreen(
+                                    context,
+                                    ItemDetailScreen(
+                                      productId: product.id,
+                                      auctionId: widget.auctionId,
+                                      auctionTime:getTimeLeft(widget.endDate),
+                                      showBottomBar: false,
+                                    ),
+                                  );
+                                  },
+                              );
+                              },
+                          ),
                         );
                         },
                     ),
@@ -274,7 +293,9 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                   child: BottomActionButton(
                     label: "Bid",
                     onTap: () {
-                      changeScreen(context, const UpcomingBidScreen());
+                      changeScreen(context,  UpcomingBidScreen(
+                        appBarTitle: widget.appBarTitle,
+                      ));
                     },
                   ),
                 ),

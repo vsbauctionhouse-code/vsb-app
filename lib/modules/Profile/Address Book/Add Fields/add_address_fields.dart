@@ -22,7 +22,6 @@ class AddAddressFields extends StatefulWidget {
 
 class _AddAddressFieldsState extends State<AddAddressFields> {
 
-
   String selectedAddressType = "Home";
   final addressType = ["Home", "Office", "Others"];
   final address1 = TextEditingController();
@@ -77,13 +76,9 @@ class _AddAddressFieldsState extends State<AddAddressFields> {
           padding: const EdgeInsets.only(left: 8),
           child: CustomBackButtons(),
         ),
-        title: const Text(
-          "Add Address",
+        title: const Text("Add Address",
           style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+            fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),

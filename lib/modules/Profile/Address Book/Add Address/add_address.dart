@@ -2,7 +2,6 @@ import 'package:Galleria/modules/Profile/Address%20Book/Add%20Fields/add_address
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:location/location.dart';
-
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
@@ -43,11 +42,7 @@ class _AddAddressState extends State<AddAddress> {
         ),
         title: const Text(
           "Add Address",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'dart:async';
 import '../../../core/common/dimensions.dart';
 import '../../../core/constant/app_assets.dart';
-import '../../sign_up/Signup_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

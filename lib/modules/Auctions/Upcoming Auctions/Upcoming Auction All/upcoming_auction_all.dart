@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../../../core/common/navigation.dart';
-import '../../../../core/constant/app_assets.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
@@ -27,14 +25,6 @@ class _UpcomingAuctionAllState extends State<UpcomingAuctionAll> {
       auctionProvider.fetchAuctions("upcoming");
     });
   }
-  // final List<Map<String, String>> auctions = List.generate(
-  //   5,
-  //       (index) => {
-  //     "title": "Featured Auctions",
-  //     "time": "1d 5h",
-  //     "image": AppAssets.auctionBanner,
-  //   },
-  // );
 
   @override
   Widget build(BuildContext context) {
@@ -48,13 +38,8 @@ class _UpcomingAuctionAllState extends State<UpcomingAuctionAll> {
           padding: EdgeInsets.only(left: 8),
           child: CustomBackButtons(),
         ),
-        title: const Text(
-          "Upcoming Auctions",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+        title: const Text("Upcoming Auctions",
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),

@@ -35,11 +35,10 @@ class _FollowAuctionScreenState extends State<FollowAuctionScreen> {
             child: CustomBackButtons(),
           ),
 
-          title:  Text(
-            widget.appBarTitle,
+          title:Text(widget.appBarTitle,
             style: TextStyle(
               fontSize: 18,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w400,
               color: Colors.black,
             ),
           ),
@@ -154,7 +153,7 @@ class FollowSku extends StatelessWidget {
                     label: "Estimate Bid",
                     estimate: "Current Bid",
                     amount: "500 INR",
-                    estAmount: "1000 INR",
+                    bidAmount: "1000 INR",
                   );
                 },
               ),

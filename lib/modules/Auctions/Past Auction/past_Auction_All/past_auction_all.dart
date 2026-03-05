@@ -28,15 +28,6 @@ class _PastAuctionAllState extends State<PastAuctionAll> {
     });
   }
 
-  // final List<Map<String, String>> auctions = List.generate(
-  //   5,
-  //       (index) => {
-  //     "title": "Featured Auctions",
-  //     "time": "1d 5h",
-  //     "image": AppAssets.auctionBanner,
-  //   },
-  // );
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -51,11 +42,7 @@ class _PastAuctionAllState extends State<PastAuctionAll> {
         ),
         title: const Text(
           "Past Auctions",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),

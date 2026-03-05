@@ -239,7 +239,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       height: 40,
                       backgroundColor: greyColor,
                       text: "Clear All or close",
-                      fontSize: 15,fontWeight: FontWeight.w700,
+                      fontSize: 14,fontWeight: FontWeight.w700,
                       onTap: () {
                         Navigator.pop(context);
                         setState(() {
@@ -261,7 +261,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       height: 40,
                       backgroundColor: themeBlack,
                       text: "Apply",
-                      fontSize: 15,fontWeight: FontWeight.w700,
+                      fontSize: 14,fontWeight: FontWeight.w700,
                       onTap: () {
                         changeScreen(context, const FilterResult());
                       },
@@ -326,7 +326,6 @@ class BidInstructionSheet extends StatefulWidget {
   @override
   State<BidInstructionSheet> createState() => _BidInstructionSheet();
 }
-
 class _BidInstructionSheet extends State<BidInstructionSheet> {
 
   @override
@@ -348,7 +347,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
               physics: const BouncingScrollPhysics(),
               controller: widget.scrollController,
               child: Padding(
-                padding: EdgeInsets.only(left: 2, right: 2, top: 2, bottom: 0),
+                padding: EdgeInsets.only(left: 10, right: 10, top: 2, bottom: 0),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -438,11 +437,6 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                     PayNowRow(
                       amount: amount,
                     ),
-                    // PayNowRow(
-                    //   onPlaceBid: () {
-                    //     Navigator.pop(context);
-                    //   },
-                    // ),
                   ],
                 ),
               ),
@@ -467,7 +461,6 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
   }
 
 }
-
 
 
 class BidHistorySheet extends StatefulWidget {
@@ -554,7 +547,6 @@ class _BidHistorySheet extends State<BidHistorySheet> {
     );
   }
 }
-
 
 
 class ContactInfoSheet extends StatefulWidget {
@@ -1006,4 +998,37 @@ class _SubCategorySheet extends State<SubCategorySheet> {
       ),
     );
   }
+}
+
+
+void openCommonBottomSheet({
+  required BuildContext context,
+  required Widget Function(ScrollController controller) builder,
+  double initialSize = 0.6,
+  double minSize = 0.5,
+  double maxSize = 0.9,
+}) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) {
+      return DraggableScrollableSheet(
+        initialChildSize: initialSize,
+        minChildSize: minSize,
+        maxChildSize: maxSize,
+        expand: false,
+        builder: (context, scrollController) {
+          return Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius:
+              BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: builder(scrollController),
+          );
+        },
+      );
+    },
+  );
 }

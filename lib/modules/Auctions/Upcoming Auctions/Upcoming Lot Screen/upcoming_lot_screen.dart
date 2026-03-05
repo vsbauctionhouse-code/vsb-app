@@ -48,21 +48,14 @@ class _UpcomingLotScreenState extends State<UpcomingLotScreen> {
         backgroundColor: appWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
-
         leadingWidth: 44,
-
         leading: Padding(
           padding: const EdgeInsets.only(left: 8),
           child: CustomBackButtons(),
         ),
 
-        title: const Text(
-          "Upcoming Auctions - Lot",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+        title: const Text("Upcoming Auctions - Lot",
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),
@@ -72,9 +65,7 @@ class _UpcomingLotScreenState extends State<UpcomingLotScreen> {
           child: Column(
             children: [
               SearchFilterRow(
-                onChanged: (value) {
-                  // search logic
-                },
+                onChanged: (value) { },
                 onFilterTap: () {
                   openFilterBottomSheet(context);
                 },
@@ -85,7 +76,7 @@ class _UpcomingLotScreenState extends State<UpcomingLotScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                itemCount: 8, // number of categories
+                itemCount: 8,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: 8,
@@ -100,7 +91,7 @@ class _UpcomingLotScreenState extends State<UpcomingLotScreen> {
                     label: "Estimate Bid",
                     estimate: "Current Bid",
                     amount: "500 INR",
-                    estAmount: "1000 INR",
+                    bidAmount: "1000 INR",
                     onTap: () {
                       changeScreen(context, LotDetailScreen(
                         auctionId: "",

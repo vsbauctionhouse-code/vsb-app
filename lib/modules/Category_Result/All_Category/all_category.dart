@@ -78,10 +78,7 @@ class _AllCategoryState extends State<AllCategory> {
         title: const Text(
           "Categories",
           style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+            fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),

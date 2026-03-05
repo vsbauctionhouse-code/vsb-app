@@ -39,13 +39,8 @@ class _AddressBookState extends State<AddressBook> {
           padding: const EdgeInsets.only(left: 8),
           child: CustomBackButtons(),
         ),
-        title: const Text(
-          "Address Book",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+        title: const Text("Address Book",
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),

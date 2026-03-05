@@ -155,3 +155,45 @@ class _SwipeToStartButtonState extends State<SwipeToStartButton> {
     );
   }
 }
+
+
+class FollowButton extends StatefulWidget {
+  const FollowButton({super.key});
+
+  @override
+  State<FollowButton> createState() => _FollowButtonState();
+}
+
+class _FollowButtonState extends State<FollowButton> {
+  bool isFollowing = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          isFollowing = !isFollowing;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        decoration: BoxDecoration(
+          color: isFollowing ? Colors.grey.shade300 : Colors.black,
+          borderRadius: BorderRadius.circular(20),
+          border: isFollowing
+              ? Border.all(color: Colors.black)
+              : null,
+        ),
+        child: Text(
+          isFollowing ? "Following" : "Follow",
+          style: TextStyle(
+            color: isFollowing ? Colors.black : Colors.white,
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}

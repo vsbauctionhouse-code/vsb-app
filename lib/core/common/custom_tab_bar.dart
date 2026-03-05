@@ -34,6 +34,7 @@ class CustomTabBar extends StatelessWidget {
         isScrollable: false,
         indicatorSize: TabBarIndicatorSize.tab,
         indicatorColor: themeColors ?? themeBlack,
+
         labelColor: themeColors ?? themeBlack,
         unselectedLabelColor: unselectedColor ?? Colors.grey,
         tabAlignment: TabAlignment.fill,

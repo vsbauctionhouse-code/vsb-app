@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../modules/Auctions/deposit/provider/deposit_provider.dart';
-import '../../modules/Profile/Profile/provider/profile_provider.dart';
 
 class PlaceBidRow extends StatelessWidget {
   final TextEditingController controller;
@@ -20,12 +19,12 @@ class PlaceBidRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      color: Colors.grey[50],
-      child: Row(
-        children: [
-          Expanded(
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            color: Colors.grey[50],
             child: TextField(
               controller: controller,
               keyboardType: TextInputType.number,
@@ -40,42 +39,41 @@ class PlaceBidRow extends StatelessWidget {
               ),
             ),
           ),
+        ),
+        const SizedBox(width: 8),
 
-          const SizedBox(width: 8),
-
-          SizedBox(
-            height: 40,
-            child: ElevatedButton(
-              onPressed: depositPaid ? onPlaceBid : onLockedTap,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
-                elevation: 0,
-                padding:
-                const EdgeInsets.symmetric(horizontal: 20),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Row(
-                children: [
-                  if (!depositPaid) ...[
-                    const Icon(Icons.lock, color: Colors.white, size: 18),
-                    const SizedBox(width: 4),
-                  ],
-                  Text(
-                    depositPaid ? "Place Bid" : "Pay Deposit",
-                    style: const TextStyle(
-                      fontFamily: 'regular',
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
+        SizedBox(
+          height: 40,
+          child: ElevatedButton(
+            onPressed: depositPaid ? onPlaceBid : onLockedTap,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.black,
+              elevation: 0,
+              padding:
+              const EdgeInsets.symmetric(horizontal: 20),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
+            child: Row(
+              children: [
+                if (!depositPaid) ...[
+                  const Icon(Icons.lock, color: Colors.white, size: 18),
+                  const SizedBox(width: 4),
+                ],
+                Text(
+                  depositPaid ? "Place Bid" : "Pay Deposit",
+                  style: const TextStyle(
+                    fontFamily: 'regular',
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -162,6 +160,7 @@ class PayNowRow extends StatelessWidget {
                     const Text(
                       "Pay to start bidding",
                       style: TextStyle(
+                        fontFamily: 'poppins',
                         fontWeight: FontWeight.w400,
                         color: Colors.black,
                         fontSize: 15,
@@ -177,40 +176,49 @@ class PayNowRow extends StatelessWidget {
                   onPressed: provider.isPaymentLoading
                       ? null
                       : () async {
+                    await provider.payDeposit(context, amount);
 
-                    /// 🔥 Step 1: Create Order
-                    final orderId = await provider.createOrder(
-                      context,
-                      amount,
-                    );
-
-                    if (orderId != null) {
-
-                      /// 🔥 Step 2: Verify Payment (STATIC)
-                      final success =
-                      await provider.verifyPayment(
-                        context,
-                        orderId,
-                      );
-
-                      if (success) {
-
-                        /// 🔥 Step 3: Refresh Profile
-                        await context
-                            .read<ProfileProvider>()
-                            .fetchProfile(context);
-
-                        Navigator.pop(context);
-                      }
+                    if (context.mounted) {
+                      Navigator.pop(context);
                     }
                   },
+                  // onPressed: provider.isPaymentLoading
+                  //     ? null
+                  //     : () async {
+                  //
+                  //   /// 🔥 Step 1: Create Order
+                  //   final orderId = await provider.createOrder(
+                  //     context,
+                  //     amount,
+                  //   );
+                  //
+                  //   if (orderId != null) {
+                  //
+                  //     /// 🔥 Step 2: Verify Payment (STATIC)
+                  //     final success =
+                  //     await provider.verifyPayment(
+                  //       context,
+                  //       orderId,
+                  //     );
+                  //
+                  //     if (success) {
+                  //
+                  //       /// 🔥 Step 3: Refresh Profile
+                  //       await context
+                  //           .read<ProfileProvider>()
+                  //           .fetchProfile(context);
+                  //
+                  //       Navigator.pop(context);
+                  //     }
+                  //   }
+                  // },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.black,
                     elevation: 0,
                     padding:
                     const EdgeInsets.symmetric(horizontal: 20),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                   child: provider.isPaymentLoading
@@ -225,6 +233,7 @@ class PayNowRow extends StatelessWidget {
                       : const Text(
                     "Pay Now",
                     style: TextStyle(
+                      fontFamily: 'regular',
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),

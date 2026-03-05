@@ -40,7 +40,7 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
         ),
         title: const Text(
           "Live Auctions",
-          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w600,color: Colors.black),
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),

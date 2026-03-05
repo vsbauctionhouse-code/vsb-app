@@ -3,17 +3,19 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../../../core/common/dimensions.dart';
+import '../../../../../core/common/toaster.dart';
 import '../../../../../core/constant/app_assets.dart';
 import '../../../../../core/constant/colors.dart';
 import '../../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../../core/widgets/Place_BidRow.dart';
 import '../../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../../core/widgets/custom_back_buttons.dart';
+import '../../../../../core/widgets/custom_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
 import '../../../../Profile/Profile/provider/profile_provider.dart';
 import '../../../deposit/provider/bidPayment_Provider.dart';
+import '../../../deposit/provider/currentBid_provider.dart';
 import '../../../provider/auction_provider.dart';
-import '../Lot_Detail_screen/lot_detail_screen.dart';
 
 class ItemDetailScreen extends StatefulWidget {
   final String productId;
@@ -21,8 +23,11 @@ class ItemDetailScreen extends StatefulWidget {
   final bool showBottomBar;
   final String auctionId;
 
-  const ItemDetailScreen({super.key,required this.productId,required this.auctionId,
-  required this.auctionTime,this.showBottomBar = true});
+  const ItemDetailScreen({super.key,
+    required this.productId,
+    required this.auctionId,
+    required this.auctionTime,
+    this.showBottomBar = true});
 
   @override
   State<ItemDetailScreen> createState() => _ItemDetailScreenState();
@@ -35,43 +40,56 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     super.initState();
     Future.microtask(() {
       context.read<AuctionProvider>().fetchProductDetails(widget.productId);
+
+      context.read<CurrentBidProvider>().fetchCurrentBid(
+        auctionId: widget.auctionId,  // make sure you pass this
+        productId: widget.productId,
+      );
     });
+
   }
+
 
   int selectedIndex = 0;
 
   final List<String> images = [
-    AppAssets.clock,
-    AppAssets.clock1,
-    AppAssets.clock2,
-    AppAssets.clock3,
-    AppAssets.clock,
-    AppAssets.clock1,
-    AppAssets.clock2,
+    AppAssets.clock,AppAssets.clock1,AppAssets.clock2,
+    AppAssets.clock3,AppAssets.clock,AppAssets.clock1,AppAssets.clock2,
   ];
 
   void openFilterBottomSheet(BuildContext context) {
-    showModalBottomSheet(
+    openCommonBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.75,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: BidInstructionSheet(scrollController: scrollController),
-            );
-          },
-        );
-      },
+      initialSize: 0.75,
+      builder: (controller) => BidInstructionSheet(scrollController: controller),
+    );
+  }
+  void transportCostSheet(BuildContext context) {
+    openCommonBottomSheet(
+      context: context,
+      initialSize: 0.55,
+      builder: (controller) => TransportCostSheet(scrollController: controller,),
+    );
+  }
+  void purchaseInfoSheet(BuildContext context) {
+    openCommonBottomSheet(
+      context: context,
+      initialSize: 0.65,
+      builder: (controller) => PurchaseInfoSheet(scrollController: controller,),
+    );
+  }
+  void contactInfoSheet(BuildContext context) {
+    openCommonBottomSheet(
+      context: context,
+      initialSize: 0.50,
+      builder: (controller) => ContactInfoSheet(scrollController: controller,),
+    );
+  }
+  void openHistorySheet(BuildContext context) {
+    openCommonBottomSheet(
+      context: context,
+      initialSize: 0.55,
+      builder: (controller) => BidHistorySheet(scrollController: controller,),
     );
   }
   final TextEditingController bidController = TextEditingController();
@@ -83,6 +101,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           final isLoading = provider.isProductDetailsLoading(widget.productId);
           final error = provider.getProductDetailsError(widget.productId);
           final product = provider.getProductDetails(widget.productId);
+
+          final bidProvider = context.watch<CurrentBidProvider>();
 
           final images = product?.productPhotos ?? [];
           return Scaffold(
@@ -99,7 +119,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               ),
               title: const Text(
                 "Item Details",
-                style: TextStyle(fontSize: 18,fontWeight: FontWeight.w600,color: Colors.black),
+                style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
               ),
               centerTitle: true,
             ),
@@ -279,13 +299,17 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               //   ),
               // ),
                     const HeightGap(gap: 0.010),
-                    InfoRowContainer(label: "What will the transport cost?",onTap: (){},),
+                    InfoRowContainer(label: "What will the transport cost?",onTap: (){
+                      transportCostSheet(context);},),
                     const HeightGap(gap: 0.010),
-                    InfoRowContainer(label: "Purchasing info",onTap: (){},),
+                    InfoRowContainer(label: "Purchasing info",onTap: () {
+                      purchaseInfoSheet(context);},),
                     const HeightGap(gap: 0.010),
-                    InfoRowContainer(label: "Contact Info",onTap: (){},),
+                    InfoRowContainer(label: "Contact Info",onTap: (){
+                      contactInfoSheet(context);},),
                     const HeightGap(gap: 0.010),
-                    InfoRowContainer(label: "Check Bid History (16)",onTap: (){},),
+                    InfoRowContainer(label: "Check Bid History (16)",onTap: (){
+                      openHistorySheet(context);},),
                     const HeightGap(gap: 0.020),
                     InfoCard(
                       sellerName: product.sellerInfo.sellerName,
@@ -296,7 +320,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                     const HeightGap(gap: 0.010),
                     PriceRowContainer(
                       label: "Current Bid",
-                      amount: "2,650 INR",
+                      amount: bidProvider.isLoading
+                          ? "Loading..."
+                          : bidProvider.errorMessage != null
+                          ? bidProvider.errorMessage!
+                          : "${bidProvider.currentBid} INR",
                     ),
                     const HeightGap(gap: 0.010),
                   ],
@@ -338,26 +366,43 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           child: PlaceBidRow(
             controller: bidController,
             depositPaid: depositPaid,
-            onLockedTap: () {
+              onLockedTap: () {
               openFilterBottomSheet(context);
               },
-            onPlaceBid: () async {
-              final enteredAmount = int.tryParse(bidController.text.trim()) ?? 0;
+              onPlaceBid: () async {
+                final enteredAmount =
+                    int.tryParse(bidController.text.trim()) ?? 0;
 
-              if (product == null) return;
-              final sellerId = product.sellerInfo.id;
+                if (enteredAmount <= 0) {
+                  showSnackBar("Enter valid bid amount", context);
+                  return;
+                }
 
-              final success = await showVerifyPaymentDialog(
-                context,
-                amount: enteredAmount,
-                auctionId: widget.auctionId,
-                productId: widget.productId,
-                sellerId: sellerId,
-              );
-              if (success == true) {
-                FocusScope.of(context).unfocus();
-                bidController.clear();
-              }
+                if (product == null) return;
+
+                final sellerId = product.sellerInfo.id;
+
+                final provider =
+                Provider.of<BidPaymentProvider>(context, listen: false);
+
+                final success = await provider.createBidOrder(
+                  context: context,
+                  amount: enteredAmount,
+                  auctionId: widget.auctionId,
+                  productId: widget.productId,
+                  sellerId: sellerId,
+                );
+
+                if (success) {
+                  FocusScope.of(context).unfocus();
+                  bidController.clear();
+
+                  context.read<CurrentBidProvider>().fetchCurrentBid(
+                    auctionId: widget.auctionId,
+                    productId: widget.productId, // or lotId
+                  );
+                }
+
               },
           ),
         ),
@@ -422,7 +467,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         required String auctionId,
         required String productId,
         required String sellerId,
-      }) {
+      })
+  {
     return showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -510,21 +556,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () async {
-
-                      final bidProvider = context.read<BidPaymentProvider>();
-                      final success = await bidProvider.payForBid(
-                        context: context,
-                        amount: amount,
-                        auctionId: auctionId,
-                        productId: productId,
-                        sellerId: sellerId,
-                      );
-
-                      if (success) {
-                        Navigator.pop(context, true); // ✅ return true
-                      }
-                    },
+                    onPressed: () {},
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(

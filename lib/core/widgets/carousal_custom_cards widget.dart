@@ -189,12 +189,12 @@ class AuctionCard extends StatelessWidget {
               child: Image.network(
                 auction.auctionImage,
                 width: double.infinity,
-                height: 160,
+                height: 170,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) =>
                     Image.asset(AppAssets.imageNotFound,
                         width: double.infinity,
-                        height: 160,
+                        height: 170,
                         fit: BoxFit.cover),
               ),
             ),
@@ -346,9 +346,9 @@ class CommonItemCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             Stack(
               children: [
+
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: image.startsWith('http')
@@ -357,41 +357,50 @@ class CommonItemCard extends StatelessWidget {
                     height: 160,
                     width: double.infinity,
                     fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Image.asset(
+                        AppAssets.imageNotFound,
+                        height: 160,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      );
+                    },
                   )
                       : Image.asset(
-                    image,
+                    image.isNotEmpty ? image : AppAssets.imageNotFound,
                     height: 160,
                     width: double.infinity,
                     fit: BoxFit.cover,
                   ),
+
                 ),
 
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: Container(
-                    padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.7),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      children: const [
-                        Icon(Icons.access_time,
-                            size: 12, color: Colors.black),
-                        SizedBox(width: 2),
-                        Text(
-                          "1d 5h",
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                // Positioned(
+                //   top: 8,
+                //   left: 8,
+                //   child: Container(
+                //     padding:
+                //     const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                //     decoration: BoxDecoration(
+                //       color: Colors.white.withValues(alpha: 0.7),
+                //       borderRadius: BorderRadius.circular(20),
+                //     ),
+                //     child: Row(
+                //       children: const [
+                //         Icon(Icons.access_time,
+                //             size: 12, color: Colors.black),
+                //         SizedBox(width: 2),
+                //         Text(
+                //           "1d 5h",
+                //           style: TextStyle(
+                //             color: Colors.black,
+                //             fontSize: 11,
+                //           ),
+                //         ),
+                //       ],
+                //     ),
+                //   ),
+                // ),
 
                 Positioned(
                   top: 8,
@@ -572,7 +581,7 @@ class CommonFilterCard extends StatelessWidget {
   final String label;
   final String estimate;
   final String amount;
-  final String estAmount;
+  final String bidAmount;
   final VoidCallback? onTap;
 
   const CommonFilterCard({
@@ -583,7 +592,7 @@ class CommonFilterCard extends StatelessWidget {
     required this.label,
     required this.estimate,
     required this.amount,
-    required this.estAmount,
+    required this.bidAmount,
     this.onTap,
   });
 
@@ -725,7 +734,7 @@ class CommonFilterCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      estAmount,
+                      bidAmount,
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -994,6 +1003,8 @@ class BuyNowCard extends StatelessWidget {
   final String title;
   final String estimate;
   final String estAmount;
+  final VoidCallback? onFavouriteTap;
+  final bool isFavourite;
   final VoidCallback? onTap;
 
   const BuyNowCard({
@@ -1003,6 +1014,8 @@ class BuyNowCard extends StatelessWidget {
     required this.title,
     required this.estimate,
     required this.estAmount,
+    this.onFavouriteTap,
+    required this.isFavourite,
     this.onTap,
   });
 
@@ -1032,15 +1045,49 @@ class BuyNowCard extends StatelessWidget {
                       child: image.startsWith('http')
                           ? Image.network(
                         image,
-                        height: 140,
+                        height: 137,
                         width: double.infinity,
                         fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Image.asset(
+                            AppAssets.imageNotFound,
+                            height: 140,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          );
+                        },
                       )
                           : Image.asset(
-                        image,
+                        image.isNotEmpty ? image : AppAssets.imageNotFound,
                         height: 140,
                         width: double.infinity,
                         fit: BoxFit.cover,
+                      ),
+
+                    ),
+
+                  ),
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: InkWell(
+                      onTap: onFavouriteTap,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child:AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            child: Icon(
+                              isFavourite ? Icons.favorite : Icons.favorite_border,
+                              key: ValueKey(isFavourite),
+                              size: 16,
+                              color: isFavourite ? Colors.red : Colors.black,
+                            ),
+                          )
                       ),
                     ),
                   ),

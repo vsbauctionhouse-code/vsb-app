@@ -66,6 +66,13 @@ class _SubmissionFormState extends State<SubmissionForm> {
     );
   }
 
+  static const List<String> countryList = [
+    "India","United States",
+    "Canada","United Kingdom","Australia","Germany","France","Italy","Spain",
+    "Brazil","Mexico","China","Japan","South Korea","Singapore",
+    "UAE","Saudi Arabia","South Africa","New Zealand","Netherlands",
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -238,7 +245,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
             label: "Where is the item located?",
             hintText: "Select Country",
             isDropdown: true,
-            dropdownItems: ["India", "USA", "Canada"],
+            dropdownItems: countryList,
             selectedValue: selectCountry,
             onChanged: (value) {
               setState(() {
@@ -250,7 +257,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
           CustomTextField(
             label: "Where did you acquire it? (Optional)",
             hintText: "eg, London, Washington DC",
-            isRequired: true,
+            isRequired: false,
           ),
           SizedBox(height: 10),
           CustomTextField(

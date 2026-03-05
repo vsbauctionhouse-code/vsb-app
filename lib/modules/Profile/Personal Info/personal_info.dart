@@ -131,7 +131,7 @@ class _PersonalInfoState extends State<PersonalInfo> {
                               height: 120,
                               width: 120,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) {
+                              errorBuilder: (_, _, _) {
                                 return Image.asset(
                                   AppAssets.phoneUser,
                                   height: 120,

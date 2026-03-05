@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/common/dimensions.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/customtext_fields.dart';
+import '../CMS/provider/cms_provider.dart';
 
 class HelpAndSupport extends StatefulWidget {
   const HelpAndSupport({super.key});
@@ -14,54 +16,16 @@ class HelpAndSupport extends StatefulWidget {
 
 class _HelpAndSupportState extends State<HelpAndSupport> {
 
-  final List<FaqItem> faqList = [
-    FaqItem(
-      question: "Lorem Ipsum is simply dummy text.",
-      answer:
-      "The printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.",
-      isExpanded: true,
-    ),
-    FaqItem(
-      question: "Lorem Ipsum is simply dummy text.",
-      answer:
-      "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.",
-    ),
-    FaqItem(
-      question: "Lorem Ipsum is simply dummy text.",
-      answer:
-      "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.",
-    ),
-    FaqItem(
-      question: "Lorem Ipsum is simply dummy text.",
-      answer:
-      "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.",
-    ),
-    FaqItem(
-      question: "Lorem Ipsum is simply dummy text.",
-      answer:
-      "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.",
-    ),
-    FaqItem(
-      question: "Lorem Ipsum is simply dummy text.",
-      answer:
-      "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.",
-    ),
-    FaqItem(
-      question: "Lorem Ipsum is simply dummy text.",
-      answer:
-      "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.",
-    ),
-    FaqItem(
-      question: "Lorem Ipsum is simply dummy text.",
-      answer:
-      "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.",
-    ),
-    FaqItem(
-      question: "Lorem Ipsum is simply dummy text.",
-      answer:
-      "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.",
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+
+    Future.microtask(() {
+      context.read<CMSProvider>().fetchFaqs();
+    });
+  }
+
+  List<FaqItem> faqList = [];
 
   @override
   Widget build(BuildContext context) {
@@ -85,33 +49,60 @@ class _HelpAndSupportState extends State<HelpAndSupport> {
                 "Frequently Asked Questions",
                 style: const TextStyle(fontFamily: 'semibold', fontSize: 18),
               ),
+              // const HeightGap(gap: 0.010),
+              // Text(
+              //   "Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s. ",
+              //   style: TextStyle(
+              //     fontSize: 14,
+              //     color: Colors.black,
+              //     fontWeight: FontWeight.w400,
+              //   ),
+              // ),
               const HeightGap(gap: 0.010),
-              Text(
-                "Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s. ",
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-              const HeightGap(gap: 0.010),
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: faqList.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (context, index) {
-                  return _FaqTile(
-                    item: faqList[index],
-                    onTap: () {
-                      setState(() {
-                        faqList[index].isExpanded =
-                        !faqList[index].isExpanded;
-                      });
-                    },
-                  );
-                },
-              ),
+              Consumer<CMSProvider>(
+                  builder: (context, provider, _) {
+
+                    if (provider.isLoading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (provider.errorMessage != null) {
+                      return Center(child: Text(provider.errorMessage!));
+                    }
+
+                    if (faqList.isEmpty && provider.faqs.isNotEmpty) {
+                      faqList = provider.faqs.map((faq) {
+                        return FaqItem(
+                          question: faq.question,
+                          answer: faq.answer,
+                          isExpanded: false,
+                        );
+                      }).toList();
+                    }
+
+                    if (faqList.isEmpty) {
+                      return const Text("No FAQs available");
+                    }
+                    return ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: provider.faqs.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
+                        final faq = provider.faqs[index];
+                        return _FaqTile(
+
+                          item: faqList[index],
+                          onTap: () {
+                            setState(() {
+                              faqList[index].isExpanded =
+                              !faqList[index].isExpanded;
+                            });
+                            },
+                        );
+                        },
+                    );
+                  })
             ],
           ),
         ),

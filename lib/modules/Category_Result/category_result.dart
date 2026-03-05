@@ -6,7 +6,6 @@ import '../../core/widgets/Filter_BottomSheet.dart';
 import '../../core/widgets/carousal_custom_cards widget.dart';
 import '../../core/widgets/custom_back_buttons.dart';
 import '../../core/widgets/customtext_fields.dart';
-import '../Auctions/Live_Auction/Lot_Screen/Lot_Detail_screen/lot_detail_screen.dart';
 import '../Auctions/Live_Auction/Lot_Screen/item_detail_screen/item_detail_screen.dart';
 
 class CategoryResult extends StatefulWidget {
@@ -49,7 +48,6 @@ class _CategoryResultState extends State<CategoryResult> {
         backgroundColor: appWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
-
         leadingWidth: 44,
 
         leading: Padding(
@@ -57,14 +55,8 @@ class _CategoryResultState extends State<CategoryResult> {
           child: CustomBackButtons(),
         ),
 
-        title: const Text(
-          "Antiques",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
-        ),
+        title: const Text("Antiques",
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -101,9 +93,13 @@ class _CategoryResultState extends State<CategoryResult> {
                     label: "Estimate Bid",
                     estimate: "Current Bid",
                     amount: "500 INR",
-                    estAmount: "1000 INR",
+                    bidAmount: "1000 INR",
                     onTap: () {
-                      // changeScreen(context, const ItemDetailScreen());
+                      changeScreen(context, const ItemDetailScreen(
+                        auctionId:"" ,
+                        auctionTime: "",
+                        productId: "",
+                      ));
                     },
                   );
                 },

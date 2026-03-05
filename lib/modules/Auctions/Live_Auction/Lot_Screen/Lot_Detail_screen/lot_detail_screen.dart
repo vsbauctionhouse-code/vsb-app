@@ -4,15 +4,18 @@ import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../../../core/common/dimensions.dart';
 import '../../../../../core/common/navigation.dart';
+import '../../../../../core/common/toaster.dart';
 import '../../../../../core/constant/app_assets.dart';
 import '../../../../../core/constant/colors.dart';
 import '../../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../../core/widgets/Place_BidRow.dart';
 import '../../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../../core/widgets/custom_back_buttons.dart';
+import '../../../../../core/widgets/custom_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
 import '../../../../Profile/Profile/provider/profile_provider.dart';
 import '../../../deposit/provider/bidPayment_Provider.dart';
+import '../../../deposit/provider/currentBid_provider.dart';
 import '../../../provider/auction_provider.dart';
 import '../item_detail_screen/item_detail_screen.dart';
 
@@ -54,100 +57,33 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
       },
     );
   }
-  void openHistorySheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.55,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: BidHistorySheet(scrollController: scrollController),
-            );
-          },
-        );
-      },
-    );
-  }
-  void contactInfoSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.50,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: ContactInfoSheet(scrollController: scrollController),
-            );
-          },
-        );
-      },
-    );
-  }
+
   void transportCostSheet(BuildContext context) {
-    showModalBottomSheet(
+    openCommonBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.55,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: TransportCostSheet(scrollController: scrollController),
-            );
-          },
-        );
-      },
+      initialSize: 0.55,
+      builder: (controller) => TransportCostSheet(scrollController: controller,),
     );
   }
   void purchaseInfoSheet(BuildContext context) {
-    showModalBottomSheet(
+    openCommonBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.65,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: PurchaseInfoSheet(scrollController: scrollController),
-            );
-          },
-        );
-      },
+      initialSize: 0.65,
+      builder: (controller) => PurchaseInfoSheet(scrollController: controller,),
+    );
+  }
+  void contactInfoSheet(BuildContext context) {
+    openCommonBottomSheet(
+      context: context,
+      initialSize: 0.50,
+      builder: (controller) => ContactInfoSheet(scrollController: controller,),
+    );
+  }
+  void openHistorySheet(BuildContext context) {
+    openCommonBottomSheet(
+      context: context,
+      initialSize: 0.55,
+      builder: (controller) => BidHistorySheet(scrollController: controller,),
     );
   }
 
@@ -165,6 +101,11 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
       if (lot != null) {
         provider.fetchProductsByIds(lot.productIds ?? []);
       }
+
+      context.read<CurrentBidProvider>().fetchCurrentBid(
+        auctionId: widget.auctionId,
+        lotId: widget.lotId,
+      );
     });
   }
 
@@ -176,8 +117,9 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
           final isLoading = provider.isLotDetailsLoading(widget.lotId);
           final error = provider.getLotDetailsError(widget.lotId);
           final lot = provider.getLotDetails(widget.lotId);
-          final products =
-          provider.getProductsByIds(lot?.productIds ?? []);
+          final products = provider.getProductsByIds(lot?.productIds ?? []);
+
+          final bidProvider = context.watch<CurrentBidProvider>();
 
           return Scaffold(
             resizeToAvoidBottomInset: true,
@@ -193,7 +135,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
               ),
               title: const Text("Lot Details",
                 style: TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black),
+                    fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
               ),
               centerTitle: true,
             ),
@@ -268,7 +210,11 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                     const HeightGap(gap: 0.010),
                     PriceRowContainer(
                       label: "Current Bid",
-                      amount: "2,650 INR",
+                      amount: bidProvider.isLoading
+                          ? "Loading..."
+                          : bidProvider.errorMessage != null
+                          ? bidProvider.errorMessage!
+                          : "${bidProvider.currentBid} INR",
                     ),
                     const HeightGap(gap: 0.010),
                     PriceRowContainer(
@@ -296,10 +242,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                     Html(
                       data: lot.lotDescription ?? "",
                     ),
-                    // Text(lot.lotDescription ?? "",
-                    //   style: TextStyle(fontSize: 13,fontWeight: FontWeight.w400,
-                    //     fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
-                    // const HeightGap(gap: 0.020),
                     InfoRowContainer(
                       label: "What will the transport cost?", onTap: () {
                       transportCostSheet(context);},),
@@ -353,27 +295,40 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
             ],
           ),
           child:PlaceBidRow(
-            controller: bidController,
-            depositPaid: depositPaid,
-            onLockedTap: () {
-              openFilterBottomSheet(context);
-            },
-            onPlaceBid: () async {
-              final enteredAmount = int.tryParse(bidController.text.trim()) ?? 0;
+              controller: bidController,
+              depositPaid: depositPaid,
+              onLockedTap: () {
+                openFilterBottomSheet(context);
+                },
+              onPlaceBid: () async {
+                final enteredAmount =
+                    int.tryParse(bidController.text.trim()) ?? 0;
 
-              final success = await showVerifyPaymentDialog(
-                context,
-                amount: enteredAmount,
-                auctionId: widget.auctionId,
-                lotId: widget.lotId,
-                sellerId:"",
-              );
+                if (enteredAmount <= 0) {
+                  showSnackBar("Enter valid bid amount", context);
+                  return;
+                }
 
-              if (success == true) {
-                FocusScope.of(context).unfocus();
-                bidController.clear();   // ✅ now valid
+                final provider = Provider.of<BidPaymentProvider>(context, listen: false);
+
+                final success = await provider.createBidOrder(
+                  context: context,
+                  amount: enteredAmount,
+                  auctionId: widget.auctionId,
+                  sellerId: "", // pass correct sellerId if available
+                  lotId: widget.lotId,
+                );
+
+                if (success) {
+                  FocusScope.of(context).unfocus();
+                  bidController.clear();
+
+                  context.read<CurrentBidProvider>().fetchCurrentBid(
+                    auctionId: widget.auctionId,
+                    lotId: widget.lotId,
+                  );
+                }
               }
-            },
           ),
         ),
       ),
@@ -434,7 +389,8 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
         required String auctionId,
         required String lotId,
         required String sellerId,
-      }) {
+      })
+  {
     return showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -520,21 +476,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () async {
-                      final bidProvider = context.read<BidPaymentProvider>();
-
-                      final success = await bidProvider.payForBid(
-                        context: context,
-                        amount: amount,
-                        auctionId: auctionId,
-                        lotId:lotId,
-                        sellerId: sellerId,
-                      );
-
-                      if (success) {
-                        Navigator.pop(context, true); // ✅ return true
-                      }
-                    },
+                    onPressed: () async {},
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
@@ -573,44 +515,5 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
   }
 }
 
-class FollowButton extends StatefulWidget {
-  const FollowButton({super.key});
 
-  @override
-  State<FollowButton> createState() => _FollowButtonState();
-}
-
-class _FollowButtonState extends State<FollowButton> {
-  bool isFollowing = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          isFollowing = !isFollowing;
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-        decoration: BoxDecoration(
-          color: isFollowing ? Colors.grey.shade300 : Colors.black,
-          borderRadius: BorderRadius.circular(20),
-          border: isFollowing
-              ? Border.all(color: Colors.black)
-              : null,
-        ),
-        child: Text(
-          isFollowing ? "Following" : "Follow",
-          style: TextStyle(
-            color: isFollowing ? Colors.black : Colors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
-    );
-  }
-}
 

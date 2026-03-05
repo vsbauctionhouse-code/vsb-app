@@ -56,7 +56,7 @@ class DepositProvider extends ChangeNotifier {
     String? createdOrderId;
 
     await callPostApi(
-      ApiConstants.createOrder,
+      ApiConstants.orderDeposit,
       context,
       {
         "amount": amount.toString(),
@@ -80,11 +80,12 @@ class DepositProvider extends ChangeNotifier {
   Future<bool> verifyPayment(
       BuildContext context,
       String orderId,
-      ) async {
+      ) async
+  {
     bool isSuccess = false;
 
     await callPostApi(
-      ApiConstants.verifyPayment,
+      ApiConstants.verifyDeposit,
       context,
       {
         "orderId": orderId,

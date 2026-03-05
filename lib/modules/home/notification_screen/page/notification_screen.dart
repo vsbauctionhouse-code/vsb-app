@@ -55,11 +55,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         ),
         title: const Text(
           "Notification",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),

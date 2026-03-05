@@ -1,21 +1,82 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../../../core/common/custom_tab_bar.dart';
+import '../../../../../core/common/dimensions.dart';
+import '../../../../../core/common/navigation.dart';
 import '../../../../../core/constant/colors.dart';
 import '../../../../../core/widgets/custom_back_buttons.dart';
-import '../Bid_All_screen/all_Bid_screen.dart';
+import '../../../../../core/widgets/live_auction_itemcard.dart';
+import '../../Lot_Screen/Lot_Detail_screen/lot_detail_screen.dart';
+import '../../Lot_Screen/item_detail_screen/item_detail_screen.dart';
+import '../model/userBid_model.dart';
+import '../provider/userBid_provider.dart';
 
 class BidAuctionScreen extends StatefulWidget {
-  const BidAuctionScreen({super.key});
+  final String auctionId;
+  const BidAuctionScreen({super.key,required this.auctionId});
 
   @override
   State<BidAuctionScreen> createState() => _BidAuctionScreenState();
 }
 
-class _BidAuctionScreenState extends State<BidAuctionScreen> {
+class _BidAuctionScreenState extends State<BidAuctionScreen>
+    with SingleTickerProviderStateMixin {
+
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _tabController = TabController(length: 3, vsync: this);
+
+    Future.microtask(() {
+      context.read<UserBidsProvider>().fetchUserBids(
+            auctionId: widget.auctionId,
+            type: typeByIndex(_tabController.index),
+          );
+    });
+
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging) {
+
+        final provider = context.read<UserBidsProvider>();
+
+        String type = "All";
+        if (_tabController.index == 1) {
+          type = "WIN";
+        } else if (_tabController.index == 2) {
+          type = "LOSS";
+        }
+
+        provider.fetchUserBids(
+          auctionId: widget.auctionId,
+          type: type,
+        );
+      }
+    });
+  }
+
+  String typeByIndex(int index) {
+    switch (index) {
+      case 1:
+        return "WIN";
+      case 2:
+        return "LOSE";
+      default:
+        return "All";
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: appWhite,
         appBar: AppBar(
           backgroundColor: appWhite,
@@ -30,58 +91,113 @@ class _BidAuctionScreenState extends State<BidAuctionScreen> {
             "Live Auctions - Bid",
             style: TextStyle(
               fontSize: 18,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w400,
               color: Colors.black,
             ),
           ),
           centerTitle: true,
+        ),
 
-          bottom:PreferredSize(
-            preferredSize: const Size.fromHeight(48),
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                color: Colors.white,
-              ),
-              child: TabBar(
-                indicator: const UnderlineTabIndicator(
-                  borderSide: BorderSide(
-                    width: 2.5,
-                    color: Colors.black,
-                  ),
-                ),
+        body:Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const HeightGap(gap: 0.01),
+            CustomTabBar(
+              controller: _tabController,
+              tabs: const ["All", "Winning", "Losing"],
+              onTabTap: (index) {
+                setState(() {});
+              },
+            ),
+            Expanded(
+              child: Consumer<UserBidsProvider>(
+                builder: (context, provider, _) {
 
-                indicatorSize: TabBarIndicatorSize.tab,
-                labelColor: Colors.black,
-                unselectedLabelColor: Colors.grey,
-                labelStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-                tabs: const [
-                  Tab(text: "All"),
-                  Tab(text: "Winning"),
-                  Tab(text: "Losing"),
-                ],
+                  if (provider.isLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  if (provider.errorMessage != null) {
+                    return Center(child: Text(provider.errorMessage!));
+                  }
+
+                  List<UserBid> list;
+
+                  list = provider.bids;
+
+                  if (list.isEmpty) {
+                    return const Center(child: Text("No bids found"));
+                  }
+
+                  return ListView.builder(
+                    itemCount: list.length,
+                    padding: const EdgeInsets.only(top: 15, bottom: 15),
+                    itemBuilder: (_, i) {
+
+                      final bid = list[i];
+
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 2,
+                        ),
+                        child: BidItemCard(
+                          image: bid.image,
+                          title: bid.name,
+                          lastbid: "last Bid",
+                          amount: "${bid.highestBid} INR",
+                          yourbid: "Your Bid",
+                          bidAmount: "${bid.yourBid} INR",
+                          buttonText: "Bid Now",
+                          status: bid.status,
+                          onButtonTap: () {
+
+                            if (bid.isProduct && bid.productId != null) {
+                              changeScreen(
+                                context,
+                                ItemDetailScreen(
+                                  productId: bid.productId!,
+                                  auctionId: widget.auctionId,
+                                  auctionTime: "",
+                                ),
+                              );
+                            }
+                            else if (bid.isLot && bid.lotId != null) {
+                              changeScreen(
+                                context,
+                                LotDetailScreen(
+                                  lotId: bid.lotId!,
+                                  auctionId: widget.auctionId,
+                                  auctionTime: "",
+                                ),
+                              );
+                            }
+
+                          },
+                          onFavouriteTap: () {},
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
             ),
-          ),
-        ),
-
-        body: const TabBarView(
-          physics: BouncingScrollPhysics(),
-          children: [
-            AllBidScreen(),
-            WinningBidsView(),
-            LosingBidsView(),
           ],
-        ),
-      ),
-    );
+        )
+      );
+
   }
 }
 
 
+// const TabBarView(
+// physics: BouncingScrollPhysics(),
+// children: [
+// AllBidScreen(),
+// WinningBidsView(),
+// LosingBidsView(),
+// ],
+// ),
 class WinningBidsView extends StatelessWidget {
   const WinningBidsView({super.key});
 

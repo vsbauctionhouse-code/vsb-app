@@ -1,16 +1,14 @@
 import 'dart:async';
-
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
-import '../../core/common/dimensions.dart';
-import '../../core/common/toaster.dart';
-import '../../core/widgets/custom_buttons.dart';
-import '../Authentication/provider/auth_provider.dart';
-import '../home/home_screen/page/Home_screen.dart';
+import '../../../../core/common/dimensions.dart';
+import '../../../../core/common/toaster.dart';
+import '../../../../core/widgets/custom_buttons.dart';
+import '../../provider/auth_provider.dart';
 import '../sign_up/Signup_screen.dart';
 
 class OtpScreen extends StatefulWidget {
@@ -209,15 +207,13 @@ class _OtpScreenState extends State<OtpScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               AppButton(
-                text:
-                auth.otpLoader ? "Verifying..." : "Verify OTP",
+                text: auth.otpLoader ? "Verifying..." : "Verify OTP",
                 height: 40,
                 onTap: auth.otpLoader
                     ? null
                     : () {
                   if (auth.otpController.text.length != 6) {
-                    showSnackBar(
-                        "Enter valid 6-digit OTP", context);
+                    showSnackBar("Enter valid 6-digit OTP", context);
                     return;
                   }
                   auth.otpVerifyApi(context);

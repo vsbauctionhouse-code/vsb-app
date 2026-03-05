@@ -3,7 +3,9 @@ import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 
 class UpcomingBidScreen extends StatefulWidget {
-  const UpcomingBidScreen({super.key});
+  final String appBarTitle;
+  const UpcomingBidScreen({super.key,
+  required this.appBarTitle});
 
   @override
   State<UpcomingBidScreen> createState() => _UpcomingBidScreenState();
@@ -25,13 +27,9 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen> {
             padding: EdgeInsets.only(left: 8),
             child: CustomBackButtons(),
           ),
-          title: const Text(
-            "Upcoming Auctions - Bid",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: Colors.black,
-            ),
+          title: Text(
+            "${widget.appBarTitle} - Bid",
+            style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
           ),
           centerTitle: true,
 

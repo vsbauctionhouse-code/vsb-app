@@ -31,11 +31,7 @@ class _YourBagState extends State<YourBag> {
 
         title: const Text(
           "Your Bag",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
         centerTitle: true,
       ),
@@ -64,11 +60,7 @@ class _YourBagState extends State<YourBag> {
               const HeightGap(gap: 0.0030),
               Text(
                 "It has survived not  only five centuries, but also the leap into electronic typesetting,  remaining essentially unchanged. ",
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w400,
-                ),
+                style: TextStyle(fontSize: 13,color: Colors.black,fontWeight: FontWeight.w400),
               ),
               const HeightGap(gap: 0.010),
               Row(
@@ -99,10 +91,7 @@ class _YourBagState extends State<YourBag> {
                   Text(
                     "+44 09876543210",
                     style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.black,
-                      fontWeight: FontWeight.w400,
-                    ),
+                      fontSize: 14,color: Colors.black,fontWeight: FontWeight.w400),
                   ),
                 ],
               ),
@@ -117,10 +106,7 @@ class _YourBagState extends State<YourBag> {
                   Text(
                     "example123@gmail.com",
                     style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.black,
-                      fontWeight: FontWeight.w400,
-                    ),
+                      fontSize: 14,color: Colors.black,fontWeight: FontWeight.w400),
                   ),
                 ],
               ),

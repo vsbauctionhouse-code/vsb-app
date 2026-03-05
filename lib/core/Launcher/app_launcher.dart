@@ -1,10 +1,11 @@
-import 'package:Galleria/modules/OTP/otp_screen.dart';
 import 'package:Galleria/modules/home/home_screen/page/Home_screen.dart';
-import 'package:Galleria/modules/login/login_screen.dart';
-import 'package:Galleria/modules/sign_up/Signup_screen.dart';
 import 'package:Galleria/modules/splash/views/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../modules/Authentication/screens/OTP/otp_screen.dart';
+import '../../modules/Authentication/screens/login/login_screen.dart';
+import '../../modules/Authentication/screens/sign_up/Signup_screen.dart';
 
 
 class AppLauncher extends StatefulWidget {
