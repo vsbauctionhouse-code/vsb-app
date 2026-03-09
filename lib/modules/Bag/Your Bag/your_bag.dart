@@ -8,7 +8,8 @@ import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
 
 class YourBag extends StatefulWidget {
-  const YourBag({super.key});
+  final int price;
+  const YourBag({super.key,required this.price});
 
   @override
   State<YourBag> createState() => _YourBagState();
@@ -47,7 +48,9 @@ class _YourBagState extends State<YourBag> {
               const HeightGap(gap: 0.020),
               ImageRowSection(),
               const HeightGap(gap: 0.020),
-              BillingContainer(),
+              BillingContainer(
+                price:widget.price
+              ),
               const HeightGap(gap: 0.020),
               Text(
                 "Have any questions?",

@@ -134,6 +134,7 @@ class _BuyNowState extends State<BuyNow> {
                           onTap: () {
                             changeScreen(context, BuyDetailPage(
                               productId: item.id,
+                              price:item.sellPrice
                             ));
                             },
                         );

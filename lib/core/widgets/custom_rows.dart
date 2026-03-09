@@ -387,11 +387,10 @@ class _ImageRowSectionState extends State<ImageRowSection> {
 }
 
 class BillingContainer extends StatelessWidget {
+  final int price;
 
   const BillingContainer({
-    super.key,
-
-  });
+    super.key,required this.price});
 
   @override
   Widget build(BuildContext context) {
@@ -484,7 +483,7 @@ class BillingContainer extends StatelessWidget {
                 ),
               ),
               Text(
-                "\$125.00",
+               price as String,
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.black,

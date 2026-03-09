@@ -14,8 +14,8 @@ import '../../../core/widgets/custom_rows.dart';
 import '../../Auctions/provider/auction_provider.dart';
 
 class BuyDetailPage extends StatefulWidget {
-  final String productId;
-  const BuyDetailPage({super.key,required this.productId});
+  final String productId; final int price;
+  const BuyDetailPage({super.key,required this.productId,required this.price});
 
   @override
   State<BuyDetailPage> createState() => _BuyDetailPageState();
@@ -114,7 +114,6 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
           final isLoading = provider.isProductDetailsLoading(widget.productId);
           final error = provider.getProductDetailsError(widget.productId);
           final product = provider.getProductDetails(widget.productId);
-
 
           final images = product?.productPhotos ?? [];
           return Scaffold(
@@ -308,11 +307,11 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
                 ),
               ),
             ),
-            bottomNavigationBar: _bottomPriceBar(),
+            bottomNavigationBar: _bottomPriceBar(product),
           );
         });
   }
-  Widget _bottomPriceBar() {
+  Widget _bottomPriceBar(product) {
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -331,7 +330,9 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
           height: 40,
           backgroundColor: themeBlack,
           onTap: () {
-            changeScreen(context, YourBag());
+            changeScreen(context, YourBag(
+              price: product.sellPrice,
+            ));
           },
         ),
       ),

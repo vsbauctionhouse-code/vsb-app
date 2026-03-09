@@ -338,11 +338,15 @@ class _HomeScreenState extends State<HomeScreen> {
                               },
                             onTap: () {
                               changeScreen(context, BuyDetailPage(
-                                  productId: item.id
+                                productId: item.id,
+                                price: item.sellPrice,
+
                               ));
                               },
                             onButtonTap: () {
-                              changeScreen(context, YourBag());
+                              changeScreen(context, YourBag(
+                                price: item.sellPrice,
+                              ));
                               },
                           );
                           },

@@ -12,6 +12,7 @@ import 'modules/Buy Now/provider/buyNow_provider.dart';
 import 'modules/Profile/Address Book/provider/address_provider.dart';
 import 'modules/Profile/CMS/provider/cms_provider.dart';
 import 'modules/Profile/Profile/provider/profile_provider.dart';
+import 'modules/sell_with_us/provider/sellWithUs_Provider.dart';
 import 'modules/splash/views/splash_screen.dart';
 
 void main() {
@@ -28,6 +29,7 @@ void main() {
         ChangeNotifierProvider(create: (context) => BuyNowProvider()),
         ChangeNotifierProvider(create: (context) => UserBidsProvider()),
         ChangeNotifierProvider(create: (context) => CMSProvider()),
+        ChangeNotifierProvider(create: (context) => SellWithUsProvider()),
       ],
       child: SafeArea(
         top: false,

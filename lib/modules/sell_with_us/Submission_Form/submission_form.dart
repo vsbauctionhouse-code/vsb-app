@@ -1,13 +1,15 @@
 import 'dart:io';
-
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
 import '../../../core/widgets/customtext_fields.dart';
+import '../model/category_model.dart';
+import '../provider/sellWithUs_Provider.dart';
 
 class SubmissionForm extends StatefulWidget {
   const SubmissionForm({super.key});
@@ -18,17 +20,28 @@ class SubmissionForm extends StatefulWidget {
 
 class _SubmissionFormState extends State<SubmissionForm> {
 
-  final List<String> assetImages = [
-    AppAssets.clock,
-    AppAssets.clock,
-    AppAssets.clock,
-    AppAssets.clock,
-  ];
+  @override
+  void initState() {
+    super.initState();
+
+    Future.microtask(() {
+      Provider.of<SellWithUsProvider>(context, listen: false)
+          .fetchCategories();
+    });
+  }
+
+  final TextEditingController descriptionController = TextEditingController();
+  final TextEditingController antiqueListingController = TextEditingController();
+
+  final List<String> assetImages = [AppAssets.clock,AppAssets.clock,AppAssets.clock,AppAssets.clock];
 
   String? selectedCategory;
+  String? selectedCategoryId;
+
   String? selectCountry;
 
   final ImagePicker _picker = ImagePicker();
+
   final List<XFile> _images = [];
 
   Future<void> _pickImage() async {
@@ -120,13 +133,26 @@ class _SubmissionFormState extends State<SubmissionForm> {
           child: AppButton(
             height: 40,
             text: currentStep == 3 ? "Submit" : "Continue",
-            onTap: () {
+            onTap: () async {
               if (currentStep < 3) {
                 setState(() {
                   currentStep++;
                 });
               } else {
-                debugPrint("Final Submit");
+
+                List<File> imageFiles =
+                _images.map((e) => File(e.path)).toList();
+
+                Provider.of<SellWithUsProvider>(context, listen: false)
+                    .addUserProduct(
+                  context: context,
+                  categoryId: selectedCategoryId ?? "",
+                  country: selectCountry ?? "",
+                  city: "Delhi",
+                  listingPeriod: antiqueListingController.text,
+                  description: descriptionController.text,
+                  photos: imageFiles,
+                );
               }
             },
           ),
@@ -148,62 +174,48 @@ class _SubmissionFormState extends State<SubmissionForm> {
     );
   }
 
-  Widget _stepCircle({required int step, required bool isActive}) {
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: isActive ? Colors.black : Colors.grey.shade300,
-      ),
-      child: Center(
-        child: Text(
-          step.toString(),
-          style: TextStyle(
-            color: isActive ? Colors.white : Colors.black,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _stepLine({required bool isActive}) {
-    return Expanded(
-      child: Container(
-        height: 2,
-        color: isActive ? Colors.black : Colors.grey.shade300,
-      ),
-    );
-  }
-
   Widget _stepContent() {
     if (currentStep == 1) {
-      return  Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CustomTextField(
-            label: "Category",
-            hintText: "Select category",
-            isDropdown: true,
-            useSimpleDropdown: true,
-            dropdownItems: ["Electronics", "Furniture", "Clothing"],
-            selectedValue: selectedCategory,
-            onChanged: (value) {
-              setState(() {
-                selectedCategory = value;
-              });
-            },
-          ),
-          SizedBox(height: 12),
-          CustomTextField(
-            label: "Description",
-            hintText: "Describe your item",
-            isDescription: true,
-            maxLines: 4,
-          ),
-        ],
-      );
+      return Consumer<SellWithUsProvider>(
+          builder: (context, provider, child) {
+            if (provider.isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            List<CategoryModel> categories = provider.categoryList;
+            // List<String> categories = provider.categoryList.map((e) => e.categoryName).toList();
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CustomTextField(
+                  label: "Category",
+                  hintText: "Select category",
+                  isDropdown: true,
+                  useSimpleDropdown: true,
+                  dropdownItems: categories.map((e) => e.categoryName).toSet().toList(),
+                  selectedValue: selectedCategory,
+                  onChanged: (value) {
+                    setState(() {
+                      selectedCategory = value;
+
+                      selectedCategoryId = categories
+                          .firstWhere((e) => e.categoryName == value)
+                          .id;
+                    });
+                  },
+                ),
+                SizedBox(height: 12),
+                CustomTextField(
+                  label: "Description",
+                  controller: descriptionController,
+                  hintText: "Describe your item",
+                  isDescription: true,
+                  maxLines: 4,
+                ),
+              ],
+            );
+          });
     } else if (currentStep == 2) {
       return  Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,6 +274,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
           ),
           SizedBox(height: 10),
           CustomTextField(
+            controller: antiqueListingController,
             label: "Antique Listing Period",
             hintText: "e.g. 1 month, 2 months",
             isRequired: true,
@@ -335,6 +348,36 @@ class _SubmissionFormState extends State<SubmissionForm> {
       );
     }
   }
+
+  Widget _stepCircle({required int step, required bool isActive}) {
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isActive ? Colors.black : Colors.grey.shade300,
+      ),
+      child: Center(
+        child: Text(
+          step.toString(),
+          style: TextStyle(
+            color: isActive ? Colors.white : Colors.black,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _stepLine({required bool isActive}) {
+    return Expanded(
+      child: Container(
+        height: 2,
+        color: isActive ? Colors.black : Colors.grey.shade300,
+      ),
+    );
+  }
+
 
   Widget _uploadImageBox({required VoidCallback onTap}) {
     return GestureDetector(

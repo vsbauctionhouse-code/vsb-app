@@ -29,4 +29,6 @@ class ApiConstants {
   static const aboutUs ='$apiBaseUrl/about-us';
   static const termsCondition ='$apiBaseUrl/terms-and-condition';
   static const purchaseHistory ='$apiBaseUrl/purchase-history';
+  static const category ='$apiBaseUrl/category';
+  static const addUserProduct ='$apiBaseUrl/add-user-product';
 }

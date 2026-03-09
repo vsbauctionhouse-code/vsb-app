@@ -386,9 +386,10 @@ Future<void> callMultiplePostApi(
     Map<String, String> body, {
       required void Function(Map<String, dynamic>) onSuccess,
       Map<String, List<File>>? filesWithKeys,
-    }) async
-{
-  final List<ConnectivityResult> connectivityResults = await Connectivity().checkConnectivity();
+    }) async {
+
+  final List<ConnectivityResult> connectivityResults =
+  await Connectivity().checkConnectivity();
 
   if (connectivityResults.contains(ConnectivityResult.none)) {
     if (context.mounted) {
@@ -397,17 +398,21 @@ Future<void> callMultiplePostApi(
     }
     return;
   }
+
   SharedPreferences prefs = await SharedPreferences.getInstance();
   var authToken = prefs.getString("token");
 
   log('auth token is $authToken');
   log('endpoint is $endpoint');
+
   if (kDebugMode) {
     print('body is $body');
     print('files is $filesWithKeys');
   }
+
   try {
     final request = http.MultipartRequest('POST', Uri.parse(endpoint));
+
     request.headers['Authorization'] = '$authToken';
     request.fields.addAll(body);
 
@@ -417,31 +422,77 @@ Future<void> callMultiplePostApi(
         List<File> files = entry.value;
 
         for (var file in files) {
-          request.files.add(await http.MultipartFile.fromPath(key, file.path));
+          request.files.add(
+            await http.MultipartFile.fromPath(key, file.path),
+          );
         }
       }
     }
 
     final response = await request.send();
     final responseBody = await response.stream.bytesToString();
-    final jsonData = jsonDecode(responseBody);
-    if (kDebugMode) {
-      print('this is the api response  $jsonData');
-      print('this is the api status code  ${response.statusCode}');
+
+    Map<String, dynamic>? jsonData;
+
+    try {
+      jsonData = jsonDecode(responseBody);
+    } catch (_) {
+      jsonData = null;
     }
+
+    if (kDebugMode) {
+      print('API STATUS CODE: ${response.statusCode}');
+      print('API RESPONSE: $responseBody');
+    }
+
+    // ✅ SUCCESS
     if (response.statusCode == 200 || response.statusCode == 201) {
-      onSuccess(jsonData);
-    } else {
-      if (context.mounted) {
-        showSnackBar('Something went wrong', context);
+      if (jsonData != null) {
+        onSuccess(jsonData);
       }
     }
-  } on Exception catch (e) {
-    if (context.mounted) {
-      showSnackBar('Server error..try again', context);
+
+    // ❌ BAD REQUEST
+    else if (response.statusCode == 400) {
+      if (context.mounted) {
+        showSnackBar(
+          jsonData?["message"] ?? "Bad request. Please check your data.",
+          context,
+        );
+      }
     }
+
+    // ❌ UNAUTHORIZED
+    else if (response.statusCode == 401) {
+      if (context.mounted) {
+        showSnackBar("Unauthorized. Please login again.", context);
+      }
+    }
+
+    // ❌ SERVER ERROR
+    else if (response.statusCode == 500) {
+      if (context.mounted) {
+        showSnackBar("Server error. Please try again later.", context);
+      }
+    }
+
+    // ❌ OTHER ERRORS
+    else {
+      if (context.mounted) {
+        showSnackBar(
+          jsonData?["message"] ?? "Unexpected error occurred",
+          context,
+        );
+      }
+    }
+
+  } catch (e) {
     if (kDebugMode) {
       print('Exception: $e');
+    }
+
+    if (context.mounted) {
+      showSnackBar('Server error..try again', context);
     }
   }
 }

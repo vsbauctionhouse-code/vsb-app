@@ -110,6 +110,7 @@ class _FavouritesState extends State<Favourites> {
                           onTap: () {
                             changeScreen(context, BuyDetailPage(
                               productId: item.id,
+                              price: item.sellPrice,
                             ));
                           },
                         );
