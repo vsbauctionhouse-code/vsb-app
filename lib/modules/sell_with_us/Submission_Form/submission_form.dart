@@ -186,6 +186,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
             label: "Category",
             hintText: "Select category",
             isDropdown: true,
+            useSimpleDropdown: true,
             dropdownItems: ["Electronics", "Furniture", "Clothing"],
             selectedValue: selectedCategory,
             onChanged: (value) {

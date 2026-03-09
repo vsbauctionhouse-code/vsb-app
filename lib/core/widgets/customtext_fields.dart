@@ -25,6 +25,7 @@ class CustomTextField extends StatelessWidget {
   final List<String>? dropdownItems;
   final String? selectedValue;
   final ValueChanged<String?>? onChanged;
+  final bool useSimpleDropdown;
 
   /// Description box
   final bool isDescription;
@@ -42,6 +43,7 @@ class CustomTextField extends StatelessWidget {
     this.focusNode,
     this. inputFormatters,
 
+    this.useSimpleDropdown = false,
     // NEW
     this.readOnly = false,
     this.enabled = true,
@@ -88,11 +90,13 @@ class CustomTextField extends StatelessWidget {
 
         /// FIELD TYPE SWITCH
         isDropdown
-            ? _dropdownField()
+            ? (useSimpleDropdown ? _dropdown() : _dropdownField())
             : _textField(),
       ],
     );
   }
+
+
 
   /// TEXT / DESCRIPTION FIELD
   Widget _textField() {
@@ -120,34 +124,40 @@ class CustomTextField extends StatelessWidget {
         showSearchBox: true,
       ),
       decoratorProps: DropDownDecoratorProps(
-        decoration: _decoration(),
+        decoration: _decoration().copyWith(
+          suffixIcon: const Icon(Icons.keyboard_arrow_down),
+        ),
       ),
     );
   }
-  /// DROPDOWN FIELD
-  // Widget _dropdownField() {
-  //   return DropdownButtonFormField<String>(
-  //   dropdownColor: Colors.white,
-  //     value: selectedValue,
-  //     items: dropdownItems
-  //         ?.map(
-  //           (item) => DropdownMenuItem(
-  //         value: item,
-  //         child: Text(item),
-  //       ),
-  //     )
-  //         .toList(),
-  //     onChanged: onChanged,
-  //     decoration: _decoration(),
-  //     hint: Text(
-  //       hintText,
-  //       style: const TextStyle(
-  //         color: Colors.grey,
-  //         fontSize: 14,
-  //       ),
-  //     ),
-  //   );
-  // }
+
+  Widget _dropdown() {
+    return DropdownButtonFormField<String>(
+      dropdownColor: Colors.white,
+      value: selectedValue,
+      items: dropdownItems
+          ?.map(
+            (item) => DropdownMenuItem(
+          value: item,
+          child: Text(item),
+        ),
+      )
+          .toList(),
+      onChanged: onChanged,
+      decoration: _decoration().copyWith(
+        suffixIcon: const Icon(Icons.keyboard_arrow_down),
+      ),
+      hint: Text(
+        hintText,
+        style: const TextStyle(
+          color: Colors.grey,
+          fontSize: 14,
+        ),
+      ),
+    );
+  }
+
+
 
   /// COMMON DECORATION
   InputDecoration _decoration() {

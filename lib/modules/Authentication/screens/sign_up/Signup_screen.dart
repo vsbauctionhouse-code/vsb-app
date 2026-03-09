@@ -196,7 +196,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   }
 
                   auth.signupApi(context);
-                },
+                },  
               ),
 
               const SizedBox(height: 10),
