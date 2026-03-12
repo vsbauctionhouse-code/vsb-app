@@ -73,7 +73,7 @@ class ProfileProvider extends ChangeNotifier {
           ? {"profilePhoto": profilePhoto}
           : null,
       onSuccess: (res) async {
-        showSnackBar(res['message'], context);
+        showSnackBar(res['message'], context,isSuccess: true);
         await fetchProfile(context);
       },
     );

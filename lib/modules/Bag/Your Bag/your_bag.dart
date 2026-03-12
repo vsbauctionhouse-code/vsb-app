@@ -1,23 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/common/dimensions.dart';
+import '../../../core/common/toaster.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
+import '../../Buy Now/provider/buyNow_provider.dart';
+import '../../Profile/Address Book/provider/address_provider.dart';
 
 class YourBag extends StatefulWidget {
-  final int price;
-  const YourBag({super.key,required this.price});
+  String productId;
+  final String price;
+  final String productName;
+  final photo;
+
+  YourBag({super.key,required this.price,required this.photo,required this.productName,
+  required this.productId});
 
   @override
   State<YourBag> createState() => _YourBagState();
 }
 
 class _YourBagState extends State<YourBag> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    Future.microtask(() {
+      context.read<AddressProvider>().fetchUserAddresses();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+
+    final addressProvider = context.watch<AddressProvider>();
+    final selectedAddressId = addressProvider.selectedAddress?.id;
+
     return Scaffold(
       backgroundColor: appWhite,
       appBar: AppBar(
@@ -45,11 +68,16 @@ class _YourBagState extends State<YourBag> {
             children: [
               const HeightGap(gap: 0.010),
               ShippingAddSection(),
-              const HeightGap(gap: 0.020),
-              ImageRowSection(),
+               // Text("Selected Address ID: $selectedAddressId"),// address Id
+              const HeightGap(gap: 0.010),
+              ImageRowSection(
+                title:widget.productName,
+                image:widget.photo,
+              ),
               const HeightGap(gap: 0.020),
               BillingContainer(
-                price:widget.price
+                product: widget.productName,
+                price: "₹${widget.price}",
               ),
               const HeightGap(gap: 0.020),
               Text(
@@ -118,46 +146,82 @@ class _YourBagState extends State<YourBag> {
           ),
         ),
       ),
-      bottomNavigationBar: _bottomPriceBar(),
+      bottomNavigationBar: _bottomPriceBar(selectedAddressId),
+    );
+  }
+  Widget _bottomPriceBar(String? addressId) {
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: appWhite,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 8,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Text(
+              "₹${widget.price}",
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Consumer<BuyNowProvider>(
+                builder: (context, provider, _) {
+
+                  if (provider.isPurchasing) {
+                    return Container(
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Colors.black,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      ),
+                    );
+                  }
+
+                  return AppButton(
+                    height: 40,
+                    text: "Proceed to Payment",
+                    onTap: () {
+
+                      if(addressId == null){
+                        showSnackBar("Please select address", context);
+                        return;
+                      }
+
+                      context.read<BuyNowProvider>().purchaseBuyNow(
+                        context: context,
+                        productId: widget.productId,
+                        addressId: addressId,
+                      );
+
+                    },
+                  );
+                },
+              ),
+            )
+          ],
+        ),
+      ),
     );
   }
 }
 
-Widget _bottomPriceBar() {
-  return SafeArea(
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: appWhite,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          const Text(
-            "\$ 2,230.00",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: AppButton(
-              height: 40,
-              text: "Proceed to Payment",
-              onTap: () {
-                debugPrint("Proceed to payment");
-              },
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-}
+

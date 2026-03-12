@@ -17,7 +17,9 @@ import '../../../Bag/Your Bag/your_bag.dart';
 import '../../../Buy Now/Detail_Page/buyDetail_page.dart';
 import '../../../Buy Now/View All/buy_now.dart';
 import '../../../Buy Now/provider/buyNow_provider.dart';
-import '../../../Category_Result/All_Category/all_category.dart';
+import '../../../Category/All_Category/all_category.dart';
+import '../../../Category/provider/category_provider.dart';
+import '../../../Profile/Favourites/provider/favourite_provider.dart';
 import '../../../Profile/Profile/provider/profile_provider.dart';
 import '../../../Profile/Profile/screen/profile_screen.dart';
 import '../../../sell_with_us/sell/sell_screen.dart';
@@ -44,10 +46,12 @@ class _HomeScreenState extends State<HomeScreen> {
       auctionProvider.fetchAuctions("past");
 
       context.read<BuyNowProvider>().fetchBuyNowList();
+      context.read<FavouriteProvider>().fetchFavourites(context);
+      context.read<BuyNowCategoryProvider>().fetchCategories();
     });
   }
 
-  bool isFav = false;
+
 
   void openFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
@@ -312,6 +316,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Center(child: Text("No Buy Now items available")),
                       );
                     }
+
+                    final favProvider = context.watch<FavouriteProvider>();
+
                     return SizedBox(
                       height: 285,
                       child: ListView.separated(
@@ -321,7 +328,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         separatorBuilder: (context, index) =>
                         const SizedBox(width: 10),
                         itemBuilder: (context, index) {
+
                           final item = provider.buyNowList[index];
+
+                          bool isFav = favProvider.favouriteModel?.data
+                              .any((e) => e.product.id == item.id) ??
+                              false;
+
                           return CommonItemCard(
                             image: item.productPhotos.isNotEmpty
                                 ? item.productPhotos.first
@@ -332,20 +345,25 @@ class _HomeScreenState extends State<HomeScreen> {
                             buttonText: "Buy Now",
                             isFavourite: isFav,
                             onFavouriteTap: () {
-                              setState(() {
-                                isFav = !isFav;
-                              });
-                              },
+                              favProvider.toggleFavourite(
+                                context: context,
+                                productId: item.id,
+                                isFav: isFav,
+                              );
+                            },
                             onTap: () {
                               changeScreen(context, BuyDetailPage(
                                 productId: item.id,
-                                price: item.sellPrice,
+                                price: "${item.sellPrice}",
 
                               ));
                               },
                             onButtonTap: () {
                               changeScreen(context, YourBag(
-                                price: item.sellPrice,
+                                price: "${item.sellPrice}",
+                                productId: item.id,
+                                productName: item.productName,
+                                photo: item.productPhotos.first,
                               ));
                               },
                           );
@@ -362,28 +380,44 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
               const HeightGap(gap: 0.010),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                itemCount: 4, // number of categories
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 10,
-                    mainAxisExtent: 215
-                ),
-                itemBuilder: (context, index) {
-                  return CommonCategoryCard(
-                    image: AppAssets.fruitBasket,
-                    title: "Automobiles",
-                    label: "48 items",
-                    onTap: (){
-                      subCategorySheet(context);
-                      },
+              Consumer<BuyNowCategoryProvider>(
+                  builder: (context, provider, _) {
+                    if (provider.isLoading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (provider.categories.isEmpty) {
+                      return const Center(child: Text("No categories found"));
+                    }
+
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.zero,
+                      itemCount: provider.categories.length,
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 10,
+                          mainAxisExtent: 215
+                      ),
+                      itemBuilder: (context, index) {
+                        final category = provider.categories[index];
+                        return CommonCategoryCard(
+                          image: category.categoryLogo,
+                          title: category.categoryName,
+                          label: "${category.totalItems} items",
+                          onTap: () {
+                            /// fetch sub categories
+                            context.read<BuyNowCategoryProvider>()
+                                .fetchSubCategories(category.categoryId);
+
+                            subCategorySheet(context);
+                          },
+                      );
+                    },
                   );
-                },
-              ),
+                  }),
               const HeightGap(gap: 0.020),
               AppButton(
                 text: "Sell item with us",

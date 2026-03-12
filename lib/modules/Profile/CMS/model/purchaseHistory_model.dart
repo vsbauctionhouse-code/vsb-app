@@ -9,7 +9,15 @@ class PurchaseHistoryResponse {
     required this.data,
   });
 
-  factory PurchaseHistoryResponse.fromJson(Map<String, dynamic> json) {
+  factory PurchaseHistoryResponse.fromJson(Map<String, dynamic>? json) {
+    if (json == null) {
+      return PurchaseHistoryResponse(
+        code: 0,
+        message: "Invalid response",
+        data: [],
+      );
+    }
+
     return PurchaseHistoryResponse(
       code: json['code'] ?? 0,
       message: json['message'] ?? '',
@@ -33,7 +41,7 @@ class PurchaseHistoryItem {
 
   factory PurchaseHistoryItem.fromJson(Map<String, dynamic> json) {
     return PurchaseHistoryItem(
-      product: Product.fromJson(json['productId']),
+      product: Product.fromJson(json['productId'] ?? {}),
       price: (json['price'] ?? 0).toDouble(),
     );
   }
@@ -48,7 +56,14 @@ class Product {
     required this.productPhotos,
   });
 
-  factory Product.fromJson(Map<String, dynamic> json) {
+  factory Product.fromJson(Map<String, dynamic>? json) {
+    if (json == null) {
+      return Product(
+        productName: '',
+        productPhotos: [],
+      );
+    }
+
     return Product(
       productName: json['productName'] ?? '',
       productPhotos: json['productPhotos'] != null

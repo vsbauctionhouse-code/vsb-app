@@ -89,7 +89,7 @@ class _HelpAndSupportState extends State<HelpAndSupport> {
                       itemCount: provider.faqs.length,
                       separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (context, index) {
-                        final faq = provider.faqs[index];
+                        // final faq = provider.faqs[index];
                         return _FaqTile(
 
                           item: faqList[index],

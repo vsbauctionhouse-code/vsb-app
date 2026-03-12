@@ -116,22 +116,19 @@ class CMSProvider extends ChangeNotifier {
     errorMessage = null;
 
     try {
-      final jsonData =
-      await callGetApi(ApiConstants.purchaseHistory);
+      final jsonData = await callGetApi(ApiConstants.purchaseHistory);
 
       if (jsonData == null) {
-        errorMessage =  jsonData['message'] ?? "Something went wrong";
+        errorMessage = "No response from server";
       }
       else if (jsonData['code'] == 200) {
 
-        final response =
-        PurchaseHistoryResponse.fromJson(jsonData);
+        final response = PurchaseHistoryResponse.fromJson(jsonData);
 
         purchaseHistory = response.data;
       }
       else {
-        errorMessage =
-            jsonData['message'] ?? "Something went wrong";
+        errorMessage = jsonData['message'] ?? "Something went wrong";
       }
 
     } catch (e) {

@@ -124,8 +124,7 @@ class _PersonalInfoState extends State<PersonalInfo> {
                               width: 120,
                               fit: BoxFit.cover,
                             )
-                                : (profile?.profilePhoto != null &&
-                                profile!.profilePhoto!.isNotEmpty)
+                                : (profile?.profilePhoto != null && profile!.profilePhoto!.isNotEmpty)
                                 ? Image.network(
                               profile.profilePhoto!,
                               height: 120,

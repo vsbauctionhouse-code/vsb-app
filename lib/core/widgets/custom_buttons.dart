@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../modules/Auctions/provider/follow_provider.dart';
 import '../constant/colors.dart';
 
 class AppButton extends StatelessWidget {
@@ -157,23 +159,33 @@ class _SwipeToStartButtonState extends State<SwipeToStartButton> {
 }
 
 
-class FollowButton extends StatefulWidget {
-  const FollowButton({super.key});
+class FollowButton extends StatelessWidget {
 
-  @override
-  State<FollowButton> createState() => _FollowButtonState();
-}
+  final String? lotId;
+  final String? productId;
+  final bool isFollowing;
 
-class _FollowButtonState extends State<FollowButton> {
-  bool isFollowing = false;
+  const FollowButton({
+    super.key,
+    this.lotId,
+    this.productId,
+    required this.isFollowing,
+  });
 
   @override
   Widget build(BuildContext context) {
+
+    final provider = context.read<FollowProvider>();
+
     return GestureDetector(
       onTap: () {
-        setState(() {
-          isFollowing = !isFollowing;
-        });
+
+        provider.toggleFollow(
+          context: context,
+          lotId: lotId,
+          productId: productId,
+        );
+
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),

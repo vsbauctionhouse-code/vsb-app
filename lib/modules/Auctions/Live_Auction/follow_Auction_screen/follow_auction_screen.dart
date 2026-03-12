@@ -1,12 +1,12 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
-
-import '../../../../core/common/navigation.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
+import '../../provider/follow_provider.dart';
 import '../Lot_Screen/item_detail_screen/item_detail_screen.dart';
 
 class FollowAuctionScreen extends StatefulWidget {
@@ -76,16 +76,33 @@ class _FollowAuctionScreenState extends State<FollowAuctionScreen> {
         body: const TabBarView(
           physics: BouncingScrollPhysics(),
           children: [
-            FollowSku(),
-            FollowSku(),
+            FollowSku(type: "product"),
+            FollowSku(type: "lot"),
           ],
         ),
       ),
     );
   }
 }
-class FollowSku extends StatelessWidget {
-  const FollowSku({super.key});
+class FollowSku extends StatefulWidget {
+  final String type;
+
+  const FollowSku({super.key, required this.type});
+
+  @override
+  State<FollowSku> createState() => _FollowSkuState();
+}
+
+class _FollowSkuState extends State<FollowSku> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    Future.microtask(() {
+      context.read<FollowProvider>().fetchFollowList(widget.type);
+    });
+  }
 
   void openFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
@@ -111,55 +128,112 @@ class FollowSku extends StatelessWidget {
       },
     );
   }
+
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 12),
-          child: Column(
-            children: [
-              SearchFilterRow(
-                onChanged: (value) {
-                  // search logic
-                },
-                onFilterTap: () {
-                  openFilterBottomSheet(context);
-                },
-              ),
-
-              SizedBox(height: 10,),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                itemCount: 8,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 10,
-                    mainAxisExtent: 275
-                ),
-                itemBuilder: (context, index) {
-                  return CommonFilterCard(
-                    onTap: () {
-                      // changeScreen(context, ItemDetailScreen(
-                      //   productId: ,
-                      // ));
-                    },
-                    image: AppAssets.fruitBasket,
-                    timerText: "2h 15m",
-                    title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
-                    label: "Estimate Bid",
-                    estimate: "Current Bid",
-                    amount: "500 INR",
-                    bidAmount: "1000 INR",
-                  );
-                },
-              ),
-            ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 12),
+      child: Column(
+        children: [
+          SearchFilterRow(
+            onChanged: (value) { },
+            onFilterTap: () {
+              openFilterBottomSheet(context);
+            },
           ),
-        ),
+
+          const SizedBox(height: 10),
+
+          Expanded(
+            child: Consumer<FollowProvider>(
+              builder: (context, provider, _) {
+
+                if (provider.isLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                /// PRODUCT TAB
+                if (widget.type == "product") {
+
+                  final products = provider.followedProducts;
+
+                  if (products.isEmpty) {
+                    return const Center(child: Text("No followed products"));
+                  }
+
+                  return GridView.builder(
+                    itemCount: products.length,
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 10,
+                      mainAxisExtent: 255,
+                    ),
+                    itemBuilder: (context, index) {
+
+                      final item = products[index];
+
+                      return CommonFilterCard(
+                        onTap: () {
+                          // changeScreen(context, ItemDetailScreen(
+                          //   productId: '',  ));
+                          },
+                        image: item.productPhotos.isNotEmpty
+                            ? item.productPhotos.first
+                            : AppAssets.fruitBasket,
+                        timerText: "2h 15m",
+                        title: item.productName,
+                        label: "Estimate Bid",
+                        estimate: "Current Bid",
+                        amount: "${item.estimatePrice} INR",
+                        bidAmount: "${item.estimatePrice} INR",
+                      );
+                    },
+                  );
+                }
+
+                /// LOT TAB
+                else {
+
+                  final lots = provider.followedLots;
+
+                  if (lots.isEmpty) {
+                    return const Center(child: Text("No followed lots"));
+                  }
+
+                  return GridView.builder(
+                    itemCount: lots.length,
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 10,
+                      mainAxisExtent: 255,
+                    ),
+                    itemBuilder: (context, index) {
+
+                      final item = lots[index];
+
+                      return CommonFilterCard(
+                        onTap: () {
+
+                          // changeScreen(context, ItemDetailScreen(
+                          //   productId: '',  ));
+                        },
+                        image: item.lotImage,
+                        timerText: "2h 15m",
+                        title: item.lotName,
+                        label: "Estimate Bid",
+                        estimate: "Current Bid",
+                        amount: "${item.estimatePrice} INR",
+                        bidAmount: "${item.estimatePrice} INR",
+                      );
+                    },
+                  );
+                }
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

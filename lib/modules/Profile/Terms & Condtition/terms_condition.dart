@@ -3,7 +3,6 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
-import '../../../core/widgets/custom_rows.dart';
 import '../CMS/provider/cms_provider.dart';
 
 class TermsCondition extends StatefulWidget {

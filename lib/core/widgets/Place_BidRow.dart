@@ -6,6 +6,7 @@ import '../../modules/Auctions/deposit/provider/deposit_provider.dart';
 class PlaceBidRow extends StatelessWidget {
   final TextEditingController controller;
   final bool depositPaid;
+  final bool isLoading;
   final VoidCallback onLockedTap;
   final VoidCallback onPlaceBid;
 
@@ -13,6 +14,7 @@ class PlaceBidRow extends StatelessWidget {
     super.key,
     required this.controller,
     required this.depositPaid,
+    required this.isLoading,
     required this.onLockedTap,
     required this.onPlaceBid,
   });
@@ -28,37 +30,53 @@ class PlaceBidRow extends StatelessWidget {
             child: TextField(
               controller: controller,
               keyboardType: TextInputType.number,
+              enabled: !isLoading, // 👈 disable while loading
               decoration: InputDecoration(
                 hintText: "Enter amount (INR)",
                 prefixText: "₹ ",
                 hintStyle: TextStyle(
-                    fontFamily: 'regular',
-                    color: Colors.grey[400]),
+                  fontFamily: 'regular',
+                  color: Colors.grey[400],
+                ),
                 border: InputBorder.none,
                 isDense: true,
               ),
             ),
           ),
         ),
+
         const SizedBox(width: 8),
 
         SizedBox(
           height: 40,
           child: ElevatedButton(
-            onPressed: depositPaid ? onPlaceBid : onLockedTap,
+            onPressed: isLoading
+                ? null
+                : (depositPaid ? onPlaceBid : onLockedTap),
+
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.black,
               elevation: 0,
-              padding:
-              const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            child: Row(
+
+            child: isLoading
+                ? const SizedBox(
+              height: 18,
+              width: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
+                : Row(
               children: [
                 if (!depositPaid) ...[
-                  const Icon(Icons.lock, color: Colors.white, size: 18),
+                  const Icon(Icons.lock,
+                      color: Colors.white, size: 18),
                   const SizedBox(width: 4),
                 ],
                 Text(
@@ -215,8 +233,7 @@ class PayNowRow extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.black,
                     elevation: 0,
-                    padding:
-                    const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),

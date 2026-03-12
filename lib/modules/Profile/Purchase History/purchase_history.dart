@@ -19,60 +19,10 @@ class _PurchaseHistoryState extends State<PurchaseHistory> {
   void initState() {
     super.initState();
 
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<CMSProvider>().fetchPurchaseHistory();
     });
   }
-  // final List<Map<String, String>> purchaseHistoryList = [
-  //   {
-  //     "image": "assets/images/ProductBanner.png",
-  //     "title": "A 27-piece coffee service, The Seagull, Bing & Grøndahl, Denmark.",
-  //     "lastbid": "Purchase Price",
-  //     "amount": "500 INR",
-  //   },
-  //   {
-  //     "image": "assets/images/ProductBanner.png",
-  //     "title": "Vintage Ceramic Tea Set, Royal Copenhagen, Denmark.",
-  //     "lastbid": "Purchase Price",
-  //     "amount": "750 INR",
-  //   },
-  //   {
-  //     "image": "assets/images/ProductBanner.png",
-  //     "title": "A 27-piece coffee service, The Seagull, Bing & Grøndahl, Denmark.",
-  //     "lastbid": "Purchase Price",
-  //     "amount": "500 INR",
-  //   },
-  //   {
-  //     "image": "assets/images/ProductBanner.png",
-  //     "title": "Vintage Ceramic Tea Set, Royal Copenhagen, Denmark.",
-  //     "lastbid": "Purchase Price",
-  //     "amount": "750 INR",
-  //   },
-  //   {
-  //     "image": "assets/images/ProductBanner.png",
-  //     "title": "A 27-piece coffee service, The Seagull, Bing & Grøndahl, Denmark.",
-  //     "lastbid": "Purchase Price",
-  //     "amount": "500 INR",
-  //   },
-  //   {
-  //     "image": "assets/images/ProductBanner.png",
-  //     "title": "Vintage Ceramic Tea Set, Royal Copenhagen, Denmark.",
-  //     "lastbid": "Purchase Price",
-  //     "amount": "750 INR",
-  //   },
-  //   {
-  //     "image": "assets/images/ProductBanner.png",
-  //     "title": "A 27-piece coffee service, The Seagull, Bing & Grøndahl, Denmark.",
-  //     "lastbid": "Purchase Price",
-  //     "amount": "500 INR",
-  //   },
-  //   {
-  //     "image": "assets/images/ProductBanner.png",
-  //     "title": "Vintage Ceramic Tea Set, Royal Copenhagen, Denmark.",
-  //     "lastbid": "Purchase Price",
-  //     "amount": "750 INR",
-  //   },
-  // ];
 
   @override
   Widget build(BuildContext context) {
@@ -139,10 +89,6 @@ class _PurchaseHistoryState extends State<PurchaseHistory> {
                                 : '',
                             title: item.product.productName,
                             amount: item.price.toString(),
-                            // image: item["image"]!,
-                            // title: item["title"]!,
-                            // lastbid: item["lastbid"]!,
-                            // amount: item["amount"]!,
                           );
                         },
                       ),

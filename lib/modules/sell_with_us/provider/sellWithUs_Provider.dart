@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../../core/api/api_service.dart';
+import '../../../core/common/navigation.dart';
 import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
+import '../../home/home_screen/page/Home_screen.dart';
 import '../model/category_model.dart';
 
 class SellWithUsProvider extends ChangeNotifier {
@@ -10,7 +12,7 @@ class SellWithUsProvider extends ChangeNotifier {
   List<CategoryModel> categoryList = [];
   bool isLoading = false;
 
-  Future<void> fetchCategories() async {
+  Future<void> fetchSellCategories() async {
 
     isLoading = true;
     notifyListeners();
@@ -66,7 +68,12 @@ class SellWithUsProvider extends ChangeNotifier {
 
         debugPrint("Product added: $data");
 
-        showSnackBar("Product submitted successfully", context);
+
+        if (context.mounted) {
+          showSnackBar("Product submitted successfully", context);
+          replaceScreen(context, const HomeScreen());
+        }
+
       },
     );
   }

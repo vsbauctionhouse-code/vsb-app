@@ -23,10 +23,13 @@ class ItemDetailScreen extends StatefulWidget {
   final bool showBottomBar;
   final String auctionId;
 
+  final bool showcurrentbid;
+
   const ItemDetailScreen({super.key,
     required this.productId,
     required this.auctionId,
     required this.auctionTime,
+    this.showcurrentbid = true,
     this.showBottomBar = true});
 
   @override
@@ -245,7 +248,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        const FollowButton(),
+                        FollowButton(
+                          productId: widget.productId,
+                          isFollowing: false,
+                        ),
                       ],
                     ),
                     const HeightGap(gap: 0.020),
@@ -318,7 +324,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                       sellerImage: product.sellerInfo.sellerPhoto,
                     ),
                     const HeightGap(gap: 0.010),
-                    PriceRowContainer(
+                  if (widget.showcurrentbid)PriceRowContainer(
                       label: "Current Bid",
                       amount: bidProvider.isLoading
                           ? "Loading..."
@@ -363,48 +369,56 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               ),
             ],
           ),
-          child: PlaceBidRow(
-            controller: bidController,
-            depositPaid: depositPaid,
-              onLockedTap: () {
-              openFilterBottomSheet(context);
-              },
-              onPlaceBid: () async {
-                final enteredAmount =
-                    int.tryParse(bidController.text.trim()) ?? 0;
+          child: Consumer<BidPaymentProvider>(
+            builder: (context, provider, _) {
 
-                if (enteredAmount <= 0) {
-                  showSnackBar("Enter valid bid amount", context);
-                  return;
-                }
+              return PlaceBidRow(
+                controller: bidController,
+                depositPaid: depositPaid,
+                isLoading: provider.isLoading,
 
-                if (product == null) return;
+                onLockedTap: () {
+                  openFilterBottomSheet(context);
+                },
 
-                final sellerId = product.sellerInfo.id;
+                onPlaceBid: () async {
 
-                final provider =
-                Provider.of<BidPaymentProvider>(context, listen: false);
+                  if (provider.isLoading) return;
 
-                final success = await provider.createBidOrder(
-                  context: context,
-                  amount: enteredAmount,
-                  auctionId: widget.auctionId,
-                  productId: widget.productId,
-                  sellerId: sellerId,
-                );
+                  final enteredAmount =
+                      int.tryParse(bidController.text.trim()) ?? 0;
 
-                if (success) {
-                  FocusScope.of(context).unfocus();
-                  bidController.clear();
+                  if (enteredAmount <= 0) {
+                    showSnackBar("Enter valid bid amount", context);
+                    return;
+                  }
 
-                  context.read<CurrentBidProvider>().fetchCurrentBid(
+                  if (product == null) return;
+
+                  final sellerId = product.sellerInfo.id;
+
+                  final success = await provider.createBidOrder(
+                    context: context,
+                    amount: enteredAmount,
                     auctionId: widget.auctionId,
-                    productId: widget.productId, // or lotId
+                    productId: widget.productId,
+                    sellerId: sellerId,
                   );
-                }
 
-              },
-          ),
+                  if (success) {
+
+                    FocusScope.of(context).unfocus();
+                    bidController.clear();
+
+                    context.read<CurrentBidProvider>().fetchCurrentBid(
+                      auctionId: widget.auctionId,
+                      productId: widget.productId,
+                    );
+                  }
+                },
+              );
+            },
+          )
         ),
       ),
     );

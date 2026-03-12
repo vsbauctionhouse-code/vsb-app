@@ -190,14 +190,6 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
 }
 
 
-// const TabBarView(
-// physics: BouncingScrollPhysics(),
-// children: [
-// AllBidScreen(),
-// WinningBidsView(),
-// LosingBidsView(),
-// ],
-// ),
 class WinningBidsView extends StatelessWidget {
   const WinningBidsView({super.key});
 

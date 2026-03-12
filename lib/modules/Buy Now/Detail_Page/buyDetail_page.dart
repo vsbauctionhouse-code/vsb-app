@@ -14,7 +14,7 @@ import '../../../core/widgets/custom_rows.dart';
 import '../../Auctions/provider/auction_provider.dart';
 
 class BuyDetailPage extends StatefulWidget {
-  final String productId; final int price;
+  final String productId; final String price;
   const BuyDetailPage({super.key,required this.productId,required this.price});
 
   @override
@@ -331,7 +331,10 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
           backgroundColor: themeBlack,
           onTap: () {
             changeScreen(context, YourBag(
-              price: product.sellPrice,
+              productId:widget.productId,
+                price: widget.price,
+                productName: product.productName,
+                photo:product.productPhotos.first,
             ));
           },
         ),

@@ -48,7 +48,9 @@ class AuthProvider extends ChangeNotifier {
         "fullName": nameController.text.trim(),
       },
       onSuccess: (res) async {
+
         if (res['code'] == 201) {
+
           final prefs = await SharedPreferences.getInstance();
 
           await prefs.setBool(PrefKeys.isSignedUp, true);
@@ -60,9 +62,14 @@ class AuthProvider extends ChangeNotifier {
           if (context.mounted) {
             changeScreen(context, const OtpScreen());
           }
+
         } else {
-          showSnackBar(res['message'], context);
+          showSnackBar(res['message'] ?? "Signup failed", context);
         }
+      },
+
+      onError: (error) {
+        showSnackBar(error.toString(), context);
       },
     );
 
@@ -80,10 +87,12 @@ class AuthProvider extends ChangeNotifier {
         "email": emailController.text.trim(),
       },
       onSuccess: (res) async {
+
         if (res['code'] == 200 || res['code'] == 201) {
+
           final prefs = await SharedPreferences.getInstance();
 
-          await prefs.setBool(PrefKeys.isSignedUp, true); // ✅ important
+          await prefs.setBool(PrefKeys.isSignedUp, true);
           await prefs.setString("user_email", emailController.text.trim());
 
           emailController.clear();
@@ -91,9 +100,14 @@ class AuthProvider extends ChangeNotifier {
           if (context.mounted) {
             changeScreen(context, const OtpScreen());
           }
+
         } else {
-          showSnackBar(res['message'], context);
+          showSnackBar(res['message'] ?? "Login failed", context);
         }
+      },
+
+      onError: (error) {
+        showSnackBar(error.toString(), context);
       },
     );
 
@@ -121,6 +135,7 @@ class AuthProvider extends ChangeNotifier {
         "otp": otpController.text.trim(),
       },
       onSuccess: (res) async {
+
         if (res['code'] == 200 || res['code'] == 201) {
 
           final token = res['data']?['token'];
@@ -139,9 +154,14 @@ class AuthProvider extends ChangeNotifier {
           if (context.mounted) {
             changeScreen(context, const HomeScreen());
           }
+
         } else {
-          showSnackBar(res['message'], context);
+          showSnackBar(res['message'] ?? "OTP verification failed", context);
         }
+      },
+
+      onError: (error) {
+        showSnackBar(error.toString(), context);
       },
     );
 

@@ -3,7 +3,8 @@ import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/modules/Auctions/deposit/provider/deposit_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../modules/Category_Result/category_result.dart';
+import '../../modules/Category/category_product.dart';
+import '../../modules/Category/provider/category_provider.dart';
 import '../../modules/home/filter_result/page/filter_result.dart';
 import '../common/dimensions.dart';
 import '../common/navigation.dart';
@@ -845,32 +846,32 @@ class SubCategorySheet extends StatefulWidget {
 }
 class _SubCategorySheet extends State<SubCategorySheet> {
 
-  final List<Map<String, String>> subCategories = [
-    {
-      "title": "Art","price": "48 Items","image": AppAssets.fruitBasket,
-    },
-    {
-      "title": "Antics", "price": "48 Items", "image": AppAssets.fruitBasket,
-    },
-    {
-      "title": "Automobiles", "price": "48 Items", "image": AppAssets.fruitBasket,
-    },
-    {
-      "title": "Electronics", "price": "48 Items", "image": AppAssets.fruitBasket,
-    },
-    {
-      "title": "Machinery", "price": "48 Items", "image": AppAssets.fruitBasket,
-    },
-    {
-      "title": "Real Estate", "price": "48 Items", "image": AppAssets.fruitBasket,
-    },
-    {
-      "title": "Real Estate", "price": "48 Items", "image": AppAssets.fruitBasket,
-    },
-    {
-      "title": "Real Estate", "price": "48 Items", "image": AppAssets.fruitBasket,
-    },
-  ];
+  // final List<Map<String, String>> subCategories = [
+  //   {
+  //     "title": "Art","price": "48 Items","image": AppAssets.fruitBasket,
+  //   },
+  //   {
+  //     "title": "Antics", "price": "48 Items", "image": AppAssets.fruitBasket,
+  //   },
+  //   {
+  //     "title": "Automobiles", "price": "48 Items", "image": AppAssets.fruitBasket,
+  //   },
+  //   {
+  //     "title": "Electronics", "price": "48 Items", "image": AppAssets.fruitBasket,
+  //   },
+  //   {
+  //     "title": "Machinery", "price": "48 Items", "image": AppAssets.fruitBasket,
+  //   },
+  //   {
+  //     "title": "Real Estate", "price": "48 Items", "image": AppAssets.fruitBasket,
+  //   },
+  //   {
+  //     "title": "Real Estate", "price": "48 Items", "image": AppAssets.fruitBasket,
+  //   },
+  //   {
+  //     "title": "Real Estate", "price": "48 Items", "image": AppAssets.fruitBasket,
+  //   },
+  // ];
 
   @override
   Widget build(BuildContext context) {
@@ -912,29 +913,52 @@ class _SubCategorySheet extends State<SubCategorySheet> {
 
               const HeightGap(gap: 0.020),
 
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                itemCount: 8, // number of categories
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    crossAxisSpacing: 6,
-                    mainAxisSpacing: 10,
-                    mainAxisExtent: 120
-                ),
-                itemBuilder: (context, index) {
-                  final item = subCategories[index];
-                  return _subCategoryCard(
-                    title: item["title"]!,
-                    price: item["price"]!,
-                    image: item["image"]!,
-                    onTap: () {
-                      changeScreen(context, CategoryResult());
-                    },
-                  );
-                },
-              ),
+              Consumer<BuyNowCategoryProvider>(
+                  builder: (context, provider, _) {
+
+                    if (provider.isLoading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (provider.subCategories.isEmpty) {
+                      return const Center(child: Text("No sub categories"));
+                    }
+
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.zero,
+                      itemCount: provider.subCategories.length,
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          crossAxisSpacing: 6,
+                          mainAxisSpacing: 10,
+                          mainAxisExtent: 120
+                      ),
+                      itemBuilder: (context, index) {
+
+                        final item = provider.subCategories[index];
+                        return _subCategoryCard(
+                          title: item.subCategoryName,
+                          price: "${item.totalItems} Items",
+                          image: item.subCategoryLogo,
+
+                            onTap: () {
+
+                              Navigator.pop(context); // close bottom sheet
+
+                              changeScreen(
+                                context,
+                                CategoryProduct(
+                                  subCategoryName: item.subCategoryName,
+                                  subCategoryId: item.subCategoryId,
+                                ),
+                              );
+                            }
+                        );
+                        },
+                    );
+                  }),
             ],
           ),
         ),
@@ -947,7 +971,8 @@ class _SubCategorySheet extends State<SubCategorySheet> {
     required String price,
     required String image,
     required VoidCallback onTap,
-  }) {
+  })
+  {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -962,7 +987,7 @@ class _SubCategorySheet extends State<SubCategorySheet> {
           children: [
             /// Circular Image
             ClipOval(
-              child: Image.asset(
+              child: Image.network(
                 image,
                 height: 44,
                 width: 44,
@@ -1007,7 +1032,8 @@ void openCommonBottomSheet({
   double initialSize = 0.6,
   double minSize = 0.5,
   double maxSize = 0.9,
-}) {
+})
+{
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,

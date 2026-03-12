@@ -1,6 +1,6 @@
+import 'package:Galleria/modules/Profile/Favourites/provider/favourite_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
@@ -8,7 +8,6 @@ import '../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/customtext_fields.dart';
 import '../../Buy Now/Detail_Page/buyDetail_page.dart';
-import '../../Buy Now/provider/buyNow_provider.dart';
 
 class Favourites extends StatefulWidget {
   const Favourites({super.key});
@@ -23,11 +22,10 @@ class _FavouritesState extends State<Favourites> {
   void initState() {
     super.initState();
     Future.microtask(() {
-      context.read<BuyNowProvider>().fetchBuyNowList();
+      context.read<FavouriteProvider>().fetchFavourites(context);
     });
   }
 
-  bool isFav = false;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -55,35 +53,29 @@ class _FavouritesState extends State<Favourites> {
           child: Column(
             children: [
               SearchFilterRow(
-                onChanged: (value) {
-                  // search logic
-                },
-                onFilterTap: () {
-
-                },
+                onChanged: (value) { },
+                onFilterTap: () { },
               ),
 
               SizedBox(height: 10,),
-              Consumer<BuyNowProvider>(
+              Consumer<FavouriteProvider>(
                   builder: (context, provider, _) {
                     if (provider.isLoading) {
                       return const Center(child: CircularProgressIndicator());
                     }
 
-                    if (provider.errorMessage != null) {
-                      return Center(child: Text(provider.errorMessage!));
-                    }
+                    final favourites = provider.favouriteModel?.data ?? [];
 
-                    if (provider.buyNowList.isEmpty) {
-                      return const Center(
-                          child: Text("No Buy Now items available"));
+                    if (favourites.isEmpty) {
+                      return const Center(child: Text("No favourites available"));
                     }
+                    final favProvider = context.watch<FavouriteProvider>();
 
                     return GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       padding: const EdgeInsets.symmetric(horizontal: 4),
-                      itemCount: provider.buyNowList.length,
+                      itemCount: favourites.length,
 
                       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
@@ -92,25 +84,34 @@ class _FavouritesState extends State<Favourites> {
                           mainAxisExtent: 213
                       ),
                       itemBuilder: (context, index) {
-                        final item = provider.buyNowList[index];
+                        final item = favourites[index].product;
+
+                        String image = item.productPhotos.isNotEmpty
+                            ? item.productPhotos.first
+                            : AppAssets.fruitBasket;
+
+                        bool isFav = favProvider.favouriteModel?.data
+                            .any((e) => e.product.id == item.id) ??
+                            false;
+
                         return BuyNowCard(
-                          image:  item.productPhotos.isNotEmpty
-                              ? item.productPhotos.first
-                              : AppAssets.fruitBasket,
+                          image: image,
                           timerText: "",
                           isFavourite: isFav,
                           onFavouriteTap: () {
-                            setState(() {
-                              isFav = !isFav;
-                            });
+                            favProvider.toggleFavourite(
+                              context: context,
+                              productId: item.id,
+                              isFav: isFav,
+                            );
                           },
                           title: item.productName,
                           estimate: "Price",
-                          estAmount: "₹ ${item.sellPrice}",
+                          estAmount: "₹${item.sellPrice}",
                           onTap: () {
                             changeScreen(context, BuyDetailPage(
                               productId: item.id,
-                              price: item.sellPrice,
+                              price: "0",
                             ));
                           },
                         );

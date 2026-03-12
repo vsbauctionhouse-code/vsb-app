@@ -2,8 +2,10 @@ import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/constant/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../modules/Auctions/model/auction_model.dart';
+import '../../modules/Profile/Address Book/provider/address_provider.dart';
 import '../common/dimensions.dart';
 import '../constant/app_assets.dart';
 import 'custom_buttons.dart';
@@ -528,6 +530,14 @@ class CommonCategoryCard extends StatelessWidget {
                     height: 160,
                     width: double.infinity,
                     fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Image.asset(
+                        AppAssets.fruitBasket,
+                        height: 160,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      );
+                    },
                   )
                       : Image.asset(
                     image,
@@ -1051,7 +1061,7 @@ class BuyNowCard extends StatelessWidget {
                         errorBuilder: (context, error, stackTrace) {
                           return Image.asset(
                             AppAssets.imageNotFound,
-                            height: 140,
+                            height: 137,
                             width: double.infinity,
                             fit: BoxFit.cover,
                           );
@@ -1059,7 +1069,7 @@ class BuyNowCard extends StatelessWidget {
                       )
                           : Image.asset(
                         image.isNotEmpty ? image : AppAssets.imageNotFound,
-                        height: 140,
+                        height: 137,
                         width: double.infinity,
                         fit: BoxFit.cover,
                       ),
@@ -1285,7 +1295,13 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Consumer<AddressProvider>(
+        builder: (context, provider, child) {
+          final addressList = provider.userAddressResponse.data ?? [];
+
+          final address = addressList.isNotEmpty ? addressList.first : null;
+
+          return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: cardGrey,
@@ -1309,50 +1325,68 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
           ),
 
           const HeightGap(gap: 0.0030),
-          const Text(
-            "285 CMT8, D.10, HCM city lorem ipsum lorem ipsum",
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.black87,
+          if (address != null)
+            Text(
+              "${address.addressLine1 ?? ''}, "
+                  "${address.addressLine2 ?? ''}, "
+                  "${address.locality ?? ''} - "
+                  "${address.pincode ?? ''}",
+              style: const TextStyle(
+                fontSize: 13,
+                color: Colors.black87,
+              ),
+            )
+          else
+            const Text(
+              "No address available",
+              style: TextStyle(fontSize: 13),
             ),
-          ),
+
+          // const Text(
+          //   "285 CMT8, D.10, HCM city lorem ipsum lorem ipsum",
+          //   style: TextStyle(
+          //     fontSize: 13,
+          //     color: Colors.black87,
+          //   ),
+          // ),
 
           const HeightGap(gap: 0.010),
 
-          DashedDivider(color: greyColor),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                "Billing Address",
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Checkbox(
-                activeColor: Colors.black,
-                value: isBillingSame,
-                onChanged: (value) {
-                  setState(() {
-                    isBillingSame = value ?? false;
-                  });
-                },
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-            ],
-          ),
-          Text(
-            "Same as shipping address",
-            style: const TextStyle(
-              fontSize: 13,
-              color: Colors.black54,
-            ),
-          ),
+          // DashedDivider(color: greyColor),
+          //
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //   children: [
+          //     const Text(
+          //       "Billing Address",
+          //       style: TextStyle(
+          //         fontSize: 14,
+          //         fontWeight: FontWeight.w600,
+          //       ),
+          //     ),
+          //     Checkbox(
+          //       activeColor: Colors.black,
+          //       value: isBillingSame,
+          //       onChanged: (value) {
+          //         setState(() {
+          //           isBillingSame = value ?? false;
+          //         });
+          //       },
+          //       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          //     ),
+          //   ],
+          // ),
+          // Text(
+          //   "Same as shipping address",
+          //   style: const TextStyle(
+          //     fontSize: 13,
+          //     color: Colors.black54,
+          //   ),
+          // ),
         ],
       ),
     );
+  });
   }
 }
 

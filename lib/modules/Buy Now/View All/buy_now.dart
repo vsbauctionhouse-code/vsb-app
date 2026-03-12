@@ -7,6 +7,7 @@ import '../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/customtext_fields.dart';
+import '../../Profile/Favourites/provider/favourite_provider.dart';
 import '../Detail_Page/buyDetail_page.dart';
 import '../provider/buyNow_provider.dart';
 
@@ -22,12 +23,14 @@ class _BuyNowState extends State<BuyNow> {
   @override
   void initState() {
     super.initState();
+
     Future.microtask(() {
       context.read<BuyNowProvider>().fetchBuyNowList();
+      context.read<FavouriteProvider>().fetchFavourites(context);
     });
   }
 
-  bool isFav = false;
+  // bool isFav = false;
 
   void openFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
@@ -79,9 +82,7 @@ class _BuyNowState extends State<BuyNow> {
           child: Column(
             children: [
               SearchFilterRow(
-                onChanged: (value) {
-                  // search logic
-                },
+                onChanged: (value) { },
                 onFilterTap: () {
                   openFilterBottomSheet(context);
                 },
@@ -103,6 +104,8 @@ class _BuyNowState extends State<BuyNow> {
                           child: Text("No Buy Now items available"));
                     }
 
+                    final favProvider = context.watch<FavouriteProvider>();
+
                     return GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -117,6 +120,10 @@ class _BuyNowState extends State<BuyNow> {
                       ),
                       itemBuilder: (context, index) {
                         final item = provider.buyNowList[index];
+
+                        bool isFav = favProvider.favouriteModel?.data
+                            .any((e) => e.product.id == item.id) ??
+                            false;
                         return BuyNowCard(
                           image:  item.productPhotos.isNotEmpty
                               ? item.productPhotos.first
@@ -124,17 +131,19 @@ class _BuyNowState extends State<BuyNow> {
                           timerText: "",
                           isFavourite: isFav,
                           onFavouriteTap: () {
-                            setState(() {
-                              isFav = !isFav;
-                            });
+                            favProvider.toggleFavourite(
+                              context: context,
+                              productId: item.id,
+                              isFav: isFav,
+                            );
                           },
                           title: item.productName,
                           estimate: "Price",
-                          estAmount: "₹ ${item.sellPrice}",
+                          estAmount: "₹${item.sellPrice}",
                           onTap: () {
                             changeScreen(context, BuyDetailPage(
                               productId: item.id,
-                              price:item.sellPrice
+                              price: "${item.sellPrice}",
                             ));
                             },
                         );

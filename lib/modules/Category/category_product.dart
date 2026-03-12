@@ -1,4 +1,6 @@
+import 'package:Galleria/modules/Category/provider/category_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/common/navigation.dart';
 import '../../core/constant/app_assets.dart';
 import '../../core/constant/colors.dart';
@@ -7,15 +9,30 @@ import '../../core/widgets/carousal_custom_cards widget.dart';
 import '../../core/widgets/custom_back_buttons.dart';
 import '../../core/widgets/customtext_fields.dart';
 import '../Auctions/Live_Auction/Lot_Screen/item_detail_screen/item_detail_screen.dart';
+import '../Buy Now/Detail_Page/buyDetail_page.dart';
 
-class CategoryResult extends StatefulWidget {
-  const CategoryResult({super.key});
+class CategoryProduct extends StatefulWidget {
+  final String subCategoryName;
+  final String subCategoryId;
+  const CategoryProduct({super.key,required this.subCategoryName,
+  required this.subCategoryId});
 
   @override
-  State<CategoryResult> createState() => _CategoryResultState();
+  State<CategoryProduct> createState() => _CategoryProductState();
 }
 
-class _CategoryResultState extends State<CategoryResult> {
+class _CategoryProductState extends State<CategoryProduct> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    Future.microtask(() {
+      context.read<BuyNowCategoryProvider>()
+          .fetchProducts(widget.subCategoryId);
+    });
+  }
+
   void openFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -55,7 +72,7 @@ class _CategoryResultState extends State<CategoryResult> {
           child: CustomBackButtons(),
         ),
 
-        title: const Text("Antiques",
+        title:  Text(widget.subCategoryName,
           style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),),
         centerTitle: true,
       ),
@@ -65,45 +82,60 @@ class _CategoryResultState extends State<CategoryResult> {
           child: Column(
             children: [
               SearchFilterRow(
-                onChanged: (value) {
-                  // search logic
-                },
+                onChanged: (value) { },
                 onFilterTap: () {
                   openFilterBottomSheet(context);
                 },
               ),
 
               SizedBox(height: 10,),
-              GridView.builder(
+              Consumer<BuyNowCategoryProvider>(
+                  builder: (context, provider, _) {
+
+                    if (provider.isLoading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (provider.products.isEmpty) {
+                      return const Center(child: Text("No products found"));
+                    }
+                   return GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 padding: EdgeInsets.zero,
-                itemCount: 4, // number of categories
+                      itemCount: provider.products.length,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: 8,
                     mainAxisSpacing: 10,
-                    mainAxisExtent: 275
+                    mainAxisExtent: 256
                 ),
                 itemBuilder: (context, index) {
+                  final item = provider.products[index];
+
                   return CommonFilterCard(
-                    image: AppAssets.fruitBasket,
+                      image: item.photos.isNotEmpty
+                          ? item.photos.first
+                          : AppAssets.fruitBasket,
+
                     timerText: "2h 15m",
-                    title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
+                    title: item.productName,
                     label: "Estimate Bid",
                     estimate: "Current Bid",
-                    amount: "500 INR",
-                    bidAmount: "1000 INR",
+                    amount: "${item.sellPrice} INR",
+                    bidAmount: "${item.sellPrice} INR",
+
                     onTap: () {
-                      changeScreen(context, const ItemDetailScreen(
-                        auctionId:"" ,
-                        auctionTime: "",
-                        productId: "",
+                      changeScreen(context, BuyDetailPage(
+                        productId: item.productId,
+                        price: "${item.sellPrice}",
+
                       ));
                     },
                   );
                 },
-              ),
+              );
+                  }),
             ],
           ),
         ),

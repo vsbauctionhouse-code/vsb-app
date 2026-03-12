@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
@@ -6,6 +7,7 @@ import '../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/customtext_fields.dart';
+import '../provider/category_provider.dart';
 
 class AllCategory extends StatefulWidget {
   const AllCategory({super.key});
@@ -63,6 +65,16 @@ class _AllCategoryState extends State<AllCategory> {
       },
     );
   }
+
+  @override
+  void initState() {
+    super.initState();
+
+    Future.microtask(() {
+      context.read<BuyNowCategoryProvider>().fetchCategories();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -99,29 +111,46 @@ class _AllCategoryState extends State<AllCategory> {
               ),
 
               SizedBox(height: 10,),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                itemCount: 4, // number of categories
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 10,
-                    mainAxisExtent: 215
-                ),
-                itemBuilder: (context, index) {
-                  return CommonCategoryCard(
-                    image: AppAssets.fruitBasket,
-                    title: "Automobiles",
-                    label: "48 items",
-                    onTap: (){
-                      subCategorySheet(context);
-                      // changeScreen(context, LotDetailScreen());
-                    },
-                  );
-                },
-              ),
+              Consumer<BuyNowCategoryProvider>(
+                  builder: (context, provider, _) {
+
+                    if (provider.isLoading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (provider.categories.isEmpty) {
+                      return const Center(child: Text("No categories found"));
+                    }
+
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.zero,
+                      itemCount: provider.categories.length,
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 10,
+                          mainAxisExtent: 215
+                      ),
+                      itemBuilder: (context, index) {
+                        final category = provider.categories[index];
+
+                        return CommonCategoryCard(
+                          image: category.categoryLogo,
+                          title: category.categoryName,
+                          label: "${category.totalItems} items",
+                          onTap: () {
+                            /// fetch sub categories
+                            context.read<BuyNowCategoryProvider>()
+                                .fetchSubCategories(category.categoryId);
+
+                            subCategorySheet(context);
+                            },
+                        );
+                        },
+                    );
+                  }),
             ],
           ),
         ),

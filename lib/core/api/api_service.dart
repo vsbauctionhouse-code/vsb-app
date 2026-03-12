@@ -97,7 +97,7 @@ Future<void> callPostApi(
       onSuccess(jsonData);
     } else if (response.statusCode == 400) {
       if (context.mounted) {
-        showSnackBar('Server load issue found', context);
+        showSnackBar('Server load issue found', context,isError: true);
       }
     } else {
       if (context.mounted) {
@@ -167,7 +167,7 @@ Future<void> callPutMultipartApi(
       onSuccess(jsonData);
     } else if (response.statusCode == 400) {
       if (context.mounted) {
-        showSnackBar('Server load issue found', context);
+        showSnackBar('Server load issue found',context, isError: true);
       }
     } else {
       if (context.mounted) {
@@ -252,11 +252,10 @@ Future<void> callPostJsonApi(
       bool shouldEncode = true,
       bool shouldSendToken = true,
       required void Function(Map<String, dynamic>) onSuccess,
-      void Function()? onBadRequest,
-    }) async
-{
-  final List<ConnectivityResult> connectivityResults =
-  await Connectivity().checkConnectivity();
+      void Function(String message)? onError,
+    }) async {
+
+  final connectivityResults = await Connectivity().checkConnectivity();
 
   if (connectivityResults.contains(ConnectivityResult.none)) {
     if (context.mounted) {
@@ -264,51 +263,55 @@ Future<void> callPostJsonApi(
     }
     return;
   }
+
   SharedPreferences prefs = await SharedPreferences.getInstance();
   var authToken = prefs.getString("token");
 
   final headers = {
     'Content-Type': 'application/json',
-    if (authToken != null || shouldSendToken) 'Authorization': '$authToken',
+    if (shouldSendToken && authToken != null) 'Authorization': authToken,
   };
-  log('endpoint is $endpoint');
-  if (kDebugMode) {
-    print('body is $body');
-    print('headers is $headers');
 
-  }
   try {
-    http.Response response;
 
-    response = await http.post(Uri.parse(endpoint),
-        body: shouldEncode ? jsonEncode(body) : body, headers: headers);
+    final response = await http.post(
+      Uri.parse(endpoint),
+      body: shouldEncode ? jsonEncode(body) : body,
+      headers: headers,
+    );
+
+    final jsonResponse = jsonDecode(response.body);
 
     if (kDebugMode) {
-      print('this is the api response stats code ${response.statusCode}');
-      print('this is the api response  ${response.body}');
+      print("STATUS CODE: ${response.statusCode}");
+      print("RESPONSE: $jsonResponse");
     }
 
     if (response.statusCode == 200 || response.statusCode == 201) {
-      final jsonResponse = jsonDecode(response.body);
-      if (kDebugMode) {
-        print('this is the api response  $jsonResponse');
-      }
+
       onSuccess(jsonResponse);
-    } else if (response.statusCode == 400) {
-      if (onBadRequest != null) {
-        onBadRequest();
-      }
+
     } else {
-      if (context.mounted) {
-        showSnackBar('Something went wrong', context);
+
+      String message = jsonResponse['message'] ?? "Something went wrong";
+
+      if (onError != null) {
+        onError(message);
+      } else {
+        if (context.mounted) {
+          showSnackBar(message, context);
+        }
       }
     }
-  } on Exception catch (e) {
+
+  } catch (e) {
+
     if (context.mounted) {
-      showSnackBar('Server error..try again', context);
+      showSnackBar('Server error.. try again', context);
     }
+
     if (kDebugMode) {
-      print('Exception: $e');
+      print("Exception: $e");
     }
   }
 }

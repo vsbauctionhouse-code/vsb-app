@@ -26,7 +26,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
 
     Future.microtask(() {
       Provider.of<SellWithUsProvider>(context, listen: false)
-          .fetchCategories();
+          .fetchSellCategories();
     });
   }
 
@@ -378,7 +378,6 @@ class _SubmissionFormState extends State<SubmissionForm> {
     );
   }
 
-
   Widget _uploadImageBox({required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
@@ -507,8 +506,6 @@ class _SubmissionFormState extends State<SubmissionForm> {
       });
     }
   }
-
-
 }
 
 

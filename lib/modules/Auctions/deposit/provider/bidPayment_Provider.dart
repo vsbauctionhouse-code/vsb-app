@@ -24,6 +24,8 @@ class BidPaymentProvider extends ChangeNotifier {
     String? lotId,
   }) async {
 
+    if (isLoading) return false;
+
     bool isSuccess = false;
     errorMessage = null;
 
@@ -54,12 +56,10 @@ class BidPaymentProvider extends ChangeNotifier {
             isSuccess = true;
             showSnackBar(
               res['message'] ?? "Bid placed successfully",
-              context,
-            );
+              context, isSuccess: true);
           } else {
-            errorMessage =
-                res['message'] ?? "Failed to place bid";
-            showSnackBar(errorMessage!, context);
+            errorMessage = res['message'] ?? "Failed to place bid";
+            showSnackBar(errorMessage!, context, isError: true);
           }
         },
       );

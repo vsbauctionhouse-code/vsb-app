@@ -7,10 +7,13 @@ import 'modules/Auctions/deposit/provider/bidPayment_Provider.dart';
 import 'modules/Auctions/deposit/provider/currentBid_provider.dart';
 import 'modules/Auctions/deposit/provider/deposit_provider.dart';
 import 'modules/Auctions/provider/auction_provider.dart';
+import 'modules/Auctions/provider/follow_provider.dart';
 import 'modules/Authentication/provider/auth_provider.dart';
 import 'modules/Buy Now/provider/buyNow_provider.dart';
+import 'modules/Category/provider/category_provider.dart';
 import 'modules/Profile/Address Book/provider/address_provider.dart';
 import 'modules/Profile/CMS/provider/cms_provider.dart';
+import 'modules/Profile/Favourites/provider/favourite_provider.dart';
 import 'modules/Profile/Profile/provider/profile_provider.dart';
 import 'modules/sell_with_us/provider/sellWithUs_Provider.dart';
 import 'modules/splash/views/splash_screen.dart';
@@ -30,6 +33,9 @@ void main() {
         ChangeNotifierProvider(create: (context) => UserBidsProvider()),
         ChangeNotifierProvider(create: (context) => CMSProvider()),
         ChangeNotifierProvider(create: (context) => SellWithUsProvider()),
+        ChangeNotifierProvider(create: (context) => FavouriteProvider()),
+        ChangeNotifierProvider(create: (context) => BuyNowCategoryProvider()),
+        ChangeNotifierProvider(create: (context) => FollowProvider()),
       ],
       child: SafeArea(
         top: false,

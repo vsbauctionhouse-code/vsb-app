@@ -35,7 +35,7 @@ class DepositProvider extends ChangeNotifier {
         }
       } else {
         errorMessage = res?['message'] ?? "Failed to fetch deposit details";
-        showSnackBar(errorMessage!, context);
+        showSnackBar(errorMessage!, context,isError: true);
       }
     } catch (e) {
       errorMessage = e.toString();
@@ -96,10 +96,7 @@ class DepositProvider extends ChangeNotifier {
         if (res['code'] == 200) {
           isSuccess = true;
         } else {
-          showSnackBar(
-            res['message'] ?? "Verification failed",
-            context,
-          );
+          showSnackBar(res['message'] ?? "Verification failed", context,);
         }
       },
     );
@@ -118,7 +115,7 @@ class DepositProvider extends ChangeNotifier {
         final verified = await verifyPayment(context, orderId);
 
         if (verified) {
-          showSnackBar("Deposit Successful", context);
+          // showSnackBar("Deposit Successful", context,isSuccess: true);
 
           // Refresh profile to update depositPaid flag
           await context.read<ProfileProvider>().fetchProfile(context);

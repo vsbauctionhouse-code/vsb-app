@@ -57,7 +57,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
       },
     );
   }
-
   void transportCostSheet(BuildContext context) {
     openCommonBottomSheet(
       context: context,
@@ -158,7 +157,10 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                           style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w600,),),
 
-                        const FollowButton(),
+                        FollowButton(
+                          lotId: widget.lotId,
+                          isFollowing: false,
+                        ),
                       ],
                     ),
                     const HeightGap(gap: 0.010),
@@ -189,6 +191,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                               changeScreen(context, ItemDetailScreen(
                                 productId: product.id,
                                 auctionId: "",
+                                showcurrentbid: false,
                                 showBottomBar: false,
                                 auctionTime: widget.auctionTime,
                               ));
@@ -294,41 +297,43 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
               ),
             ],
           ),
-          child:PlaceBidRow(
-              controller: bidController,
-              depositPaid: depositPaid,
-              onLockedTap: () {
-                openFilterBottomSheet(context);
-                },
-              onPlaceBid: () async {
-                final enteredAmount =
-                    int.tryParse(bidController.text.trim()) ?? 0;
+          child: Consumer<BidPaymentProvider>(
+            builder: (context, provider, _) {
+              return PlaceBidRow(
+                controller: bidController,
+                depositPaid: depositPaid,
+                isLoading: provider.isLoading,
+                onLockedTap: () {
+                  openFilterBottomSheet(context);
+                  },
 
-                if (enteredAmount <= 0) {
-                  showSnackBar("Enter valid bid amount", context);
-                  return;
-                }
+                onPlaceBid: () async {
+                  if (provider.isLoading) return;
+                  final enteredAmount = int.tryParse(bidController.text.trim()) ?? 0;
 
-                final provider = Provider.of<BidPaymentProvider>(context, listen: false);
-
-                final success = await provider.createBidOrder(
-                  context: context,
-                  amount: enteredAmount,
-                  auctionId: widget.auctionId,
-                  sellerId: "", // pass correct sellerId if available
-                  lotId: widget.lotId,
-                );
-
-                if (success) {
-                  FocusScope.of(context).unfocus();
-                  bidController.clear();
-
-                  context.read<CurrentBidProvider>().fetchCurrentBid(
+                  if (enteredAmount <= 0) {
+                    showSnackBar("Enter valid bid amount", context);
+                    return;
+                  }
+                  final success = await provider.createBidOrder(
+                    context: context,
+                    amount: enteredAmount,
                     auctionId: widget.auctionId,
+                    sellerId: "", // pass correct sellerId
                     lotId: widget.lotId,
                   );
-                }
-              }
+                  if (success) {
+                    FocusScope.of(context).unfocus();
+                    bidController.clear();
+
+                    context.read<CurrentBidProvider>().fetchCurrentBid(
+                      auctionId: widget.auctionId,
+                      lotId: widget.lotId,
+                    );
+                  }
+                  },
+              );
+              },
           ),
         ),
       ),

@@ -306,8 +306,8 @@ class InfoRowContainer extends StatelessWidget {
 }
 
 class ImageRowSection extends StatefulWidget {
-
-  const ImageRowSection({super.key});
+  final String title;final String image;
+  const ImageRowSection({super.key,required this.title,required this.image});
 
   @override
   State<ImageRowSection> createState() => _ImageRowSectionState();
@@ -325,19 +325,20 @@ class _ImageRowSectionState extends State<ImageRowSection> {
           children: [
             Container(
               padding: const EdgeInsets.all(4),
+
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(14),
               ),
-              child: Image.asset(
-                AppAssets.clock1,
-                height: 80,width: 70,
+              child: Image.network(
+                widget.image,
+                height: 80,width: 80,
               ),
             ),
             Expanded(child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  "Harmes",
+                 Text(
+                  widget.title,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -354,27 +355,27 @@ class _ImageRowSectionState extends State<ImageRowSection> {
                 ),
                 const SizedBox(height: 4),
 
-                DashedDivider(color: greyColor),
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      "Qty. 1",
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                    Text(
-                      "Remove",
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Colors.red,
-                      ),
-                    ),
-                  ],
-                ),
+                // DashedDivider(color: greyColor),
+                // const SizedBox(height: 4),
+                // Row(
+                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                //   children: [
+                //     const Text(
+                //       "Qty. 1",
+                //       style: TextStyle(
+                //         fontSize: 13,
+                //         fontWeight: FontWeight.w400,
+                //       ),
+                //     ),
+                //     Text(
+                //       "Remove",
+                //       style: const TextStyle(
+                //         fontSize: 13,
+                //         color: Colors.red,
+                //       ),
+                //     ),
+                //   ],
+                // ),
               ],
             ))
           ],
@@ -387,10 +388,10 @@ class _ImageRowSectionState extends State<ImageRowSection> {
 }
 
 class BillingContainer extends StatelessWidget {
-  final int price;
+  final String price; final String product;
 
   const BillingContainer({
-    super.key,required this.price});
+    super.key,required this.price,required this.product});
 
   @override
   Widget build(BuildContext context) {
@@ -407,7 +408,7 @@ class BillingContainer extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "House Cleaning",
+                product,
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.black,
@@ -415,7 +416,7 @@ class BillingContainer extends StatelessWidget {
                 ),
               ),
               Text(
-                "\$125.00",
+                price,
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.black,
@@ -425,49 +426,49 @@ class BillingContainer extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "Taxes",
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                "\$125.00",
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "Shipping Cost",
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                "\$125.00",
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //   children: [
+          //     Text(
+          //       "Taxes",
+          //       style: TextStyle(
+          //         fontSize: 14,
+          //         color: Colors.black,
+          //         fontWeight: FontWeight.w600,
+          //       ),
+          //     ),
+          //     Text(
+          //       "\$125.00",
+          //       style: TextStyle(
+          //         fontSize: 14,
+          //         color: Colors.black,
+          //         fontWeight: FontWeight.w500,
+          //       ),
+          //     ),
+          //   ],
+          // ),
+          // const SizedBox(height: 4),
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //   children: [
+          //     Text(
+          //       "Shipping Cost",
+          //       style: TextStyle(
+          //         fontSize: 14,
+          //         color: Colors.black,
+          //         fontWeight: FontWeight.w600,
+          //       ),
+          //     ),
+          //     Text(
+          //       "\$125.00",
+          //       style: TextStyle(
+          //         fontSize: 14,
+          //         color: Colors.black,
+          //         fontWeight: FontWeight.w500,
+          //       ),
+          //     ),
+          //   ],
+          // ),
           const SizedBox(height: 8),
           DashedDivider(color: greyColor),
           const SizedBox(height: 4),
@@ -483,7 +484,7 @@ class BillingContainer extends StatelessWidget {
                 ),
               ),
               Text(
-               price as String,
+               price,
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.black,

@@ -181,36 +181,36 @@ class _AddressBookState extends State<AddressBook> {
   }
 }
 
-class AddressItem {
-  final IconData icon;
-  final String title;
-  final String address;
-  final String time;
-
-  AddressItem({
-    required this.icon,
-    required this.title,
-    required this.address,
-    required this.time,
-  });
-}
-final List<AddressItem> addressList = [
-  AddressItem(
-    icon: Icons.home,
-    title: "Home",
-    address: "2nd floor, Tower A, C271, C Block, sector 63, Noida, Uttar Pradesh",
-    time: "22 min",
-  ),
-  AddressItem(
-    icon: Icons.business,
-    title: "Office",
-    address: "2nd floor, Tower A, C271, C Block, sector 63, Noida, Uttar Pradesh",
-    time: "22 min",
-  ),
-  AddressItem(
-    icon: Icons.location_on,
-    title: "Others",
-    address: "2nd floor, Tower A, C271, C Block, sector 63, Noida, Uttar Pradesh",
-    time: "22 min",
-  ),
-];
+// class AddressItem {
+//   final IconData icon;
+//   final String title;
+//   final String address;
+//   final String time;
+//
+//   AddressItem({
+//     required this.icon,
+//     required this.title,
+//     required this.address,
+//     required this.time,
+//   });
+// }
+// final List<AddressItem> addressList = [
+//   AddressItem(
+//     icon: Icons.home,
+//     title: "Home",
+//     address: "2nd floor, Tower A, C271, C Block, sector 63, Noida, Uttar Pradesh",
+//     time: "22 min",
+//   ),
+//   AddressItem(
+//     icon: Icons.business,
+//     title: "Office",
+//     address: "2nd floor, Tower A, C271, C Block, sector 63, Noida, Uttar Pradesh",
+//     time: "22 min",
+//   ),
+//   AddressItem(
+//     icon: Icons.location_on,
+//     title: "Others",
+//     address: "2nd floor, Tower A, C271, C Block, sector 63, Noida, Uttar Pradesh",
+//     time: "22 min",
+//   ),
+// ];

@@ -1,16 +1,28 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/api/api_service.dart';
+import '../../../core/common/navigation.dart';
+import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
+import '../../home/home_screen/page/Home_screen.dart';
 import '../model/buyNow_model.dart';
 
 class BuyNowProvider extends ChangeNotifier {
   List<BuyNowItem> buyNowList = [];
   bool isLoading = false;
+
+  bool _isPurchasing = false;
+  bool get isPurchasing => _isPurchasing;
+
   String? errorMessage;
 
   void _setLoading(bool value) {
     isLoading = value;
+    notifyListeners();
+  }
+
+  void _setPurchasing(bool value) {
+    _isPurchasing = value;
     notifyListeners();
   }
 
@@ -22,7 +34,7 @@ class BuyNowProvider extends ChangeNotifier {
       final jsonData = await callGetApi(ApiConstants.buyNow);
 
       if (jsonData == null) {
-        errorMessage = "No response from server";
+        errorMessage = "Something went wrong";
       }
       else if (jsonData['code'] == 200) {
         final model = BuyNowResponse.fromJson(jsonData);
@@ -43,5 +55,77 @@ class BuyNowProvider extends ChangeNotifier {
     buyNowList = [];
     errorMessage = null;
     notifyListeners();
+  }
+
+  Future<void> purchaseBuyNow({
+    required BuildContext context,
+    required String productId,
+    required String addressId,
+  }) async {
+
+    _setPurchasing(true);
+
+    Map<String, String> body = {
+      "productId": productId,
+      "addressId": addressId,
+      "deliveryType": "delivery"
+    };
+
+    await callPostApi(
+      ApiConstants.purchaseBuyNow,
+      context,
+      body,
+      onSuccess: (json) {
+
+        if (json["code"] == 200) {
+
+          String orderId = json["data"]["orderId"];
+
+          verifyOrder(
+            context: context,
+            orderId: orderId,
+          );
+
+        } else {
+          showSnackBar(json["message"], context);
+          _setPurchasing(false);
+        }
+
+      },
+    );
+  }
+
+  Future<void> verifyOrder({
+    required BuildContext context,
+    required String orderId,
+  }) async {
+
+    Map<String, String> body = {
+      "razorpay_order_id": orderId,
+      "razorpay_payment_id": "pay_test123456",
+      "razorpay_signature": "test_signature_123"
+    };
+
+    await callPostApi(
+      ApiConstants.verifyOrder,
+      context,
+      body,
+      onSuccess: (json) {
+
+        _setPurchasing(false);
+
+        if (json["code"] == 200 || json["code"] == 201) {
+
+          if (context.mounted) {
+            showSnackBar("Order placed successfully", context);
+            replaceScreen(context, const HomeScreen());
+          }
+
+        } else {
+          showSnackBar(json["message"], context);
+        }
+
+      },
+    );
   }
 }
