@@ -10,7 +10,9 @@ import '../model/category_model.dart';
 class SellWithUsProvider extends ChangeNotifier {
 
   List<CategoryModel> categoryList = [];
-  bool isLoading = false;
+
+  bool isLoading = false;      // category loading
+  bool isSubmitting = false;   // form submission loading
 
   Future<void> fetchSellCategories() async {
 
@@ -18,18 +20,13 @@ class SellWithUsProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-
       final jsonData = await callGetApi(ApiConstants.category);
 
       if (jsonData != null && jsonData["code"] == 200) {
-
         List list = jsonData["data"];
 
-        categoryList = list
-            .map((e) => CategoryModel.fromJson(e))
-            .toList();
+        categoryList =list.map((e) => CategoryModel.fromJson(e)).toList();
       }
-
     } catch (e) {
       debugPrint("Category error: $e");
     }
@@ -37,6 +34,9 @@ class SellWithUsProvider extends ChangeNotifier {
     isLoading = false;
     notifyListeners();
   }
+
+
+  /// SUBMIT PRODUCT
   Future<void> addUserProduct({
     required BuildContext context,
     required String categoryId,
@@ -46,6 +46,9 @@ class SellWithUsProvider extends ChangeNotifier {
     required String description,
     required List<File> photos,
   }) async {
+
+    isSubmitting = true;
+    notifyListeners();
 
     Map<String, String> body = {
       "categoryId": categoryId,
@@ -59,22 +62,38 @@ class SellWithUsProvider extends ChangeNotifier {
       "photos": photos,
     };
 
-    await callMultiplePostApi(
-      ApiConstants.addUserProduct,
-      context,
-      body,
-      filesWithKeys: files,
-      onSuccess: (data) {
+    try {
 
-        debugPrint("Product added: $data");
+      await callMultiplePostApi(
+        ApiConstants.addUserProduct,
+        context,
+        body,
+        filesWithKeys: files,
+        onSuccess: (data) {
 
+          debugPrint("Product added: $data");
 
-        if (context.mounted) {
-          showSnackBar("Product submitted successfully", context);
-          replaceScreen(context, const HomeScreen());
-        }
+          if (context.mounted) {
+            showSnackBar(
+              "Product submitted successfully",
+              context,
+              isSuccess: true,
+            );
 
-      },
-    );
+            replaceScreen(context, const HomeScreen());
+          }
+        },
+      );
+
+    } catch (e) {
+      debugPrint("Submit error: $e");
+
+      if (context.mounted) {
+        showSnackBar("Submission failed", context, isError: true);
+      }
+    }
+
+    isSubmitting = false;
+    notifyListeners();
   }
 }

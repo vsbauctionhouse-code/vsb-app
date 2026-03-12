@@ -20,7 +20,7 @@ class _AddressBookState extends State<AddressBook> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<AddressProvider>(context, listen: false)
           .fetchUserAddresses();
     });
@@ -125,9 +125,7 @@ class _AddressBookState extends State<AddressBook> {
                               padding: EdgeInsets.zero,
                               onSelected: (value) {
                                 if (value == 'Edit') {
-                                  // TODO: Edit Address
                                 } else if (value == 'Delete') {
-                                  // TODO: Delete Address
                                 }
                               },
                               itemBuilder: (context) => const [

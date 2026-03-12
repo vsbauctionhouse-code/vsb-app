@@ -73,7 +73,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
   void initState() {
     super.initState();
 
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AuctionProvider>().fetchProductsByAuction(widget.auctionId);
     });
   }
@@ -295,6 +295,8 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                     onTap: () {
                       changeScreen(context,  UpcomingBidScreen(
                         appBarTitle: widget.appBarTitle,
+                        auctionId: widget.auctionId,
+                        auctionTime: getTimeLeft(widget.endDate),
                       ));
                     },
                   ),

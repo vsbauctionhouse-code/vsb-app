@@ -8,7 +8,6 @@ import '../../core/widgets/Filter_BottomSheet.dart';
 import '../../core/widgets/carousal_custom_cards widget.dart';
 import '../../core/widgets/custom_back_buttons.dart';
 import '../../core/widgets/customtext_fields.dart';
-import '../Auctions/Live_Auction/Lot_Screen/item_detail_screen/item_detail_screen.dart';
 import '../Buy Now/Detail_Page/buyDetail_page.dart';
 
 class CategoryProduct extends StatefulWidget {
@@ -27,9 +26,8 @@ class _CategoryProductState extends State<CategoryProduct> {
   void initState() {
     super.initState();
 
-    Future.microtask(() {
-      context.read<BuyNowCategoryProvider>()
-          .fetchProducts(widget.subCategoryId);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<BuyNowCategoryProvider>().fetchProducts(widget.subCategoryId);
     });
   }
 
@@ -99,42 +97,41 @@ class _CategoryProductState extends State<CategoryProduct> {
                     if (provider.products.isEmpty) {
                       return const Center(child: Text("No products found"));
                     }
-                   return GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.zero,
                       itemCount: provider.products.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 10,
-                    mainAxisExtent: 256
-                ),
-                itemBuilder: (context, index) {
-                  final item = provider.products[index];
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 10,
+                          mainAxisExtent: 256
+                      ),
 
-                  return CommonFilterCard(
-                      image: item.photos.isNotEmpty
-                          ? item.photos.first
-                          : AppAssets.fruitBasket,
+                      itemBuilder: (context, index) {
+                        final item = provider.products[index];
 
-                    timerText: "2h 15m",
-                    title: item.productName,
-                    label: "Estimate Bid",
-                    estimate: "Current Bid",
-                    amount: "${item.sellPrice} INR",
-                    bidAmount: "${item.sellPrice} INR",
+                        return CommonFilterCard(
+                          image: item.photos.isNotEmpty
+                              ? item.photos.first
+                              : AppAssets.fruitBasket,
+                          timerText: "2h 15m",
+                          title: item.productName,
+                          label: "Estimate Bid",
+                          estimate: "Current Bid",
+                          amount: "${item.sellPrice} INR",
+                          bidAmount: "${item.sellPrice} INR",
 
-                    onTap: () {
-                      changeScreen(context, BuyDetailPage(
-                        productId: item.productId,
-                        price: "${item.sellPrice}",
-
-                      ));
-                    },
-                  );
-                },
-              );
+                          onTap: () {
+                            changeScreen(context, BuyDetailPage(
+                              productId: item.productId,
+                              price: "${item.sellPrice}",
+                            ));
+                            },
+                        );
+                        },
+                    );
                   }),
             ],
           ),

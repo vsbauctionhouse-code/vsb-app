@@ -134,7 +134,7 @@ class CustomTextField extends StatelessWidget {
   Widget _dropdown() {
     return DropdownButtonFormField<String>(
       dropdownColor: Colors.white,
-      value: selectedValue,
+      initialValue: selectedValue,
       items: dropdownItems
           ?.map(
             (item) => DropdownMenuItem(

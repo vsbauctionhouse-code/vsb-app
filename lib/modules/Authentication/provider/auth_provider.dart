@@ -122,7 +122,7 @@ class AuthProvider extends ChangeNotifier {
     final email = prefs.getString("user_email");
 
     if (email == null) {
-      showSnackBar("Session expired. Please login again.", context);
+      showSnackBar("Session expired. Please login again.",context);
       setOtpLoader(false);
       return;
     }

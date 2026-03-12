@@ -73,7 +73,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AuctionProvider>().fetchProductsByAuction(widget.auctionId);
     });
   }

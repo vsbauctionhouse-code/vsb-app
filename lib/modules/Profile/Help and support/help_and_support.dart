@@ -20,7 +20,7 @@ class _HelpAndSupportState extends State<HelpAndSupport> {
   void initState() {
     super.initState();
 
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<CMSProvider>().fetchFaqs();
     });
   }

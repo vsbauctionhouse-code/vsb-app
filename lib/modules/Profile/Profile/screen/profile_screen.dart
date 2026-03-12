@@ -78,13 +78,128 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ProfileTile(title: 'Terms & Conditions', ontap: () {
               changeScreen(context, TermsCondition());
             },icon: Icons.person),
-            ProfileTile(title: 'Logout', ontap: () {
-              context.read<AuthProvider>().logout(context);
-            },icon: Icons.logout),
+
+            ProfileTile(
+              title: 'Logout',
+              icon: Icons.logout,
+              ontap: () {
+                showLogoutDialog(context);
+              },
+            ),
+            // ProfileTile(title: 'Logout', ontap: () {
+            //   context.read<AuthProvider>().logout(context);
+            // },icon: Icons.logout),
 
           ],
         ),
       ),
+    );
+  }
+
+  void showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+
+                const Icon(
+                  Icons.logout_rounded,
+                  size: 40,
+                  color: Colors.black,
+                ),
+
+                const SizedBox(height: 16),
+
+                const Text(
+                  "Logout",
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                const Text(
+                  "Are you sure you want to logout from your account?",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black54,
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                Row(
+                  children: [
+
+                    /// NO BUTTON
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        child: const Text(
+                          "No",
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.black54,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    /// YES BUTTON
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(context);
+
+                          context.read<AuthProvider>().logout(context);
+                        },
+                        child: const Text(
+                          "Yes, Logout",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -92,7 +207,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 class ProfileTile extends StatelessWidget {
   const ProfileTile({super.key, required this.title, required this.ontap,required this.icon});
   final String title;
-  final icon;
+  final IconData icon;
   final void Function() ontap;
   @override
   Widget build(BuildContext context) {

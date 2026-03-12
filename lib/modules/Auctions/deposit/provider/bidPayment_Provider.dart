@@ -4,7 +4,6 @@ import '../../../../core/common/toaster.dart';
 import '../../../../core/constant/api_url.dart';
 
 
-
 class BidPaymentProvider extends ChangeNotifier {
 
   bool isLoading = false;

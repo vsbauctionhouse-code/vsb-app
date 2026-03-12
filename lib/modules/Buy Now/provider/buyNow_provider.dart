@@ -117,7 +117,7 @@ class BuyNowProvider extends ChangeNotifier {
         if (json["code"] == 200 || json["code"] == 201) {
 
           if (context.mounted) {
-            showSnackBar("Order placed successfully", context);
+            showSnackBar("Order placed successfully", context,isSuccess: true);
             replaceScreen(context, const HomeScreen());
           }
 

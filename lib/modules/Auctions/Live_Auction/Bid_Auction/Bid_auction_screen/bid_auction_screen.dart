@@ -30,11 +30,9 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
 
     _tabController = TabController(length: 3, vsync: this);
 
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<UserBidsProvider>().fetchUserBids(
-            auctionId: widget.auctionId,
-            type: typeByIndex(_tabController.index),
-          );
+        auctionId: widget.auctionId, type: typeByIndex(_tabController.index));
     });
 
     _tabController.addListener(() {
@@ -136,6 +134,10 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
 
                       final bid = list[i];
 
+                      if ((bid.highestBid) == 0 && (bid.yourBid) == 0) {
+                        return const SizedBox();
+                      }
+
                       return Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -190,24 +192,4 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
 }
 
 
-class WinningBidsView extends StatelessWidget {
-  const WinningBidsView({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text("Winning Bids"),
-    );
-  }
-}
-
-class LosingBidsView extends StatelessWidget {
-  const LosingBidsView({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text("Losing Bids"),
-    );
-  }
-}

@@ -15,7 +15,7 @@ class YourBag extends StatefulWidget {
   String productId;
   final String price;
   final String productName;
-  final photo;
+  final String photo;
 
   YourBag({super.key,required this.price,required this.photo,required this.productName,
   required this.productId});
@@ -30,7 +30,7 @@ class _YourBagState extends State<YourBag> {
   void initState() {
     super.initState();
 
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AddressProvider>().fetchUserAddresses();
     });
   }

@@ -238,7 +238,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                         Expanded(
                           child: Text(
                             product.productName,
-                            // "Waltham, pocket watch,\n hunter, 56.5 mm.",
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -250,7 +249,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                         const SizedBox(width: 10),
                         FollowButton(
                           productId: widget.productId,
-                          isFollowing: false,
                         ),
                       ],
                     ),

@@ -333,7 +333,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
   void initState() {
     super.initState();
 
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<DepositProvider>().fetchDepositDetails(context);
     });
   }

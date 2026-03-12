@@ -24,7 +24,7 @@ class _BuyNowState extends State<BuyNow> {
   void initState() {
     super.initState();
 
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<BuyNowProvider>().fetchBuyNowList();
       context.read<FavouriteProvider>().fetchFavourites(context);
     });

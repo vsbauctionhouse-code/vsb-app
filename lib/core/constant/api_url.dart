@@ -41,4 +41,5 @@ class ApiConstants {
   static const buyNowProducts ='$apiBaseUrl/buyNow-products';
   static const followList ='$apiBaseUrl/follow-list';
   static const follow ='$apiBaseUrl/follow';
+  static const userAuctionIds ='$apiBaseUrl/auctionIds';
 }

@@ -11,6 +11,7 @@ class FollowProvider extends ChangeNotifier {
   List<FollowProduct> followedProducts = [];
   List<FollowLot> followedLots = [];
 
+
   bool isLoading = false;
   String? error;
 
@@ -51,7 +52,8 @@ class FollowProvider extends ChangeNotifier {
     required BuildContext context,
     String? productId,
     String? lotId,
-  }) async {
+  }) async
+  {
 
     Map<String, String> body = {};
 
@@ -86,5 +88,13 @@ class FollowProvider extends ChangeNotifier {
 
       },
     );
+  }
+
+  bool isFollowingProduct(String productId) {
+    return followedProducts.any((e) => e.id == productId);
+  }
+
+  bool isFollowingLot(String lotId) {
+    return followedLots.any((e) => e.id == lotId);
   }
 }

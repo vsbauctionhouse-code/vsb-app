@@ -62,7 +62,6 @@ class UserBid {
     );
   }
 
-  /// 🔥 Convert backend string safely to enum
   static BidType _mapType(String? type) {
     switch (type?.toUpperCase()) {
       case "PRODUCT":

@@ -1,11 +1,13 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
+import '../../deposit/provider/currentBid_provider.dart';
 import '../../provider/follow_provider.dart';
 import '../Lot_Screen/item_detail_screen/item_detail_screen.dart';
 
@@ -98,8 +100,7 @@ class _FollowSkuState extends State<FollowSku> {
   @override
   void initState() {
     super.initState();
-
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<FollowProvider>().fetchFollowList(widget.type);
     });
   }
@@ -152,7 +153,6 @@ class _FollowSkuState extends State<FollowSku> {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                /// PRODUCT TAB
                 if (widget.type == "product") {
 
                   final products = provider.followedProducts;
@@ -160,6 +160,8 @@ class _FollowSkuState extends State<FollowSku> {
                   if (products.isEmpty) {
                     return const Center(child: Text("No followed products"));
                   }
+
+                  final bidProvider = context.watch<CurrentBidProvider>();
 
                   return GridView.builder(
                     itemCount: products.length,
@@ -175,8 +177,12 @@ class _FollowSkuState extends State<FollowSku> {
 
                       return CommonFilterCard(
                         onTap: () {
-                          // changeScreen(context, ItemDetailScreen(
-                          //   productId: '',  ));
+                          changeScreen(context, ItemDetailScreen(
+                            auctionTime: "",
+                            auctionId: "",
+                            showcurrentbid: false,
+                            showBottomBar: false,
+                            productId: item.id,  ));
                           },
                         image: item.productPhotos.isNotEmpty
                             ? item.productPhotos.first
@@ -186,12 +192,15 @@ class _FollowSkuState extends State<FollowSku> {
                         label: "Estimate Bid",
                         estimate: "Current Bid",
                         amount: "${item.estimatePrice} INR",
-                        bidAmount: "${item.estimatePrice} INR",
+                        bidAmount: bidProvider.isLoading
+                            ? "Loading..."
+                            : bidProvider.errorMessage != null
+                            ? bidProvider.errorMessage!
+                            : "${bidProvider.currentBid} INR",
                       );
                     },
                   );
                 }
-
                 /// LOT TAB
                 else {
 
@@ -200,6 +209,8 @@ class _FollowSkuState extends State<FollowSku> {
                   if (lots.isEmpty) {
                     return const Center(child: Text("No followed lots"));
                   }
+
+                  final bidProvider = context.watch<CurrentBidProvider>();
 
                   return GridView.builder(
                     itemCount: lots.length,
@@ -215,7 +226,6 @@ class _FollowSkuState extends State<FollowSku> {
 
                       return CommonFilterCard(
                         onTap: () {
-
                           // changeScreen(context, ItemDetailScreen(
                           //   productId: '',  ));
                         },
@@ -225,7 +235,11 @@ class _FollowSkuState extends State<FollowSku> {
                         label: "Estimate Bid",
                         estimate: "Current Bid",
                         amount: "${item.estimatePrice} INR",
-                        bidAmount: "${item.estimatePrice} INR",
+                        bidAmount: bidProvider.isLoading
+                            ? "Loading..."
+                            : bidProvider.errorMessage != null
+                            ? bidProvider.errorMessage!
+                            : "${bidProvider.currentBid} INR",
                       );
                     },
                   );

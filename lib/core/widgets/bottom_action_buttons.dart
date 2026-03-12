@@ -4,7 +4,7 @@ class BottomActionButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  const BottomActionButton({
+  const BottomActionButton({super.key,
     required this.label,
     required this.onTap,
   });

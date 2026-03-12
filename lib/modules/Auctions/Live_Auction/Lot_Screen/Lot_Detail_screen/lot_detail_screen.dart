@@ -92,7 +92,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
   void initState() {
     super.initState();
 
-    Future.microtask(() async {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final provider = context.read<AuctionProvider>();
       await provider.fetchLotDetails(widget.lotId);
 
@@ -159,7 +159,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
 
                         FollowButton(
                           lotId: widget.lotId,
-                          isFollowing: false,
                         ),
                       ],
                     ),

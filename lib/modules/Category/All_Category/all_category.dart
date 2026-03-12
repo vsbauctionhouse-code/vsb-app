@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
@@ -70,7 +68,7 @@ class _AllCategoryState extends State<AllCategory> {
   void initState() {
     super.initState();
 
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<BuyNowCategoryProvider>().fetchCategories();
     });
   }

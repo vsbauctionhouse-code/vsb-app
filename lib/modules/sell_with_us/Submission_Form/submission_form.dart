@@ -24,9 +24,8 @@ class _SubmissionFormState extends State<SubmissionForm> {
   void initState() {
     super.initState();
 
-    Future.microtask(() {
-      Provider.of<SellWithUsProvider>(context, listen: false)
-          .fetchSellCategories();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<SellWithUsProvider>(context, listen: false).fetchSellCategories();
     });
   }
 
@@ -130,32 +129,66 @@ class _SubmissionFormState extends State<SubmissionForm> {
               ),
             ],
           ),
-          child: AppButton(
-            height: 40,
-            text: currentStep == 3 ? "Submit" : "Continue",
-            onTap: () async {
-              if (currentStep < 3) {
-                setState(() {
-                  currentStep++;
-                });
-              } else {
+          child: Consumer<SellWithUsProvider>(
+            builder: (context, provider, _) {
+              return AppButton(
+                height: 40,
+                text: currentStep == 3 ? "Submit" : "Continue",
+                isLoading: provider.isSubmitting,
+                onTap: () async {
 
-                List<File> imageFiles =
-                _images.map((e) => File(e.path)).toList();
+                  if (currentStep < 3) {
+                    setState(() {
+                      currentStep++;
+                    });
+                  }
+                  else {
 
-                Provider.of<SellWithUsProvider>(context, listen: false)
-                    .addUserProduct(
-                  context: context,
-                  categoryId: selectedCategoryId ?? "",
-                  country: selectCountry ?? "",
-                  city: "Delhi",
-                  listingPeriod: antiqueListingController.text,
-                  description: descriptionController.text,
-                  photos: imageFiles,
-                );
-              }
+                    List<File> imageFiles =
+                    _images.map((e) => File(e.path)).toList();
+
+                    await Provider.of<SellWithUsProvider>(context, listen: false)
+                        .addUserProduct(
+                      context: context,
+                      categoryId: selectedCategoryId ?? "",
+                      country: selectCountry ?? "",
+                      city: "Delhi",
+                      listingPeriod: antiqueListingController.text,
+                      description: descriptionController.text,
+                      photos: imageFiles,
+                    );
+
+                  }
+                },
+              );
             },
           ),
+          // child: AppButton(
+          //   height: 40,
+          //   text: currentStep == 3 ? "Submit" : "Continue",
+          //   onTap: () async {
+          //     if (currentStep < 3) {
+          //       setState(() {
+          //         currentStep++;
+          //       });
+          //     } else {
+          //
+          //       List<File> imageFiles =
+          //       _images.map((e) => File(e.path)).toList();
+          //
+          //       Provider.of<SellWithUsProvider>(context, listen: false)
+          //           .addUserProduct(
+          //         context: context,
+          //         categoryId: selectedCategoryId ?? "",
+          //         country: selectCountry ?? "",
+          //         city: "Delhi",
+          //         listingPeriod: antiqueListingController.text,
+          //         description: descriptionController.text,
+          //         photos: imageFiles,
+          //       );
+          //     }
+          //   },
+          // ),
         ),
       ),
     );
@@ -188,6 +221,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+
                 CustomTextField(
                   label: "Category",
                   hintText: "Select category",
@@ -292,9 +326,11 @@ class _SubmissionFormState extends State<SubmissionForm> {
           ),
           SizedBox(height: 8),
           InlineEditText(
-            initialText: "Selected category will show here",
+            initialText: selectedCategory ?? "No category selected",
             onChanged: (value) {
-              debugPrint("Updated text: $value");
+              setState(() {
+                selectedCategory = value;
+              });
             },
           ),
           SizedBox(height: 10),
@@ -304,9 +340,11 @@ class _SubmissionFormState extends State<SubmissionForm> {
           ),
           SizedBox(height: 6),
           InlineEditText(
-            initialText:"Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. It has survived not  only five centuries",
+            initialText: descriptionController.text.isNotEmpty
+                ? descriptionController.text
+                : "No description added",
             onChanged: (value) {
-              debugPrint("Updated text: $value");
+              descriptionController.text = value;
             },
           ),
           SizedBox(height: 8),
@@ -318,7 +356,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
           Text("Photos Include front, back and details",
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),),
           SizedBox(height: 4),
-          _assetImageGrid(),
+          _reviewImageGrid(),
           SizedBox(height: 10),
           Text(
             "Where is the item located?",
@@ -326,23 +364,38 @@ class _SubmissionFormState extends State<SubmissionForm> {
           ),
           SizedBox(height: 4),
           InlineEditText(
-            initialText: "Argentina",
+            initialText: selectCountry ?? "Not selected",
             onChanged: (value) {
-              debugPrint("Updated text: $value");
-            },
+              setState(() {
+                selectCountry = value;
+              });
+              },
           ),
           SizedBox(height: 10),
           Text(
-            "Where did you acquire it? (Optional)",
+            "Listing Period",
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           SizedBox(height: 4),
           InlineEditText(
-            initialText: "Acquire text here",
+            initialText: antiqueListingController.text.isNotEmpty
+                ? antiqueListingController.text
+                : "Not provided",
             onChanged: (value) {
-              debugPrint("Updated text: $value");
+              antiqueListingController.text = value;
             },
           ),
+          // Text(
+          //   "Where did you acquire it? (Optional)",
+          //   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          // ),
+          // SizedBox(height: 4),
+          // InlineEditText(
+          //   initialText: "Acquire text here",
+          //   onChanged: (value) {
+          //     debugPrint("Updated text: $value");
+          //   },
+          // ),
           SizedBox(height: 10),
         ],
       );
@@ -458,36 +511,63 @@ class _SubmissionFormState extends State<SubmissionForm> {
     );
   }
 
-  Widget _assetImageGrid() {
+  // Widget _assetImageGrid() {
+  //   return GridView.builder(
+  //     shrinkWrap: true,
+  //     physics: const NeverScrollableScrollPhysics(),
+  //     itemCount: assetImages.length,
+  //     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+  //       crossAxisCount: 2,
+  //       crossAxisSpacing: 12,
+  //       mainAxisSpacing: 12,
+  //       childAspectRatio: 1,
+  //     ),
+  //     itemBuilder: (context, index) {
+  //       return GestureDetector(
+  //         onTap: () {
+  //           debugPrint("Tapped image $index");
+  //         },
+  //         child: Container(
+  //           decoration: BoxDecoration(
+  //             borderRadius: BorderRadius.circular(12),
+  //             border: Border.all(color: Colors.grey.shade300),
+  //           ),
+  //           child: ClipRRect(
+  //             borderRadius: BorderRadius.circular(12),
+  //             child: Image.asset(
+  //               assetImages[index],
+  //               fit: BoxFit.cover,
+  //               width: double.infinity,
+  //               height: double.infinity,
+  //             ),
+  //           ),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+
+  Widget _reviewImageGrid() {
+    if (_images.isEmpty) {
+      return const Text("No photos uploaded");
+    }
+
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: assetImages.length,
+      itemCount: _images.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 1,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        mainAxisExtent: 140,
       ),
       itemBuilder: (context, index) {
-        return GestureDetector(
-          onTap: () {
-            debugPrint("Tapped image $index");
-          },
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.asset(
-                assetImages[index],
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-              ),
-            ),
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.file(
+            File(_images[index].path),
+            fit: BoxFit.cover,
           ),
         );
       },

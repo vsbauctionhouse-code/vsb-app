@@ -18,7 +18,7 @@ class _TermsConditionState extends State<TermsCondition> {
   void initState() {
     super.initState();
 
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<CMSProvider>().fetchTermsCondition();
     });
   }
@@ -36,13 +36,9 @@ class _TermsConditionState extends State<TermsCondition> {
           padding: const EdgeInsets.only(left: 8),
           child: CustomBackButtons(),
         ),
-        title: const Text(
-          "Terms & Conditions",
+        title: const Text("Terms & Conditions",
           style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+            fontSize: 18,fontWeight: FontWeight.w600,color: Colors.black),
         ),
         centerTitle: true,
       ),
@@ -78,47 +74,11 @@ class _TermsConditionState extends State<TermsCondition> {
                     Html(
                       data: provider.termsConditionDescription,
                     ),
-              //       const Text(
-              //   "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.",
-              //   textAlign: TextAlign.start,
-              //   style: TextStyle(
-              //     fontSize: 14,
-              //     height: 1.4,
-              //     color: Colors.black87,
-              //   ),
-              // ),
-              //
-              // const SizedBox(height: 10),
-              //
-              // bullet("Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-              // bullet("Praesent et nunc placerat, interdum erat sed, euismod risus."),
-              // bullet("Fusce feugiat lectus at metus fringilla consectetur."),
-              // bullet("Etiam tempor est a metus semper."),
-              // bullet("Etiam tempor est a metus semper."),
-              // bullet("Etiam tempor est a metus semper."),
-              // bullet("Etiam tempor est a metus semper."),
-              // bullet("Lorem ipsum dolor sit amet, consectetur adipiscing elit."),
-              // bullet("Praesent et nunc placerat, interdum erat sed, euismod risus."),
-              // bullet("Fusce feugiat lectus at metus fringilla consectetur."),
-              // bullet("Etiam tempor est a metus semper."),
-              // bullet("Etiam tempor est a metus semper."),
-              // bullet("Etiam tempor est a metus semper."),
-              // bullet("Etiam tempor est a metus semper."),
-              //
-              // const Text(
-              //   "It was popularised in the 1960s with  the release of Letraset sheets containing Lorem Ipsum passages, and more recently.",
-              //
-              //   textAlign: TextAlign.start,
-              //   style: TextStyle(
-              //     fontSize: 14,
-              //     height: 1.4,
-              //     color: Colors.black87,
-              //   ),
-              // ),
-            ],
-          ),
-        ),
-      );})
+                  ],
+                ),
+              ),
+            );
+          })
     );
   }
 }

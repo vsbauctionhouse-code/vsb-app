@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../modules/Auctions/deposit/provider/deposit_provider.dart';
 
 class PlaceBidRow extends StatelessWidget {
@@ -75,8 +74,7 @@ class PlaceBidRow extends StatelessWidget {
                 : Row(
               children: [
                 if (!depositPaid) ...[
-                  const Icon(Icons.lock,
-                      color: Colors.white, size: 18),
+                  const Icon(Icons.lock, color: Colors.white, size: 18),
                   const SizedBox(width: 4),
                 ],
                 Text(

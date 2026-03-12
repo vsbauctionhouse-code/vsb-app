@@ -163,29 +163,35 @@ class FollowButton extends StatelessWidget {
 
   final String? lotId;
   final String? productId;
-  final bool isFollowing;
 
   const FollowButton({
     super.key,
     this.lotId,
     this.productId,
-    required this.isFollowing,
   });
 
   @override
   Widget build(BuildContext context) {
 
-    final provider = context.read<FollowProvider>();
+    final provider = context.watch<FollowProvider>();
+
+    bool isFollowing = false;
+
+    if (productId != null) {
+      isFollowing = provider.isFollowingProduct(productId!);
+    }
+
+    if (lotId != null) {
+      isFollowing = provider.isFollowingLot(lotId!);
+    }
 
     return GestureDetector(
       onTap: () {
-
         provider.toggleFollow(
           context: context,
-          lotId: lotId,
           productId: productId,
+          lotId: lotId,
         );
-
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),

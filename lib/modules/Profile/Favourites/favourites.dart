@@ -21,7 +21,7 @@ class _FavouritesState extends State<Favourites> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<FavouriteProvider>().fetchFavourites(context);
     });
   }

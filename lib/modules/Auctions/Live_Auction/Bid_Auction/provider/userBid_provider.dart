@@ -10,6 +10,7 @@ class UserBidsProvider extends ChangeNotifier {
   String? errorMessage;
 
   List<UserBid> bids = [];
+  List<String> auctionIds = [];
 
   void _setLoading(bool value) {
     isLoading = value;
@@ -44,6 +45,73 @@ class UserBidsProvider extends ChangeNotifier {
         errorMessage =
             jsonData['message'] ?? "Something went wrong";
       }
+
+    } catch (e) {
+      errorMessage = e.toString();
+    }
+
+    _setLoading(false);
+  }
+
+  /// FETCH AUCTION IDS
+  Future<void> fetchAuctionIds() async {
+
+    _setLoading(true);
+    errorMessage = null;
+
+    try {
+
+      final jsonData = await callGetApi(ApiConstants.userAuctionIds);
+
+      if (jsonData == null) {
+        errorMessage = "No response from server";
+      }
+      else if (jsonData['code'] == 200) {
+
+        List list = jsonData['data'];
+
+        auctionIds = List<String>.from(list);
+
+      }
+      else {
+        errorMessage = jsonData['message'] ?? "Something went wrong";
+      }
+
+    } catch (e) {
+      errorMessage = e.toString();
+    }
+
+    _setLoading(false);
+  }
+
+  Future<void> fetchUserBidsForAllAuctions({
+    required List<String> auctionIds,
+    required String type,
+  }) async {
+
+    _setLoading(true);
+    errorMessage = null;
+
+    try {
+
+      List<UserBid> allBids = [];
+
+      for (String auctionId in auctionIds) {
+
+        final url =
+            "${ApiConstants.userBids}?auctionId=$auctionId&type=$type";
+
+        final jsonData = await callGetApi(url);
+
+        if (jsonData != null && jsonData['code'] == 200) {
+
+          final response = UserBidResponse.fromJson(jsonData);
+
+          allBids.addAll(response.data);
+        }
+      }
+
+      bids = allBids;
 
     } catch (e) {
       errorMessage = e.toString();

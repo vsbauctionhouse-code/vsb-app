@@ -26,7 +26,7 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AuctionProvider>().fetchProductDetails(widget.productId);
     });
 
