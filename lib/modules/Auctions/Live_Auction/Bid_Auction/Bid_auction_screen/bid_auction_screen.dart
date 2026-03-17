@@ -4,7 +4,7 @@ import '../../../../../core/common/custom_tab_bar.dart';
 import '../../../../../core/common/dimensions.dart';
 import '../../../../../core/common/navigation.dart';
 import '../../../../../core/constant/colors.dart';
-import '../../../../../core/widgets/custom_back_buttons.dart';
+import '../../../../../core/widgets/custom_appbar.dart';
 import '../../../../../core/widgets/live_auction_itemcard.dart';
 import '../../Lot_Screen/Lot_Detail_screen/lot_detail_screen.dart';
 import '../../Lot_Screen/item_detail_screen/item_detail_screen.dart';
@@ -32,7 +32,7 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<UserBidsProvider>().fetchUserBids(
-        auctionId: widget.auctionId, type: typeByIndex(_tabController.index));
+          auctionId: widget.auctionId, type: typeByIndex(_tabController.index));
     });
 
     _tabController.addListener(() {
@@ -49,8 +49,7 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
 
         provider.fetchUserBids(
           auctionId: widget.auctionId,
-          type: type,
-        );
+          type: type);
       }
     });
   }
@@ -76,26 +75,9 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: appWhite,
-        appBar: AppBar(
-          backgroundColor: appWhite,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          leadingWidth: 44,
-          leading: const Padding(
-            padding: EdgeInsets.only(left: 8),
-            child: CustomBackButtons(),
-          ),
-          title: const Text(
-            "Live Auctions - Bid",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w400,
-              color: Colors.black,
-            ),
-          ),
-          centerTitle: true,
+        appBar: const CustomAppBar(
+          title:  "Live Auctions - Bid",
         ),
-
         body:Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -155,8 +137,7 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
                           onButtonTap: () {
 
                             if (bid.isProduct && bid.productId != null) {
-                              changeScreen(
-                                context,
+                              changeScreen(context,
                                 ItemDetailScreen(
                                   productId: bid.productId!,
                                   auctionId: widget.auctionId,
@@ -165,8 +146,7 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
                               );
                             }
                             else if (bid.isLot && bid.lotId != null) {
-                              changeScreen(
-                                context,
+                              changeScreen(context,
                                 LotDetailScreen(
                                   lotId: bid.lotId!,
                                   auctionId: widget.auctionId,
@@ -174,7 +154,6 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
                                 ),
                               );
                             }
-
                           },
                           onFavouriteTap: () {},
                         ),
@@ -187,7 +166,6 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
           ],
         )
       );
-
   }
 }
 

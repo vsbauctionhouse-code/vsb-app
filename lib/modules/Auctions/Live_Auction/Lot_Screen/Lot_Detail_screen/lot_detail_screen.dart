@@ -10,7 +10,7 @@ import '../../../../../core/constant/colors.dart';
 import '../../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../../core/widgets/Place_BidRow.dart';
 import '../../../../../core/widgets/carousal_custom_cards widget.dart';
-import '../../../../../core/widgets/custom_back_buttons.dart';
+import '../../../../../core/widgets/custom_appbar.dart';
 import '../../../../../core/widgets/custom_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
 import '../../../../Profile/Profile/provider/profile_provider.dart';
@@ -123,21 +123,24 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
           return Scaffold(
             resizeToAvoidBottomInset: true,
             backgroundColor: appWhite,
-            appBar: AppBar(
-              backgroundColor: appWhite,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              leadingWidth: 44,
-              leading: Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: CustomBackButtons(),
-              ),
-              title: const Text("Lot Details",
-                style: TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
-              ),
-              centerTitle: true,
+            appBar: const CustomAppBar(
+              title: "Lot Details",
             ),
+            // appBar: AppBar(
+            //   backgroundColor: appWhite,
+            //   elevation: 0,
+            //   scrolledUnderElevation: 0,
+            //   leadingWidth: 44,
+            //   leading: Padding(
+            //     padding: const EdgeInsets.only(left: 8),
+            //     child: CustomBackButtons(),
+            //   ),
+            //   title: const Text("Lot Details",
+            //     style: TextStyle(
+            //         fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
+            //   ),
+            //   centerTitle: true,
+            // ),
             body: error != null
                 ? Center(child: Text(error))
                 : (isLoading && lot == null)

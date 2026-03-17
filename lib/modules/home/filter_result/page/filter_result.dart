@@ -1,19 +1,36 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/constant/colors.dart';
-import '../../../../core/widgets/custom_back_buttons.dart';
+import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/customtext_fields.dart';
+import '../provider/filter_provider.dart';
 
 class FilterResult extends StatefulWidget {
-  const FilterResult({super.key});
+  final Map<String, dynamic> filters;
+
+  const FilterResult({super.key,
+  required this.filters});
 
   @override
   State<FilterResult> createState() => _FilterResultState();
 }
 
 class _FilterResultState extends State<FilterResult> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<FilterProvider>().fetchFilteredProducts(
+        context: context,
+        filters: widget.filters,
+      );
+    });
+  }
 
   void openFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
@@ -43,20 +60,8 @@ class _FilterResultState extends State<FilterResult> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: appWhite,
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
-
-        title: const Text("Filter Result",
-          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-        ),
-        centerTitle: true,
+      appBar: const CustomAppBar(
+        title: "Filter Result",
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -64,38 +69,57 @@ class _FilterResultState extends State<FilterResult> {
           child: Column(
             children: [
               SearchFilterRow(
-                onChanged: (value) {
-                  // search logic
-                },
+                onChanged: (value) { },
                 onFilterTap: () {
                    openFilterBottomSheet(context);
                 },
               ),
 
               SizedBox(height: 10,),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                itemCount: 8,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 10,
-                    mainAxisExtent: 275
-                ),
-                itemBuilder: (context, index) {
-                  return CommonFilterCard(
-                    image: AppAssets.fruitBasket,
-                    timerText: "2h 15m",
-                    title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
-                    label: "Estimate Bid",
-                    estimate: "Current Bid",
-                    amount: "500 INR",
-                    bidAmount: "1000 INR",
-                  );
-                },
-              ),
+              Consumer<FilterProvider>(
+                  builder: (context, provider, _) {
+
+                    if (provider.isLoading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (provider.error != null) {
+                      return Center(child: Text(provider.error!));
+                    }
+
+                    if (provider.products.isEmpty) {
+                      return const Center(child: Text("No products found"));
+                    }
+
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      itemCount: provider.products.length,
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 10,
+                          mainAxisExtent: 255
+                      ),
+                      itemBuilder: (context, index) {
+                        final product = provider.products[index];
+
+                        return CommonFilterCard(
+                          image: product.productPhotos.isNotEmpty
+                              ? product.productPhotos.first
+                              : "",
+                          timerText: "2h 15m",
+                          title: product.productName,
+                          label: "Estimate Bid",
+                          estimate: "Current Bid",
+                          amount: "${product.estimatePrice} INR",
+                          bidAmount: "1000 INR",
+
+                        );
+                        },
+                    );
+                  }),
             ],
           ),
         ),

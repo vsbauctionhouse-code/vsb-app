@@ -55,15 +55,50 @@ class FollowProvider extends ChangeNotifier {
   }) async
   {
 
-    Map<String, String> body = {};
+    bool wasFollowing = false;
 
+    /// -------- OPTIMISTIC UPDATE --------
     if (productId != null) {
-      body["productId"] = productId;
+      wasFollowing = isFollowingProduct(productId);
+
+      if (wasFollowing) {
+        followedProducts.removeWhere((e) => e.id == productId);
+      } else {
+        followedProducts.add(
+          FollowProduct(
+            id: productId,
+            productName: '',
+            estimatePrice: 0,
+            productPhotos: [],
+          ),
+        );
+      }
     }
 
     if (lotId != null) {
-      body["lotId"] = lotId;
+      wasFollowing = isFollowingLot(lotId);
+
+      if (wasFollowing) {
+        followedLots.removeWhere((e) => e.id == lotId);
+      } else {
+        followedLots.add(
+          FollowLot(
+            id: lotId,
+            lotName: '',
+            lotImage: '',
+            estimatePrice: 0
+          ),
+        );
+      }
     }
+
+    notifyListeners(); // 🔥 UI updates instantly
+
+    /// -------- API CALL --------
+    Map<String, String> body = {};
+
+    if (productId != null) body["productId"] = productId;
+    if (lotId != null) body["lotId"] = lotId;
 
     await callPostApi(
       ApiConstants.follow,
@@ -71,21 +106,42 @@ class FollowProvider extends ChangeNotifier {
       body,
       onSuccess: (json) {
 
-        if (json["code"] == 200 || json["code"] == 201) {
+        if (json["code"] != 200 && json["code"] != 201) {
 
-          /// refresh list
+          /// ❌ revert if API fails
           if (productId != null) {
-            fetchFollowList("product");
+            if (wasFollowing) {
+              followedProducts.add(
+                FollowProduct(
+                  id: productId,
+                  productName: '',
+                  estimatePrice: 0,
+                  productPhotos: [],
+                ),
+              );
+            } else {
+              followedProducts.removeWhere((e) => e.id == productId);
+            }
           }
 
           if (lotId != null) {
-            fetchFollowList("lot");
+            if (wasFollowing) {
+              followedLots.add(
+                FollowLot(
+                  id: lotId,
+                  lotName: '',
+                  lotImage: '',
+                  estimatePrice: 0
+                ),
+              );
+            } else {
+              followedLots.removeWhere((e) => e.id == lotId);
+            }
           }
 
-        } else {
+          notifyListeners();
           showSnackBar(json["message"], context);
         }
-
       },
     );
   }

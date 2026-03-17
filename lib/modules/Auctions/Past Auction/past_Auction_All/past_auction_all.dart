@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
-import '../../../../core/widgets/custom_back_buttons.dart';
+import '../../../../core/widgets/custom_appbar.dart';
 import '../../Upcoming Auctions/Upcoming Auction Screen/upcoming_auction_screen.dart';
 import '../../provider/auction_provider.dart';
 
@@ -29,21 +29,24 @@ class _PastAuctionAllState extends State<PastAuctionAll> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: const Padding(
-          padding: EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
-        title: const Text(
-          "Past Auctions",
-          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-        ),
-        centerTitle: true,
+      appBar: const CustomAppBar(
+        title: "Past Auctions",
       ),
+      // appBar: AppBar(
+      //   backgroundColor: appWhite,
+      //   elevation: 0,
+      //   scrolledUnderElevation: 0,
+      //   leadingWidth: 44,
+      //   leading: const Padding(
+      //     padding: EdgeInsets.only(left: 8),
+      //     child: CustomBackButtons(),
+      //   ),
+      //   title: const Text(
+      //     "Past Auctions",
+      //     style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
+      //   ),
+      //   centerTitle: true,
+      // ),
       backgroundColor: appWhite,
       body: Consumer<AuctionProvider>(
         builder: (context, provider, _) {

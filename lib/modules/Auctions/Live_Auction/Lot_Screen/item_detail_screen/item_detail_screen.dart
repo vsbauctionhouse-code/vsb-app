@@ -4,12 +4,11 @@ import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../../../core/common/dimensions.dart';
 import '../../../../../core/common/toaster.dart';
-import '../../../../../core/constant/app_assets.dart';
 import '../../../../../core/constant/colors.dart';
 import '../../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../../core/widgets/Place_BidRow.dart';
 import '../../../../../core/widgets/carousal_custom_cards widget.dart';
-import '../../../../../core/widgets/custom_back_buttons.dart';
+import '../../../../../core/widgets/custom_appbar.dart';
 import '../../../../../core/widgets/custom_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
 import '../../../../Profile/Profile/provider/profile_provider.dart';
@@ -41,24 +40,17 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AuctionProvider>().fetchProductDetails(widget.productId);
 
       context.read<CurrentBidProvider>().fetchCurrentBid(
-        auctionId: widget.auctionId,  // make sure you pass this
+        auctionId: widget.auctionId,
         productId: widget.productId,
       );
     });
-
   }
 
-
   int selectedIndex = 0;
-
-  final List<String> images = [
-    AppAssets.clock,AppAssets.clock1,AppAssets.clock2,
-    AppAssets.clock3,AppAssets.clock,AppAssets.clock1,AppAssets.clock2,
-  ];
 
   void openFilterBottomSheet(BuildContext context) {
     openCommonBottomSheet(
@@ -111,20 +103,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           return Scaffold(
             resizeToAvoidBottomInset: true,
             backgroundColor: appWhite,
-            appBar: AppBar(
-              backgroundColor: appWhite,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              leadingWidth: 44,
-              leading: Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: CustomBackButtons(),
-              ),
-              title: const Text(
-                "Item Details",
-                style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-              ),
-              centerTitle: true,
+            appBar: const CustomAppBar(
+              title: "Item Details",
             ),
             body: error != null
                 ? Center(child: Text(error))
@@ -383,8 +363,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
                   if (provider.isLoading) return;
 
-                  final enteredAmount =
-                      int.tryParse(bidController.text.trim()) ?? 0;
+                  final enteredAmount = int.tryParse(bidController.text.trim()) ?? 0;
 
                   if (enteredAmount <= 0) {
                     showSnackBar("Enter valid bid amount", context);

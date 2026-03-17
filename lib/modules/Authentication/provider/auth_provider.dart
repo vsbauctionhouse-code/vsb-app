@@ -54,6 +54,7 @@ class AuthProvider extends ChangeNotifier {
           final prefs = await SharedPreferences.getInstance();
 
           await prefs.setBool(PrefKeys.isSignedUp, true);
+          await prefs.remove(PrefKeys.isGuestUser); // ✅ remove guest
           await prefs.setString("user_email", emailController.text.trim());
 
           nameController.clear();
@@ -93,6 +94,7 @@ class AuthProvider extends ChangeNotifier {
           final prefs = await SharedPreferences.getInstance();
 
           await prefs.setBool(PrefKeys.isSignedUp, true);
+          await prefs.remove(PrefKeys.isGuestUser); // ✅ remove guest
           await prefs.setString("user_email", emailController.text.trim());
 
           emailController.clear();
@@ -175,6 +177,7 @@ class AuthProvider extends ChangeNotifier {
     await prefs.remove(PrefKeys.token);
     await prefs.remove(PrefKeys.isOtpVerified);
     await prefs.remove(PrefKeys.isSignedUp);
+    await prefs.remove(PrefKeys.isGuestUser); // ✅ add this
 
     if (context.mounted) {
       Navigator.of(context).pushAndRemoveUntil(

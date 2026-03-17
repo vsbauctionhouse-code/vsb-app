@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import '../../modules/Category/category_product.dart';
 import '../../modules/Category/provider/category_provider.dart';
 import '../../modules/home/filter_result/page/filter_result.dart';
+import '../../modules/sell_with_us/model/category_model.dart';
+import '../../modules/sell_with_us/provider/sellWithUs_Provider.dart';
 import '../common/dimensions.dart';
 import '../common/navigation.dart';
 import '../constant/colors.dart';
@@ -23,19 +25,67 @@ class FilterBottomSheet extends StatefulWidget {
 }
 
 class _FilterBottomSheetState extends State<FilterBottomSheet> {
-  String selectedCategory = "Category A";
+
+  String? selectedCategoryId;
+  String? selectedCategory;
   String selectedPricing = "Low to High";
   String selectedSort = "All";
-  List<String> selectedStatus = [];
+  // List<String> selectedStatus = [];
   List<String> selectedType = [];
-  RangeValues priceRange = const RangeValues(100, 1000);
+  RangeValues priceRange = const RangeValues(1000, 20000);
   DateTime? selectedDate;
 
   final categories = ["Category A", "Category B", "Category C"];
   final pricing = ["Low to High", "High to Low"];
-  final sort = ["All","Ending Soonest","Most Viewed","Newly Listed","Highest Bids"];
-  final auctionStatus = ["All","Live", "Upcoming", "Closed"];
-  final auctionType = ["All","Timed Auction", "Reserved Auction", "No-Reserved Auction"];
+  final sort = ["All","Ending Soonest","Newly Listed",]; // "Highest Bids"
+  final auctionType = ["All","Live", "Upcoming", "Past","Buy Now"];
+  // final auctionType = ["All","Timed Auction", "Reserved Auction", "No-Reserved Auction"];
+
+  List<String> getSelectedTypes() {
+    return selectedType.map((type) {
+      switch (type) {
+        case "Live":
+          return "LIVE";
+        case "Upcoming":
+          return "UPCOMING";
+        case "Past":
+          return "PAST";
+        case "Buy Now":
+          return "BUY_NOW";
+        default:
+          return type.toUpperCase();
+      }
+    }).toList();
+  }
+
+  int getSortValue() {
+    return selectedPricing == "Low to High" ? 1 : -1;
+  }
+
+  String? getSortBy() {
+    switch (selectedSort) {
+      case "Ending Soonest":
+        return "END-SOON";
+      case "Newly Listed":
+        return "NEW-LISTED";
+      default:
+        return null;
+    }
+  }
+
+  String? getStartDate() {
+    if (selectedDate == null) return null;
+    return "${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2,'0')}-${selectedDate!.day.toString().padLeft(2,'0')}";
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<SellWithUsProvider>(context, listen: false).fetchSellCategories();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -43,10 +93,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
         physics: const BouncingScrollPhysics(),
         controller: widget.scrollController,
         child: Padding(
-          padding: EdgeInsets.only(
-            left: 12,
-            right: 12,
-            top: 12,
+          padding: EdgeInsets.only(left: 12,right: 12,top: 12,
             bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
           child: Column(
@@ -73,17 +120,31 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               const HeightGap(gap: 0.030),
               sectionTitle("Sort By Category"),
 
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: categories.map((cat) {
-                  return customChoiceChip(
-                    label: cat,
-                    isSelected: selectedCategory == cat,
-                    onTap: () => setState(() => selectedCategory = cat),
-                  );
-                }).toList(),
-              ),
+              Consumer<SellWithUsProvider>(
+                  builder: (context, provider, child) {
+                    if (provider.isLoading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    List<CategoryModel> categories = provider.categoryList;
+
+                    return Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: categories.map((cat) {
+                        return customChoiceChip(
+                          label: cat.categoryName, // use name
+                          isSelected: selectedCategoryId == cat.id,
+                          onTap: () {
+                            setState(() {
+                              selectedCategory = cat.categoryName;
+                              selectedCategoryId = cat.id;
+                            });
+                          },
+                        );
+                      }).toList(),
+                    );
+                  }),
 
               const HeightGap(gap: 0.030),
 
@@ -118,21 +179,21 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               ),
               const HeightGap(gap: 0.030),
 
-              sectionTitle("Auction Status"),
+              sectionTitle("Auction Type"),
 
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: auctionStatus.map((status) {
-                  final isSelected = selectedStatus.contains(status);
+                children: auctionType.map((status) {
+                  final isSelected = selectedType.contains(status);
                   return customChoiceChip(
                     label: status,
                     isSelected: isSelected,
                     onTap: () {
                       setState(() {
                         isSelected
-                            ? selectedStatus.remove(status)
-                            : selectedStatus.add(status);
+                            ? selectedType.remove(status)
+                            : selectedType.add(status);
                       });
                     },
                   );
@@ -140,27 +201,27 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               ),
               const HeightGap(gap: 0.030),
 
-              sectionTitle("Auction Type"),
-
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: auctionType.map((type) {
-                  final isSelected = selectedType.contains(type);
-                  return customChoiceChip(
-                    label: type,
-                    isSelected: isSelected,
-                    onTap: () {
-                      setState(() {
-                        isSelected
-                            ? selectedType.remove(type)
-                            : selectedType.add(type);
-                      });
-                    },
-                  );
-                }).toList(),
-              ),
-              const HeightGap(gap: 0.030),
+              // sectionTitle("Auction Type"),
+              //
+              // Wrap(
+              //   spacing: 8,
+              //   runSpacing: 8,
+              //   children: auctionType.map((type) {
+              //     final isSelected = selectedType.contains(type);
+              //     return customChoiceChip(
+              //       label: type,
+              //       isSelected: isSelected,
+              //       onTap: () {
+              //         setState(() {
+              //           isSelected
+              //               ? selectedType.remove(type)
+              //               : selectedType.add(type);
+              //         });
+              //       },
+              //     );
+              //   }).toList(),
+              // ),
+              // const HeightGap(gap: 0.030),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -179,8 +240,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
               RangeSlider(
                 values: priceRange,
-                min: 0,
-                max: 5000,
+                min: 1000,
+                max: 20000,
                 divisions: 100,
                 activeColor: Colors.black,
                 inactiveColor: Colors.grey.shade300,
@@ -247,25 +308,53 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                           selectedCategory = "Category A";
                           selectedPricing = "Low to High";
                           selectedSort = "All";
-                          selectedStatus.clear();
+                          selectedType.clear();
                           priceRange = const RangeValues(100, 1000);
                           selectedDate = null;
                         });
                       },
                     ),
 
-
                   ),
                   const SizedBox(width: 12),
+
                   Expanded(
                     child:  AppButton(
                       height: 40,
                       backgroundColor: themeBlack,
                       text: "Apply",
                       fontSize: 14,fontWeight: FontWeight.w700,
-                      onTap: () {
-                        changeScreen(context, const FilterResult());
-                      },
+                        onTap: () {
+
+                          final filterData = {
+                            "categoryId": selectedCategoryId != null ? [selectedCategoryId] : [],
+                            "type": getSelectedTypes(),
+                            "minPrice": priceRange.start.toInt(),
+                            "maxPrice": priceRange.end.toInt(),
+                            "sort": getSortValue(),
+                            "sortBy": getSortBy(),
+                            // "startDate": getStartDate(),
+                          };
+
+                          /// PRINT FILTER DATA
+                          debugPrint("--------- FILTER DATA ---------");
+                          debugPrint("CategoryId: ${filterData["categoryId"]}");
+                          debugPrint("Type: ${filterData["type"]}");
+                          debugPrint("Min Price: ${filterData["minPrice"]}");
+                          debugPrint("Max Price: ${filterData["maxPrice"]}");
+                          debugPrint("Sort: ${filterData["sort"]}");
+                          debugPrint("SortBy: ${filterData["sortBy"]}");
+                          debugPrint("Start Date: ${filterData["startDate"]}");
+                          debugPrint("--------------------------------");
+
+                          /// PRINT FULL MAP
+                          debugPrint("Full Filter Map -> $filterData");
+
+                          changeScreen(
+                            context,
+                            FilterResult(filters: filterData),
+                          );
+                        }
                     ),
                   ),
                 ],
@@ -404,8 +493,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                       ),
                     ),
                     const HeightGap(gap: 0.010),
-                    const Text(
-                      "Refund Assurance",
+                    const Text("Refund Assurance",
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                     bullet("This amount will be locked as a safety deposit"),
@@ -429,9 +517,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                     Center(
                       child: const Text(
                         "By continuing, you agree to our Security Deposit Policy \nand Terms & Conditions",
-                        style: TextStyle(fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            fontStyle: FontStyle.italic),
+                        style: TextStyle(fontSize: 12,fontWeight: FontWeight.w500,fontStyle: FontStyle.italic),
                       ),
                     ),
                     const HeightGap(gap: 0.040),
@@ -453,10 +539,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
         title,
         style:  TextStyle(
           fontSize: 13,
-          fontFamily: AppFonts.timesNewRoman,
-          fontWeight: FontWeight.w500,
-          color: Colors.black,
-        ),
+          fontFamily: AppFonts.timesNewRoman,fontWeight: FontWeight.w500,color: Colors.black),
       ),
     );
   }
@@ -846,33 +929,6 @@ class SubCategorySheet extends StatefulWidget {
 }
 class _SubCategorySheet extends State<SubCategorySheet> {
 
-  // final List<Map<String, String>> subCategories = [
-  //   {
-  //     "title": "Art","price": "48 Items","image": AppAssets.fruitBasket,
-  //   },
-  //   {
-  //     "title": "Antics", "price": "48 Items", "image": AppAssets.fruitBasket,
-  //   },
-  //   {
-  //     "title": "Automobiles", "price": "48 Items", "image": AppAssets.fruitBasket,
-  //   },
-  //   {
-  //     "title": "Electronics", "price": "48 Items", "image": AppAssets.fruitBasket,
-  //   },
-  //   {
-  //     "title": "Machinery", "price": "48 Items", "image": AppAssets.fruitBasket,
-  //   },
-  //   {
-  //     "title": "Real Estate", "price": "48 Items", "image": AppAssets.fruitBasket,
-  //   },
-  //   {
-  //     "title": "Real Estate", "price": "48 Items", "image": AppAssets.fruitBasket,
-  //   },
-  //   {
-  //     "title": "Real Estate", "price": "48 Items", "image": AppAssets.fruitBasket,
-  //   },
-  // ];
-
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -916,7 +972,7 @@ class _SubCategorySheet extends State<SubCategorySheet> {
               Consumer<BuyNowCategoryProvider>(
                   builder: (context, provider, _) {
 
-                    if (provider.isLoading) {
+                    if (provider.subCategoryLoading) {
                       return const Center(child: CircularProgressIndicator());
                     }
 
@@ -944,8 +1000,7 @@ class _SubCategorySheet extends State<SubCategorySheet> {
                           image: item.subCategoryLogo,
 
                             onTap: () {
-
-                              Navigator.pop(context); // close bottom sheet
+                              Navigator.pop(context);
 
                               changeScreen(
                                 context,

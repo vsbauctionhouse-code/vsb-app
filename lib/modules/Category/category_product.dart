@@ -6,15 +6,19 @@ import '../../core/constant/app_assets.dart';
 import '../../core/constant/colors.dart';
 import '../../core/widgets/Filter_BottomSheet.dart';
 import '../../core/widgets/carousal_custom_cards widget.dart';
-import '../../core/widgets/custom_back_buttons.dart';
+import '../../core/widgets/custom_appbar.dart';
 import '../../core/widgets/customtext_fields.dart';
 import '../Buy Now/Detail_Page/buyDetail_page.dart';
 
 class CategoryProduct extends StatefulWidget {
   final String subCategoryName;
-  final String subCategoryId;
-  const CategoryProduct({super.key,required this.subCategoryName,
-  required this.subCategoryId});
+  final String? subCategoryId;
+  final String? categoryId;
+
+  const CategoryProduct({  super.key,
+    required this.subCategoryName,
+    this.subCategoryId,
+    this.categoryId,});
 
   @override
   State<CategoryProduct> createState() => _CategoryProductState();
@@ -27,7 +31,13 @@ class _CategoryProductState extends State<CategoryProduct> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<BuyNowCategoryProvider>().fetchProducts(widget.subCategoryId);
+      context.read<BuyNowCategoryProvider>().fetchProducts(
+        subCategoryId: widget.subCategoryId?.isNotEmpty == true
+            ? widget.subCategoryId
+            : null,
+        categoryId: widget.categoryId,
+      );
+
     });
   }
 
@@ -59,21 +69,24 @@ class _CategoryProductState extends State<CategoryProduct> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: appWhite,
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
-
-        title:  Text(widget.subCategoryName,
-          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),),
-        centerTitle: true,
+      appBar:  CustomAppBar(
+        title: widget.subCategoryName,
       ),
+      // appBar: AppBar(
+      //   backgroundColor: appWhite,
+      //   elevation: 0,
+      //   scrolledUnderElevation: 0,
+      //   leadingWidth: 44,
+      //
+      //   leading: Padding(
+      //     padding: const EdgeInsets.only(left: 8),
+      //     child: CustomBackButtons(),
+      //   ),
+      //
+      //   title:  Text(widget.subCategoryName,
+      //     style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),),
+      //   centerTitle: true,
+      // ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 10),
@@ -90,7 +103,7 @@ class _CategoryProductState extends State<CategoryProduct> {
               Consumer<BuyNowCategoryProvider>(
                   builder: (context, provider, _) {
 
-                    if (provider.isLoading) {
+                    if (provider.productLoading) {
                       return const Center(child: CircularProgressIndicator());
                     }
 

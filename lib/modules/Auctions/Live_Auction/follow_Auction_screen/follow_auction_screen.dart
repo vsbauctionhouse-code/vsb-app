@@ -9,6 +9,7 @@ import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
 import '../../deposit/provider/currentBid_provider.dart';
 import '../../provider/follow_provider.dart';
+import '../Lot_Screen/Lot_Detail_screen/lot_detail_screen.dart';
 import '../Lot_Screen/item_detail_screen/item_detail_screen.dart';
 
 class FollowAuctionScreen extends StatefulWidget {
@@ -75,11 +76,11 @@ class _FollowAuctionScreenState extends State<FollowAuctionScreen> {
             ),
           ),
         ),
-        body: const TabBarView(
+        body:  TabBarView(
           physics: BouncingScrollPhysics(),
           children: [
-            FollowSku(type: "product"),
-            FollowSku(type: "lot"),
+            FollowSku(type: "product",appBarTitle: widget.appBarTitle,),
+            FollowSku(type: "lot",appBarTitle: widget.appBarTitle,),
           ],
         ),
       ),
@@ -88,8 +89,8 @@ class _FollowAuctionScreenState extends State<FollowAuctionScreen> {
 }
 class FollowSku extends StatefulWidget {
   final String type;
-
-  const FollowSku({super.key, required this.type});
+  final String appBarTitle;
+  const FollowSku({super.key, required this.type,required this.appBarTitle});
 
   @override
   State<FollowSku> createState() => _FollowSkuState();
@@ -180,7 +181,7 @@ class _FollowSkuState extends State<FollowSku> {
                           changeScreen(context, ItemDetailScreen(
                             auctionTime: "",
                             auctionId: "",
-                            showcurrentbid: false,
+                            showcurrentbid: true,
                             showBottomBar: false,
                             productId: item.id,  ));
                           },
@@ -226,6 +227,12 @@ class _FollowSkuState extends State<FollowSku> {
 
                       return CommonFilterCard(
                         onTap: () {
+                          changeScreen(context, LotDetailScreen(
+                              lotId: item.id,
+                              auctionId: item.id,
+                              showBottomBar:
+                              widget.appBarTitle.trim().toLowerCase() == "live auctions",
+                              auctionTime:""));
                           // changeScreen(context, ItemDetailScreen(
                           //   productId: '',  ));
                         },

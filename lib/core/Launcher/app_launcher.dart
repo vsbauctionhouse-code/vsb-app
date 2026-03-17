@@ -7,7 +7,6 @@ import '../../modules/Authentication/screens/OTP/otp_screen.dart';
 import '../../modules/Authentication/screens/login/login_screen.dart';
 import '../../modules/Authentication/screens/sign_up/Signup_screen.dart';
 
-
 class AppLauncher extends StatefulWidget {
   const AppLauncher({super.key});
 
@@ -35,6 +34,7 @@ class _AppLauncherState extends State<AppLauncher> {
     final String? token = prefs.getString(PrefKeys.token);
     final bool isSignedUp = prefs.getBool(PrefKeys.isSignedUp) ?? false;
     final bool isOtpVerified = prefs.getBool(PrefKeys.isOtpVerified) ?? false;
+    final bool isGuestUser = prefs.getBool(PrefKeys.isGuestUser) ?? false;
 
     // 🔍 Debug (optional)
     debugPrint(""" AppLauncher State: token: $token
@@ -42,25 +42,31 @@ class _AppLauncherState extends State<AppLauncher> {
 
     if (!mounted) return;
 
-    // 1️⃣ Not signed up
+    /// 1️⃣ Guest user → Home
+    if (isGuestUser) {
+      _go(const HomeScreen());
+      return;
+    }
+
+    /// 2️⃣ Not signed up
     if (!isSignedUp) {
       _go(const SignupScreen());
       return;
     }
 
-    // 2️⃣ Signed up but not logged in
+    /// 3️⃣ Signed up but not logged in
     if (token == null || token.isEmpty) {
       _go(const LoginScreen());
       return;
     }
 
-    // 3️⃣ Logged in but OTP not verified
+    /// 4️⃣ Logged in but OTP not verified
     if (!isOtpVerified) {
       _go(const OtpScreen());
       return;
     }
 
-    // 4️⃣ Everything done → Home
+    /// 5️⃣ Everything done
     _go(const HomeScreen());
   }
 
@@ -84,4 +90,5 @@ class PrefKeys {
   static const String token = "token";
   static const String isSignedUp = "is_signed_up";
   static const String isOtpVerified = "is_otp_verified";
+  static const String isGuestUser = "is_guest_user"; // to remove guest
 }

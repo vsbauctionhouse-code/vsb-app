@@ -8,6 +8,7 @@ import 'modules/Auctions/deposit/provider/currentBid_provider.dart';
 import 'modules/Auctions/deposit/provider/deposit_provider.dart';
 import 'modules/Auctions/provider/auction_provider.dart';
 import 'modules/Auctions/provider/follow_provider.dart';
+import 'modules/Authentication/cart_item.dart';
 import 'modules/Authentication/provider/auth_provider.dart';
 import 'modules/Buy Now/provider/buyNow_provider.dart';
 import 'modules/Category/provider/category_provider.dart';
@@ -15,10 +16,21 @@ import 'modules/Profile/Address Book/provider/address_provider.dart';
 import 'modules/Profile/CMS/provider/cms_provider.dart';
 import 'modules/Profile/Favourites/provider/favourite_provider.dart';
 import 'modules/Profile/Profile/provider/profile_provider.dart';
+import 'modules/home/filter_result/provider/filter_provider.dart';
 import 'modules/sell_with_us/provider/sellWithUs_Provider.dart';
 import 'modules/splash/views/splash_screen.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
-void main() {
+void main() async {
+
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Hive.initFlutter();
+
+  Hive.registerAdapter(CartItemAdapter());
+
+  await Hive.openBox<CartItem>('cartBox');
+
   runApp(
     MultiProvider(
       providers: [
@@ -36,6 +48,7 @@ void main() {
         ChangeNotifierProvider(create: (context) => FavouriteProvider()),
         ChangeNotifierProvider(create: (context) => BuyNowCategoryProvider()),
         ChangeNotifierProvider(create: (context) => FollowProvider()),
+        ChangeNotifierProvider(create: (context) => FilterProvider())
       ],
       child: SafeArea(
         top: false,

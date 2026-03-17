@@ -40,8 +40,12 @@ class PurchaseHistoryItem {
   });
 
   factory PurchaseHistoryItem.fromJson(Map<String, dynamic> json) {
+    final productList = json['productId'];
+
     return PurchaseHistoryItem(
-      product: Product.fromJson(json['productId'] ?? {}),
+      product: (productList is List && productList.isNotEmpty)
+          ? Product.fromJson(productList.first)
+          : Product.empty(),
       price: (json['price'] ?? 0).toDouble(),
     );
   }
@@ -56,13 +60,16 @@ class Product {
     required this.productPhotos,
   });
 
+  /// 🔥 Empty fallback constructor (cleaner)
+  factory Product.empty() {
+    return Product(
+      productName: '',
+      productPhotos: [],
+    );
+  }
+
   factory Product.fromJson(Map<String, dynamic>? json) {
-    if (json == null) {
-      return Product(
-        productName: '',
-        productPhotos: [],
-      );
-    }
+    if (json == null) return Product.empty();
 
     return Product(
       productName: json['productName'] ?? '',

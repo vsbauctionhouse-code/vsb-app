@@ -12,18 +12,15 @@ class BuyNowCategoryProvider extends ChangeNotifier {
   List<BuyNowSubCategory> subCategories = [];
   List<BuyNowProduct> products = [];
 
-  bool isLoading = false;
-  String? errorMessage;
-
-  void _setLoading(bool value) {
-    isLoading = value;
-    notifyListeners();
-  }
+  bool categoryLoading = false;
+  bool subCategoryLoading = false;
+  bool productLoading = false;
 
   /// CATEGORY
   Future<void> fetchCategories() async {
 
-    _setLoading(true);
+    categoryLoading = true;
+    notifyListeners();
 
     final json = await callGetApi(ApiConstants.buyNowCategory);
 
@@ -31,14 +28,15 @@ class BuyNowCategoryProvider extends ChangeNotifier {
       categories = BuyNowCategoryModel.fromJson(json).data;
     }
 
-    _setLoading(false);
+    categoryLoading = false;
+    notifyListeners();
   }
-
 
   /// SUBCATEGORY
   Future<void> fetchSubCategories(String categoryId) async {
 
-    _setLoading(true);
+    subCategoryLoading = true;
+    notifyListeners();
 
     final json = await callGetApi(
         "${ApiConstants.buyNowSubCategory}?categoryId=$categoryId");
@@ -47,22 +45,35 @@ class BuyNowCategoryProvider extends ChangeNotifier {
       subCategories = BuyNowSubCategoryModel.fromJson(json).data;
     }
 
-    _setLoading(false);
+    subCategoryLoading = false;
+    notifyListeners();
   }
 
-
   /// PRODUCTS
-  Future<void> fetchProducts(String subCategoryId) async {
+  Future<void> fetchProducts({
+    String? subCategoryId,
+    String? categoryId,
+  }) async {
 
-    _setLoading(true);
+    productLoading = true;
+    notifyListeners();
 
-    final json = await callGetApi(
-        "${ApiConstants.buyNowProducts}?subCategoryId=$subCategoryId");
+    String url = ApiConstants.buyNowProducts;
+
+    if (subCategoryId != null) {
+      url = "$url?subCategoryId=$subCategoryId";
+    }
+    else if (categoryId != null) {
+      url = "$url?categoryId=$categoryId";
+    }
+
+    final json = await callGetApi(url);
 
     if (json != null && json["code"] == 200) {
       products = BuyNowProductsModel.fromJson(json).data;
     }
 
-    _setLoading(false);
+    productLoading = false;
+    notifyListeners();
   }
 }

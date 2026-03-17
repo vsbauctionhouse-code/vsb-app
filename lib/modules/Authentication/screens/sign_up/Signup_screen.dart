@@ -79,9 +79,9 @@ class _SignupScreenState extends State<SignupScreen> {
                           alignment: Alignment.topRight,
                           child: TextButton(
                             onPressed: () async {
-                              final prefs =
-                              await SharedPreferences.getInstance();
-                              await prefs.setBool(PrefKeys.isSignedUp, false);
+                              final prefs = await SharedPreferences.getInstance();
+
+                              await prefs.setBool(PrefKeys.isGuestUser, true);
 
                               if (context.mounted) {
                                 Navigator.pushReplacement(
@@ -91,11 +91,6 @@ class _SignupScreenState extends State<SignupScreen> {
                                 );
                               }
                             },
-                            // onPressed: () {
-                            //   Navigator.pushReplacement(context,
-                            //     MaterialPageRoute(builder: (_) => const HomeScreen()),
-                            //   );
-                            //   },
                             child: const Text("Skip",
                               style: TextStyle(
                                 fontFamily: 'regular',

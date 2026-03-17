@@ -48,71 +48,145 @@ Future<dynamic> callGetApi(String endpoint) async {
 Future<void> callPostApi(
     String endpoint,
     BuildContext context,
-    Map<String, String> body, {
+    Map<String, dynamic> body, {
       required void Function(Map<String, dynamic>) onSuccess,
       bool shouldSendToken = true,
       Map<String, File>? filesWithKeys,
-    }) async
-{
+    }) async {
+
   final List<ConnectivityResult> connectivityResults =
   await Connectivity().checkConnectivity();
 
   if (connectivityResults.contains(ConnectivityResult.none)) {
     if (context.mounted) {
-      showSnackBar('No internet connection. Please check your network.', context);
+      showSnackBar(
+        'No internet connection. Please check your network.',
+        context,
+        isError: true,
+      );
     }
     return;
   }
+
   SharedPreferences prefs = await SharedPreferences.getInstance();
   var authToken = prefs.getString("token");
-  log('auth token is $authToken');
-  log('endpoint is $endpoint');
-  if (kDebugMode) {
-    print('body is $body');
-    print('files is $filesWithKeys');
-  }
+
   try {
+
     final request = http.MultipartRequest('POST', Uri.parse(endpoint));
-    if (shouldSendToken) {
-      request.headers['Authorization'] = '$authToken';
+
+    if (shouldSendToken && authToken != null) {
+      request.headers['Authorization'] = authToken;
     }
-    request.fields.addAll(body);
+
+    /// ✅ Handle body (supports List, int, String)
+    body.forEach((key, value) {
+      if (value is List) {
+        request.fields[key] = jsonEncode(value); // ✅ correct
+      } else {
+        request.fields[key] = value.toString();
+      }
+    });
+
+    /// ✅ Handle files
     if (filesWithKeys != null) {
       for (var entry in filesWithKeys.entries) {
-        String key = entry.key;
-        File file = entry.value;
-        request.files.add(await http.MultipartFile.fromPath(key, file.path));
+        request.files.add(
+          await http.MultipartFile.fromPath(entry.key, entry.value.path),
+        );
       }
     }
+
     final response = await request.send();
     final responseBody = await response.stream.bytesToString();
     final jsonData = jsonDecode(responseBody);
+
     if (kDebugMode) {
-      log('this is the api response  $jsonData');
+      log('API response: $jsonData');
+      log('Status code: ${response.statusCode}');
     }
-    if (kDebugMode) {
-      log('this is the api status code  ${response.statusCode}');
-    }
-    if (response.statusCode == 200 || response.statusCode == 201) {
-      onSuccess(jsonData);
-    } else if (response.statusCode == 400) {
-      if (context.mounted) {
-        showSnackBar('Server load issue found', context,isError: true);
-      }
-    } else {
-      if (context.mounted) {
-        showSnackBar('Something went wrong', context);
-      }
-    }
-  } on Exception catch (e) {
+
+    onSuccess(jsonData);
+
+  } catch (e) {
+
     if (context.mounted) {
-      showSnackBar('Server error..try again', context);
+      showSnackBar('Server error..try again', context, isError: true);
     }
+
     if (kDebugMode) {
-      print('Exception: $e');
+      log('Exception: $e');
     }
   }
 }
+
+// Future<void> callPostApi(
+//     String endpoint,
+//     BuildContext context,
+//     Map<String, String> body, {
+//       required void Function(Map<String, dynamic>) onSuccess,
+//       bool shouldSendToken = true,
+//       Map<String, File>? filesWithKeys,
+//     }) async
+// {
+//   final List<ConnectivityResult> connectivityResults = await Connectivity().checkConnectivity();
+//
+//   if (connectivityResults.contains(ConnectivityResult.none)) {
+//     if (context.mounted) {
+//       showSnackBar('No internet connection. Please check your network.', context);
+//     }
+//     return;
+//   }
+//   SharedPreferences prefs = await SharedPreferences.getInstance();
+//   var authToken = prefs.getString("token");
+//   log('auth token is $authToken');
+//   log('endpoint is $endpoint');
+//   if (kDebugMode) {
+//     print('body is $body');
+//     print('files is $filesWithKeys');
+//   }
+//   try {
+//     final request = http.MultipartRequest('POST', Uri.parse(endpoint));
+//     if (shouldSendToken) {
+//       request.headers['Authorization'] = '$authToken';
+//     }
+//     request.fields.addAll(body);
+//     if (filesWithKeys != null) {
+//       for (var entry in filesWithKeys.entries) {
+//         String key = entry.key;
+//         File file = entry.value;
+//         request.files.add(await http.MultipartFile.fromPath(key, file.path));
+//       }
+//     }
+//     final response = await request.send();
+//     final responseBody = await response.stream.bytesToString();
+//     final jsonData = jsonDecode(responseBody);
+//     if (kDebugMode) {
+//       log('this is the api response  $jsonData');
+//     }
+//     if (kDebugMode) {
+//       log('this is the api status code  ${response.statusCode}');
+//     }
+//     if (response.statusCode == 200 || response.statusCode == 201) {
+//       onSuccess(jsonData);
+//     } else if (response.statusCode == 400) {
+//       if (context.mounted) {
+//         showSnackBar('Server load issue found', context,isError: true);
+//       }
+//     } else {
+//       if (context.mounted) {
+//         showSnackBar('Something went wrong', context);
+//       }
+//     }
+//   } on Exception catch (e) {
+//     if (context.mounted) {
+//       showSnackBar('Server error..try again', context);
+//     }
+//     if (kDebugMode) {
+//       print('Exception: $e');
+//     }
+//   }
+// }
 
 Future<void> callPutMultipartApi(
     String endpoint,
@@ -244,7 +318,6 @@ Future<void> uploadMultipleImagesApi(
   }
 }
 
-//!
 Future<void> callPostJsonApi(
     String endpoint,
     BuildContext context,
@@ -253,7 +326,8 @@ Future<void> callPostJsonApi(
       bool shouldSendToken = true,
       required void Function(Map<String, dynamic>) onSuccess,
       void Function(String message)? onError,
-    }) async {
+    }) async
+{
 
   final connectivityResults = await Connectivity().checkConnectivity();
 
@@ -389,7 +463,8 @@ Future<void> callMultiplePostApi(
     Map<String, String> body, {
       required void Function(Map<String, dynamic>) onSuccess,
       Map<String, List<File>>? filesWithKeys,
-    }) async {
+    }) async
+{
 
   final List<ConnectivityResult> connectivityResults =
   await Connectivity().checkConnectivity();
@@ -448,14 +523,12 @@ Future<void> callMultiplePostApi(
       print('API RESPONSE: $responseBody');
     }
 
-    // ✅ SUCCESS
     if (response.statusCode == 200 || response.statusCode == 201) {
       if (jsonData != null) {
         onSuccess(jsonData);
       }
     }
 
-    // ❌ BAD REQUEST
     else if (response.statusCode == 400) {
       if (context.mounted) {
         showSnackBar(
@@ -465,21 +538,18 @@ Future<void> callMultiplePostApi(
       }
     }
 
-    // ❌ UNAUTHORIZED
     else if (response.statusCode == 401) {
       if (context.mounted) {
         showSnackBar("Unauthorized. Please login again.", context);
       }
     }
 
-    // ❌ SERVER ERROR
     else if (response.statusCode == 500) {
       if (context.mounted) {
         showSnackBar("Server error. Please try again later.", context);
       }
     }
 
-    // ❌ OTHER ERRORS
     else {
       if (context.mounted) {
         showSnackBar(

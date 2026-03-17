@@ -1,11 +1,15 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/modules/Auctions/Upcoming%20Auctions/Upcoming%20Auction%20Screen/upcoming_auction_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/Launcher/app_launcher.dart';
 import '../../../../core/common/dimensions.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
+import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
 import '../../../Auctions/Live_Auction/Live_Auction_Screen/live_auctions.dart';
@@ -13,11 +17,13 @@ import '../../../Auctions/Live_Auction/live_Auction_All/live_auction_all.dart';
 import '../../../Auctions/Past Auction/past_Auction_All/past_auction_all.dart';
 import '../../../Auctions/Upcoming Auctions/Upcoming Auction All/upcoming_auction_all.dart';
 import '../../../Auctions/provider/auction_provider.dart';
+import '../../../Authentication/cart_item.dart';
 import '../../../Bag/Your Bag/your_bag.dart';
 import '../../../Buy Now/Detail_Page/buyDetail_page.dart';
 import '../../../Buy Now/View All/buy_now.dart';
 import '../../../Buy Now/provider/buyNow_provider.dart';
 import '../../../Category/All_Category/all_category.dart';
+import '../../../Category/category_product.dart';
 import '../../../Category/provider/category_provider.dart';
 import '../../../Profile/Favourites/provider/favourite_provider.dart';
 import '../../../Profile/Profile/provider/profile_provider.dart';
@@ -34,11 +40,21 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
 
+  bool isGuestUser = false;
+
+  final cartBox = Hive.box<CartItem>('cartBox');
+
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ProfileProvider>().fetchProfile(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      isGuestUser = prefs.getBool(PrefKeys.isGuestUser) ?? false;
+
+      if (!isGuestUser) {
+        context.read<ProfileProvider>().fetchProfile(context);
+      }
 
       final auctionProvider = context.read<AuctionProvider>();
       auctionProvider.fetchAuctions("live");
@@ -50,8 +66,6 @@ class _HomeScreenState extends State<HomeScreen> {
       context.read<BuyNowCategoryProvider>().fetchCategories();
     });
   }
-
-
 
   void openFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
@@ -104,6 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -113,8 +128,11 @@ class _HomeScreenState extends State<HomeScreen> {
         automaticallyImplyLeading: false,
         titleSpacing: 0,
 
-        title: Consumer<ProfileProvider>(
+        title: isGuestUser
+            ? _guestHeader()
+            : Consumer<ProfileProvider>(
           builder: (context, profileProvider, _) {
+
             final profile = profileProvider.profile;
             return Row(
               children: [
@@ -170,15 +188,33 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: InkWell(
-              onTap: () {
-                changeScreen(context, const NotificationScreen());
-              },
-              borderRadius: BorderRadius.circular(30),
-              child: Image.asset(AppAssets.bellIcon,
-                height: 28,
-                width: 28,
-              ),
+            child:
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                InkWell(
+                  onTap: () {
+                    changeScreen(context, const YourBag());
+                  },
+                  borderRadius: BorderRadius.circular(30),
+                  child: Image.asset(AppAssets.cart,
+                    height: 22,
+                    width: 22,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                InkWell(
+                  onTap: () {
+                    changeScreen(context, const NotificationScreen());
+                  },
+                  borderRadius: BorderRadius.circular(30),
+                  child: Image.asset(AppAssets.bellIcon,
+                    height: 28,
+                    width: 28,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -319,57 +355,89 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     final favProvider = context.watch<FavouriteProvider>();
 
-                    return SizedBox(
-                      height: 285,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        padding: EdgeInsets.zero,
-                        itemCount: provider.buyNowList.length,
-                        separatorBuilder: (context, index) =>
-                        const SizedBox(width: 10),
-                        itemBuilder: (context, index) {
+                    return ValueListenableBuilder(
+                      valueListenable: Hive.box<CartItem>('cartBox').listenable(),
+                      builder: (context, Box<CartItem> cartBox, _) {
 
-                          final item = provider.buyNowList[index];
+                        return SizedBox(
+                          height: 285,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            padding: EdgeInsets.zero,
+                            itemCount: provider.buyNowList.length,
+                            separatorBuilder: (context, index) =>
+                            const SizedBox(width: 10),
+                            itemBuilder: (context, index) {
 
-                          bool isFav = favProvider.favouriteModel?.data
-                              .any((e) => e.product.id == item.id) ??
-                              false;
+                              final item = provider.buyNowList[index];
+                              // final cartBox = Hive.box<CartItem>('cartBox');
 
-                          return CommonItemCard(
-                            image: item.productPhotos.isNotEmpty
-                                ? item.productPhotos.first
-                                : AppAssets.fruitBasket,
-                            title: item.productName,
-                            label: "Price",
-                            amount: "₹ ${item.sellPrice}",
-                            buttonText: "Buy Now",
-                            isFavourite: isFav,
-                            onFavouriteTap: () {
-                              favProvider.toggleFavourite(
-                                context: context,
-                                productId: item.id,
-                                isFav: isFav,
+                              bool isAdded = cartBox.values.any((e) => e.productId == item.id);
+
+                              bool isFav = favProvider.favouriteModel?.data
+                                  .any((e) => e.product.id == item.id) ??
+                                  false;
+
+                              return CommonItemCard(
+                                image: item.productPhotos.isNotEmpty
+                                    ? item.productPhotos.first
+                                    : AppAssets.fruitBasket,
+                                title: item.productName,
+                                label: "Price",
+                                amount: "₹ ${item.sellPrice}",
+                                buttonText: isAdded ? "Go to Bag" : "Buy Now",
+                                isFavourite: isFav,
+                                onFavouriteTap: () {
+                                  if (isGuestUser) {
+                                    showLoginRequiredDialog(context);
+                                  } else {
+                                    favProvider.toggleFavourite(
+                                      context: context,
+                                      productId: item.id,
+                                      isFav: isFav,
+                                    );
+                                  }
+                                },
+                                onTap: () {
+                                  changeScreen(context, BuyDetailPage(
+                                    productId: item.id,
+                                    price: "${item.sellPrice}",
+
+                                  ));
+                                },
+                                onButtonTap: () {
+
+                                  if (!isAdded) {
+
+                                    cartBox.add(
+                                      CartItem(
+                                        productId: item.id,
+                                        name: item.productName,
+                                        price: "${item.sellPrice}",
+                                        photo: item.productPhotos.isNotEmpty
+                                            ? item.productPhotos.first
+                                            : "",
+                                      ),
+                                    );
+
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text("Added to bag")),
+                                    );
+
+                                  } else {
+
+                                    changeScreen(context, const YourBag());
+
+                                  }
+
+                                },
                               );
                             },
-                            onTap: () {
-                              changeScreen(context, BuyDetailPage(
-                                productId: item.id,
-                                price: "${item.sellPrice}",
-
-                              ));
-                              },
-                            onButtonTap: () {
-                              changeScreen(context, YourBag(
-                                price: "${item.sellPrice}",
-                                productId: item.id,
-                                productName: item.productName,
-                                photo: item.productPhotos.first,
-                              ));
-                              },
-                          );
-                          },
-                      ),
+                          ),
+                        );
+                      },
                     );
+
                   }),
               const HeightGap(gap: 0.020),
               TitleActionRow(
@@ -382,7 +450,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const HeightGap(gap: 0.010),
               Consumer<BuyNowCategoryProvider>(
                   builder: (context, provider, _) {
-                    if (provider.isLoading) {
+                    if (provider.categoryLoading) {
                       return const Center(child: CircularProgressIndicator());
                     }
 
@@ -407,13 +475,28 @@ class _HomeScreenState extends State<HomeScreen> {
                           image: category.categoryLogo,
                           title: category.categoryName,
                           label: "${category.totalItems} items",
-                          onTap: () {
-                            /// fetch sub categories
-                            context.read<BuyNowCategoryProvider>()
-                                .fetchSubCategories(category.categoryId);
+                            onTap: () async {
 
-                            subCategorySheet(context);
-                          },
+                              final provider = context.read<BuyNowCategoryProvider>();
+
+                              await provider.fetchSubCategories(category.categoryId);
+
+                              if (provider.subCategories.isNotEmpty) {
+
+                                subCategorySheet(context);  /// open subcategory sheet
+
+                              } else {
+                                changeScreen( /// no subcategory → directly show products
+                                  context,
+                                  CategoryProduct(
+                                    subCategoryName: category.categoryName,
+                                    subCategoryId: "", // empty
+                                    categoryId: category.categoryId,
+                                  ),
+                                );
+
+                              }
+                            }
                       );
                     },
                   );
@@ -433,4 +516,43 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+Widget _guestHeader() {
+  return Row(
+    children: [
+      const SizedBox(width: 12),
+
+      const CircleAvatar(
+        radius: 18,
+        backgroundImage: AssetImage(AppAssets.userColor),
+      ),
+
+      const SizedBox(width: 10),
+
+      const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            "Hello Guest 👋",
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: Colors.black,
+            ),
+          ),
+
+          Text(
+            "Sign in to place bids",
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              color: Colors.black,
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
 }

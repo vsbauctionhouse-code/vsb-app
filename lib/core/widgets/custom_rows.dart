@@ -1,6 +1,7 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/material.dart';
+import '../../modules/Authentication/cart_item.dart';
 import '../constant/colors.dart';
 import 'carousal_custom_cards widget.dart';
 
@@ -306,8 +307,8 @@ class InfoRowContainer extends StatelessWidget {
 }
 
 class ImageRowSection extends StatefulWidget {
-  final String title;final String image;
-  const ImageRowSection({super.key,required this.title,required this.image});
+  final CartItem item;
+  const ImageRowSection({super.key,required this.item});
 
   @override
   State<ImageRowSection> createState() => _ImageRowSectionState();
@@ -325,20 +326,36 @@ class _ImageRowSectionState extends State<ImageRowSection> {
           children: [
             Container(
               padding: const EdgeInsets.all(4),
-
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Image.network(
-                widget.image,
-                height: 80,width: 80,
+              child: widget.item.photo.isEmpty
+                  ? Image.asset(
+                AppAssets.imageNotFound,
+                height: 80,
+                width: 80,
+                fit: BoxFit.cover,
+              )
+                  : Image.network(
+                widget.item.photo,
+                height: 80,
+                width: 80,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Image.asset(
+                    AppAssets.imageNotFound,
+                    height: 80,
+                    width: 80,
+                    fit: BoxFit.cover,
+                  );
+                },
               ),
             ),
             Expanded(child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                  Text(
-                  widget.title,
+                   widget.item.name,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -355,8 +372,24 @@ class _ImageRowSectionState extends State<ImageRowSection> {
                 ),
                 const SizedBox(height: 4),
 
-                // DashedDivider(color: greyColor),
-                // const SizedBox(height: 4),
+                DashedDivider(color: greyColor),
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        widget.item.delete(); // ✅ removes from Hive
+                      },
+                      child: Text(
+                        "Remove",
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Colors.red,
+                        ),),
+                    ),
+                  ],
+                ),
                 // Row(
                 //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 //   children: [
@@ -381,20 +414,26 @@ class _ImageRowSectionState extends State<ImageRowSection> {
           ],
         ),
 
-
       ],
     );
   }
 }
 
 class BillingContainer extends StatelessWidget {
-  final String price; final String product;
+  final List<CartItem> items;
 
   const BillingContainer({
-    super.key,required this.price,required this.product});
+    super.key,required this.items,});
 
   @override
   Widget build(BuildContext context) {
+
+    double totalPrice = items.fold(
+      0,
+          (sum, item) => sum + double.parse(item.price),
+    );
+
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -404,28 +443,34 @@ class BillingContainer extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                product,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w600,
-                ),
+          ...items.map((item) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      item.name,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    "₹${item.price}",
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
-              Text(
-                price,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
+            );
+          }).toList(),
+
+          const SizedBox(height: 8),
           // Row(
           //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
           //   children: [
@@ -484,7 +529,7 @@ class BillingContainer extends StatelessWidget {
                 ),
               ),
               Text(
-               price,
+                "₹$totalPrice",
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.black,

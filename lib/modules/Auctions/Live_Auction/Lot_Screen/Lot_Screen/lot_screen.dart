@@ -5,7 +5,7 @@ import '../../../../../core/common/navigation.dart';
 import '../../../../../core/constant/colors.dart';
 import '../../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../../core/widgets/carousal_custom_cards widget.dart';
-import '../../../../../core/widgets/custom_back_buttons.dart';
+import '../../../../../core/widgets/custom_appbar.dart';
 import '../../../../../core/widgets/customtext_fields.dart';
 import '../../../deposit/provider/currentBid_provider.dart';
 import '../../../provider/auction_provider.dart';
@@ -30,7 +30,7 @@ class _LotScreenState extends State<LotScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AuctionProvider>().fetchLotsByAuction(widget.auctionId);
     });
   }
@@ -63,20 +63,10 @@ class _LotScreenState extends State<LotScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: appWhite,
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
-        title: Text("${widget.appBarTitle} - Lot",
-          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-        ),
-        centerTitle: true,
+      appBar: CustomAppBar(
+        title: "${widget.appBarTitle} - Lot",
       ),
+
       body: Consumer<AuctionProvider>(
           builder: (context, provider, _) {
             final isLoading = provider.isLotLoading(widget.auctionId);

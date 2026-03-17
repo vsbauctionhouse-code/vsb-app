@@ -38,7 +38,7 @@ class CurrentBidProvider extends ChangeNotifier {
       final jsonData = await callGetApi(url);
 
       if (jsonData == null) {
-        errorMessage = "No response from server";
+        errorMessage = "No response";
       } else if (jsonData['code'] == 200) {
         final model = CurrentBidResponse.fromJson(jsonData);
         currentBid = model.data?.currentBid ?? 0;

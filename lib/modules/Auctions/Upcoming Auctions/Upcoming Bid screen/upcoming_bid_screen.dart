@@ -4,7 +4,7 @@ import '../../../../core/common/custom_tab_bar.dart';
 import '../../../../core/common/dimensions.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
-import '../../../../core/widgets/custom_back_buttons.dart';
+import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/live_auction_itemcard.dart';
 import '../../Live_Auction/Bid_Auction/model/userBid_model.dart';
 import '../../Live_Auction/Bid_Auction/provider/userBid_provider.dart';
@@ -32,7 +32,7 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
 
     _tabController = TabController(length: 3, vsync: this);
 
-    Future.microtask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<UserBidsProvider>().fetchUserBids(
         auctionId: widget.auctionId,
         type: typeByIndex(_tabController.index),
@@ -79,23 +79,10 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: appWhite,
-      appBar: AppBar(
         backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: const Padding(
-          padding: EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
+        appBar: CustomAppBar(
+          title:"${widget.appBarTitle} - Bid",
         ),
-        title: Text(
-          "${widget.appBarTitle} - Bid",
-          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-        ),
-        centerTitle: true,
-      ),
-
         body:Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -139,10 +126,7 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
                       }
 
                       return Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 2,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 2),
                         child: BidItemCard(
                           image: bid.image,
                           title: bid.name,
@@ -155,8 +139,7 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
                           onButtonTap: () {
 
                             if (bid.isProduct && bid.productId != null) {
-                              changeScreen(
-                                context,
+                              changeScreen(context,
                                 ItemDetailScreen(
                                   productId: bid.productId!,
                                   auctionId: widget.auctionId,
@@ -165,8 +148,7 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
                               );
                             }
                             else if (bid.isLot && bid.lotId != null) {
-                              changeScreen(
-                                context,
+                              changeScreen(context,
                                 LotDetailScreen(
                                   lotId: bid.lotId!,
                                   auctionId: widget.auctionId,
@@ -187,7 +169,6 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
           ],
         )
     );
-
   }
 }
 

@@ -1,30 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../core/common/dimensions.dart';
 import '../../../core/common/toaster.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
-import '../../../core/widgets/custom_back_buttons.dart';
+import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
+import '../../Authentication/cart_item.dart';
 import '../../Buy Now/provider/buyNow_provider.dart';
 import '../../Profile/Address Book/provider/address_provider.dart';
 
 class YourBag extends StatefulWidget {
-  String productId;
-  final String price;
-  final String productName;
-  final String photo;
-
-  YourBag({super.key,required this.price,required this.photo,required this.productName,
-  required this.productId});
+  const YourBag({super.key});
 
   @override
   State<YourBag> createState() => _YourBagState();
 }
 
 class _YourBagState extends State<YourBag> {
+
+  final Box<CartItem> bagBox = Hive.box<CartItem>('cartBox');
 
   @override
   void initState() {
@@ -38,26 +36,18 @@ class _YourBagState extends State<YourBag> {
   @override
   Widget build(BuildContext context) {
 
+    double totalPrice = bagBox.values.fold(
+      0,
+          (sum, item) => sum + double.parse(item.price),
+    );
+
     final addressProvider = context.watch<AddressProvider>();
     final selectedAddressId = addressProvider.selectedAddress?.id;
 
     return Scaffold(
       backgroundColor: appWhite,
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
-
-        title: const Text(
-          "Your Bag",
-          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-        ),
-        centerTitle: true,
+      appBar: const CustomAppBar(
+        title: "Your Bag",
       ),
       body: SingleChildScrollView(
         physics: NeverScrollableScrollPhysics(),
@@ -70,15 +60,35 @@ class _YourBagState extends State<YourBag> {
               ShippingAddSection(),
                // Text("Selected Address ID: $selectedAddressId"),// address Id
               const HeightGap(gap: 0.010),
-              ImageRowSection(
-                title:widget.productName,
-                image:widget.photo,
+              ValueListenableBuilder(
+                valueListenable: Hive.box<CartItem>('cartBox').listenable(),
+                builder: (context, Box<CartItem> box, _) {
+                  if(box.values.isEmpty){
+                    return const Center(child: Text("Your bag is empty"));
+                  }
+
+                  final items = box.values.toList();
+
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: items.length,
+                    itemBuilder: (context,index){
+
+                      final item = items[index];
+
+                      return ImageRowSection(
+                        item: item,
+                      );
+                    },
+                  );
+                },
               ),
               const HeightGap(gap: 0.020),
               BillingContainer(
-                product: widget.productName,
-                price: "₹${widget.price}",
+                items: bagBox.values.toList(),
               ),
+
               const HeightGap(gap: 0.020),
               Text(
                 "Have any questions?",
@@ -146,10 +156,10 @@ class _YourBagState extends State<YourBag> {
           ),
         ),
       ),
-      bottomNavigationBar: _bottomPriceBar(selectedAddressId),
+      bottomNavigationBar: _bottomPriceBar(selectedAddressId, totalPrice),
     );
   }
-  Widget _bottomPriceBar(String? addressId) {
+  Widget _bottomPriceBar(String? addressId, double totalPrice) {
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -165,8 +175,8 @@ class _YourBagState extends State<YourBag> {
         ),
         child: Row(
           children: [
-            Text(
-              "₹${widget.price}",
+              Text("₹$totalPrice",
+              // "₹${widget.price}",
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -199,20 +209,33 @@ class _YourBagState extends State<YourBag> {
                   return AppButton(
                     height: 40,
                     text: "Proceed to Payment",
-                    onTap: () {
+                      onTap: () {
+                        if (addressId == null) {
+                          showSnackBar("Please select address", context);
+                          return;
+                        }
 
-                      if(addressId == null){
-                        showSnackBar("Please select address", context);
-                        return;
+                        final items = bagBox.values.toList();
+
+                        print("ITEM COUNT: ${items.length}");
+                        print("RAW ITEMS: $items");
+
+                        final productIds = items.map((e) => e.productId).toList();
+
+                        print("PRODUCT IDS: $productIds");
+
+
+                        if (productIds.isEmpty) {
+                          showSnackBar("Your bag is empty", context); // ✅ FIX
+                          return;
+                        }
+
+                        context.read<BuyNowProvider>().purchaseBuyNow(
+                          context: context,
+                          productIds: productIds,
+                          addressId: addressId,
+                        );
                       }
-
-                      context.read<BuyNowProvider>().purchaseBuyNow(
-                        context: context,
-                        productId: widget.productId,
-                        addressId: addressId,
-                      );
-
-                    },
                   );
                 },
               ),

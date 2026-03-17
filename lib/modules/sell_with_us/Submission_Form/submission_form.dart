@@ -23,7 +23,6 @@ class _SubmissionFormState extends State<SubmissionForm> {
   @override
   void initState() {
     super.initState();
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<SellWithUsProvider>(context, listen: false).fetchSellCategories();
     });
@@ -31,8 +30,6 @@ class _SubmissionFormState extends State<SubmissionForm> {
 
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController antiqueListingController = TextEditingController();
-
-  final List<String> assetImages = [AppAssets.clock,AppAssets.clock,AppAssets.clock,AppAssets.clock];
 
   String? selectedCategory;
   String? selectedCategoryId;
@@ -144,8 +141,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
                   }
                   else {
 
-                    List<File> imageFiles =
-                    _images.map((e) => File(e.path)).toList();
+                    List<File> imageFiles = _images.map((e) => File(e.path)).toList();
 
                     await Provider.of<SellWithUsProvider>(context, listen: false)
                         .addUserProduct(
@@ -157,38 +153,11 @@ class _SubmissionFormState extends State<SubmissionForm> {
                       description: descriptionController.text,
                       photos: imageFiles,
                     );
-
                   }
                 },
               );
             },
           ),
-          // child: AppButton(
-          //   height: 40,
-          //   text: currentStep == 3 ? "Submit" : "Continue",
-          //   onTap: () async {
-          //     if (currentStep < 3) {
-          //       setState(() {
-          //         currentStep++;
-          //       });
-          //     } else {
-          //
-          //       List<File> imageFiles =
-          //       _images.map((e) => File(e.path)).toList();
-          //
-          //       Provider.of<SellWithUsProvider>(context, listen: false)
-          //           .addUserProduct(
-          //         context: context,
-          //         categoryId: selectedCategoryId ?? "",
-          //         country: selectCountry ?? "",
-          //         city: "Delhi",
-          //         listingPeriod: antiqueListingController.text,
-          //         description: descriptionController.text,
-          //         photos: imageFiles,
-          //       );
-          //     }
-          //   },
-          // ),
         ),
       ),
     );
@@ -216,8 +185,6 @@ class _SubmissionFormState extends State<SubmissionForm> {
             }
 
             List<CategoryModel> categories = provider.categoryList;
-            // List<String> categories = provider.categoryList.map((e) => e.categoryName).toList();
-
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -348,8 +315,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
             },
           ),
           SizedBox(height: 8),
-          Text(
-            "Photos",
+          Text("Photos",
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           SizedBox(height: 4),
@@ -358,8 +324,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
           SizedBox(height: 4),
           _reviewImageGrid(),
           SizedBox(height: 10),
-          Text(
-            "Where is the item located?",
+          Text("Where is the item located?",
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           SizedBox(height: 4),
@@ -372,8 +337,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
               },
           ),
           SizedBox(height: 10),
-          Text(
-            "Listing Period",
+          Text("Listing Period",
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           SizedBox(height: 4),
@@ -445,26 +409,19 @@ class _SubmissionFormState extends State<SubmissionForm> {
               Color(0xFFE5E7EB),
             ],
           ),
-          border: Border.all(
-            color: Colors.grey.shade300,
-          ),
+          border: Border.all(color: Colors.grey.shade300),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-             Image.asset(
-              AppAssets.gallery,
+             Image.asset(AppAssets.gallery,
               height: 35,width: 35,
             ),
             const SizedBox(height: 8),
-            const Text(
-              "Tap to add photos",
+            const Text("Tap to add photos",
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: Colors.black87,
-              ),
+                  fontSize: 13,fontWeight: FontWeight.w500,color: Colors.black87),
             ),
           ],
         ),
@@ -500,10 +457,8 @@ class _SubmissionFormState extends State<SubmissionForm> {
               ),
               padding: const EdgeInsets.all(4),
               child: const Icon(
-                Icons.close,
-                color: Colors.white,
-                size: 16,
-              ),
+                  Icons.close,
+                  color: Colors.white,size: 16),
             ),
           ),
         ),

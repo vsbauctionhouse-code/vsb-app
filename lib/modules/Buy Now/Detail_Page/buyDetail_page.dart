@@ -1,6 +1,7 @@
 import 'package:Galleria/modules/Bag/Your%20Bag/your_bag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
+import 'package:hive/hive.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../core/common/dimensions.dart';
@@ -8,10 +9,11 @@ import '../../../core/common/navigation.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
-import '../../../core/widgets/custom_back_buttons.dart';
+import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
 import '../../Auctions/provider/auction_provider.dart';
+import '../../Authentication/cart_item.dart';
 
 class BuyDetailPage extends StatefulWidget {
   final String productId; final String price;
@@ -118,19 +120,8 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
           final images = product?.productPhotos ?? [];
           return Scaffold(
             backgroundColor: appWhite,
-            appBar: AppBar(
-              backgroundColor: appWhite,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              leadingWidth: 44,
-              leading: Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: CustomBackButtons(),
-              ),
-              title: const Text("Item Details",
-                style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-              ),
-              centerTitle: true,
+            appBar: const CustomAppBar(
+              title: "Item Details",
             ),
             body:  error != null
                 ? Center(child: Text(error))
@@ -312,6 +303,12 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
         });
   }
   Widget _bottomPriceBar(product) {
+    final box = Hive.box<CartItem>('cartBox');
+
+    // check if product already exists
+    bool isAdded = box.values.any(
+            (item) => item.productId == widget.productId);
+
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -325,17 +322,24 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
             ),
           ],
         ),
-        child:  AppButton(
-          text: "Buy Now",
+        child: AppButton(
+          text: isAdded ? "Go to Bag" : "Buy Now",
           height: 40,
           backgroundColor: themeBlack,
           onTap: () {
-            changeScreen(context, YourBag(
-              productId:widget.productId,
-                price: widget.price,
-                productName: product.productName,
-                photo:product.productPhotos.first,
-            ));
+            if (!isAdded) {
+              box.add(
+                CartItem(
+                  productId: widget.productId,
+                  name: product.productName,
+                  price: widget.price,
+                  photo: product.productPhotos.first,
+                ),
+              );
+              setState(() {});
+            } else {
+              changeScreen(context, const YourBag());
+            }
           },
         ),
       ),

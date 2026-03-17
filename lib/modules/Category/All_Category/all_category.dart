@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/common/navigation.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
-import '../../../core/widgets/custom_back_buttons.dart';
+import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/customtext_fields.dart';
+import '../category_product.dart';
 import '../provider/category_provider.dart';
 
 class AllCategory extends StatefulWidget {
@@ -67,7 +69,6 @@ class _AllCategoryState extends State<AllCategory> {
   @override
   void initState() {
     super.initState();
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<BuyNowCategoryProvider>().fetchCategories();
     });
@@ -76,21 +77,8 @@ class _AllCategoryState extends State<AllCategory> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: const Padding(
-          padding: EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
-        title: const Text(
-          "Categories",
-          style: TextStyle(
-            fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-        ),
-        centerTitle: true,
+      appBar: const CustomAppBar(
+        title: "Categories",
       ),
       backgroundColor: appWhite,
 
@@ -100,9 +88,7 @@ class _AllCategoryState extends State<AllCategory> {
           child: Column(
             children: [
               SearchFilterRow(
-                onChanged: (value) {
-                  // search logic
-                },
+                onChanged: (value) { },
                 onFilterTap: () {
                   openFilterBottomSheet(context);
                 },
@@ -112,7 +98,7 @@ class _AllCategoryState extends State<AllCategory> {
               Consumer<BuyNowCategoryProvider>(
                   builder: (context, provider, _) {
 
-                    if (provider.isLoading) {
+                    if (provider.categoryLoading) {
                       return const Center(child: CircularProgressIndicator());
                     }
 
@@ -138,13 +124,31 @@ class _AllCategoryState extends State<AllCategory> {
                           image: category.categoryLogo,
                           title: category.categoryName,
                           label: "${category.totalItems} items",
-                          onTap: () {
-                            /// fetch sub categories
-                            context.read<BuyNowCategoryProvider>()
-                                .fetchSubCategories(category.categoryId);
+                            onTap: () async {
 
-                            subCategorySheet(context);
-                            },
+                              final provider = context.read<BuyNowCategoryProvider>();
+
+                              await provider.fetchSubCategories(category.categoryId);
+
+                              if (provider.subCategories.isNotEmpty) {
+
+                                /// open subcategory sheet
+                                subCategorySheet(context);
+
+                              } else {
+
+                                /// no subcategory → directly show products
+                                changeScreen(
+                                  context,
+                                  CategoryProduct(
+                                    subCategoryName: category.categoryName,
+                                    subCategoryId: "", // empty
+                                    categoryId: category.categoryId,
+                                  ),
+                                );
+
+                              }
+                            }
                         );
                         },
                     );

@@ -5,7 +5,7 @@ import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
-import '../../../core/widgets/custom_back_buttons.dart';
+import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/customtext_fields.dart';
 import '../../Profile/Favourites/provider/favourite_provider.dart';
 import '../Detail_Page/buyDetail_page.dart';
@@ -29,8 +29,6 @@ class _BuyNowState extends State<BuyNow> {
       context.read<FavouriteProvider>().fetchFavourites(context);
     });
   }
-
-  // bool isFav = false;
 
   void openFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
@@ -59,20 +57,8 @@ class _BuyNowState extends State<BuyNow> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: const Padding(
-          padding: EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
-        title: const Text(
-          "Buy Now",
-          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-        ),
-        centerTitle: true,
+      appBar: const CustomAppBar(
+        title:  "Buy Now",
       ),
       backgroundColor: appWhite,
 

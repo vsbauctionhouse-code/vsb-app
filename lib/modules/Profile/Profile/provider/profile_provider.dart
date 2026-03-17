@@ -31,8 +31,6 @@ class ProfileProvider extends ChangeNotifier {
       } else {
         showSnackBar(res['message'], context);
       }
-    } else {
-      showSnackBar("Something went wrong", context);
     }
 
     setLoading(false);

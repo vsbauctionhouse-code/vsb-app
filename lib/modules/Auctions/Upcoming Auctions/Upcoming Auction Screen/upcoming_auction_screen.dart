@@ -317,7 +317,6 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
               ],
             ),
           ),
-
         ),
       ),
     );

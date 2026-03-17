@@ -22,7 +22,6 @@ class BidPaymentProvider extends ChangeNotifier {
     String? productId,
     String? lotId,
   }) async {
-
     if (isLoading) return false;
 
     bool isSuccess = false;
@@ -53,24 +52,38 @@ class BidPaymentProvider extends ChangeNotifier {
         onSuccess: (res) {
           if (res['code'] == 200 || res['code'] == 201) {
             isSuccess = true;
+
             showSnackBar(
               res['message'] ?? "Bid placed successfully",
-              context, isSuccess: true);
+              context,
+              isSuccess: true,
+            );
           } else {
-            errorMessage = res['message'] ?? "Failed to place bid";
-            showSnackBar(errorMessage!, context, isError: true);
+            if (res['code'] == 400 || res['code'] == 500) {
+              errorMessage = res['message'] ?? "Failed to place bid";
+
+              showSnackBar(
+                errorMessage!,
+                context,
+                isError: true,
+              );
+            }
           }
         },
       );
     } catch (e) {
       errorMessage = "Something went wrong";
-      showSnackBar(errorMessage!, context);
+
+      showSnackBar(
+        errorMessage!,
+        context,
+        isError: true,
+      );
     }
 
     _setLoading(false);
     return isSuccess;
-  }
-}
+  }}
 // class BidPaymentProvider extends ChangeNotifier {
 //
 //   bool isLoading = false;

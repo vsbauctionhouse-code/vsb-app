@@ -34,7 +34,7 @@ class BuyNowProvider extends ChangeNotifier {
       final jsonData = await callGetApi(ApiConstants.buyNow);
 
       if (jsonData == null) {
-        errorMessage = "Something went wrong";
+        errorMessage = "No products available";
       }
       else if (jsonData['code'] == 200) {
         final model = BuyNowResponse.fromJson(jsonData);
@@ -59,14 +59,15 @@ class BuyNowProvider extends ChangeNotifier {
 
   Future<void> purchaseBuyNow({
     required BuildContext context,
-    required String productId,
+    required List<String> productIds,
     required String addressId,
-  }) async {
+  }) async
+  {
 
     _setPurchasing(true);
 
-    Map<String, String> body = {
-      "productId": productId,
+    Map<String, dynamic> body = {
+      "productId": productIds,
       "addressId": addressId,
       "deliveryType": "delivery"
     };
@@ -98,7 +99,8 @@ class BuyNowProvider extends ChangeNotifier {
   Future<void> verifyOrder({
     required BuildContext context,
     required String orderId,
-  }) async {
+  }) async
+  {
 
     Map<String, String> body = {
       "razorpay_order_id": orderId,
