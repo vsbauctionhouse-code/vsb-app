@@ -5,8 +5,10 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../modules/Auctions/model/auction_model.dart';
+import '../../modules/Profile/Address Book/Address_Book/address_book.dart';
 import '../../modules/Profile/Address Book/provider/address_provider.dart';
 import '../common/dimensions.dart';
+import '../common/navigation.dart';
 import '../constant/app_assets.dart';
 import 'custom_buttons.dart';
 
@@ -28,13 +30,11 @@ class CommonCarouselSection extends StatefulWidget {
   State<CommonCarouselSection> createState() => _CommonCarouselSectionState();
 }
 
-class _CommonCarouselSectionState
-    extends State<CommonCarouselSection> {
+class _CommonCarouselSectionState extends State<CommonCarouselSection> {
   int _currentIndex = 0;
 
   String getTimeLeft(DateTime? endDate) {
     if (endDate == null) return "";
-
     final difference = endDate.difference(DateTime.now());
 
     if (difference.isNegative) return "Ended";
@@ -62,7 +62,6 @@ class _CommonCarouselSectionState
       children: [
         const HeightGap(gap: 0.015),
 
-        /// 🎠 CAROUSEL
         GestureDetector(
           onTap: () => widget.onAuctionTap(currentAuction),
           child: CarouselSlider.builder(
@@ -77,9 +76,7 @@ class _CommonCarouselSectionState
                   width: double.infinity,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _,_) =>
-                      Image.asset(AppAssets.imageNotFound,
-                          width: double.infinity,
-                          fit: BoxFit.cover),
+                      Image.asset(AppAssets.imageNotFound,width: double.infinity,fit: BoxFit.cover),
                 ),
               );
             },
@@ -97,7 +94,6 @@ class _CommonCarouselSectionState
 
         const HeightGap(gap: 0.010),
 
-        /// 📝 TITLE + TIMER
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -106,20 +102,16 @@ class _CommonCarouselSectionState
                 currentAuction.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600),
+                style: const TextStyle(fontSize: 16,fontWeight: FontWeight.w600),
               ),
             ),
             Row(
               children: [
-                const Icon(Icons.access_time,
-                    size: 16, color: Colors.grey),
+                const Icon(Icons.access_time, size: 16, color: Colors.grey),
                 const SizedBox(width: 4),
                 Text(
                   getTimeLeft(currentAuction.endDate),
-                  style: const TextStyle(
-                      fontSize: 13, color: Colors.grey),
+                  style: const TextStyle(fontSize: 13, color: Colors.grey),
                 ),
               ],
             ),
@@ -128,15 +120,13 @@ class _CommonCarouselSectionState
 
         const HeightGap(gap: 0.010),
 
-        /// 🔘 INDICATORS
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(
             widget.auctions.length,
                 (index) => AnimatedContainer(
               duration: const Duration(milliseconds: 300),
-              margin:
-              const EdgeInsets.symmetric(horizontal: 4),
+              margin: const EdgeInsets.symmetric(horizontal: 4),
               height: 6,
               width: _currentIndex == index ? 18 : 6,
               decoration: BoxDecoration(
@@ -154,6 +144,9 @@ class _CommonCarouselSectionState
 }
 
 
+
+
+
 class AuctionCard extends StatelessWidget {
   final Auction auction;
   final VoidCallback onAuctionTap;
@@ -166,16 +159,14 @@ class AuctionCard extends StatelessWidget {
 
   String getTimeLeft(DateTime? endDate) {
     if (endDate == null) return "";
-
     final difference = endDate.difference(DateTime.now());
-
     if (difference.isNegative) return "Ended";
 
     final days = difference.inDays;
     final hours = difference.inHours % 24;
-
     return "${days}d ${hours}h";
   }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -185,7 +176,6 @@ class AuctionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// Banner Image
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
               child: Image.network(
@@ -195,48 +185,34 @@ class AuctionCard extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) =>
                     Image.asset(AppAssets.imageNotFound,
-                        width: double.infinity,
-                        height: 170,
-                        fit: BoxFit.cover),
+                        width: double.infinity, height: 170,fit: BoxFit.cover),
               ),
             ),
 
             const HeightGap(gap: 0.010),
 
-            /// Title + Timer
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(
-                    auction.title,
+                  child: Text(auction.title,
                     style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
-                    ),
+                      fontSize: 15,fontWeight: FontWeight.w600,color: Colors.black),
                   ),
                 ),
                 Row(
                   children: [
                     const Icon(
-                      Icons.access_time,
-                      size: 14,
-                      color: Colors.grey,
-                    ),
+                      Icons.access_time,size: 14,color: Colors.grey),
                     const SizedBox(width: 4),
                     Text(
                       getTimeLeft(auction.endDate),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
+                      style: const TextStyle(fontSize: 12,color: Colors.grey),
                     ),
                   ],
                 ),
               ],
             ),
-
             const HeightGap(gap: 0.015),
           ],
         ),
@@ -319,6 +295,7 @@ class CommonItemCard extends StatelessWidget {
   final VoidCallback? onFavouriteTap;
   final bool isFavourite;
   final VoidCallback? onTap;
+  final bool isDisabled;
 
   const CommonItemCard({
     super.key,
@@ -330,7 +307,8 @@ class CommonItemCard extends StatelessWidget {
     required this.onButtonTap,
     required this.isFavourite,
     required this.onFavouriteTap,
-    this.onTap
+    this.onTap,
+    required this.isDisabled,
   });
 
   @override
@@ -350,22 +328,17 @@ class CommonItemCard extends StatelessWidget {
           children: [
             Stack(
               children: [
-
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: image.startsWith('http')
-                      ? Image.network(
-                    image,
+                      ? Image.network(image,
                     height: 160,
                     width: double.infinity,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Image.asset(
                         AppAssets.imageNotFound,
-                        height: 160,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      );
+                        height: 160,width: double.infinity,fit: BoxFit.cover);
                     },
                   )
                       : Image.asset(
@@ -374,7 +347,6 @@ class CommonItemCard extends StatelessWidget {
                     width: double.infinity,
                     fit: BoxFit.cover,
                   ),
-
                 ),
 
                 // Positioned(
@@ -477,8 +449,9 @@ class CommonItemCard extends StatelessWidget {
             const SizedBox(height: 6),
 
             AppButton(
-              text: "Buy Now",
-              onTap:onButtonTap
+              text: buttonText,
+              onTap: isDisabled ? null : onButtonTap,
+              backgroundColor: isDisabled ? Colors.grey : themeBlack,
             )
 
           ],
@@ -1312,7 +1285,7 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
+            children:  [
               Text(
                 "Shipping Address",
                 style: TextStyle(
@@ -1320,7 +1293,9 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              Icon(Icons.edit, size: 18),
+              GestureDetector(
+                onTap: (){ changeScreen(context, AddressBook());},
+                  child: Icon(Icons.edit, size: 18)),
             ],
           ),
 

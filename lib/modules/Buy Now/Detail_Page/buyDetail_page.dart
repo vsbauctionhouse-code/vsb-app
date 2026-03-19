@@ -16,8 +16,14 @@ import '../../Auctions/provider/auction_provider.dart';
 import '../../Authentication/cart_item.dart';
 
 class BuyDetailPage extends StatefulWidget {
-  final String productId; final String price;
-  const BuyDetailPage({super.key,required this.productId,required this.price});
+  final String productId;
+  final String price;
+  final bool isActive;
+
+  const BuyDetailPage({super.key,
+    required this.productId,
+    required this.price,
+    required this.isActive});
 
   @override
   State<BuyDetailPage> createState() => _BuyDetailPageState();
@@ -31,79 +37,30 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AuctionProvider>().fetchProductDetails(widget.productId);
     });
-
   }
   int selectedIndex = 0;
+
   void contactInfoSheet(BuildContext context) {
-    showModalBottomSheet(
+    openCommonBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.50,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: ContactInfoSheet(scrollController: scrollController),
-            );
-          },
-        );
-      },
+      initialSize: 0.50,
+      builder: (controller) => ContactInfoSheet(scrollController: controller,),
     );
   }
+
   void transportCostSheet(BuildContext context) {
-    showModalBottomSheet(
+    openCommonBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.55,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: TransportCostSheet(scrollController: scrollController),
-            );
-          },
-        );
-      },
+      initialSize: 0.55,
+      builder: (controller) => TransportCostSheet(scrollController: controller,),
     );
   }
+
   void purchaseInfoSheet(BuildContext context) {
-    showModalBottomSheet(
+    openCommonBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.65,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: PurchaseInfoSheet(scrollController: scrollController),
-            );
-          },
-        );
-      },
+      initialSize: 0.65,
+      builder:(controller) => PurchaseInfoSheet(scrollController: controller,),
     );
   }
 
@@ -305,9 +262,7 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
   Widget _bottomPriceBar(product) {
     final box = Hive.box<CartItem>('cartBox');
 
-    // check if product already exists
-    bool isAdded = box.values.any(
-            (item) => item.productId == widget.productId);
+    bool isAdded = box.values.any((item) => item.productId == widget.productId);
 
     return SafeArea(
       child: Container(
@@ -323,10 +278,17 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
           ],
         ),
         child: AppButton(
-          text: isAdded ? "Go to Bag" : "Buy Now",
+          text: !widget.isActive
+              ? "Unavailable"
+              : isAdded
+              ? "Go to Bag"
+              : "Buy Now",
           height: 40,
-          backgroundColor: themeBlack,
-          onTap: () {
+          backgroundColor:
+          widget.isActive ? themeBlack : Colors.grey,
+          onTap: (!widget.isActive)
+              ? null
+              : () {
             if (!isAdded) {
               box.add(
                 CartItem(

@@ -44,13 +44,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final cartBox = Hive.box<CartItem>('cartBox');
 
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+
       final prefs = await SharedPreferences.getInstance();
-      isGuestUser = prefs.getBool(PrefKeys.isGuestUser) ?? false;
+
+      setState(() {
+        isGuestUser = prefs.getBool(PrefKeys.isGuestUser) ?? false;
+      });
 
       if (!isGuestUser) {
         context.read<ProfileProvider>().fetchProfile(context);
@@ -188,31 +191,33 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child:
-
-            Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 InkWell(
                   onTap: () {
-                    changeScreen(context, const YourBag());
+                    if (isGuestUser) {
+                      showLoginRequiredDialog(context);
+                    } else {
+                      changeScreen(context, const YourBag());
+                    }
                   },
                   borderRadius: BorderRadius.circular(30),
                   child: Image.asset(AppAssets.cart,
-                    height: 22,
-                    width: 22,
-                  ),
+                      height: 22,width: 22),
                 ),
                 const SizedBox(width: 10),
                 InkWell(
                   onTap: () {
-                    changeScreen(context, const NotificationScreen());
+                    if (isGuestUser) {
+                      showLoginRequiredDialog(context);
+                    } else {
+                      changeScreen(context, const NotificationScreen());
+                    }
                   },
                   borderRadius: BorderRadius.circular(30),
                   child: Image.asset(AppAssets.bellIcon,
-                    height: 28,
-                    width: 28,
-                  ),
+                    height: 28,width: 28),
                 ),
               ],
             ),
@@ -230,7 +235,11 @@ class _HomeScreenState extends State<HomeScreen> {
               SearchFilterRow(
                 onChanged: (value) { },
                 onFilterTap: () {
-                  openFilterBottomSheet(context);
+                  if (isGuestUser) {
+                    showLoginRequiredDialog(context);
+                  } else {
+                    openFilterBottomSheet(context);
+                  }
                 },
               ),
               const HeightGap(gap: 0.015),
@@ -370,8 +379,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             itemBuilder: (context, index) {
 
                               final item = provider.buyNowList[index];
-                              // final cartBox = Hive.box<CartItem>('cartBox');
-
                               bool isAdded = cartBox.values.any((e) => e.productId == item.id);
 
                               bool isFav = favProvider.favouriteModel?.data
@@ -385,7 +392,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                 title: item.productName,
                                 label: "Price",
                                 amount: "₹ ${item.sellPrice}",
-                                buttonText: isAdded ? "Go to Bag" : "Buy Now",
+                                buttonText: !item.isActive
+                                    ? "Unavailable"
+                                    : isAdded
+                                    ? "Go to Bag"
+                                    : "Buy Now",
+                                isDisabled: !item.isActive,
                                 isFavourite: isFav,
                                 onFavouriteTap: () {
                                   if (isGuestUser) {
@@ -402,42 +414,47 @@ class _HomeScreenState extends State<HomeScreen> {
                                   changeScreen(context, BuyDetailPage(
                                     productId: item.id,
                                     price: "${item.sellPrice}",
-
+                                    isActive: item.isActive,
                                   ));
                                 },
                                 onButtonTap: () {
 
-                                  if (!isAdded) {
-
-                                    cartBox.add(
-                                      CartItem(
-                                        productId: item.id,
-                                        name: item.productName,
-                                        price: "${item.sellPrice}",
-                                        photo: item.productPhotos.isNotEmpty
-                                            ? item.productPhotos.first
-                                            : "",
-                                      ),
-                                    );
-
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text("Added to bag")),
-                                    );
-
+                                  if (isGuestUser) {
+                                    showLoginRequiredDialog(context);
                                   } else {
+                                    if (!item.isActive) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text("This product is unavailable")),
+                                      );
+                                      return;
+                                    }
 
-                                    changeScreen(context, const YourBag());
+                                    if (!isAdded) {
+                                      cartBox.add(
+                                        CartItem(
+                                          productId: item.id,
+                                          name: item.productName,
+                                          price: "${item.sellPrice}",
+                                          photo: item.productPhotos.isNotEmpty
+                                              ? item.productPhotos.first
+                                              : "",
+                                        ),
+                                      );
 
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text("Added to bag")),
+                                      );
+                                    } else {
+                                      changeScreen(context, const YourBag());
+                                    }
                                   }
-
-                                },
+                                  },
                               );
-                            },
+                              },
                           ),
                         );
-                      },
+                        },
                     );
-
                   }),
               const HeightGap(gap: 0.020),
               TitleActionRow(
@@ -494,7 +511,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                     categoryId: category.categoryId,
                                   ),
                                 );
-
                               }
                             }
                       );
@@ -506,7 +522,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 text: "Sell item with us",
                 height: 40,
                 onTap: () {
-                  changeScreen(context, SellScreen());
+                  if (isGuestUser) {
+                    showLoginRequiredDialog(context);
+                  } else {
+                    changeScreen(context, SellScreen());
+                  }
                 },
               ),
               const HeightGap(gap: 0.020),
@@ -516,43 +536,47 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+  Widget _guestHeader() {
+    return Row(
+      children: [
+        const SizedBox(width: 12),
+        GestureDetector(
+          onTap: () {
+            showLoginRequiredDialog(context);
+          },
+          child: const CircleAvatar(
+            radius: 18,
+            backgroundImage: AssetImage(AppAssets.userColor),
+          ),
+        ),
+        const SizedBox(width: 10),
+
+        const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              "Hello Guest 👋",
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: Colors.black,
+              ),
+            ),
+
+            Text(
+              "Sign in to place bids",
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: Colors.black,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
-Widget _guestHeader() {
-  return Row(
-    children: [
-      const SizedBox(width: 12),
 
-      const CircleAvatar(
-        radius: 18,
-        backgroundImage: AssetImage(AppAssets.userColor),
-      ),
-
-      const SizedBox(width: 10),
-
-      const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            "Hello Guest 👋",
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: Colors.black,
-            ),
-          ),
-
-          Text(
-            "Sign in to place bids",
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              color: Colors.black,
-            ),
-          ),
-        ],
-      ),
-    ],
-  );
-}

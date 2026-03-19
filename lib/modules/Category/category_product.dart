@@ -140,6 +140,7 @@ class _CategoryProductState extends State<CategoryProduct> {
                             changeScreen(context, BuyDetailPage(
                               productId: item.productId,
                               price: "${item.sellPrice}",
+                              isActive:true,
                             ));
                             },
                         );

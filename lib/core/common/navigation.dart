@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+class Navigation {
+ static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+}
 
-enum SlideDirection {
-  left, right,top,bottom}
+enum SlideDirection { left, right,top,bottom}
 
 class SlideTransitionPageRoute extends PageRouteBuilder {
   final Widget page;
@@ -35,8 +37,7 @@ class SlideTransitionPageRoute extends PageRouteBuilder {
       const end = Offset.zero;
       const curve = Curves.ease;
 
-      var tween =
-      Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+      var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
       var offsetAnimation = animation.drive(tween);
 
       return SlideTransition(
@@ -69,5 +70,17 @@ void replaceScreen(BuildContext context, Widget page,
       direction: direction,
       duration: const Duration(milliseconds: 600),
     ),
+  );
+}
+
+void clearAndNavigate(BuildContext context, Widget page,
+    {SlideDirection direction = SlideDirection.right}) {
+  Navigator.of(context).pushAndRemoveUntil(
+    SlideTransitionPageRoute(
+      page: page,
+      direction: direction,
+      duration: const Duration(milliseconds: 600),
+    ),
+        (route) => false,
   );
 }

@@ -21,6 +21,8 @@ class ProfileProvider extends ChangeNotifier {
 
     final res = await callGetApi(ApiConstants.userProfile);
 
+    print("FINAL URL: ${ApiConstants.userProfile}");
+
     if (res != null) {
       if (res['code'] == 200) {
         final profileJson = res['data']?['formattedProfile'];

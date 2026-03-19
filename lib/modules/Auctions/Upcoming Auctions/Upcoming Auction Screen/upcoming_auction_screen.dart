@@ -203,7 +203,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 8,
                           mainAxisSpacing: 10,
-                          mainAxisExtent: 255
+                          mainAxisExtent: 256
                       ),
                       itemBuilder: (context, index) {
                         final product = products[index];

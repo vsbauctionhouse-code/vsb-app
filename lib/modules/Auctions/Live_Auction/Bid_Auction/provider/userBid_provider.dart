@@ -32,7 +32,7 @@ class UserBidsProvider extends ChangeNotifier {
       final jsonData = await callGetApi(url);
 
       if (jsonData == null) {
-        errorMessage = "No response from server";
+        errorMessage = "No bids Available";
       }
       else if (jsonData['code'] == 200) {
 

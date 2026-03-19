@@ -83,7 +83,7 @@ class _FavouritesState extends State<Favourites> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 8,
                           mainAxisSpacing: 10,
-                          mainAxisExtent: 213
+                          mainAxisExtent: 214
                       ),
                       itemBuilder: (context, index) {
                         final item = favourites[index].product;
@@ -114,6 +114,7 @@ class _FavouritesState extends State<Favourites> {
                             changeScreen(context, BuyDetailPage(
                               productId: item.id,
                               price: item.sellPrice.toString(),
+                              isActive: true,
                             ));
                           },
                         );

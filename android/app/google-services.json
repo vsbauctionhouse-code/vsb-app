@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1092674566403",
+    "project_id": "vsb-galleria",
+    "storage_bucket": "vsb-galleria.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1092674566403:android:dd70c93f759a48d259d136",
+        "android_client_info": {
+          "package_name": "com.app.galleria"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbwEUTGKmYttnX3Yyp1GbJdV-j_HV5jrE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

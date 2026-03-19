@@ -1,3 +1,6 @@
+import 'dart:developer';
+
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/Launcher/app_launcher.dart';
@@ -20,6 +23,15 @@ class AuthProvider extends ChangeNotifier {
   bool signupLoader = false;
   bool loginLoader = false;
   bool otpLoader = false;
+
+
+  String _fcmToken = "";
+  String get fcmToken => _fcmToken;
+
+  set fcmToken(value){
+    _fcmToken = value;
+    notifyListeners();
+  }
 
   void setSignupLoader(bool value) {
     signupLoader = value;
@@ -61,7 +73,9 @@ class AuthProvider extends ChangeNotifier {
           emailController.clear();
 
           if (context.mounted) {
-            changeScreen(context, const OtpScreen());
+            changeScreen(context, const OtpScreen(
+                isFromLogin: false
+            ));
           }
 
         } else {
@@ -100,7 +114,9 @@ class AuthProvider extends ChangeNotifier {
           emailController.clear();
 
           if (context.mounted) {
-            changeScreen(context, const OtpScreen());
+            changeScreen(context, const OtpScreen(
+                isFromLogin: true
+            ));
           }
 
         } else {
@@ -129,13 +145,18 @@ class AuthProvider extends ChangeNotifier {
       return;
     }
 
+    final data =  {
+      "email": email,
+      "otp": otpController.text.trim(),
+      "fcmToken": _fcmToken,
+    };
+    log(" data.toString() ${data.toString()}");
+
+
     await callPostJsonApi(
       ApiConstants.otpVerify,
       context,
-      {
-        "email": email,
-        "otp": otpController.text.trim(),
-      },
+      data,
       onSuccess: (res) async {
 
         if (res['code'] == 200 || res['code'] == 201) {
@@ -151,10 +172,24 @@ class AuthProvider extends ChangeNotifier {
           await prefs.setBool(PrefKeys.isOtpVerified, true);
           await prefs.remove("user_email");
 
+          try {
+            String? fcmToken = await FirebaseMessaging.instance.getToken();
+
+            if (fcmToken != null) {
+
+              print("🔥 FCM TOKEN (LOGIN): $fcmToken");
+              print("🚀 Sending FCM: $token");
+              await sendFcmTokenToServer(context, fcmToken);
+            }
+          } catch (e) {
+            print("FCM Error: $e");
+          }
+
+
           otpController.clear();
 
           if (context.mounted) {
-            changeScreen(context, const HomeScreen());
+            clearAndNavigate(context, const HomeScreen());
           }
 
         } else {
@@ -185,6 +220,26 @@ class AuthProvider extends ChangeNotifier {
             (route) => false,
       );
     }
+  }
+
+  Future<void> sendFcmTokenToServer(
+      BuildContext context,
+      String token,
+      ) async {
+    await callPostJsonApi(
+      ApiConstants.saveFcmToken,
+      context,
+      {
+        "fcmToken": token,
+      },
+      shouldEncode: true,
+      onSuccess: (res) {
+        print("✅ FCM token saved");
+      },
+      onError: (e) {
+        print("❌ Failed to save FCM token");
+      },
+    );
   }
 
   @override

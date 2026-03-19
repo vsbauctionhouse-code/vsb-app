@@ -3,6 +3,7 @@ import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/modules/Auctions/deposit/provider/deposit_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../modules/Auctions/provider/auction_provider.dart';
 import '../../modules/Category/category_product.dart';
 import '../../modules/Category/provider/category_provider.dart';
 import '../../modules/home/filter_result/page/filter_result.dart';
@@ -37,7 +38,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
   final categories = ["Category A", "Category B", "Category C"];
   final pricing = ["Low to High", "High to Low"];
-  final sort = ["All","Ending Soonest","Newly Listed",]; // "Highest Bids"
+  final sort = ["Ending Soonest","Newly Listed",]; // "Highest Bids"
   final auctionType = ["All","Live", "Upcoming", "Past","Buy Now"];
   // final auctionType = ["All","Timed Auction", "Reserved Auction", "No-Reserved Auction"];
 
@@ -548,9 +549,16 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
 
 
 class BidHistorySheet extends StatefulWidget {
+  final String auctionId;
+  final String? productId;
+  final String? lotId;
   final ScrollController scrollController;
 
-  const BidHistorySheet({super.key, required this.scrollController});
+  const BidHistorySheet({super.key, required this.scrollController,
+    required this.auctionId,
+    this.productId,
+    this.lotId,
+  });
 
   @override
   State<BidHistorySheet> createState() => _BidHistorySheet();
@@ -558,75 +566,124 @@ class BidHistorySheet extends StatefulWidget {
 class _BidHistorySheet extends State<BidHistorySheet> {
 
   @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AuctionProvider>().fetchBidHistory(
+        auctionId: widget.auctionId,
+        productId: widget.productId,
+        lotId: widget.lotId,
+      );
+    });
+  }
+  @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        controller: widget.scrollController,
-        child: Padding(
-          padding: EdgeInsets.only(
-            left: 12,
-            right: 12,
-            top: 2,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade400,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+      child: Consumer<AuctionProvider>(
+          builder: (context, provider, _) {
+            return SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              controller: widget.scrollController,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 12,right: 12,top: 2,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade400,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+
+                    Text(
+                      "Bid History (${provider.history.length})",
+                      style: TextStyle(fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: AppFonts.timesNewRoman),
+                    ),
+
+                    const SizedBox(height: 10),
+                    // HistoryRowContainer(
+                    //   circleText: "1",
+                    //   label: "This bid was placed by bidder nr: 2",
+                    //   amount: "2,650 INR",
+                    //   bottomRightText: "Dec 28 9:19 PM",
+                    //   circleColor: themeBlack,
+                    // ),
+                    //
+                    // const SizedBox(height: 20),
+                    // HistoryRowContainer(
+                    //   circleText: "2",
+                    //   label: "This bid was placed by bidder nr: 2",
+                    //   amount: "2,650 INR",
+                    //   bottomRightText: "Dec 28 9:19 PM",
+                    //   circleColor: themeBlack,
+                    // ),
+                    // const SizedBox(height: 20),
+                    // HistoryRowContainer(
+                    //   circleText: "3",
+                    //   label: "This bid was placed by bidder nr: 2",
+                    //   amount: "2,650 INR",
+                    //   bottomRightText: "Dec 28 9:19 PM",
+                    //   circleColor: themeBlack,
+                    // ),
+                    // const SizedBox(height: 20),
+                    // HistoryRowContainer(
+                    //   circleText: "4",
+                    //   label: "This bid was placed by bidder nr: 2",
+                    //   amount: "2,650 INR",
+                    //   bottomRightText: "Dec 28 9:19 PM",
+                    //   circleColor: themeBlack,
+                    // ),
+                    /// states
+                    if (provider.isLoading)
+                      const Center(child: CircularProgressIndicator()),
+
+                    if (provider.error != null)
+                      Center(child: Text(provider.error!)),
+
+                    if (!provider.isLoading && provider.history.isEmpty)
+                      const Center(child: Text("No bids yet")),
+
+                    /// list
+                    if (provider.history.isNotEmpty)
+                      ...provider.history.asMap().entries.map((entry) {
+
+                        final index = entry.key;
+                        final bid = entry.value;
+
+                        final date = DateTime.tryParse(bid.addedDate);
+
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 20),
+                          child: HistoryRowContainer(
+                            circleText: "${index + 1}",
+                            label: "Bid by ${bid.userName}",
+                            amount: "${bid.bidAmount} INR",
+                            bottomRightText: date != null
+                                ? "${date.day}-${date.month}-${date.year}  ${date.hour}:${date.minute}"
+                                : "",
+                            circleColor: themeBlack,
+                          ),
+                        );
+                      }),
+
+                  ],
                 ),
               ),
-
-              Text(
-                "Bid History",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman),
-              ),
-
-              const SizedBox(height: 10),
-              HistoryRowContainer(
-                circleText: "1",
-                label: "This bid was placed by bidder nr: 2",
-                amount: "2,650 INR",
-                bottomRightText: "Dec 28 9:19 PM",
-                circleColor: themeBlack,
-              ),
-
-              const SizedBox(height: 20),
-              HistoryRowContainer(
-                circleText: "2",
-                label: "This bid was placed by bidder nr: 2",
-                amount: "2,650 INR",
-                bottomRightText: "Dec 28 9:19 PM",
-                circleColor: themeBlack,
-              ),
-              const SizedBox(height: 20),
-              HistoryRowContainer(
-                circleText: "3",
-                label: "This bid was placed by bidder nr: 2",
-                amount: "2,650 INR",
-                bottomRightText: "Dec 28 9:19 PM",
-                circleColor: themeBlack,
-              ),
-              const SizedBox(height: 20),
-              HistoryRowContainer(
-                circleText: "4",
-                label: "This bid was placed by bidder nr: 2",
-                amount: "2,650 INR",
-                bottomRightText: "Dec 28 9:19 PM",
-                circleColor: themeBlack,
-              ),
-            ],
-          ),
-        ),
+            );
+          },
       ),
     );
   }

@@ -127,7 +127,7 @@ Future<void> showLoginRequiredDialog(BuildContext context) async {
                       ),
                       onPressed: () async {
                         Navigator.pop(context);
-                        await prefs.remove(PrefKeys.isGuestUser); // ✅ add this
+                        await prefs.remove(PrefKeys.isGuestUser);
                         replaceScreen(context, const SignupScreen());
                       },
                       child: const Text(

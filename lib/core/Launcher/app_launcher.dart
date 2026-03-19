@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../modules/Authentication/screens/OTP/otp_screen.dart';
 import '../../modules/Authentication/screens/login/login_screen.dart';
 import '../../modules/Authentication/screens/sign_up/Signup_screen.dart';
+import '../../notification_service/notification_service.dart';
 
 class AppLauncher extends StatefulWidget {
   const AppLauncher({super.key});
@@ -25,6 +26,7 @@ class _AppLauncherState extends State<AppLauncher> {
 
   Future<void> _decideFlow() async {
     // Splash delay
+    await NotificationService().init();
     await Future.delayed(const Duration(seconds: 2));
 
     if (!mounted || _navigated) return;
@@ -36,7 +38,6 @@ class _AppLauncherState extends State<AppLauncher> {
     final bool isOtpVerified = prefs.getBool(PrefKeys.isOtpVerified) ?? false;
     final bool isGuestUser = prefs.getBool(PrefKeys.isGuestUser) ?? false;
 
-    // 🔍 Debug (optional)
     debugPrint(""" AppLauncher State: token: $token
     isSignedUp: $isSignedUp isOtpVerified: $isOtpVerified """);
 
@@ -62,7 +63,7 @@ class _AppLauncherState extends State<AppLauncher> {
 
     /// 4️⃣ Logged in but OTP not verified
     if (!isOtpVerified) {
-      _go(const OtpScreen());
+      _go(const OtpScreen(isFromLogin: true));
       return;
     }
 

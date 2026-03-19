@@ -28,19 +28,16 @@ class FilterProvider extends ChangeNotifier {
 
       debugPrint("Filter Body -> $filters");
 
-      await callPostApi(
+      await callJsonPostApi(
         ApiConstants.filter,
         context,
         filters,
         onSuccess: (jsonData) {
-
-          if (jsonData != null && jsonData["code"] == 200) {
-
+          if (jsonData["code"] == 200) {
             final response = FilterProductResponse.fromJson(jsonData);
             products = response.data;
-
           } else {
-            error = jsonData?["message"];
+            error = jsonData["message"];
           }
 
           _setLoading(false);

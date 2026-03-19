@@ -27,12 +27,14 @@ class BuyNowItem {
   final String productName;
   final List<String> productPhotos;
   final int sellPrice;
+  final bool isActive; // ✅ added
 
   BuyNowItem({
     required this.id,
     required this.productName,
     required this.productPhotos,
     required this.sellPrice,
+    required this.isActive, // ✅ added
   });
 
   factory BuyNowItem.fromJson(Map<String, dynamic> json) {
@@ -43,6 +45,7 @@ class BuyNowItem {
           ? List<String>.from(json['productPhotos'])
           : [],
       sellPrice: json['sellPrice'] ?? 0,
+      isActive: json['isActive'] ?? false, // ✅ added
     );
   }
 }

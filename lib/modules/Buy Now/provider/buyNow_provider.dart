@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
 
 import '../../../core/api/api_service.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
+import '../../Authentication/cart_item.dart';
 import '../../home/home_screen/page/Home_screen.dart';
 import '../model/buyNow_model.dart';
 
@@ -117,6 +119,8 @@ class BuyNowProvider extends ChangeNotifier {
         _setPurchasing(false);
 
         if (json["code"] == 200 || json["code"] == 201) {
+
+          Hive.box<CartItem>('cartBox').clear();
 
           if (context.mounted) {
             showSnackBar("Order placed successfully", context,isSuccess: true);

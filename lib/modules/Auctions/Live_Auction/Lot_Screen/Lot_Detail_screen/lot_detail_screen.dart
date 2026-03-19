@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../../../core/Launcher/app_launcher.dart';
 import '../../../../../core/common/dimensions.dart';
 import '../../../../../core/common/navigation.dart';
 import '../../../../../core/common/toaster.dart';
@@ -34,29 +36,13 @@ class LotDetailScreen extends StatefulWidget {
 
 class _LotDetailScreenState extends State<LotDetailScreen> {
   void openFilterBottomSheet(BuildContext context) {
-    showModalBottomSheet(
+    openCommonBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.90,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: BidInstructionSheet(scrollController: scrollController),
-            );
-          },
-        );
-      },
+      initialSize: 0.90,
+      builder: (controller) => BidInstructionSheet(scrollController: controller),
     );
   }
+  
   void transportCostSheet(BuildContext context) {
     openCommonBottomSheet(
       context: context,
@@ -82,9 +68,13 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
     openCommonBottomSheet(
       context: context,
       initialSize: 0.55,
-      builder: (controller) => BidHistorySheet(scrollController: controller,),
+      builder: (controller) => BidHistorySheet(scrollController: controller,
+      auctionId:widget.auctionId,
+      lotId: widget.lotId,),
     );
   }
+
+  bool isGuestUser = false;
 
   final TextEditingController bidController = TextEditingController();
 
@@ -93,6 +83,13 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+
+      final prefs = await SharedPreferences.getInstance();
+
+      setState(() {
+        isGuestUser = prefs.getBool(PrefKeys.isGuestUser) ?? false;
+      });
+
       final provider = context.read<AuctionProvider>();
       await provider.fetchLotDetails(widget.lotId);
 
@@ -126,21 +123,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
             appBar: const CustomAppBar(
               title: "Lot Details",
             ),
-            // appBar: AppBar(
-            //   backgroundColor: appWhite,
-            //   elevation: 0,
-            //   scrolledUnderElevation: 0,
-            //   leadingWidth: 44,
-            //   leading: Padding(
-            //     padding: const EdgeInsets.only(left: 8),
-            //     child: CustomBackButtons(),
-            //   ),
-            //   title: const Text("Lot Details",
-            //     style: TextStyle(
-            //         fontSize: 18, fontWeight: FontWeight.w400, color: Colors.black),
-            //   ),
-            //   centerTitle: true,
-            // ),
             body: error != null
                 ? Center(child: Text(error))
                 : (isLoading && lot == null)
@@ -227,23 +209,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                       amount: "${lot.estimatePrice ?? "0"} INR",
                     ),
                     const HeightGap(gap: 0.010),
-                    // Text("Wear due to age and use.", style: TextStyle(
-                    //   fontSize: 16,
-                    //   fontWeight: FontWeight.w600,
-                    //   fontFamily: AppFonts.timesNewRoman, color: Colors.black,),),
-                    // const HeightGap(gap: 0.010),
-                    // Text(
-                    //   "14K gold, lever escapement, circa 1907. Weight 155g Case no. 93154, Movement no. 15658278.",
-                    //   style: TextStyle(
-                    //     fontSize: 14,
-                    //     fontWeight: FontWeight.w400, color: Colors.black,),),
-                    // const HeightGap(gap: 0.010),
-                    // bullet("The movement is running at the time of cataloguing",),
-                    // bullet("No guarantee of future function"),
-                    // bullet("Movement not tested for timekeeping accuracy"),
-                    // bullet("May require servicing at buyer’s expense"),
-                    // bullet("No warranty of water resistance"),
-                    // const HeightGap(gap: 0.0010),
                     Html(
                       data: lot.lotDescription ?? "",
                     ),
@@ -257,7 +222,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                     InfoRowContainer(label: "Contact Info", onTap: () {
                       contactInfoSheet(context);},),
                     const HeightGap(gap: 0.010),
-                    InfoRowContainer(label: "Check Bid History (8)", onTap: () {
+                    InfoRowContainer(label: "Check Bid History", onTap: () {
                       openHistorySheet(context);},),
 
                     // const HeightGap(gap: 0.020),
@@ -306,32 +271,43 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                 depositPaid: depositPaid,
                 isLoading: provider.isLoading,
                 onLockedTap: () {
-                  openFilterBottomSheet(context);
-                  },
+                  if (isGuestUser) {
+                    showLoginRequiredDialog(context);
+                  } else {
+                    openFilterBottomSheet(context);
+                  }
+                },
 
                 onPlaceBid: () async {
-                  if (provider.isLoading) return;
-                  final enteredAmount = int.tryParse(bidController.text.trim()) ?? 0;
 
-                  if (enteredAmount <= 0) {
-                    showSnackBar("Enter valid bid amount", context);
-                    return;
-                  }
-                  final success = await provider.createBidOrder(
-                    context: context,
-                    amount: enteredAmount,
-                    auctionId: widget.auctionId,
-                    sellerId: "", // pass correct sellerId
-                    lotId: widget.lotId,
-                  );
-                  if (success) {
-                    FocusScope.of(context).unfocus();
-                    bidController.clear();
+                  if (isGuestUser) {
+                    showLoginRequiredDialog(context);
+                  } else {
+                    if (provider.isLoading) return;
+                    final enteredAmount = int.tryParse(
+                        bidController.text.trim()) ?? 0;
 
-                    context.read<CurrentBidProvider>().fetchCurrentBid(
+                    if (enteredAmount <= 0) {
+                      showSnackBar("Enter valid bid amount", context);
+                      return;
+                    }
+                    final success = await provider.createBidOrder(
+                      context: context,
+                      amount: enteredAmount,
                       auctionId: widget.auctionId,
+                      sellerId: "",
+                      // pass correct sellerId
                       lotId: widget.lotId,
                     );
+                    if (success) {
+                      FocusScope.of(context).unfocus();
+                      bidController.clear();
+
+                      context.read<CurrentBidProvider>().fetchCurrentBid(
+                        auctionId: widget.auctionId,
+                        lotId: widget.lotId,
+                      );
+                    }
                   }
                   },
               );

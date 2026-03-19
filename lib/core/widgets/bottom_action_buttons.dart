@@ -24,10 +24,7 @@ class BottomActionButton extends StatelessWidget {
         child: Text(
           label,
           style: const TextStyle(
-            color: Colors.black,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+            color: Colors.black,fontSize: 14,fontWeight: FontWeight.w600),
         ),
       ),
     );

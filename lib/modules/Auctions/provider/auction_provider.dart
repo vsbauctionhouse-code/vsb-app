@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/api/api_service.dart';
 import '../../../core/constant/api_url.dart';
 import '../model/auction_model.dart';
+import '../model/bid_history_model.dart';
 import '../model/lot_details-model.dart';
 import '../model/lot_model.dart';
 import '../model/product_detail_model.dart';
@@ -16,7 +17,19 @@ class AuctionProvider extends ChangeNotifier {
   List<Auction> upcomingAuctions = [];
   List<Auction> pastAuctions = [];
 
+
+  bool isLoading = false;
+  String? error;
+
+  List<BidHistory> history = [];
+
   String? errorMessage;
+
+  void _bidLoading(bool value) {
+    isLoading = value;
+    notifyListeners();
+  }
+
 
   Future<void> fetchAuctions(String type) async {
     try {
@@ -257,4 +270,47 @@ class AuctionProvider extends ChangeNotifier {
     lotDetailsErrors.remove(lotId);
     notifyListeners();
   }
+
+  Future<void> fetchBidHistory({
+    required String auctionId,
+    String? productId,
+    String? lotId,
+  }) async {
+
+    _bidLoading(true);
+    error = null;
+
+    try {
+
+      /// build query
+      final queryParams = {
+        "auctionId": auctionId,
+        "productId": productId ?? "",
+        "lotId": lotId ?? "",
+      };
+
+      final query = queryParams.entries
+          .map((e) => "${e.key}=${e.value}")
+          .join("&");
+
+      final url = "${ApiConstants.bidHistory}?$query";
+
+      final jsonData = await callGetApi(url);
+
+      if (jsonData != null && jsonData["code"] == 200) {
+
+        final response = BidHistoryResponse.fromJson(jsonData);
+        history = response.data;
+
+      } else {
+        error = jsonData?["message"];
+      }
+
+    } catch (e) {
+      error = e.toString();
+    }
+
+    _bidLoading(false);
+  }
+
 }

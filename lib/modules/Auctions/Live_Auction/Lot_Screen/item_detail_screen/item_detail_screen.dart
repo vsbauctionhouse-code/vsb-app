@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../../../core/Launcher/app_launcher.dart';
 import '../../../../../core/common/dimensions.dart';
 import '../../../../../core/common/toaster.dart';
 import '../../../../../core/constant/colors.dart';
@@ -21,7 +23,7 @@ class ItemDetailScreen extends StatefulWidget {
   final String auctionTime;
   final bool showBottomBar;
   final String auctionId;
-
+  final bool activeStatus;
   final bool showcurrentbid;
 
   const ItemDetailScreen({super.key,
@@ -29,6 +31,7 @@ class ItemDetailScreen extends StatefulWidget {
     required this.auctionId,
     required this.auctionTime,
     this.showcurrentbid = true,
+    this.activeStatus =true,
     this.showBottomBar = true});
 
   @override
@@ -37,18 +40,32 @@ class ItemDetailScreen extends StatefulWidget {
 
 class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
+  bool isGuestUser = false;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<AuctionProvider>().fetchProductDetails(widget.productId);
 
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final prefs = await SharedPreferences.getInstance();
+
+      setState(() {
+        isGuestUser = prefs.getBool(PrefKeys.isGuestUser) ?? false;
+      });
+      context.read<AuctionProvider>().fetchProductDetails(widget.productId);
       context.read<CurrentBidProvider>().fetchCurrentBid(
         auctionId: widget.auctionId,
         productId: widget.productId,
       );
     });
   }
+  // @override
+  // void dispose() {
+  //   final bidProvider = context.read<CurrentBidProvider>();
+  //   bidProvider.stopListening();
+  //   SocketService().leaveAuction(widget.productId);
+  //   super.dispose();
+  // }
 
   int selectedIndex = 0;
 
@@ -84,7 +101,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     openCommonBottomSheet(
       context: context,
       initialSize: 0.55,
-      builder: (controller) => BidHistorySheet(scrollController: controller,),
+      builder: (controller) => BidHistorySheet(
+        scrollController: controller,
+        auctionId: widget.auctionId,
+        productId: widget.productId,
+      ),
     );
   }
   final TextEditingController bidController = TextEditingController();
@@ -103,6 +124,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           return Scaffold(
             resizeToAvoidBottomInset: true,
             backgroundColor: appWhite,
+
             appBar: const CustomAppBar(
               title: "Item Details",
             ),
@@ -235,7 +257,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                     const HeightGap(gap: 0.020),
                     PriceRowContainer(
                       label: "Auction Closes",
-                      amount: widget.auctionTime, //"Dec 23, 11:45 PM IST",
+                      amount: widget.auctionTime,
                     ),
                     const HeightGap(gap: 0.010),
                     PriceRowContainer(
@@ -251,37 +273,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                     Html(
                       data: product.productDescription,// ?? "",
                     ),
-                    // const Text(
-              //   "Wear due to age and use",
-              //   style: TextStyle(
-              //     fontSize: 14,
-              //     fontWeight: FontWeight.w600,
-              //     color: Colors.black87,
-              //   ),
-              // ),
-              // const HeightGap(gap: 0.010),
-              // const Text(
-              //   "14K gold, lever escapement, circa 1907. Weight 155 Case no. 93154, Movement no. 15658278.",
-              //   style: TextStyle(
-              //     fontSize: 14,
-              //     color: Colors.black87,
-              //   ),
-              // ),
-              // const HeightGap(gap: 0.010),
-              // bullet("The movement is running at the time of cataloguing",),
-              // bullet("No guarantee of future function"),
-              // bullet("Movement not tested for timekeeping accuracy"),
-              // bullet("May require servicing at buyer’s expense"),
-              // bullet("No warranty of water resistance"),
-              // const HeightGap(gap: 0.010),
-              // const Text(
-              //   "Potential buyers should inspect each watch to satisfy themselves as to condition.",
-              //   textAlign: TextAlign.start,
-              //   style: TextStyle(
-              //     fontSize: 14,
-              //     color: Colors.black87,
-              //   ),
-              // ),
                     const HeightGap(gap: 0.010),
                     InfoRowContainer(label: "What will the transport cost?",onTap: (){
                       transportCostSheet(context);},),
@@ -292,7 +283,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                     InfoRowContainer(label: "Contact Info",onTap: (){
                       contactInfoSheet(context);},),
                     const HeightGap(gap: 0.010),
-                    InfoRowContainer(label: "Check Bid History (16)",onTap: (){
+                    InfoRowContainer(label: "Check Bid History",onTap: (){
                       openHistorySheet(context);},),
                     const HeightGap(gap: 0.020),
                     InfoCard(
@@ -302,20 +293,22 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                       sellerImage: product.sellerInfo.sellerPhoto,
                     ),
                     const HeightGap(gap: 0.010),
-                  if (widget.showcurrentbid)PriceRowContainer(
-                      label: "Current Bid",
-                      amount: bidProvider.isLoading
-                          ? "Loading..."
-                          : bidProvider.errorMessage != null
-                          ? bidProvider.errorMessage!
-                          : "${bidProvider.currentBid} INR",
-                    ),
+                    if (widget.showcurrentbid)
+                      PriceRowContainer(
+                        label: "Current Bid",
+                        amount: bidProvider.isLoading ?
+                        "Loading..."
+                            : bidProvider.errorMessage != null ?
+                        bidProvider.errorMessage! :
+                        "${bidProvider.currentBid} INR", ),
                     const HeightGap(gap: 0.010),
                   ],
                 ),
               ),
             ),
-            bottomNavigationBar: widget.showBottomBar ? _bottomBar() : null,
+            bottomNavigationBar: (widget.showBottomBar && (widget.activeStatus))
+                ? _bottomBar()
+                : null,
             // bottomNavigationBar: _bottomBar(),
           );
         });
@@ -356,41 +349,50 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                 isLoading: provider.isLoading,
 
                 onLockedTap: () {
-                  openFilterBottomSheet(context);
+                  if (isGuestUser) {
+                    showLoginRequiredDialog(context);
+                  } else {
+                    openFilterBottomSheet(context);
+                  }
                 },
 
-                onPlaceBid: () async {
+                onPlaceBid: () async
+                {
+                  if (isGuestUser) {
+                    showLoginRequiredDialog(context);
+                  } else {
+                    if (provider.isLoading) return;
 
-                  if (provider.isLoading) return;
+                    final enteredAmount = int.tryParse(bidController.text.trim()) ?? 0;
 
-                  final enteredAmount = int.tryParse(bidController.text.trim()) ?? 0;
+                    if (enteredAmount <= 0) {
+                      showSnackBar("Enter valid bid amount", context);
+                      return;
+                    }
 
-                  if (enteredAmount <= 0) {
-                    showSnackBar("Enter valid bid amount", context);
-                    return;
-                  }
+                    if (product == null) return;
 
-                  if (product == null) return;
+                    final currentBid = context.read<CurrentBidProvider>().currentBid;
 
-                  final sellerId = product.sellerInfo.id;
+                    if (enteredAmount <= currentBid) {
+                      showSnackBar("Bid must be higher than current bid", context);
+                      return;
+                    }
 
-                  final success = await provider.createBidOrder(
-                    context: context,
-                    amount: enteredAmount,
-                    auctionId: widget.auctionId,
-                    productId: widget.productId,
-                    sellerId: sellerId,
-                  );
+                    final sellerId = product.sellerInfo.id;
 
-                  if (success) {
-
-                    FocusScope.of(context).unfocus();
-                    bidController.clear();
-
-                    context.read<CurrentBidProvider>().fetchCurrentBid(
+                    final success = await provider.createBidOrder(
+                      context: context,
+                      amount: enteredAmount,
                       auctionId: widget.auctionId,
                       productId: widget.productId,
+                      sellerId: sellerId,
                     );
+
+                    if (success) {
+                      FocusScope.of(context).unfocus();
+                      bidController.clear();
+                    }
                   }
                 },
               );

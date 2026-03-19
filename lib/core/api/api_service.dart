@@ -13,17 +13,20 @@ Future<dynamic> callGetApi(String endpoint) async {
   var authToken = prefs.getString("token");
   final headers = {
     'Content-Type': 'application/json',
-    if (authToken != null) 'Authorization': authToken,
+    'Authorization': ?authToken,
   };
+
   log('endpoint is $endpoint');
   log('headers is $headers');
   try {
+
     http.Response response;
 
     response = await http.get(
       Uri.parse(endpoint),
       headers: headers,
     );
+
     if (kDebugMode) {
       print('response of $endpoint is ${response.body}');
     }
@@ -31,7 +34,9 @@ Future<dynamic> callGetApi(String endpoint) async {
       if (kDebugMode) {
         print('response success ${response.body}');
       }
-      return jsonDecode(response.body);
+      // final data = safeJsonDecode(response.body);
+      // return data;
+       return jsonDecode(response.body);
     } else {
       if (kDebugMode) {
         print('Error: ${response.statusCode} ${response.body}');
@@ -52,7 +57,8 @@ Future<void> callPostApi(
       required void Function(Map<String, dynamic>) onSuccess,
       bool shouldSendToken = true,
       Map<String, File>? filesWithKeys,
-    }) async {
+    }) async
+{
 
   final List<ConnectivityResult> connectivityResults =
   await Connectivity().checkConnectivity();
@@ -99,7 +105,16 @@ Future<void> callPostApi(
 
     final response = await request.send();
     final responseBody = await response.stream.bytesToString();
-    final jsonData = jsonDecode(responseBody);
+     final jsonData = jsonDecode(responseBody);
+
+    // final jsonData = safeJsonDecode(responseBody);
+    //
+    // if (jsonData == null) {
+    //   if (kDebugMode) {
+    //     print("⚠️ Server did not return JSON");
+    //   }
+    //   return;
+    // }
 
     if (kDebugMode) {
       log('API response: $jsonData');
@@ -120,6 +135,70 @@ Future<void> callPostApi(
   }
 }
 
+Future<void> callJsonPostApi(
+    String endpoint,
+    BuildContext context,
+    Map<String, dynamic> body, {
+      required void Function(Map<String, dynamic>) onSuccess,
+      bool shouldSendToken = true,
+    }) async
+{
+
+  final connectivityResults = await Connectivity().checkConnectivity();
+
+  if (connectivityResults.contains(ConnectivityResult.none)) {
+    if (context.mounted) {
+      showSnackBar(
+        'No internet connection. Please check your network.',
+        context,
+        isError: true,
+      );
+    }
+    return;
+  }
+
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  var authToken = prefs.getString("token");
+
+  try {
+    final response = await http.post(
+      Uri.parse(endpoint),
+      headers: {
+        "Content-Type": "application/json",
+        if (shouldSendToken && authToken != null)
+          "Authorization": authToken,
+      },
+      body: jsonEncode(body), // 🔥 IMPORTANT
+    );
+
+    final jsonData = jsonDecode(response.body);
+    // final jsonData = safeJsonDecode(response.body);
+    //
+    // if (jsonData == null) {
+    //   if (kDebugMode) {
+    //     print("⚠️ Server did not return JSON");
+    //   }
+    //   return;
+    // }
+
+    if (kDebugMode) {
+      log("REQUEST BODY: ${jsonEncode(body)}");
+      log("RESPONSE: $jsonData");
+      log("STATUS: ${response.statusCode}");
+    }
+
+    onSuccess(jsonData);
+
+  } catch (e) {
+    if (context.mounted) {
+      showSnackBar('Server error..try again', context, isError: true);
+    }
+
+    if (kDebugMode) {
+      log('Exception: $e');
+    }
+  }
+}
 // Future<void> callPostApi(
 //     String endpoint,
 //     BuildContext context,
@@ -356,6 +435,15 @@ Future<void> callPostJsonApi(
 
     final jsonResponse = jsonDecode(response.body);
 
+    // final jsonData = safeJsonDecode(response.body);
+    //
+    // if (jsonData == null) {
+    //   if (kDebugMode) {
+    //     print("⚠️ Server did not return JSON");
+    //   }
+    //   return;
+    // }
+
     if (kDebugMode) {
       print("STATUS CODE: ${response.statusCode}");
       print("RESPONSE: $jsonResponse");
@@ -364,7 +452,6 @@ Future<void> callPostJsonApi(
     if (response.statusCode == 200 || response.statusCode == 201) {
 
       onSuccess(jsonResponse);
-
     } else {
 
       String message = jsonResponse['message'] ?? "Something went wrong";
@@ -381,7 +468,7 @@ Future<void> callPostJsonApi(
   } catch (e) {
 
     if (context.mounted) {
-      showSnackBar('Server error.. try again', context);
+      // showSnackBar('Server error.. try again', context);
     }
 
     if (kDebugMode) {
@@ -414,7 +501,7 @@ Future<void> callPutApi(
 
   final headers = {
     'Content-Type': 'application/json',
-    if (authToken != null) 'Authorization': authToken,
+    'Authorization': ?authToken,
   };
 
   log('PUT endpoint: $endpoint');
@@ -543,13 +630,6 @@ Future<void> callMultiplePostApi(
         showSnackBar("Unauthorized. Please login again.", context);
       }
     }
-
-    else if (response.statusCode == 500) {
-      if (context.mounted) {
-        showSnackBar("Server error. Please try again later.", context);
-      }
-    }
-
     else {
       if (context.mounted) {
         showSnackBar(
@@ -626,5 +706,17 @@ Future<void> callPatchApi(
   } catch (e) {
     showSnackBar("Server error. Try again.", context);
     debugPrint("PATCH Exception: $e");
+  }
+}
+
+dynamic safeJsonDecode(String responseBody) {
+  try {
+    return jsonDecode(responseBody);
+  } catch (e) {
+    if (kDebugMode) {
+      print("❌ Not JSON response:");
+      print(responseBody);
+    }
+    return null;
   }
 }

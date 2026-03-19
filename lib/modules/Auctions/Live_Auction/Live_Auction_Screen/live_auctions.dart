@@ -235,7 +235,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 8,
                           mainAxisSpacing: 10,
-                          mainAxisExtent: 255
+                          mainAxisExtent: 256
                       ),
                       itemBuilder: (context, index) {
                         final product = products[index];
@@ -272,7 +272,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                                     productId: product.id,
                                     auctionId:widget.auctionId,
                                     auctionTime:getTimeLeft(widget.endDate),
-
+                                    activeStatus:product.isActive,
                                   ),
                                   );
                                   },

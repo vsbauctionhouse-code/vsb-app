@@ -9,10 +9,13 @@ import '../../../../core/common/dimensions.dart';
 import '../../../../core/common/toaster.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../../provider/auth_provider.dart';
+import '../login/login_screen.dart';
 import '../sign_up/Signup_screen.dart';
 
 class OtpScreen extends StatefulWidget {
-  const OtpScreen({super.key});
+  final bool isFromLogin;
+
+  const OtpScreen({super.key,required this.isFromLogin});
 
   @override
   State<OtpScreen> createState() => _OtpScreenState();
@@ -26,12 +29,16 @@ class _OtpScreenState extends State<OtpScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AuthProvider>().otpController.clear();
+    });
     _startResendTimer();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    context.read<AuthProvider>().otpController.clear();
     super.dispose();
   }
 
@@ -57,6 +64,8 @@ class _OtpScreenState extends State<OtpScreen> {
       }
     });
   }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +110,11 @@ class _OtpScreenState extends State<OtpScreen> {
                             onTap: () {
                               Navigator.pushReplacement(
                                 context,
-                                MaterialPageRoute(builder: (_) => const SignupScreen()),
+                                MaterialPageRoute(
+                                  builder: (_) => widget.isFromLogin
+                                      ? const LoginScreen()
+                                      : const SignupScreen(),
+                                ),
                               );
                             },
                             child: Row(
@@ -222,9 +235,31 @@ class _OtpScreenState extends State<OtpScreen> {
 
               const SizedBox(height: 10),
 
-              const Text(
-                "By continuing, you agree to our Terms & Privacy Policy.",
-                style: TextStyle(fontSize: 12),
+
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: TextStyle(fontSize: 12, color: Colors.black),
+                  children: [
+                    TextSpan(
+                      text: "By continuing, you agree to our ",
+                    ),
+                    TextSpan(
+                      text: "Terms & ",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                    TextSpan(
+                      text: "Privacy Policy.",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

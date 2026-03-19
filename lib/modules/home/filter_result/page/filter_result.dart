@@ -1,4 +1,3 @@
-import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
@@ -100,7 +99,7 @@ class _FilterResultState extends State<FilterResult> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 8,
                           mainAxisSpacing: 10,
-                          mainAxisExtent: 255
+                          mainAxisExtent: 256
                       ),
                       itemBuilder: (context, index) {
                         final product = provider.products[index];

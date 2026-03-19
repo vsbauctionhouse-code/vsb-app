@@ -26,8 +26,8 @@ class CustomTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Theme(
       data: Theme.of(context).copyWith(
-        splashFactory: NoSplash.splashFactory, // remove ripple
-        highlightColor: Colors.transparent,    // remove highlight
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.transparent,
       ),
       child: TabBar(
         controller: controller,

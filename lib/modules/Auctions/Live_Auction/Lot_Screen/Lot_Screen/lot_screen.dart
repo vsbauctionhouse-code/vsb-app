@@ -86,7 +86,7 @@ class _LotScreenState extends State<LotScreen> {
                     ),
                     SizedBox(height: 10,),
 
-                    if (isLoading)  /// 🔄 LOADING
+                    if (isLoading)
                       GridView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -96,7 +96,7 @@ class _LotScreenState extends State<LotScreen> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 8,
                           mainAxisSpacing: 10,
-                          mainAxisExtent: 275,
+                          mainAxisExtent: 276,
                         ),
                         itemBuilder: (_, _) =>
                         const LotCardShimmer(),
@@ -109,14 +109,12 @@ class _LotScreenState extends State<LotScreen> {
                         ),
                       )
 
-                    /// 📭 EMPTY
                     else if (lots.isEmpty)
                       const Padding(
                         padding: EdgeInsets.only(top: 40),
                         child: Text("No lots found"),
                       )
 
-                      /// ✅ DATA
                       else
                         GridView.builder(
                           shrinkWrap: true,
@@ -127,7 +125,7 @@ class _LotScreenState extends State<LotScreen> {
                               crossAxisCount: 2,
                               crossAxisSpacing: 8,
                               mainAxisSpacing: 10,
-                              mainAxisExtent: 255
+                              mainAxisExtent: 256
                           ),
                           itemBuilder: (context, index) {
                             final lot = lots[index];

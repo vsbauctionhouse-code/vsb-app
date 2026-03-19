@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/Launcher/app_launcher.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../core/widgets/custom_appbar.dart';
-import '../../../core/widgets/customtext_fields.dart';
 import '../../Profile/Favourites/provider/favourite_provider.dart';
 import '../Detail_Page/buyDetail_page.dart';
 import '../provider/buyNow_provider.dart';
@@ -20,11 +21,19 @@ class BuyNow extends StatefulWidget {
 
 class _BuyNowState extends State<BuyNow> {
 
+  bool isGuestUser = false;
+
   @override
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+
+      final prefs = await SharedPreferences.getInstance();
+
+      setState(() {
+        isGuestUser = prefs.getBool(PrefKeys.isGuestUser) ?? false;
+      });
       context.read<BuyNowProvider>().fetchBuyNowList();
       context.read<FavouriteProvider>().fetchFavourites(context);
     });
@@ -67,14 +76,14 @@ class _BuyNowState extends State<BuyNow> {
           padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 10),
           child: Column(
             children: [
-              SearchFilterRow(
-                onChanged: (value) { },
-                onFilterTap: () {
-                  openFilterBottomSheet(context);
-                },
-              ),
-
-              SizedBox(height: 10,),
+              // SearchFilterRow(
+              //   onChanged: (value) { },
+              //   onFilterTap: () {
+              //     openFilterBottomSheet(context);
+              //   },
+              // ),
+              //
+              // SizedBox(height: 10,),
               Consumer<BuyNowProvider>(
                   builder: (context, provider, _) {
                     if (provider.isLoading) {
@@ -102,14 +111,13 @@ class _BuyNowState extends State<BuyNow> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 8,
                           mainAxisSpacing: 10,
-                          mainAxisExtent: 213
+                          mainAxisExtent: 214
                       ),
                       itemBuilder: (context, index) {
                         final item = provider.buyNowList[index];
 
                         bool isFav = favProvider.favouriteModel?.data
-                            .any((e) => e.product.id == item.id) ??
-                            false;
+                            .any((e) => e.product.id == item.id) ??false;
                         return BuyNowCard(
                           image:  item.productPhotos.isNotEmpty
                               ? item.productPhotos.first
@@ -117,11 +125,15 @@ class _BuyNowState extends State<BuyNow> {
                           timerText: "",
                           isFavourite: isFav,
                           onFavouriteTap: () {
-                            favProvider.toggleFavourite(
-                              context: context,
-                              productId: item.id,
-                              isFav: isFav,
-                            );
+                            if (isGuestUser) {
+                              showLoginRequiredDialog(context);
+                            } else {
+                              favProvider.toggleFavourite(
+                                context: context,
+                                productId: item.id,
+                                isFav: isFav,
+                              );
+                            }
                           },
                           title: item.productName,
                           estimate: "Price",
@@ -130,6 +142,7 @@ class _BuyNowState extends State<BuyNow> {
                             changeScreen(context, BuyDetailPage(
                               productId: item.id,
                               price: "${item.sellPrice}",
+                              isActive: item.isActive,
                             ));
                             },
                         );
