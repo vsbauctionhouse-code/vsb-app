@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constant/colors.dart';
+import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../provider/address_provider.dart';
@@ -21,8 +22,7 @@ class _AddressBookState extends State<AddressBook> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<AddressProvider>(context, listen: false)
-          .fetchUserAddresses();
+      Provider.of<AddressProvider>(context, listen: false).fetchUserAddresses();
     });
   }
 
@@ -30,20 +30,11 @@ class _AddressBookState extends State<AddressBook> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: appWhite,
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
-        title: const Text("Address Book",
-          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-        ),
-        centerTitle: true,
+
+      appBar: const CustomAppBar(
+        title: "Address Book",
       ),
+
       body: Column(
         children: [
           Expanded(

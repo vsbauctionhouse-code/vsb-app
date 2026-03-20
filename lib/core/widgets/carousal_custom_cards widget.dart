@@ -1272,96 +1272,88 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
         builder: (context, provider, child) {
           final addressList = provider.userAddressResponse.data ?? [];
 
-          final address = addressList.isNotEmpty ? addressList.first : null;
+          final address = provider.selectedAddress;
+          // final address = addressList.isNotEmpty ? addressList.first : null;
 
           return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: cardGrey,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children:  [
-              Text(
-                "Shipping Address",
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              GestureDetector(
-                onTap: (){ changeScreen(context, AddressBook());},
-                  child: Icon(Icons.edit, size: 18)),
-            ],
-          ),
-
-          const HeightGap(gap: 0.0030),
-          if (address != null)
-            Text(
-              "${address.addressLine1 ?? ''}, "
-                  "${address.addressLine2 ?? ''}, "
-                  "${address.locality ?? ''} - "
-                  "${address.pincode ?? ''}",
-              style: const TextStyle(
-                fontSize: 13,
-                color: Colors.black87,
-              ),
-            )
-          else
-            const Text(
-              "No address available",
-              style: TextStyle(fontSize: 13),
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: cardGrey,
+              borderRadius: BorderRadius.circular(8),
             ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children:  [
+                    Text("Shipping Address",
+                      style: TextStyle(fontSize: 14,fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    GestureDetector(
+                        onTap: (){ changeScreen(context, AddressBook());},
+                        child: Icon(Icons.edit, size: 18)),
+                  ],
+                ),
+                const HeightGap(gap: 0.0030),
+                if (address != null)
+                  Text(
+                    "${address.addressLine1 ?? ''}, "
+                        "${address.addressLine2 ?? ''}, "
+                        "${address.locality ?? ''} - "
+                        "${address.pincode ?? ''}",
+                    style: const TextStyle(
+                      fontSize: 13,color: Colors.black87),
+                  )
+                else
+                  const Text("No address available",
+                    style: TextStyle(fontSize: 13),
+                  ),
+                // const Text(
+                //   "285 CMT8, D.10, HCM city lorem ipsum lorem ipsum",
+                //   style: TextStyle(
+                //     fontSize: 13,
+                //     color: Colors.black87,
+                //   ),
+                // ),
+                const HeightGap(gap: 0.010),
 
-          // const Text(
-          //   "285 CMT8, D.10, HCM city lorem ipsum lorem ipsum",
-          //   style: TextStyle(
-          //     fontSize: 13,
-          //     color: Colors.black87,
-          //   ),
-          // ),
-
-          const HeightGap(gap: 0.010),
-
-          // DashedDivider(color: greyColor),
-          //
-          // Row(
-          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          //   children: [
-          //     const Text(
-          //       "Billing Address",
-          //       style: TextStyle(
-          //         fontSize: 14,
-          //         fontWeight: FontWeight.w600,
-          //       ),
-          //     ),
-          //     Checkbox(
-          //       activeColor: Colors.black,
-          //       value: isBillingSame,
-          //       onChanged: (value) {
-          //         setState(() {
-          //           isBillingSame = value ?? false;
-          //         });
-          //       },
-          //       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          //     ),
-          //   ],
-          // ),
-          // Text(
-          //   "Same as shipping address",
-          //   style: const TextStyle(
-          //     fontSize: 13,
-          //     color: Colors.black54,
-          //   ),
-          // ),
-        ],
-      ),
-    );
-  });
+                // DashedDivider(color: greyColor),
+                //
+                // Row(
+                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                //   children: [
+                //     const Text(
+                //       "Billing Address",
+                //       style: TextStyle(
+                //         fontSize: 14,
+                //         fontWeight: FontWeight.w600,
+                //       ),
+                //     ),
+                //     Checkbox(
+                //       activeColor: Colors.black,
+                //       value: isBillingSame,
+                //       onChanged: (value) {
+                //         setState(() {
+                //           isBillingSame = value ?? false;
+                //         });
+                //       },
+                //       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                //     ),
+                //   ],
+                // ),
+                // Text(
+                //   "Same as shipping address",
+                //   style: const TextStyle(
+                //     fontSize: 13,
+                //     color: Colors.black54,
+                //   ),
+                // ),
+              ],
+            ),
+          );
+        });
   }
 }
 
