@@ -13,7 +13,7 @@ import 'modules/Auctions/deposit/provider/currentBid_provider.dart';
 import 'modules/Auctions/deposit/provider/deposit_provider.dart';
 import 'modules/Auctions/provider/auction_provider.dart';
 import 'modules/Auctions/provider/follow_provider.dart';
-import 'modules/Authentication/cart_item.dart';
+import 'modules/Authentication/hive_localStorage/cart_item.dart';
 import 'modules/Authentication/provider/auth_provider.dart';
 import 'modules/Bag/provider/cart_provider.dart';
 import 'modules/Buy Now/provider/buyNow_provider.dart';

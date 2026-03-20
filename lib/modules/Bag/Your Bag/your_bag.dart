@@ -12,7 +12,7 @@ import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
 import '../../../core/widgets/customtext_fields.dart';
-import '../../Authentication/cart_item.dart';
+import '../../Authentication/hive_localStorage/cart_item.dart';
 import '../../Buy Now/View All/buy_now.dart';
 import '../../Buy Now/provider/buyNow_provider.dart';
 import '../../Profile/Address Book/provider/address_provider.dart';

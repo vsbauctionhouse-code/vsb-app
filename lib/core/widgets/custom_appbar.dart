@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../modules/Authentication/screens/sign_up/Signup_screen.dart';
 import '../Launcher/app_launcher.dart';
 import '../common/navigation.dart';
@@ -50,7 +49,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-
 Future<void> showLoginRequiredDialog(BuildContext context) async {
 
   final prefs = await SharedPreferences.getInstance();
@@ -69,7 +67,6 @@ Future<void> showLoginRequiredDialog(BuildContext context) async {
             mainAxisSize: MainAxisSize.min,
             children: [
 
-              /// Icon
               Container(
                 height: 70,
                 width: 70,
@@ -126,23 +123,20 @@ Future<void> showLoginRequiredDialog(BuildContext context) async {
                         ),
                       ),
                       onPressed: () async {
+
                         Navigator.pop(context);
                         await prefs.remove(PrefKeys.isGuestUser);
-                        replaceScreen(context, const SignupScreen());
+                        replaceScreen( context, const SignupScreen());
                       },
                       child: const Text(
                         "Login / Signup",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: TextStyle(color: Colors.white,fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),
 
                   const SizedBox(height: 10),
 
-                  /// Maybe Later
                   SizedBox(
                     width: double.infinity,
                     height: 42,

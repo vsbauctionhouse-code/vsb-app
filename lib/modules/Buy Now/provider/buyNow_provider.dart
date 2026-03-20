@@ -5,7 +5,7 @@ import '../../../core/api/api_service.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
-import '../../Authentication/cart_item.dart';
+import '../../Authentication/hive_localStorage/cart_item.dart';
 import '../../home/home_screen/page/Home_screen.dart';
 import '../model/buyNow_model.dart';
 

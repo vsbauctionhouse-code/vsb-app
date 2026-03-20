@@ -1,7 +1,7 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/material.dart';
-import '../../modules/Authentication/cart_item.dart';
+import '../../modules/Authentication/hive_localStorage/cart_item.dart';
 import '../constant/colors.dart';
 import 'carousal_custom_cards widget.dart';
 
@@ -38,24 +38,21 @@ class PriceRowContainer extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 14,
-              color: labelColor ?? Colors.black54,
-              fontWeight: FontWeight.w500,
-            ),
+              fontSize: 14,color: labelColor ?? Colors.black54,fontWeight: FontWeight.w500),
           ),
           Text(
             amount,
             style: TextStyle(
-              fontSize: 14,
-              color: amountColor ?? Colors.black,
-              fontWeight: amountWeight ?? FontWeight.w600,
-            ),
+              fontSize: 14,color: amountColor ?? Colors.black,fontWeight: amountWeight ?? FontWeight.w600),
           ),
         ],
       ),
     );
   }
 }
+
+
+
 
 class HistoryRowContainer extends StatelessWidget {
   final String label;
@@ -112,10 +109,7 @@ class HistoryRowContainer extends StatelessWidget {
                       child: Text(
                         circleText!,
                         style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
+                          color: Colors.white,fontSize: 14,fontWeight: FontWeight.w600),
                       ),
                     ),
 
@@ -128,18 +122,12 @@ class HistoryRowContainer extends StatelessWidget {
                         Text(
                           label,
                           style: TextStyle(
-                            fontSize: 13,
-                            color: labelColor ?? Colors.black54,
-                            fontWeight: FontWeight.w500,
-                          ),
+                            fontSize: 13,color: labelColor ?? Colors.black54,fontWeight: FontWeight.w500),
                         ),
                         Text(
                           amount,
                           style: TextStyle(
-                            fontSize: 13,
-                            color: amountColor ?? Colors.black,
-                            fontWeight: amountWeight ?? FontWeight.w600,
-                          ),
+                            fontSize: 13,color: amountColor ?? Colors.black,fontWeight: amountWeight ?? FontWeight.w600),
                         ),
                       ],
                     ),
@@ -156,12 +144,8 @@ class HistoryRowContainer extends StatelessWidget {
             child: Text(
               bottomRightText!,
               style:  TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                fontFamily: AppFonts.timesNewRoman,
-                fontStyle: FontStyle.italic,
-                color: Colors.black54,
-              ),
+                fontSize: 13,fontWeight: FontWeight.w500,
+                fontFamily: AppFonts.timesNewRoman,fontStyle: FontStyle.italic,color: Colors.black54),
             ),
           ),
         ],
@@ -468,7 +452,7 @@ class BillingContainer extends StatelessWidget {
                 ],
               ),
             );
-          }).toList(),
+          }),
 
           const SizedBox(height: 8),
           // Row(

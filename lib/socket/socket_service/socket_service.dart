@@ -18,8 +18,8 @@ class SocketService {
     }
 
     socket = IO.io(
-      // "https://vsb.youdoyou.cloud"
-      "http://192.168.1.28:5000",
+      "https://vsb.youdoyou.cloud",
+      // "http://192.168.1.28:5000",
       IO.OptionBuilder()
           .setTransports(['websocket'])
           .disableAutoConnect()

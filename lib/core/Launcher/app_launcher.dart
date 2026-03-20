@@ -1,8 +1,10 @@
 import 'package:Galleria/modules/home/home_screen/page/Home_screen.dart';
 import 'package:Galleria/modules/splash/views/splash_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../modules/Authentication/provider/auth_provider.dart';
 import '../../modules/Authentication/screens/OTP/otp_screen.dart';
 import '../../modules/Authentication/screens/login/login_screen.dart';
 import '../../modules/Authentication/screens/sign_up/Signup_screen.dart';
@@ -24,9 +26,14 @@ class _AppLauncherState extends State<AppLauncher> {
     _decideFlow();
   }
 
+
   Future<void> _decideFlow() async {
     // Splash delay
-    await NotificationService().init();
+
+    // await NotificationService().init();
+    final authProvider = context.read<AuthProvider>(); // firebase notification
+    await NotificationService().init(authProvider); // firebase notification
+
     await Future.delayed(const Duration(seconds: 2));
 
     if (!mounted || _navigated) return;

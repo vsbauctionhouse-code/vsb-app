@@ -113,8 +113,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 ),
               ),
 
-              const Text(
-                "Filter",
+              const Text("Filter",
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
 
@@ -409,6 +408,8 @@ Widget customChoiceChip({
     ),
   );}
 
+
+
 class BidInstructionSheet extends StatefulWidget {
   final ScrollController scrollController;
 
@@ -460,8 +461,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                     Center(
                       child: Text("Security Deposit Required",
                         style: TextStyle(fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: AppFonts.timesNewRoman),
+                            fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman),
                       ),
                     ),
 
@@ -503,8 +503,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                     const HeightGap(gap: 0.010),
                     const Text("Refunds are processed within 5–10 business days after account closure.",
                       style: TextStyle(fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        fontStyle: FontStyle.italic,),
+                        fontWeight: FontWeight.w500,fontStyle: FontStyle.italic,),
                     ),
                     const HeightGap(gap: 0.010),
                     const Text("Why This Deposit?",
@@ -544,8 +543,8 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
       ),
     );
   }
-
 }
+
 
 
 class BidHistorySheet extends StatefulWidget {
@@ -609,8 +608,7 @@ class _BidHistorySheet extends State<BidHistorySheet> {
                     Text(
                       "Bid History (${provider.history.length})",
                       style: TextStyle(fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: AppFonts.timesNewRoman),
+                          fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman),
                     ),
 
                     const SizedBox(height: 10),
@@ -678,7 +676,6 @@ class _BidHistorySheet extends State<BidHistorySheet> {
                           ),
                         );
                       }),
-
                   ],
                 ),
               ),
@@ -708,9 +705,7 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
         controller: widget.scrollController,
         child: Padding(
           padding: EdgeInsets.only(
-            left: 12,
-            right: 12,
-            top: 2,
+            left: 12,right: 12,top: 2,
             bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
           child: Column(
@@ -729,15 +724,13 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
                 ),
               ),
 
-               Text(
-                "Contact info",
+               Text("Contact info",
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
               ),
 
               const HeightGap(gap: 0.020),
 
-               Text(
-                "Customer service",
+               Text("Customer service",
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman),
               ),
 
@@ -746,11 +739,8 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
               RichText(
                 text: TextSpan(
                   style:  TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                    fontFamily: AppFonts.timesNewRoman,
-                    color: Colors.black,
-                  ),
+                    fontSize: 14,fontWeight: FontWeight.w400,
+                    fontFamily: AppFonts.timesNewRoman,color: Colors.black),
                   children: [
                     const TextSpan(
                       text:
@@ -761,16 +751,14 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
                       style: TextStyle(fontWeight: FontWeight.w400),
                     ),
                     const TextSpan(
-                      text:
-                      "Telephone hours: Monday – Friday 9 am – 1 pm\n+46 0-000 00 00\n\n",
+                      text: "Telephone hours: Monday – Friday 9 am – 1 pm\n+46 0-000 00 00\n\n",
                     ),
                     const TextSpan(
                       text: "Finland\n",
                       style: TextStyle(fontWeight: FontWeight.w400),
                     ),
                     const TextSpan(
-                      text:
-                      "Telephone hours: Monday – Friday 9 am – 1 pm\n+358-0-000 00 00\n\n",
+                      text: "Telephone hours: Monday – Friday 9 am – 1 pm\n+358-0-000 00 00\n\n",
                     ),
                     const TextSpan(
                       text: "Location: Mastokatu 4-6, Helsinki - V7",
@@ -797,6 +785,8 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
 }
 
 
+
+
 class TransportCostSheet extends StatefulWidget {
   final ScrollController scrollController;
 
@@ -815,9 +805,7 @@ class _TransportCostSheet extends State<TransportCostSheet> {
         controller: widget.scrollController,
         child: Padding(
           padding: EdgeInsets.only(
-            left: 12,
-            right: 12,
-            top: 2,
+            left: 12,right: 12,top: 2,
             bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
           child: Column(
@@ -836,8 +824,7 @@ class _TransportCostSheet extends State<TransportCostSheet> {
                 ),
               ),
 
-               Text(
-                "What will the transport details?",
+               Text("What will the transport details?",
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
               ),
 
@@ -847,10 +834,7 @@ class _TransportCostSheet extends State<TransportCostSheet> {
                 text: TextSpan(
                   style:  TextStyle(
                     fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    fontFamily: AppFonts.timesNewRoman,
-                    color: Colors.black,
-                  ),
+                    fontWeight: FontWeight.w400,fontFamily: AppFonts.timesNewRoman,color: Colors.black),
                   children: [
                     const TextSpan(
                       text: "Packaging and insurance\n\n",
@@ -890,6 +874,8 @@ class _TransportCostSheet extends State<TransportCostSheet> {
 }
 
 
+
+
 class PurchaseInfoSheet extends StatefulWidget {
   final ScrollController scrollController;
 
@@ -908,9 +894,7 @@ class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
         controller: widget.scrollController,
         child: Padding(
           padding: EdgeInsets.only(
-            left: 12,
-            right: 12,
-            top: 2,
+            left: 12, right: 12, top: 2,
             bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
           child: Column(
@@ -976,6 +960,8 @@ class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
 }
 
 
+
+
 class SubCategorySheet extends StatefulWidget {
   final ScrollController scrollController;
 
@@ -994,15 +980,12 @@ class _SubCategorySheet extends State<SubCategorySheet> {
         controller: widget.scrollController,
         child: Padding(
           padding: EdgeInsets.only(
-            left: 12,
-            right: 12,
-            top: 2,
+            left: 12,right: 12,top: 2,
             bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               Center(
                 child: Container(
                   width: 40,
@@ -1015,13 +998,9 @@ class _SubCategorySheet extends State<SubCategorySheet> {
                 ),
               ),
 
-              Text(
-                "Sub Category",
+              Text("Sub Category",
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: AppFonts.timesNewRoman,
-                ),
+                  fontSize: 16,fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
               ),
 
               const HeightGap(gap: 0.020),
@@ -1049,12 +1028,11 @@ class _SubCategorySheet extends State<SubCategorySheet> {
                           mainAxisExtent: 120
                       ),
                       itemBuilder: (context, index) {
-
                         final item = provider.subCategories[index];
                         return _subCategoryCard(
-                          title: item.subCategoryName,
-                          price: "${item.totalItems} Items",
-                          image: item.subCategoryLogo,
+                            title: item.subCategoryName,
+                            price: "${item.totalItems} Items",
+                            image: item.subCategoryLogo,
 
                             onTap: () {
                               Navigator.pop(context);
@@ -1067,7 +1045,7 @@ class _SubCategorySheet extends State<SubCategorySheet> {
                                 ),
                               );
                             }
-                        );
+                            );
                         },
                     );
                   }),

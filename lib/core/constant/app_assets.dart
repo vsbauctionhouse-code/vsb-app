@@ -45,4 +45,5 @@ class AppAssets {
   static const clock2 = "$imagesBaseUrl/clock2.png";
   static const clock3 = "$imagesBaseUrl/clock3.png";
   static const lock = "$imagesBaseUrl/lock.png";
+  static const search ="$imagesBaseUrl/search-status.png";
 }

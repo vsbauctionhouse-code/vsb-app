@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import '../../../core/api/api_service.dart';
 import '../../../core/constant/api_url.dart';
-import '../../Authentication/cart_item.dart';
+import '../../Authentication/hive_localStorage/cart_item.dart';
 import '../model/updateCart_model.dart';
 
 class CartProvider with ChangeNotifier {

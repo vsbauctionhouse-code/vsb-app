@@ -13,7 +13,7 @@ import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
 import '../../Auctions/provider/auction_provider.dart';
-import '../../Authentication/cart_item.dart';
+import '../../Authentication/hive_localStorage/cart_item.dart';
 
 class BuyDetailPage extends StatefulWidget {
   final String productId;

@@ -1,10 +1,4 @@
-// GENERATED CODE - DO NOT MODIFY BY HAND
-
 part of 'cart_item.dart';
-
-// **************************************************************************
-// TypeAdapterGenerator
-// **************************************************************************
 
 class CartItemAdapter extends TypeAdapter<CartItem> {
   @override
@@ -44,7 +38,5 @@ class CartItemAdapter extends TypeAdapter<CartItem> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is CartItemAdapter &&
-          runtimeType == other.runtimeType &&
-          typeId == other.typeId;
+          other is CartItemAdapter && runtimeType == other.runtimeType && typeId == other.typeId;
 }

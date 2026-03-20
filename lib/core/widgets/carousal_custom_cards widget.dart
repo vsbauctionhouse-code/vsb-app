@@ -1108,18 +1108,12 @@ class BuyNowCard extends StatelessWidget {
                   children: [
                     Text(
                       estimate,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.black54,
-                      ),
+                      style: const TextStyle(fontSize: 12,color: Colors.black54),
                     ),
                     Text(
                       estAmount,
                       style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
-                      ),
+                          fontSize: 12,fontWeight: FontWeight.w600,color: Colors.black),
                     ),
                   ],
                 ),
@@ -1270,8 +1264,7 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
   Widget build(BuildContext context) {
     return Consumer<AddressProvider>(
         builder: (context, provider, child) {
-          final addressList = provider.userAddressResponse.data ?? [];
-
+          // final addressList = provider.userAddressResponse.data ?? [];
           final address = provider.selectedAddress;
           // final address = addressList.isNotEmpty ? addressList.first : null;
 

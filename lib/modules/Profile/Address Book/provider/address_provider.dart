@@ -5,14 +5,12 @@ import '../../../../core/constant/api_url.dart';
 import '../model/address model.dart';
 
 class AddressProvider extends ChangeNotifier {
-  //! User Address List
-  AddressResponse _userAddressResponse =
-  AddressResponse(code: 0, message: '', data: []);
+
+  AddressResponse _userAddressResponse = AddressResponse(code: 0, message: '', data: []); //! User Address List
 
   AddressResponse get userAddressResponse => _userAddressResponse;
 
-  //! Selected Address
-  Address? _selectedAddress;
+  Address? _selectedAddress; //! Selected Address
   Address? get selectedAddress => _selectedAddress;
 
   void selectAddress(Address address) {
@@ -26,8 +24,7 @@ class AddressProvider extends ChangeNotifier {
     if (jsonData != null) {
       _userAddressResponse = AddressResponse.fromJson(jsonData);
 
-      // Auto-select first address if nothing selected
-      if (_selectedAddress == null &&
+      if (_selectedAddress == null &&  // Auto-select first address if nothing selected
           _userAddressResponse.data != null &&
           _userAddressResponse.data!.isNotEmpty) {
         _selectedAddress = _userAddressResponse.data!.first;

@@ -17,7 +17,7 @@ import '../../../Auctions/Live_Auction/live_Auction_All/live_auction_all.dart';
 import '../../../Auctions/Past Auction/past_Auction_All/past_auction_all.dart';
 import '../../../Auctions/Upcoming Auctions/Upcoming Auction All/upcoming_auction_all.dart';
 import '../../../Auctions/provider/auction_provider.dart';
-import '../../../Authentication/cart_item.dart';
+import '../../../Authentication/hive_localStorage/cart_item.dart';
 import '../../../Bag/Your Bag/your_bag.dart';
 import '../../../Buy Now/Detail_Page/buyDetail_page.dart';
 import '../../../Buy Now/View All/buy_now.dart';

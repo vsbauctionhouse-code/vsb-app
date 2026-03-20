@@ -68,6 +68,8 @@ class AppButton extends StatelessWidget {
 }
 
 
+
+
 class SwipeToStartButton extends StatefulWidget {
   final VoidCallback onComplete;
 
@@ -86,13 +88,9 @@ class _SwipeToStartButtonState extends State<SwipeToStartButton> {
     final double knobSize = 44;
     final double horizontalPadding = 6;
 
-    final maxWidth =
-        MediaQuery.of(context).size.width -
-            (horizontalPadding * 2) -
-            knobSize;
+    final maxWidth = MediaQuery.of(context).size.width -(horizontalPadding * 2) - knobSize;
 
-    // Fade text as swipe progresses
-    final textOpacity = 1 - (dragPosition / maxWidth).clamp(0.0, 1.0);
+    final textOpacity = 1 - (dragPosition / maxWidth).clamp(0.0, 1.0);// Fade text as swipe progresses
 
     return Container(
       height: buttonHeight,
@@ -104,7 +102,6 @@ class _SwipeToStartButtonState extends State<SwipeToStartButton> {
       child: Stack(
         alignment: Alignment.centerLeft,
         children: [
-          // Text with fade effect
           Center(
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 100),
@@ -112,10 +109,7 @@ class _SwipeToStartButtonState extends State<SwipeToStartButton> {
               child: Text(
                 "Swipe to Start Submission",
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey.shade200,
-                ),
+                  fontSize: 14,fontWeight: FontWeight.w500,color: Colors.grey.shade200),
               ),
             ),
           ),
@@ -132,9 +126,7 @@ class _SwipeToStartButtonState extends State<SwipeToStartButton> {
               if (dragPosition > maxWidth * 0.9) {
                 widget.onComplete();
               }
-
-              // Reset smoothly
-              setState(() => dragPosition = 0);
+              setState(() => dragPosition = 0); // Reset smoothly
             },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
@@ -146,10 +138,7 @@ class _SwipeToStartButtonState extends State<SwipeToStartButton> {
                 color: Colors.white,
               ),
               child: const Icon(
-                Icons.arrow_forward,
-                color: Colors.black,
-                size: 20,
-              ),
+                Icons.arrow_forward,color: Colors.black,size: 20),
             ),
           ),
         ],

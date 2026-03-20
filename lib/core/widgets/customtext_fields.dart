@@ -1,3 +1,4 @@
+import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/constant/colors.dart';
 import 'package:dropdown_search/dropdown_search.dart';
@@ -41,10 +42,8 @@ class CustomTextField extends StatelessWidget {
     this.obscureText = false,
     this.prefixIcon,
     this.focusNode,
-    this. inputFormatters,
-
+    this.inputFormatters,
     this.useSimpleDropdown = false,
-    // NEW
     this.readOnly = false,
     this.enabled = true,
     this.onTap,
@@ -55,8 +54,6 @@ class CustomTextField extends StatelessWidget {
     this.dropdownItems,
     this.selectedValue,
     this.onChanged,
-
-    // Description
     this.isDescription = false,
     this.maxLines = 1,
   });
@@ -66,16 +63,12 @@ class CustomTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
-        /// Label + *
         RichText(
           text: TextSpan(
             text: label,
             style: const TextStyle(
-              color: Colors.black,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
+              color: Colors.black,fontSize: 14,fontWeight: FontWeight.w500),
+
             children: [
               if (isRequired)
                 const TextSpan(
@@ -88,7 +81,6 @@ class CustomTextField extends StatelessWidget {
 
         const SizedBox(height: 6),
 
-        /// FIELD TYPE SWITCH
         isDropdown
             ? (useSimpleDropdown ? _dropdown() : _dropdownField())
             : _textField(),
@@ -193,7 +185,7 @@ Widget textFieldPrefix({
   required Widget icon,
 }) {
   return SizedBox(
-    width: 46, // controls spacing
+    width: 46,
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -212,6 +204,8 @@ Widget textFieldPrefix({
     ),
   );
 }
+
+
 
 class SearchFilterRow extends StatelessWidget {
   final TextEditingController? controller;
@@ -251,8 +245,7 @@ class SearchFilterRow extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Center(
-                      child: Image.asset(
-                        'assets/images/search-status.png',
+                      child: Image.asset(AppAssets.search,
                         height: 22,
                       ),
                     ),
@@ -306,6 +299,9 @@ class SearchFilterRow extends StatelessWidget {
   }
 }
 
+
+
+
 class MapFilterRow extends StatelessWidget {
   final TextEditingController? controller;
   final VoidCallback? onFilterTap;
@@ -339,10 +335,7 @@ class MapFilterRow extends StatelessWidget {
                     onChanged: onChanged,
                     decoration: const InputDecoration(
                       hintText: "Map Pin Address....",
-                      hintStyle: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 14,
-                      ),
+                      hintStyle: TextStyle(color: Colors.grey,fontSize: 14),
                       border: InputBorder.none,
                       isDense: true,
                     ),
@@ -353,16 +346,13 @@ class MapFilterRow extends StatelessWidget {
                   onTap: () {},
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
-                    height: 40,
-                    width: 42,
+                    height: 40,width: 42,
                     decoration: BoxDecoration(
                       color: Colors.black,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Center(
-                      child: Icon(Icons.my_location,color: appWhite,
-                        size: 22,
-                      ),
+                      child: Icon(Icons.my_location,color: appWhite,size: 22),
                     ),
                   ),
                 ),
@@ -374,6 +364,9 @@ class MapFilterRow extends StatelessWidget {
     );
   }
 }
+
+
+
 
 class TitleActionRow extends StatelessWidget {
   final String title;
@@ -396,21 +389,17 @@ class TitleActionRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          title,
+        Text(title,
           style: titleStyle ??
-               TextStyle(
-                fontSize: 15, fontFamily: AppFonts.timesNewRoman,
-                fontWeight: FontWeight.w400,color: Colors.black),
+              TextStyle(fontSize: 15, fontFamily: AppFonts.timesNewRoman,
+                  fontWeight: FontWeight.w400,color: Colors.black),
         ),
 
         InkWell(
           onTap: onActionTap,
-          child: Text(
-            actionText,
+          child: Text(actionText,
             style: actionStyle ??
-                TextStyle(
-                    fontSize: 14, fontFamily: AppFonts.timesNewRoman,
+                TextStyle(fontSize: 14, fontFamily: AppFonts.timesNewRoman,
                     fontWeight: FontWeight.w500, color: Colors.grey),
           ),
         ),

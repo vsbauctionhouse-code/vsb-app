@@ -53,8 +53,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             if (context.mounted) {
                               Navigator.pushReplacement(
                                 context,
-                                MaterialPageRoute(
-                                    builder: (_) => const AppLauncher()),
+                                MaterialPageRoute(builder: (_) => const AppLauncher()),
                               );
                             }
                           },
@@ -63,9 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             style: TextStyle(
                               fontFamily: 'regular',
                               color: Colors.black,fontWeight: FontWeight.w400,
-                              fontSize: 16,
-                              decoration: TextDecoration.underline,
-                            ),
+                              fontSize: 16,decoration: TextDecoration.underline),
                           ),
                         ),
                       ),
@@ -84,10 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         "Welcome to Smart Auctions",
                         style: TextStyle(
-                          fontSize: 20,
-                          fontFamily: 'regular',
-                          fontWeight: FontWeight.w400,
-                        ),
+                          fontSize: 20,fontFamily: 'regular',fontWeight: FontWeight.w400),
                       ),
 
                       const HeightGap(gap: 0.0020),
@@ -95,10 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         "Sign in or create an account to explore live auctions, place bids, and win securely.",
                         style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w400,
-                        ),
+                          color: Colors.grey,fontSize: 16,fontWeight: FontWeight.w400),
                       ),
 
                       const HeightGap(gap: 0.030),
@@ -125,7 +116,6 @@ class _LoginScreenState extends State<LoginScreen> {
         )
     );
   }
-  /// 🔹 Bottom Bar
   Widget _bottomBar(AuthProvider auth) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
