@@ -66,6 +66,8 @@ class _AllCategoryState extends State<AllCategory> {
     );
   }
 
+  bool _isNavigating = false;
+
   @override
   void initState() {
     super.initState();
@@ -126,6 +128,9 @@ class _AllCategoryState extends State<AllCategory> {
                           label: "${category.totalItems} items",
                             onTap: () async {
 
+                              if (_isNavigating) return; // 🚫 block multiple taps
+                              _isNavigating = true;
+
                               final provider = context.read<BuyNowCategoryProvider>();
 
                               await provider.fetchSubCategories(category.categoryId);
@@ -146,8 +151,8 @@ class _AllCategoryState extends State<AllCategory> {
                                     categoryId: category.categoryId,
                                   ),
                                 );
-
                               }
+                              _isNavigating = false;
                             }
                         );
                         },

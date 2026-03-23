@@ -1,7 +1,10 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
+import 'package:provider/provider.dart';
 import '../../modules/Authentication/hive_localStorage/cart_item.dart';
+import '../../modules/Bag/provider/cart_provider.dart';
 import '../constant/colors.dart';
 import 'carousal_custom_cards widget.dart';
 
@@ -362,15 +365,21 @@ class _ImageRowSectionState extends State<ImageRowSection> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     GestureDetector(
-                      onTap: () {
-                        widget.item.delete(); // ✅ removes from Hive
-                      },
-                      child: Text(
-                        "Remove",
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: Colors.red,
-                        ),),
+                      onTap: () async {
+                        final bagBox = Hive.box<CartItem>('cartBox');
+
+                        widget.item.delete();
+
+                        final updatedItems = bagBox.values.toList();
+                        final updatedIds = updatedItems.map((e) => e.productId).toList();
+
+                        await context.read<CartProvider>().updateCart(
+                          productIds: updatedIds,
+                          bagBox: bagBox,
+                        );
+                        },
+                      child: Text("Remove",
+                        style: const TextStyle(fontSize: 13,color: Colors.red),),
                     ),
                   ],
                 ),
@@ -397,11 +406,12 @@ class _ImageRowSectionState extends State<ImageRowSection> {
             ))
           ],
         ),
-
       ],
     );
   }
 }
+
+
 
 class BillingContainer extends StatelessWidget {
   final List<CartItem> items;

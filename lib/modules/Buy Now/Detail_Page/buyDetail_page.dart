@@ -203,31 +203,6 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
                     Html(
                       data: product.productDescription,// ?? "",
                     ),
-                    // const Text(
-                      //   "14K gold, lever escapement, circa 1907. Weight 155 \nCase no. 93154, Movement no. 15658278.",
-                      //   style: TextStyle(
-                      //     fontSize: 13,
-                      //     color: Colors.black87,
-                      //   ),
-                      // ),
-                      // const HeightGap(gap: 0.010),
-                      // const Text(
-                      //   "Wear due to age and use. The movement is running at the time of cataloguing, Bukowskis does not  guarantee the future function of the movement. Please note that the  movement has not been tested for timekeeping accuracy and may need a  service at the buyer's expense. Watches have been opened to examine  movements therefore no warranties are made that the watches are  water-resistant. Potential buyers should inspect each watch to satisfy  themselves as to condition. For more information, please read our  Conditions of Purchase.",
-                      //   style: TextStyle(
-                      //     fontSize: 13,
-                      //     color: Colors.black87,
-                      //   ),
-                      // ),
-                      // const HeightGap(gap: 0.010),
-                      // bullet("Wear due to age and use.",),
-                      // bullet(
-                      //     "The movement is running at the time of cataloguing, Bukowskis does not  guarantee the future function of the movement. "),
-                      // bullet(
-                      //     "Please note that the  movement has not been tested for timekeeping accuracy and may need a  service at the buyer's expense. "),
-                      // bullet(
-                      //     "Watches have been opened to examine  movements therefore no warranties are made that the watches are  water-resistant. "),
-                      // bullet(
-                      //     "Potential buyers should inspect each watch to satisfy  themselves as to condition. For more information, please read our  Conditions of Purchase."),
                     const HeightGap(gap: 0.010),
                     InfoRowContainer(
                       label: "What will the transport cost?", onTap: () {

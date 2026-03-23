@@ -28,6 +28,7 @@ class Auction {
   final String auctionImage;
   final DateTime? startDate;
   final DateTime? endDate;
+  final String? streamURL;
 
   Auction({
     required this.id,
@@ -35,6 +36,7 @@ class Auction {
     required this.auctionImage,
     this.startDate,
     this.endDate,
+    this.streamURL,
   });
 
   factory Auction.fromJson(Map<String, dynamic> json) {
@@ -48,6 +50,7 @@ class Auction {
       endDate: json['endDate'] != null
           ? DateTime.tryParse(json['endDate'])
           : null,
+      streamURL: json['streamURL'],
     );
   }
 }

@@ -80,6 +80,9 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
 
   @override
   Widget build(BuildContext context) {
+
+    final isPastAuction = widget.appBarTitle == "Past Auctions";
+
     return Scaffold(
       appBar: CustomAppBar(
         title: widget.appBarTitle,
@@ -229,11 +232,18 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                                 image: product.productPhotos.isNotEmpty
                                     ? product.productPhotos.first
                                     : AppAssets.fruitBasket,
-                                timerText:getTimeLeft(widget.endDate),
+                                timerText: getTimeLeft(widget.endDate),
                                 title: product.productName,
-                                label: "Estimate Price",
-                                estimate: "Current Bid",
-                                amount: "₹${product.estimatePrice}",
+
+                                // ✅ hide label if past auction
+                                label: isPastAuction ? "" : "Estimate Price",
+
+                                // ✅ change estimate text
+                                estimate: isPastAuction ? "Last bid amount" : "Current Bid",
+
+                                // ✅ hide amount if past auction
+                                amount: isPastAuction ? "" : "₹${product.estimatePrice}",
+
                                 bidAmount: bidText,
                                 onTap: () {
                                   changeScreen(
@@ -241,11 +251,11 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                                     ItemDetailScreen(
                                       productId: product.id,
                                       auctionId: widget.auctionId,
-                                      auctionTime:getTimeLeft(widget.endDate),
+                                      auctionTime: getTimeLeft(widget.endDate),
                                       showBottomBar: false,
                                     ),
                                   );
-                                  },
+                                },
                               );
                               },
                           ),

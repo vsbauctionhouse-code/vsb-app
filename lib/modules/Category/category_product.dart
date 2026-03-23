@@ -9,6 +9,7 @@ import '../../core/widgets/carousal_custom_cards widget.dart';
 import '../../core/widgets/custom_appbar.dart';
 import '../../core/widgets/customtext_fields.dart';
 import '../Buy Now/Detail_Page/buyDetail_page.dart';
+import '../Profile/Favourites/provider/favourite_provider.dart';
 
 class CategoryProduct extends StatefulWidget {
   final String subCategoryName;
@@ -25,6 +26,8 @@ class CategoryProduct extends StatefulWidget {
 }
 
 class _CategoryProductState extends State<CategoryProduct> {
+
+  bool isGuestUser = false;
 
   @override
   void initState() {
@@ -110,6 +113,8 @@ class _CategoryProductState extends State<CategoryProduct> {
                     if (provider.products.isEmpty) {
                       return const Center(child: Text("No products found"));
                     }
+                    final favProvider = context.watch<FavouriteProvider>();
+
                     return GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -119,13 +124,43 @@ class _CategoryProductState extends State<CategoryProduct> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 8,
                           mainAxisSpacing: 10,
-                          mainAxisExtent: 256
+                          mainAxisExtent: 214
                       ),
 
                       itemBuilder: (context, index) {
                         final item = provider.products[index];
+                        bool isFav = favProvider.favouriteModel?.data
+                            .any((e) => e.product.id == item.productId) ??false;
+                        return BuyNowCard(
+                          image:item.photos.isNotEmpty
+                              ? item.photos.first
+                              : AppAssets.fruitBasket,
+                          timerText: "",
+                          isFavourite: isFav,
+                          onFavouriteTap: () {
+                            if (isGuestUser) {
+                              showLoginRequiredDialog(context);
+                            } else {
+                              favProvider.toggleFavourite(
+                                context: context,
+                                productId: item.productId,
+                                isFav: isFav,
+                              );
+                            }
+                          },
+                          title: item.productName,
+                          estimate: "Price",
+                          estAmount: "₹${item.sellPrice}",
+                          onTap: () {
+                            changeScreen(context, BuyDetailPage(
+                              productId: item.productId,
+                              price: "${item.sellPrice}",
+                              isActive:item.isActive,
+                            ));
+                          },
+                        );
 
-                        return CommonFilterCard(
+                          CommonFilterCard(
                           image: item.photos.isNotEmpty
                               ? item.photos.first
                               : AppAssets.fruitBasket,

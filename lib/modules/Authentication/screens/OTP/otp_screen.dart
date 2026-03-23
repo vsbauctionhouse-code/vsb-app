@@ -111,10 +111,13 @@ class _OtpScreenState extends State<OtpScreen> {
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => widget.isFromLogin
-                                      ? const LoginScreen()
-                                      : const SignupScreen(),
+                                  builder: (_) =>LoginScreen(),
                                 ),
+                                // MaterialPageRoute(
+                                //   builder: (_) => widget.isFromLogin
+                                //       ? const LoginScreen()
+                                //       : const SignupScreen(),
+                                // ),
                               );
                             },
                             child: Row(

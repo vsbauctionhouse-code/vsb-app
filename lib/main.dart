@@ -23,6 +23,7 @@ import 'modules/Profile/CMS/provider/cms_provider.dart';
 import 'modules/Profile/Favourites/provider/favourite_provider.dart';
 import 'modules/Profile/Profile/provider/profile_provider.dart';
 import 'modules/home/filter_result/provider/filter_provider.dart';
+import 'modules/home/notification_screen/provider/notification_provider.dart';
 import 'modules/sell_with_us/provider/sellWithUs_Provider.dart';
 import 'modules/splash/views/splash_screen.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -71,6 +72,7 @@ void main() async {
           ChangeNotifierProvider(create: (context) => FollowProvider()),
           ChangeNotifierProvider(create: (context) => FilterProvider()),
           ChangeNotifierProvider(create: (context) => CartProvider()),
+          ChangeNotifierProvider(create: (context) => NotificationProvider()),
         ],
         child: MaterialApp(
           navigatorKey: Navigation.navigatorKey,

@@ -70,6 +70,8 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  bool _isNavigating = false;
+
   void openFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -122,6 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
 
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -160,14 +163,26 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      profileProvider.isLoading
-                          ? "Loading..."
-                          : "Hello ${profile?.fullName ?? "User"} 👋",
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.black,
+                    RichText(
+                      text: TextSpan(
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black,
+                        ),
+                        children: [
+                          const TextSpan(
+                            text: "Hello ",
+                          ),
+                          TextSpan(
+                            text: profileProvider.isLoading
+                                ? "Loading..."
+                                : "${profile?.fullName ?? "User"} 👋",
+                            style: const TextStyle(
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
 
@@ -177,6 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       'Let’s Make a Bid!',
                       style: TextStyle(
                         fontSize: 14,
+                        fontStyle: FontStyle.italic,
                         fontWeight: FontWeight.w400,
                         color: Colors.black,
                       ),
@@ -264,6 +280,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           auctionId: auction.id,
                           banner: auction.auctionImage,
                           endDate: auction.endDate,
+                          youtubeUrl: auction.streamURL,
+
                         ),
                       );
                     },
@@ -271,67 +289,121 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
               const HeightGap(gap: 0.020),
-              TitleActionRow(
-                title: "Upcoming Auctions",
-                actionText: "View All",
-                onActionTap: () {
-                 changeScreen(context, const UpcomingAuctionAll());
-                },
-              ),
               Consumer<AuctionProvider>(
                 builder: (context, provider, _) {
-                  return CommonCarouselSection(
-                    sectionTitle: "Upcoming Auctions",
-                    isLoading: provider.isLoadingUpcoming,
-                    auctions: provider.upcomingAuctions,
-                    onAuctionTap: (auction) {
-                      context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
+                  final auctions = provider.upcomingAuctions;
+                  final isLoading = provider.isLoadingUpcoming;
 
-                      changeScreen(
-                        context,
-                        UpcomingAuctionScreen(
-                          appBarTitle: "Upcoming Auctions",
-                          auctionId: auction.id,
-                          banner: auction.auctionImage,
-                          endDate: auction.endDate,
-                        ),
-                      );
-                    },
+                  // ✅ Hide completely if no data and not loading
+                  if (!isLoading && auctions.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TitleActionRow(
+                        title: "Upcoming Auctions",
+                        actionText: "View All",
+                        onActionTap: () {
+                          changeScreen(context, const UpcomingAuctionAll());
+                          },
+                      ),
+
+                      CommonCarouselSection(
+                        sectionTitle: "Upcoming Auctions",
+                        isLoading: isLoading,
+                        auctions: auctions,
+                        onAuctionTap: (auction) {
+                          context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
+
+                          changeScreen(
+                            context,
+                            UpcomingAuctionScreen(
+                              appBarTitle: "Upcoming Auctions",
+                              auctionId: auction.id,
+                              banner: auction.auctionImage,
+                              endDate: auction.endDate,
+                            ),
+                          );
+                          },
+                      ),
+                      const HeightGap(gap: 0.020),
+                    ],
                   );
-                },
+                  },
               ),
               const HeightGap(gap: 0.020),
-              TitleActionRow(
-                title: "Past Auctions",
-                actionText: "View All",
-                onActionTap: () {
-                 changeScreen(context, const PastAuctionAll());
-                },
-              ),
               Consumer<AuctionProvider>(
                 builder: (context, provider, _) {
-                  return CommonCarouselSection(
-                    sectionTitle: "Past Auctions",
-                    isLoading: provider.isLoadingLive,
-                    auctions: provider.pastAuctions,
-                    onAuctionTap: (auction) {
-                      context
-                          .read<AuctionProvider>()
-                          .fetchProductsByAuction(auction.id);
+                  final auctions = provider.pastAuctions;
+                  final isLoading = provider.isLoadingLive;
+                  if (!isLoading && auctions.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
 
-                      changeScreen(
-                        context,
-                        UpcomingAuctionScreen(
-                          appBarTitle: "Past Auctions",
-                          auctionId: auction.id,
-                          banner: auction.auctionImage,
-                          endDate: auction.endDate,
-                        ),
-                      );
-                    },
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TitleActionRow(
+                        title: "Past Auctions",
+                        actionText: "View All",
+                        onActionTap: () {
+                          changeScreen(context, const PastAuctionAll());
+                          },
+                      ),
+
+                      CommonCarouselSection(
+                        sectionTitle: "Past Auctions",
+                        isLoading: isLoading,
+                        auctions: auctions,
+                        onAuctionTap: (auction) {
+                          context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
+
+                          changeScreen(
+                            context,
+                            UpcomingAuctionScreen(
+                              appBarTitle: "Past Auctions",
+                              auctionId: auction.id,
+                              banner: auction.auctionImage,
+                              endDate: auction.endDate,
+                            ),
+                          );
+                          },
+                      ),
+                    ],
                   );
-                },
+                  },
               ),
+              // TitleActionRow(
+              //   title: "Past Auctions",
+              //   actionText: "View All",
+              //   onActionTap: () {
+              //    changeScreen(context, const PastAuctionAll());
+              //   },
+              // ),
+              // Consumer<AuctionProvider>(
+              //   builder: (context, provider, _) {
+              //     return CommonCarouselSection(
+              //       sectionTitle: "Past Auctions",
+              //       isLoading: provider.isLoadingLive,
+              //       auctions: provider.pastAuctions,
+              //       onAuctionTap: (auction) {
+              //         context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
+              //
+              //         changeScreen(
+              //           context,
+              //           UpcomingAuctionScreen(
+              //             appBarTitle: "Past Auctions",
+              //             auctionId: auction.id,
+              //             banner: auction.auctionImage,
+              //             endDate: auction.endDate,
+              //           ),
+              //         );
+              //       },
+              //     );
+              //   },
+              // ),
               const HeightGap(gap: 0.020),
               TitleActionRow(
                 title: "Buy Now",
@@ -494,6 +566,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           label: "${category.totalItems} items",
                             onTap: () async {
 
+                              if (_isNavigating) return; // 🚫 block multiple taps
+                              _isNavigating = true;
+
+
                               final provider = context.read<BuyNowCategoryProvider>();
 
                               await provider.fetchSubCategories(category.categoryId);
@@ -512,6 +588,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                 );
                               }
+
+                              _isNavigating = false;
+
                             }
                       );
                     },

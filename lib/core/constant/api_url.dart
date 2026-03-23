@@ -1,6 +1,6 @@
 class ApiConstants {
-   // static const String baseUrl = 'http://192.168.1.28:5000';
-   static const String baseUrl = 'https://vsb.youdoyou.cloud';
+  static const String baseUrl = 'http://192.168.1.28:5000';
+  // static const String baseUrl = 'https://vsb.youdoyou.cloud';
   static const String imageUrl = '$baseUrl/uploads/';
   static const String apiBaseUrl = '$baseUrl/api/user';
 
@@ -46,4 +46,5 @@ class ApiConstants {
   static const bidHistory ='$apiBaseUrl/history';
   static const updateCart ='$apiBaseUrl/update-cart';
   static const String saveFcmToken = '$apiBaseUrl/save-fcm-token';
+  static const userNotifications = '$apiBaseUrl/notification';
 }

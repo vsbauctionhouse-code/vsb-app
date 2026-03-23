@@ -13,6 +13,7 @@ import '../../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../../core/widgets/custom_appbar.dart';
 import '../../../../../core/widgets/custom_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
+import '../../../../../socket/socket_service/socket_service.dart';
 import '../../../../Profile/Profile/provider/profile_provider.dart';
 import '../../../deposit/provider/bidPayment_Provider.dart';
 import '../../../deposit/provider/currentBid_provider.dart';
@@ -52,20 +53,21 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
       setState(() {
         isGuestUser = prefs.getBool(PrefKeys.isGuestUser) ?? false;
       });
+
       context.read<AuctionProvider>().fetchProductDetails(widget.productId);
-      context.read<CurrentBidProvider>().fetchCurrentBid(
+
+      await context.read<CurrentBidProvider>().fetchCurrentBid(
         auctionId: widget.auctionId,
         productId: widget.productId,
       );
     });
   }
-  // @override
-  // void dispose() {
-  //   final bidProvider = context.read<CurrentBidProvider>();
-  //   bidProvider.stopListening();
-  //   SocketService().leaveAuction(widget.productId);
-  //   super.dispose();
-  // }
+
+  @override
+  void dispose() {
+    context.read<CurrentBidProvider>().disposeSocket();
+    super.dispose();
+  }
 
   int selectedIndex = 0;
 

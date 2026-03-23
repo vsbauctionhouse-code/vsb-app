@@ -2,6 +2,7 @@ import 'package:Galleria/core/common/dimensions.dart';
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
@@ -20,11 +21,13 @@ class LiveAuctions extends StatefulWidget {
   final String auctionId;
   final String banner;
   final DateTime? endDate;
+  final String?youtubeUrl;
 
   const LiveAuctions({
     super.key,
     required this.auctionId,
     required this.banner,
+    required this.youtubeUrl,
     required this.endDate,});
 
   @override
@@ -32,6 +35,14 @@ class LiveAuctions extends StatefulWidget {
 }
 
 class _LiveAuctionsState extends State<LiveAuctions> {
+
+  bool showVideo = false;
+  YoutubePlayerController? _controller;
+
+
+
+
+
   void openFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -73,9 +84,29 @@ class _LiveAuctionsState extends State<LiveAuctions> {
   @override
   void initState() {
     super.initState();
+    final data = getYoutubeVideoId(widget.youtubeUrl??"");
+    print(data);
+    if (data!=null){
+      _controller = YoutubePlayerController(
+        initialVideoId:data ,
+        flags: const YoutubePlayerFlags(
+          autoPlay: false,
+          showLiveFullscreenButton: true,
+          isLive: true,
+          mute: false,
+        ),
+      );}
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AuctionProvider>().fetchProductsByAuction(widget.auctionId);
+      if (widget.youtubeUrl == null || widget.youtubeUrl!.isEmpty) return;
+      print("videoId ${widget.youtubeUrl}");
     });
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
   }
 
   @override
@@ -126,7 +157,12 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(16),
-                            child: Image.network(
+                            child: showVideo
+                                ? YoutubePlayer(
+                              controller: _controller!,
+                              showVideoProgressIndicator: true,
+                            )
+                                : Image.network(
                               widget.banner,
                               fit: BoxFit.cover,
                               width: double.infinity,
@@ -144,7 +180,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                             ),
                           ),
                           Positioned(
-                            top: 8,
+                            bottom: 8,
                             left: 8,
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -166,56 +202,64 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                               ),
                             ),
                           ),
+                          if (widget.youtubeUrl != null && widget.youtubeUrl!.isNotEmpty)
                           Positioned(
-                      top: 8,
-                      right: 8,
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: () {},
-                          borderRadius: BorderRadius.circular(50),
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Image.asset(
-                              "assets/images/video.png",
-                              width: 22,
+                            top: 8,
+                            right: 8,
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    showVideo = !showVideo;
+                                  });
+                                },
+                                borderRadius: BorderRadius.circular(50),
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Image.asset(
+                                    "assets/images/video.png",
+                                    width: 22,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    ),
+
                           Positioned(
-                      bottom: 8,
-                      left: 8,
-                      child: InkWell(
-                        onTap: () {
-                          // follow auction logic
-                        },
-                        borderRadius: BorderRadius.circular(20),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: Colors.black,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Text(
-                            "Follow Auction",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
+                            top: 8,
+                            left: 8,
+                            child: InkWell(
+                              onTap: () {
+                                // follow auction logic
+                              },
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Colors.black,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: const Text(
+                                  "Follow Auction",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    ),
                         ],
                       ),
                     ),
                     const HeightGap(gap: 0.010),
+
+
                     SearchFilterRow(
                       onChanged: (value) {
                         // search logic
@@ -224,6 +268,8 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                         openFilterBottomSheet(context);
                         },
                     ),
+
+
                     const HeightGap(gap: 0.010),
 
                     GridView.builder(
@@ -355,6 +401,43 @@ class _LiveAuctionsState extends State<LiveAuctions> {
         ),
       ),
     );
+  }
+}
+
+
+String? getYoutubeVideoId(String url) {
+  try {
+    Uri uri = Uri.parse(url);
+
+
+    if (uri.queryParameters.containsKey('v')) {
+      return uri.queryParameters['v'];
+    }
+
+
+    if (uri.host.contains('youtu.be')) {
+      return uri.pathSegments.isNotEmpty ? uri.pathSegments.first : null;
+    }
+
+
+    if (uri.pathSegments.contains('live')) {
+      int index = uri.pathSegments.indexOf('live');
+      if (uri.pathSegments.length > index + 1) {
+        return uri.pathSegments[index + 1];
+      }
+    }
+
+
+    if (uri.pathSegments.contains('embed')) {
+      int index = uri.pathSegments.indexOf('embed');
+      if (uri.pathSegments.length > index + 1) {
+        return uri.pathSegments[index + 1];
+      }
+    }
+
+    return null;
+  } catch (e) {
+    return null;
   }
 }
 
