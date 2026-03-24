@@ -1,4 +1,10 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
 part of 'cart_item.dart';
+
+// **************************************************************************
+// TypeAdapterGenerator
+// **************************************************************************
 
 class CartItemAdapter extends TypeAdapter<CartItem> {
   @override
@@ -15,13 +21,14 @@ class CartItemAdapter extends TypeAdapter<CartItem> {
       name: fields[1] as String,
       price: fields[2] as String,
       photo: fields[3] as String,
+      deliveryType: fields[4] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, CartItem obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.productId)
       ..writeByte(1)
@@ -29,7 +36,9 @@ class CartItemAdapter extends TypeAdapter<CartItem> {
       ..writeByte(2)
       ..write(obj.price)
       ..writeByte(3)
-      ..write(obj.photo);
+      ..write(obj.photo)
+      ..writeByte(4)
+      ..write(obj.deliveryType);
   }
 
   @override
@@ -38,5 +47,7 @@ class CartItemAdapter extends TypeAdapter<CartItem> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-          other is CartItemAdapter && runtimeType == other.runtimeType && typeId == other.typeId;
+      other is CartItemAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
 }

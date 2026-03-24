@@ -83,7 +83,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-
       final prefs = await SharedPreferences.getInstance();
 
       setState(() {
@@ -97,12 +96,17 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
       if (lot != null) {
         provider.fetchProductsByIds(lot.productIds ?? []);
       }
-
-      context.read<CurrentBidProvider>().fetchCurrentBid(
+      await context.read<CurrentBidProvider>().fetchCurrentBid(
         auctionId: widget.auctionId,
         lotId: widget.lotId,
       );
     });
+  }
+
+  @override
+  void dispose() {
+    context.read<CurrentBidProvider>().disposeSocket();
+    super.dispose();
   }
 
   @override
@@ -144,6 +148,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
 
                         FollowButton(
                           lotId: widget.lotId,
+                          auctionId: widget.auctionId,
                         ),
                       ],
                     ),
@@ -207,6 +212,11 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                     PriceRowContainer(
                       label: "Estimate Price",
                       amount: "${lot.estimatePrice ?? "0"} INR",
+                    ),
+                    const HeightGap(gap: 0.010),
+                    PriceRowContainer(
+                      label: "StepBid",
+                      amount: "${lot.stepBid ?? "0"} INR",
                     ),
                     const HeightGap(gap: 0.010),
                     Html(

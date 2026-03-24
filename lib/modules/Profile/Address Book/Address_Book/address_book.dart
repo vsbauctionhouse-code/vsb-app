@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_appbar.dart';
-import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../provider/address_provider.dart';
 
@@ -115,16 +114,18 @@ class _AddressBookState extends State<AddressBook> {
                               icon: const Icon(Icons.more_vert, size: 18),
                               padding: EdgeInsets.zero,
                               onSelected: (value) {
-                                if (value == 'Edit') {
-                                } else if (value == 'Delete') {
-                                }
+                                 (value == 'Delete');
+                                // if (value == 'Edit') {
+                                // } else if (value == 'Delete') {
+                                // }
                               },
                               itemBuilder: (context) => const [
+                                // PopupMenuItem(
+                                //   value: 'Edit',
+                                //   child: Text('Edit'),
+                                // ),
                                 PopupMenuItem(
-                                  value: 'Edit',
-                                  child: Text('Edit'),
-                                ),
-                                PopupMenuItem(
+
                                   value: 'Delete',
                                   child: Text('Delete'),
                                 ),

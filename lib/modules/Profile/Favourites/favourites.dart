@@ -32,21 +32,6 @@ class _FavouritesState extends State<Favourites> {
       appBar: const CustomAppBar(
         title: "Favourites",
       ),
-      // appBar: AppBar(
-      //   backgroundColor: appWhite,
-      //   elevation: 0,
-      //   scrolledUnderElevation: 0,
-      //   leadingWidth: 44,
-      //   leading: const Padding(
-      //     padding: EdgeInsets.only(left: 8),
-      //     child: CustomBackButtons(),
-      //   ),
-      //   title: const Text(
-      //     "Favourites",
-      //     style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-      //   ),
-      //   centerTitle: true,
-      // ),
       backgroundColor: appWhite,
 
       body: SingleChildScrollView(

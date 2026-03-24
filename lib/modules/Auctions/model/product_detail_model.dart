@@ -26,6 +26,7 @@ class ProductDetails {
   final String productDescription;
   final int reservePrice;
   final int estimatePrice;
+  final int stepBid;
   final String status;
   final bool isActive;
   final SellerInfo sellerInfo;
@@ -39,6 +40,7 @@ class ProductDetails {
     required this.reservePrice,
     required this.estimatePrice,
     required this.status,
+    required this.stepBid,
     required this.isActive,
     required this.sellerInfo,
   });
@@ -53,6 +55,7 @@ class ProductDetails {
       reservePrice: json['reservePrice'],
       estimatePrice: json['estimatePrice'],
       status: json['status'],
+      stepBid: json['stepBid'],
       isActive: json['isActive'],
       sellerInfo: SellerInfo.fromJson(json['sellerInfo']),
     );

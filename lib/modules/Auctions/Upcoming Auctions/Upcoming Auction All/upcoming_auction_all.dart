@@ -35,7 +35,7 @@ class _UpcomingAuctionAllState extends State<UpcomingAuctionAll> {
       backgroundColor: appWhite,
       body:  Consumer<AuctionProvider>(
           builder: (context, provider, _) {
-            if (provider.isLoadingPast) {
+            if (provider.isLoadingUpcoming) {
               return const Center(
                 child: CircularProgressIndicator(),
               );
@@ -48,10 +48,10 @@ class _UpcomingAuctionAllState extends State<UpcomingAuctionAll> {
                 ),
               );
             }
-            final auctions = provider.pastAuctions;
+            final auctions = provider.upcomingAuctions;
             if (auctions.isEmpty) {
               return const Center(
-                child: Text("No live auctions found"),
+                child: Text("No upcoming auctions found"),
               );
             }
             return ListView.builder(
@@ -69,6 +69,7 @@ class _UpcomingAuctionAllState extends State<UpcomingAuctionAll> {
                         auctionId: auction.id,
                         banner: auction.auctionImage,
                         endDate: auction.endDate,
+                        youtubeUrl: auction.streamURL,
                       ),
                     );
                     },

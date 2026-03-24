@@ -1127,26 +1127,25 @@ class BuyNowCard extends StatelessWidget {
 }
 
 
-class DeliveryOptionSection extends StatefulWidget {
-  const DeliveryOptionSection({super.key});
 
-  @override
-  State<DeliveryOptionSection> createState() => _DeliveryOptionSectionState();
-}
+class DeliveryOptionSection extends StatelessWidget {
+  final int selectedIndex;
+  final Function(int) onChanged;
 
-class _DeliveryOptionSectionState extends State<DeliveryOptionSection> {
-  int selectedIndex = 0;
+   DeliveryOptionSection({
+    super.key,
+    required this.selectedIndex,
+    required this.onChanged,
+  });
 
   final List<Map<String, String>> options = [
     {
       "title": "Pick up your order from museum",
-      "subtitle":
-      "Select this option if you prefer to collect your order directly from the museum.",
+      "subtitle": "Select this option if you prefer to collect your order directly from the museum.",
     },
     {
       "title": "Get your antique delivered to you",
-      "subtitle":
-      "Select this option if you want your order delivered from the museum to you.",
+      "subtitle": "Select this option if you want your order delivered from the museum to you.",
     },
   ];
 
@@ -1186,7 +1185,7 @@ class _DeliveryOptionSectionState extends State<DeliveryOptionSection> {
               final isSelected = selectedIndex == index;
               return GestureDetector(
                 onTap: () {
-                  setState(() => selectedIndex = index);
+                  onChanged(index);
                 },
                 child: Container(
                   padding: const EdgeInsets.all(8),
@@ -1248,6 +1247,8 @@ class _DeliveryOptionSectionState extends State<DeliveryOptionSection> {
     );
   }
 }
+
+
 
 
 class ShippingAddSection extends StatefulWidget {

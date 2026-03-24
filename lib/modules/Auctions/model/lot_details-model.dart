@@ -23,6 +23,7 @@ class LotDetails {
   final List<String>? productIds;
   final int? estimatePrice;
   final int? reservePrice;
+  final int? stepBid;
   final String? status;
   final bool? isActive;
 
@@ -34,6 +35,7 @@ class LotDetails {
     this.estimatePrice,
     this.reservePrice,
     this.status,
+    this.stepBid,
     this.isActive,
   });
 
@@ -48,6 +50,7 @@ class LotDetails {
       estimatePrice: json['estimatePrice'],
       reservePrice: json['reservePrice'],
       status: json['status'],
+      stepBid: json['stepBid'],
       isActive: json['isActive'],
     );
   }

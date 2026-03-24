@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/app_assets.dart';
 import '../../../../core/constant/colors.dart';
@@ -20,9 +22,11 @@ class UpcomingAuctionScreen extends StatefulWidget {
   final String auctionId;
   final String banner;
   final DateTime? endDate;
+  final String?youtubeUrl;
 
   const UpcomingAuctionScreen({super.key,
     required this.appBarTitle,required this.auctionId,
+    required this.youtubeUrl,
   required this.endDate,required this.banner});
 
   @override
@@ -69,12 +73,30 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
     return "${days}d ${hours}h";
   }
 
+  bool showVideo = false;
+  YoutubePlayerController? _controller;
+
   @override
   void initState() {
     super.initState();
 
+    final data = getYoutubeVideoId(widget.youtubeUrl??"");
+    print(data);
+    if (data!=null){
+      _controller = YoutubePlayerController(
+        initialVideoId:data ,
+        flags: const YoutubePlayerFlags(
+          autoPlay: false,
+          showLiveFullscreenButton: true,
+          isLive: true,
+          mute: false,
+        ),
+      );}
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AuctionProvider>().fetchProductsByAuction(widget.auctionId);
+      if (widget.youtubeUrl == null || widget.youtubeUrl!.isEmpty) return;
+      print("videoId ${widget.youtubeUrl}");
     });
   }
 
@@ -96,8 +118,8 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
             final error = provider.getProductError(widget.auctionId);
 
             if (isLoading) {
-              return const Center(
-                child: CircularProgressIndicator(),
+              return  Center(
+                child: _buildShimmer(),
               );
             }
 
@@ -124,13 +146,19 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
                 child: Column(
                   children: [
+
                     SizedBox(
                       height: 189,
                       child: Stack(
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(16),
-                            child: Image.network(
+                            child: showVideo
+                                ? YoutubePlayer(
+                              controller: _controller!,
+                              showVideoProgressIndicator: true,
+                            )
+                                : Image.network(
                               widget.banner,
                               fit: BoxFit.cover,
                               width: double.infinity,
@@ -148,11 +176,10 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                             ),
                           ),
                           Positioned(
-                            top: 8,
+                            bottom: 8,
                             left: 8,
                             child: Container(
-                              padding:
-                              const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: 0.9),
                                 borderRadius: BorderRadius.circular(20),
@@ -162,14 +189,46 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                                   Icon(Icons.access_time, size: 12, color: Colors.black),
                                   SizedBox(width: 4),
                                   Text(getTimeLeft(widget.endDate),
-                                    style: TextStyle(color: Colors.black, fontSize: 10),
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 10,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                           ),
+                          if (widget.youtubeUrl != null && widget.youtubeUrl!.isNotEmpty)
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () {
+                                    setState(() {
+                                      showVideo = !showVideo;
+                                    });
+                                  },
+                                  borderRadius: BorderRadius.circular(50),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Image.asset(
+                                      "assets/images/video.png",
+                                      width: 22,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+
                           Positioned(
-                            bottom: 8,left: 8,
+                            top: 8,
+                            left: 8,
                             child: InkWell(
                               onTap: () {
                                 // follow auction logic
@@ -181,8 +240,12 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                                   color: Colors.black,
                                   borderRadius: BorderRadius.circular(20),
                                 ),
-                                child: const Text("Follow Auction",
-                                  style: TextStyle(color: Colors.white,fontSize: 12),
+                                child: const Text(
+                                  "Follow Auction",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
                             ),
@@ -190,6 +253,72 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                         ],
                       ),
                     ),
+                    // SizedBox(
+                    //   height: 189,
+                    //   child: Stack(
+                    //     children: [
+                    //       ClipRRect(
+                    //         borderRadius: BorderRadius.circular(16),
+                    //         child: Image.network(
+                    //           widget.banner,
+                    //           fit: BoxFit.cover,
+                    //           width: double.infinity,
+                    //           errorBuilder: (context, error, stackTrace) {
+                    //             return const Center(
+                    //               child: Icon(Icons.image, size: 40, color: Colors.grey),
+                    //             );
+                    //           },
+                    //           loadingBuilder: (context, child, loadingProgress) {
+                    //             if (loadingProgress == null) return child;
+                    //             return const Center(
+                    //               child: CircularProgressIndicator(strokeWidth: 2),
+                    //             );
+                    //           },
+                    //         ),
+                    //       ),
+                    //       Positioned(
+                    //         top: 8,
+                    //         left: 8,
+                    //         child: Container(
+                    //           padding:
+                    //           const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    //           decoration: BoxDecoration(
+                    //             color: Colors.white.withValues(alpha: 0.9),
+                    //             borderRadius: BorderRadius.circular(20),
+                    //           ),
+                    //           child: Row(
+                    //             children:  [
+                    //               Icon(Icons.access_time, size: 12, color: Colors.black),
+                    //               SizedBox(width: 4),
+                    //               Text(getTimeLeft(widget.endDate),
+                    //                 style: TextStyle(color: Colors.black, fontSize: 10),
+                    //               ),
+                    //             ],
+                    //           ),
+                    //         ),
+                    //       ),
+                    //       Positioned(
+                    //         bottom: 8,left: 8,
+                    //         child: InkWell(
+                    //           onTap: () {
+                    //             // follow auction logic
+                    //           },
+                    //           borderRadius: BorderRadius.circular(20),
+                    //           child: Container(
+                    //             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    //             decoration: BoxDecoration(
+                    //               color: Colors.black,
+                    //               borderRadius: BorderRadius.circular(20),
+                    //             ),
+                    //             child: const Text("Follow Auction",
+                    //               style: TextStyle(color: Colors.white,fontSize: 12),
+                    //             ),
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
                     const SizedBox(height: 10),
                     SearchFilterRow(
                       onChanged: (value) {},
@@ -330,5 +459,88 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
         ),
       ),
     );
+  }
+  Widget _buildShimmer() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          Shimmer.fromColors(
+            baseColor: Colors.grey.shade300,
+            highlightColor: Colors.grey.shade100,
+            child: Container(
+              height: 20,
+              width: 150,
+              color: Colors.white,
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: 4,
+            gridDelegate:
+            const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 10,
+              mainAxisExtent: 152,
+            ),
+            itemBuilder: (_, _) {
+              return Shimmer.fromColors(
+                baseColor: Colors.grey.shade300,
+                highlightColor: Colors.grey.shade100,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String? getYoutubeVideoId(String url) {
+  try {
+    Uri uri = Uri.parse(url);
+
+
+    if (uri.queryParameters.containsKey('v')) {
+      return uri.queryParameters['v'];
+    }
+
+
+    if (uri.host.contains('youtu.be')) {
+      return uri.pathSegments.isNotEmpty ? uri.pathSegments.first : null;
+    }
+
+
+    if (uri.pathSegments.contains('live')) {
+      int index = uri.pathSegments.indexOf('live');
+      if (uri.pathSegments.length > index + 1) {
+        return uri.pathSegments[index + 1];
+      }
+    }
+
+
+    if (uri.pathSegments.contains('embed')) {
+      int index = uri.pathSegments.indexOf('embed');
+      if (uri.pathSegments.length > index + 1) {
+        return uri.pathSegments[index + 1];
+      }
+    }
+
+    return null;
+  } catch (e) {
+    return null;
   }
 }

@@ -253,6 +253,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                         const SizedBox(width: 10),
                         FollowButton(
                           productId: widget.productId,
+                          auctionId: widget.auctionId,
                         ),
                       ],
                     ),
@@ -303,6 +304,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                             : bidProvider.errorMessage != null ?
                         bidProvider.errorMessage! :
                         "${bidProvider.currentBid} INR", ),
+                    const HeightGap(gap: 0.010),
+                    PriceRowContainer(
+                      label: "StepBid",
+                      amount: "${product.stepBid} INR",
+                    ),
                     const HeightGap(gap: 0.010),
                   ],
                 ),

@@ -2,10 +2,12 @@ import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/modules/Auctions/deposit/provider/deposit_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
 import '../../modules/Auctions/provider/auction_provider.dart';
 import '../../modules/Category/category_product.dart';
 import '../../modules/Category/provider/category_provider.dart';
+import '../../modules/Profile/CMS/provider/cms_provider.dart';
 import '../../modules/home/filter_result/page/filter_result.dart';
 import '../../modules/sell_with_us/model/category_model.dart';
 import '../../modules/sell_with_us/provider/sellWithUs_Provider.dart';
@@ -612,39 +614,7 @@ class _BidHistorySheet extends State<BidHistorySheet> {
                     ),
 
                     const SizedBox(height: 10),
-                    // HistoryRowContainer(
-                    //   circleText: "1",
-                    //   label: "This bid was placed by bidder nr: 2",
-                    //   amount: "2,650 INR",
-                    //   bottomRightText: "Dec 28 9:19 PM",
-                    //   circleColor: themeBlack,
-                    // ),
-                    //
-                    // const SizedBox(height: 20),
-                    // HistoryRowContainer(
-                    //   circleText: "2",
-                    //   label: "This bid was placed by bidder nr: 2",
-                    //   amount: "2,650 INR",
-                    //   bottomRightText: "Dec 28 9:19 PM",
-                    //   circleColor: themeBlack,
-                    // ),
-                    // const SizedBox(height: 20),
-                    // HistoryRowContainer(
-                    //   circleText: "3",
-                    //   label: "This bid was placed by bidder nr: 2",
-                    //   amount: "2,650 INR",
-                    //   bottomRightText: "Dec 28 9:19 PM",
-                    //   circleColor: themeBlack,
-                    // ),
-                    // const SizedBox(height: 20),
-                    // HistoryRowContainer(
-                    //   circleText: "4",
-                    //   label: "This bid was placed by bidder nr: 2",
-                    //   amount: "2,650 INR",
-                    //   bottomRightText: "Dec 28 9:19 PM",
-                    //   circleColor: themeBlack,
-                    // ),
-                    /// states
+
                     if (provider.isLoading)
                       const Center(child: CircularProgressIndicator()),
 
@@ -698,6 +668,15 @@ class ContactInfoSheet extends StatefulWidget {
 class _ContactInfoSheet extends State<ContactInfoSheet> {
 
   @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CMSProvider>().fetchListingDetail();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: SingleChildScrollView(
@@ -724,57 +703,69 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
                 ),
               ),
 
-               Text("Contact info",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
+              Consumer<CMSProvider>(
+                builder: (context, provider, _) {
+
+                  if (provider.isLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  return Html(
+                    data: provider.listingDetail?.contactInfo ?? "",
+                  );
+                },
               ),
-
-              const HeightGap(gap: 0.020),
-
-               Text("Customer service",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman),
-              ),
-
-              const HeightGap(gap: 0.010),
-
-              RichText(
-                text: TextSpan(
-                  style:  TextStyle(
-                    fontSize: 14,fontWeight: FontWeight.w400,
-                    fontFamily: AppFonts.timesNewRoman,color: Colors.black),
-                  children: [
-                    const TextSpan(
-                      text:
-                      "Please contact Customer Support for inquiries regarding transport, payment and other questions.\n\n",
-                    ),
-                    const TextSpan(
-                      text: "Sweden\n",
-                      style: TextStyle(fontWeight: FontWeight.w400),
-                    ),
-                    const TextSpan(
-                      text: "Telephone hours: Monday – Friday 9 am – 1 pm\n+46 0-000 00 00\n\n",
-                    ),
-                    const TextSpan(
-                      text: "Finland\n",
-                      style: TextStyle(fontWeight: FontWeight.w400),
-                    ),
-                    const TextSpan(
-                      text: "Telephone hours: Monday – Friday 9 am – 1 pm\n+358-0-000 00 00\n\n",
-                    ),
-                    const TextSpan(
-                      text: "Location: Mastokatu 4-6, Helsinki - V7",
-                    ),
-                  ],
-                ),
-              ),
+              //  Text("Contact info",
+              //   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
+              // ),
+              //
+              // const HeightGap(gap: 0.020),
+              //
+              //  Text("Customer service",
+              //   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman),
+              // ),
+              //
+              // const HeightGap(gap: 0.010),
+              //
+              // RichText(
+              //   text: TextSpan(
+              //     style:  TextStyle(
+              //       fontSize: 14,fontWeight: FontWeight.w400,
+              //       fontFamily: AppFonts.timesNewRoman,color: Colors.black),
+              //     children: [
+              //       const TextSpan(
+              //         text:
+              //         "Please contact Customer Support for inquiries regarding transport, payment and other questions.\n\n",
+              //       ),
+              //       const TextSpan(
+              //         text: "Sweden\n",
+              //         style: TextStyle(fontWeight: FontWeight.w400),
+              //       ),
+              //       const TextSpan(
+              //         text: "Telephone hours: Monday – Friday 9 am – 1 pm\n+46 0-000 00 00\n\n",
+              //       ),
+              //       const TextSpan(
+              //         text: "Finland\n",
+              //         style: TextStyle(fontWeight: FontWeight.w400),
+              //       ),
+              //       const TextSpan(
+              //         text: "Telephone hours: Monday – Friday 9 am – 1 pm\n+358-0-000 00 00\n\n",
+              //       ),
+              //       const TextSpan(
+              //         text: "Location: Mastokatu 4-6, Helsinki - V7",
+              //       ),
+              //     ],
+              //   ),
+              // ),
 
               const HeightGap(gap: 0.030),
 
-              AppButton(
-                text: "Customer Service",fontWeight: FontWeight.w500,fontSize: 16,
-                onTap: () {
-                  // print("Button tapped");
-                },
-              ),
+              // AppButton(
+              //   text: "Customer Service",fontWeight: FontWeight.w500,fontSize: 16,
+              //   onTap: () {
+              //     // print("Button tapped");
+              //   },
+              // ),
               const HeightGap(gap: 0.020),
             ],
           ),
@@ -783,7 +774,6 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
     );
   }
 }
-
 
 
 
@@ -798,6 +788,15 @@ class TransportCostSheet extends StatefulWidget {
 class _TransportCostSheet extends State<TransportCostSheet> {
 
   @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CMSProvider>().fetchListingDetail();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: SingleChildScrollView(
@@ -824,45 +823,53 @@ class _TransportCostSheet extends State<TransportCostSheet> {
                 ),
               ),
 
-               Text("What will the transport details?",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
+              Consumer<CMSProvider>(
+                builder: (context, provider, _) {
+                  return Html(
+                    data: provider.listingDetail?.transportCost ?? "",
+                  );
+                },
               ),
 
-              const HeightGap(gap: 0.020),
-
-              RichText(
-                text: TextSpan(
-                  style:  TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,fontFamily: AppFonts.timesNewRoman,color: Colors.black),
-                  children: [
-                    const TextSpan(
-                      text: "Packaging and insurance\n\n",
-                      style: TextStyle(fontWeight: FontWeight.w600,fontSize: 14),
-                    ),
-                    const TextSpan(
-                      text: "All items sent from Bukowskis are fully insured and carefully inserted in discreet packaging to protect your unique item.\n\n",
-                    style: TextStyle(fontSize: 14)
-                    ),
-                    const TextSpan(
-                      text: "How do I book a transport?\n\n",
-                      style: TextStyle(fontSize: 14,fontWeight: FontWeight.w600),
-                    ),
-                    const TextSpan(
-                      text: "When the payment is settled, you're welcome to book transport on My Pages\n\n",
-                    style: TextStyle(fontSize: 14)
-                    ),
-                    const TextSpan(
-                      text: "When will my item be delivered?\n\n",
-                      style: TextStyle(fontWeight: FontWeight.w600,fontSize: 14),
-                    ),
-                    const TextSpan(
-                      text: "Your order will be prepared within 2-5 days after the transport is booked.  You will receive a message by mail, text or phone when your item is on  its way. Please note, when making payment via Klarna, that the address  for home delivery must be the same as your invoicing address.\n\n",
-                      style: TextStyle(fontSize: 14)
-                    ),
-                  ],
-                ),
-              ),
+              //  Text("What will the transport details?",
+              //   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
+              // ),
+              //
+              // const HeightGap(gap: 0.020),
+              //
+              // RichText(
+              //   text: TextSpan(
+              //     style:  TextStyle(
+              //       fontSize: 13,
+              //       fontWeight: FontWeight.w400,fontFamily: AppFonts.timesNewRoman,color: Colors.black),
+              //     children: [
+              //       const TextSpan(
+              //         text: "Packaging and insurance\n\n",
+              //         style: TextStyle(fontWeight: FontWeight.w600,fontSize: 14),
+              //       ),
+              //       const TextSpan(
+              //         text: "All items sent from Bukowskis are fully insured and carefully inserted in discreet packaging to protect your unique item.\n\n",
+              //       style: TextStyle(fontSize: 14)
+              //       ),
+              //       const TextSpan(
+              //         text: "How do I book a transport?\n\n",
+              //         style: TextStyle(fontSize: 14,fontWeight: FontWeight.w600),
+              //       ),
+              //       const TextSpan(
+              //         text: "When the payment is settled, you're welcome to book transport on My Pages\n\n",
+              //       style: TextStyle(fontSize: 14)
+              //       ),
+              //       const TextSpan(
+              //         text: "When will my item be delivered?\n\n",
+              //         style: TextStyle(fontWeight: FontWeight.w600,fontSize: 14),
+              //       ),
+              //       const TextSpan(
+              //         text: "Your order will be prepared within 2-5 days after the transport is booked.  You will receive a message by mail, text or phone when your item is on  its way. Please note, when making payment via Klarna, that the address  for home delivery must be the same as your invoicing address.\n\n",
+              //         style: TextStyle(fontSize: 14)
+              //       ),
+              //     ],
+              //   ),
+              // ),
 
               const HeightGap(gap: 0.020),
             ],
@@ -875,7 +882,6 @@ class _TransportCostSheet extends State<TransportCostSheet> {
 
 
 
-
 class PurchaseInfoSheet extends StatefulWidget {
   final ScrollController scrollController;
 
@@ -885,6 +891,15 @@ class PurchaseInfoSheet extends StatefulWidget {
   State<PurchaseInfoSheet> createState() => _PurchaseInfoSheet();
 }
 class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CMSProvider>().fetchListingDetail();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -913,42 +928,50 @@ class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
                 ),
               ),
 
-               Text(
-                "Purchasing info",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
+              Consumer<CMSProvider>(
+                builder: (context, provider, _) {
+                  return Html(
+                    data: provider.listingDetail?.purchaseInfo ?? "",
+                  );
+                },
               ),
 
-              const HeightGap(gap: 0.020),
-
-              RichText(
-                text: TextSpan(
-                  style:  TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                    fontFamily: AppFonts.timesNewRoman,
-                    color: Colors.black,
-                  ),
-                  children: [
-                    const TextSpan(
-                      text: "Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. \n\n",
-                    ),
-                    const TextSpan(
-                      text:
-                      "It has survived not  only five centuries, but also the leap into electronic typesetting,  remaining essentially unchanged. \n\n",
-                    ),
-                    const TextSpan(
-                      text: "It was popularised in the 1960s with  the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker  including versions of Lorem Ipsum.\n\n",
-                    ),
-                    const TextSpan(
-                      text:
-                      "Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. \n\n",
-                    ),
-                    const TextSpan(
-                      text: "It was popularised in the 1960s with  the release of Letraset sheets containing Lorem Ipsum passages, and more recently.\n\n",
-                    ),
-                  ],
-                ),
-              ),
+              //  Text(
+              //   "Purchasing info",
+              //   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
+              // ),
+              //
+              // const HeightGap(gap: 0.020),
+              //
+              // RichText(
+              //   text: TextSpan(
+              //     style:  TextStyle(
+              //       fontSize: 14,
+              //       fontWeight: FontWeight.w400,
+              //       fontFamily: AppFonts.timesNewRoman,
+              //       color: Colors.black,
+              //     ),
+              //     children: [
+              //       const TextSpan(
+              //         text: "Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. \n\n",
+              //       ),
+              //       const TextSpan(
+              //         text:
+              //         "It has survived not  only five centuries, but also the leap into electronic typesetting,  remaining essentially unchanged. \n\n",
+              //       ),
+              //       const TextSpan(
+              //         text: "It was popularised in the 1960s with  the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker  including versions of Lorem Ipsum.\n\n",
+              //       ),
+              //       const TextSpan(
+              //         text:
+              //         "Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. \n\n",
+              //       ),
+              //       const TextSpan(
+              //         text: "It was popularised in the 1960s with  the release of Letraset sheets containing Lorem Ipsum passages, and more recently.\n\n",
+              //       ),
+              //     ],
+              //   ),
+              // ),
 
               const HeightGap(gap: 0.020),
             ],
@@ -958,7 +981,6 @@ class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
     );
   }
 }
-
 
 
 

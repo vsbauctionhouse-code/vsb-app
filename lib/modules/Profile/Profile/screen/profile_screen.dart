@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
+import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../Authentication/provider/auth_provider.dart';
 import '../../Bidding/bidding_screen.dart';
@@ -12,6 +13,7 @@ import '../../Favourites/favourites.dart';
 import '../../Help and support/help_and_support.dart';
 import '../../Personal Info/personal_info.dart';
 import '../../Purchase History/purchase_history.dart';
+import '../../privacy policy/privacy_policy.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -25,20 +27,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: appWhite,
-      appBar: AppBar(
-        backgroundColor: appWhite,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 44,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: CustomBackButtons(),
-        ),
-        title: const Text(
-          "Profile",
-          style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-        ),
-        centerTitle: true,
+      appBar: const CustomAppBar(
+        title: "Profile",
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
@@ -50,20 +40,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 20),
             ProfileTile(title: 'Profile Information', icon: Icons.person,ontap: () {
-              changeScreen(context, const PersonalInfo());
-            }),
+              changeScreen(context, const PersonalInfo());}),
             ProfileTile(title: 'Bidding', ontap: () {
-              changeScreen(context, const BiddingScreen());
-            },icon: Icons.person),
+              changeScreen(context, const BiddingScreen());},icon:Icons.gavel),
             ProfileTile(title: 'Purchase History', ontap: () {
-              changeScreen(context, PurchaseHistory());
-            },icon: Icons.person),
+              changeScreen(context, PurchaseHistory());},icon: Icons.history),
             ProfileTile(title: 'Address Book', ontap: () {
-              changeScreen(context, AddressBook());
-            },icon: Icons.person),
+              changeScreen(context, AddressBook());},icon: Icons.location_on_outlined),
             ProfileTile(title: 'Favourites', ontap: () {
-              changeScreen(context, Favourites());
-            },icon: Icons.favorite),
+              changeScreen(context, Favourites());},icon: Icons.favorite_border),
 
             const SizedBox(height: 10),
             const Text("Policies",
@@ -72,13 +57,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 6),
 
             ProfileTile(title: 'Help & Support', ontap: () {
-              changeScreen(context, HelpAndSupport());},icon: Icons.help),
+              changeScreen(context, HelpAndSupport());},icon: Icons.support_agent),
             ProfileTile(title: 'About Us', ontap: () {
-              changeScreen(context, AboutUs());},icon: Icons.person),
+              changeScreen(context, AboutUs());},icon: Icons.info_outline),
             ProfileTile(title: 'Terms & Conditions', ontap: () {
-              changeScreen(context, TermsCondition());
-            },icon: Icons.person),
+              changeScreen(context, TermsCondition());},icon: Icons.description_outlined),
 
+            ProfileTile(title: 'Privacy Policy', ontap: () {
+              changeScreen(context, PrivacyPolicy());},icon: Icons.privacy_tip_outlined),
             ProfileTile(
               title: 'Logout',
               icon: Icons.logout,

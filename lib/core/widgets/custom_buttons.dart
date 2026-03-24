@@ -152,11 +152,13 @@ class FollowButton extends StatelessWidget {
 
   final String? lotId;
   final String? productId;
+  final String? auctionId;
 
   const FollowButton({
     super.key,
     this.lotId,
     this.productId,
+    this.auctionId,
   });
 
   @override
@@ -180,6 +182,7 @@ class FollowButton extends StatelessWidget {
           context: context,
           productId: productId,
           lotId: lotId,
+          auctionId: auctionId,
         );
       },
       child: AnimatedContainer(

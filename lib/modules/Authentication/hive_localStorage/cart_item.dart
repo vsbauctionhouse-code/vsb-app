@@ -17,10 +17,14 @@ class CartItem extends HiveObject {
   @HiveField(3)
   String photo;
 
+  @HiveField(4)
+  String? deliveryType;
+
   CartItem({
     required this.productId,
     required this.name,
     required this.price,
     required this.photo,
+    required this.deliveryType,
   });
 }

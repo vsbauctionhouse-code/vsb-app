@@ -54,31 +54,40 @@ class ProfileProvider extends ChangeNotifier {
   Future<void> updateProfile({
     required BuildContext context,
     required String fullName,
-    required String mobile,
-    required String dob,
+    String? mobile,
+    String? dob,
     File? profilePhoto,
   }) async
   {
     setUpdating(true);
 
+    final Map<String, dynamic> body = {
+      "fullName": fullName,
+    };
+
+    if (mobile != null && mobile.isNotEmpty) {
+      body["mobile"] = mobile;
+    }
+
+    if (dob != null && dob.isNotEmpty) {
+      body["dob"] = dob;
+    }
+
     await callPatchApi(
       ApiConstants.updateProfile,
       context,
-      {
-        "fullName": fullName,
-        "mobile": mobile,
-        "dob": dob,
-      },
+      body,
       filesWithKeys: profilePhoto != null
           ? {"profilePhoto": profilePhoto}
           : null,
       onSuccess: (res) async {
-        showSnackBar(res['message'], context,isSuccess: true);
+        showSnackBar(res['message'], context, isSuccess: true);
         await fetchProfile(context);
       },
     );
 
     setUpdating(false);
   }
+
 
 }

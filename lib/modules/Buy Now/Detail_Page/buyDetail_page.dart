@@ -40,6 +40,8 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
   }
   int selectedIndex = 0;
 
+  int selectedDeliveryIndex = -1; // -1 = nothing selected
+
   void contactInfoSheet(BuildContext context) {
     openCommonBottomSheet(
       context: context,
@@ -224,7 +226,14 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
                       sellerImage: product.sellerInfo.sellerPhoto,
                     ),
                     const HeightGap(gap: 0.010),
-                    DeliveryOptionSection(),
+                    DeliveryOptionSection(
+                      selectedIndex: selectedDeliveryIndex,
+                      onChanged: (index) {
+                        setState(() {
+                          selectedDeliveryIndex = index;
+                        });
+                      },
+                    ),
                     const HeightGap(gap: 0.030),
                   ],
                 ),
@@ -271,6 +280,9 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
                   name: product.productName,
                   price: widget.price,
                   photo: product.productPhotos.first,
+                  deliveryType: selectedDeliveryIndex == 0
+                      ? "pickup"
+                      : "delivery",
                 ),
               );
               setState(() {});

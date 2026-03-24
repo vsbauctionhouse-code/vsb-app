@@ -39,10 +39,6 @@ class _LiveAuctionsState extends State<LiveAuctions> {
   bool showVideo = false;
   YoutubePlayerController? _controller;
 
-
-
-
-
   void openFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -96,6 +92,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
           mute: false,
         ),
       );}
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AuctionProvider>().fetchProductsByAuction(widget.auctionId);
       if (widget.youtubeUrl == null || widget.youtubeUrl!.isEmpty) return;
@@ -157,7 +154,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(16),
-                            child: showVideo
+                            child: showVideo && _controller != null
                                 ? YoutubePlayer(
                               controller: _controller!,
                               showVideoProgressIndicator: true,
@@ -258,8 +255,6 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                       ),
                     ),
                     const HeightGap(gap: 0.010),
-
-
                     SearchFilterRow(
                       onChanged: (value) {
                         // search logic
@@ -268,8 +263,6 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                         openFilterBottomSheet(context);
                         },
                     ),
-
-
                     const HeightGap(gap: 0.010),
 
                     GridView.builder(

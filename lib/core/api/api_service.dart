@@ -653,11 +653,10 @@ Future<void> callMultiplePostApi(
 Future<void> callPatchApi(
     String endpoint,
     BuildContext context,
-    Map<String, String> body, {
+    Map<String, dynamic> body, {
       Map<String, File>? filesWithKeys,
       required void Function(Map<String, dynamic>) onSuccess,
-    }) async
-{
+    }) async {
   final prefs = await SharedPreferences.getInstance();
   final authToken = prefs.getString("token");
 
@@ -677,7 +676,9 @@ Future<void> callPatchApi(
       "Accept": "application/json",
     });
 
-    request.fields.addAll(body);
+    request.fields.addAll(
+      body.map((key, value) => MapEntry(key, value.toString())),
+    );
 
     if (filesWithKeys != null) {
       for (final entry in filesWithKeys.entries) {
@@ -698,7 +699,7 @@ Future<void> callPatchApi(
 
     final decoded = jsonDecode(responseBody);
 
-    if (response.statusCode == 200 ||response.statusCode == 201) {
+    if (response.statusCode == 200 || response.statusCode == 201) {
       onSuccess(decoded);
     } else {
       showSnackBar(decoded['message'] ?? "Unauthorized", context);

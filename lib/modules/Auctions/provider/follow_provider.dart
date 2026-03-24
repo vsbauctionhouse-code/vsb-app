@@ -52,6 +52,7 @@ class FollowProvider extends ChangeNotifier {
     required BuildContext context,
     String? productId,
     String? lotId,
+    String? auctionId,
   }) async
   {
 
@@ -99,6 +100,7 @@ class FollowProvider extends ChangeNotifier {
 
     if (productId != null) body["productId"] = productId;
     if (lotId != null) body["lotId"] = lotId;
+    if (auctionId != null) body["auctionId"] = auctionId;
 
     await callPostApi(
       ApiConstants.follow,
@@ -108,7 +110,6 @@ class FollowProvider extends ChangeNotifier {
 
         if (json["code"] != 200 && json["code"] != 201) {
 
-          /// ❌ revert if API fails
           if (productId != null) {
             if (wasFollowing) {
               followedProducts.add(

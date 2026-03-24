@@ -67,6 +67,8 @@ class _HomeScreenState extends State<HomeScreen> {
       context.read<BuyNowProvider>().fetchBuyNowList();
       context.read<FavouriteProvider>().fetchFavourites(context);
       context.read<BuyNowCategoryProvider>().fetchCategories();
+
+      _refreshData();
     });
   }
 
@@ -96,34 +98,54 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
+
+  // void subCategorySheet(BuildContext context) {
+  //   showModalBottomSheet(
+  //     context: context,
+  //     isScrollControlled: true,
+  //     backgroundColor: Colors.transparent,
+  //     builder: (_) {
+  //       return DraggableScrollableSheet(
+  //         initialChildSize: 0.50,
+  //         minChildSize: 0.5,
+  //         maxChildSize: 0.9,
+  //         expand: false,
+  //         builder: (context, scrollController) {
+  //           return Container(
+  //             decoration: const BoxDecoration(
+  //               color: Colors.white,
+  //               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+  //             ),
+  //             child: SubCategorySheet(scrollController: scrollController),
+  //           );
+  //         },
+  //       );
+  //     },
+  //   );
+  // }
+
   void subCategorySheet(BuildContext context) {
-    showModalBottomSheet(
+    openCommonBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.50,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: SubCategorySheet(scrollController: scrollController),
-            );
-          },
-        );
-      },
+      initialSize: 0.50,
+      builder: (controller) => SubCategorySheet(scrollController: controller,),
     );
+  }
+
+  void _refreshData() {
+    final auctionProvider = context.read<AuctionProvider>();
+
+    auctionProvider.fetchAuctions("live");
+    auctionProvider.fetchAuctions("upcoming");
+    auctionProvider.fetchAuctions("past");
+
+    context.read<BuyNowProvider>().fetchBuyNowList();
+    context.read<FavouriteProvider>().fetchFavourites(context);
+    context.read<BuyNowCategoryProvider>().fetchCategories();
   }
 
   @override
   Widget build(BuildContext context) {
-
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -240,376 +262,386 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).padding.bottom + 16,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-          child: Column(
-            children: [
-              SearchFilterRow(
-                onChanged: (value) { },
-                onFilterTap: () {
-                  if (isGuestUser) {
-                    showLoginRequiredDialog(context);
-                  } else {
-                    openFilterBottomSheet(context);
-                  }
-                },
-              ),
-              const HeightGap(gap: 0.015),
-              TitleActionRow(
-                title: "Live Auctions",
-                actionText: "View All",
-                onActionTap: () {
-                    changeScreen(context, const LiveAuctionAll());
-                },
-              ),
-              Consumer<AuctionProvider>(
-                builder: (context, provider, _) {
-                  return CommonCarouselSection(
-                    sectionTitle: "Live Auctions",
-                    isLoading: provider.isLoadingLive,
-                    auctions: provider.liveAuctions,
-                    onAuctionTap: (auction) {
-                      context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
-                      changeScreen(
-                        context,
-                        LiveAuctions(
-                          auctionId: auction.id,
-                          banner: auction.auctionImage,
-                          endDate: auction.endDate,
-                          youtubeUrl: auction.streamURL,
-
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-              const HeightGap(gap: 0.020),
-              Consumer<AuctionProvider>(
-                builder: (context, provider, _) {
-                  final auctions = provider.upcomingAuctions;
-                  final isLoading = provider.isLoadingUpcoming;
-
-                  // ✅ Hide completely if no data and not loading
-                  if (!isLoading && auctions.isEmpty) {
-                    return const SizedBox.shrink();
-                  }
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TitleActionRow(
-                        title: "Upcoming Auctions",
-                        actionText: "View All",
-                        onActionTap: () {
-                          changeScreen(context, const UpcomingAuctionAll());
-                          },
-                      ),
-
-                      CommonCarouselSection(
-                        sectionTitle: "Upcoming Auctions",
-                        isLoading: isLoading,
-                        auctions: auctions,
-                        onAuctionTap: (auction) {
-                          context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
-
-                          changeScreen(
-                            context,
-                            UpcomingAuctionScreen(
-                              appBarTitle: "Upcoming Auctions",
-                              auctionId: auction.id,
-                              banner: auction.auctionImage,
-                              endDate: auction.endDate,
-                            ),
-                          );
-                          },
-                      ),
-                      const HeightGap(gap: 0.020),
-                    ],
-                  );
+      body: RefreshIndicator(
+        color: Colors.white,
+        backgroundColor: Colors.black,
+        onRefresh: () async{
+          _refreshData();
+          },
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).padding.bottom + 16,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+            child: Column(
+              children: [
+                SearchFilterRow(
+                  onChanged: (value) { },
+                  onFilterTap: () {
+                    if (isGuestUser) {
+                      showLoginRequiredDialog(context);
+                    } else {
+                      openFilterBottomSheet(context);
+                    }
                   },
-              ),
-              const HeightGap(gap: 0.020),
-              Consumer<AuctionProvider>(
-                builder: (context, provider, _) {
-                  final auctions = provider.pastAuctions;
-                  final isLoading = provider.isLoadingLive;
-                  if (!isLoading && auctions.isEmpty) {
-                    return const SizedBox.shrink();
-                  }
+                ),
+                const HeightGap(gap: 0.015),
 
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TitleActionRow(
-                        title: "Past Auctions",
-                        actionText: "View All",
-                        onActionTap: () {
-                          changeScreen(context, const PastAuctionAll());
-                          },
-                      ),
-
-                      CommonCarouselSection(
-                        sectionTitle: "Past Auctions",
-                        isLoading: isLoading,
-                        auctions: auctions,
-                        onAuctionTap: (auction) {
-                          context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
-
-                          changeScreen(
-                            context,
-                            UpcomingAuctionScreen(
-                              appBarTitle: "Past Auctions",
-                              auctionId: auction.id,
-                              banner: auction.auctionImage,
-                              endDate: auction.endDate,
-                            ),
-                          );
-                          },
-                      ),
-                    ],
-                  );
+                TitleActionRow(
+                  title: "Live Auctions",
+                  actionText: "View All",
+                  onActionTap: () {
+                      changeScreen(context, const LiveAuctionAll());
+                      _refreshData();
                   },
-              ),
-              // TitleActionRow(
-              //   title: "Past Auctions",
-              //   actionText: "View All",
-              //   onActionTap: () {
-              //    changeScreen(context, const PastAuctionAll());
-              //   },
-              // ),
-              // Consumer<AuctionProvider>(
-              //   builder: (context, provider, _) {
-              //     return CommonCarouselSection(
-              //       sectionTitle: "Past Auctions",
-              //       isLoading: provider.isLoadingLive,
-              //       auctions: provider.pastAuctions,
-              //       onAuctionTap: (auction) {
-              //         context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
-              //
-              //         changeScreen(
-              //           context,
-              //           UpcomingAuctionScreen(
-              //             appBarTitle: "Past Auctions",
-              //             auctionId: auction.id,
-              //             banner: auction.auctionImage,
-              //             endDate: auction.endDate,
-              //           ),
-              //         );
-              //       },
-              //     );
-              //   },
-              // ),
-              const HeightGap(gap: 0.020),
-              TitleActionRow(
-                title: "Buy Now",
-                actionText: "View All",
-                onActionTap: () {
-                  changeScreen(context, BuyNow());
-                },
-              ),
-              const HeightGap(gap: 0.010),
-              Consumer<BuyNowProvider>(
+                ),
+                Consumer<AuctionProvider>(
                   builder: (context, provider, _) {
-                    if (provider.isLoading) {
-                      return const SizedBox(
-                        height: 285,
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    }
-                    if (provider.errorMessage != null) {
-                      return SizedBox(
-                        height: 285,
-                        child: Center(child: Text(provider.errorMessage!)),
-                      );
-                    }
-                    if (provider.buyNowList.isEmpty) {
-                      return const SizedBox(
-                        height: 285,
-                        child: Center(child: Text("No Buy Now items available")),
-                      );
-                    }
+                    return CommonCarouselSection(
+                      sectionTitle: "Live Auctions",
+                      isLoading: provider.isLoadingLive,
+                      auctions: provider.liveAuctions,
+                      onAuctionTap: (auction) {
+                        context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
+                        changeScreen(
+                          context,
+                          LiveAuctions(
+                            auctionId: auction.id,
+                            banner: auction.auctionImage,
+                            endDate: auction.endDate,
+                            youtubeUrl: auction.streamURL,
 
-                    final favProvider = context.watch<FavouriteProvider>();
-
-                    return ValueListenableBuilder(
-                      valueListenable: Hive.box<CartItem>('cartBox').listenable(),
-                      builder: (context, Box<CartItem> cartBox, _) {
-
-                        return SizedBox(
-                          height: 285,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            padding: EdgeInsets.zero,
-                            itemCount: provider.buyNowList.length,
-                            separatorBuilder: (context, index) =>
-                            const SizedBox(width: 10),
-                            itemBuilder: (context, index) {
-
-                              final item = provider.buyNowList[index];
-                              bool isAdded = cartBox.values.any((e) => e.productId == item.id);
-
-                              bool isFav = favProvider.favouriteModel?.data
-                                  .any((e) => e.product.id == item.id) ??
-                                  false;
-
-                              return CommonItemCard(
-                                image: item.productPhotos.isNotEmpty
-                                    ? item.productPhotos.first
-                                    : AppAssets.fruitBasket,
-                                title: item.productName,
-                                label: "Price",
-                                amount: "₹ ${item.sellPrice}",
-                                buttonText: !item.isActive
-                                    ? "Unavailable"
-                                    : isAdded
-                                    ? "Go to Bag"
-                                    : "Buy Now",
-                                isDisabled: !item.isActive,
-                                isFavourite: isFav,
-                                onFavouriteTap: () {
-                                  if (isGuestUser) {
-                                    showLoginRequiredDialog(context);
-                                  } else {
-                                    favProvider.toggleFavourite(
-                                      context: context,
-                                      productId: item.id,
-                                      isFav: isFav,
-                                    );
-                                  }
-                                },
-                                onTap: () {
-                                  changeScreen(context, BuyDetailPage(
-                                    productId: item.id,
-                                    price: "${item.sellPrice}",
-                                    isActive: item.isActive,
-                                  ));
-                                },
-                                onButtonTap: () {
-
-                                  if (isGuestUser) {
-                                    showLoginRequiredDialog(context);
-                                  } else {
-                                    if (!item.isActive) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text("This product is unavailable")),
-                                      );
-                                      return;
-                                    }
-
-                                    if (!isAdded) {
-                                      cartBox.add(
-                                        CartItem(
-                                          productId: item.id,
-                                          name: item.productName,
-                                          price: "${item.sellPrice}",
-                                          photo: item.productPhotos.isNotEmpty
-                                              ? item.productPhotos.first
-                                              : "",
-                                        ),
-                                      );
-
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text("Added to bag")),
-                                      );
-                                    } else {
-                                      changeScreen(context, const YourBag());
-                                    }
-                                  }
-                                  },
-                              );
-                              },
                           ),
                         );
-                        },
+                      },
                     );
-                  }),
-              const HeightGap(gap: 0.020),
-              TitleActionRow(
-                title: "Categories",
-                actionText: "View All",
-                onActionTap: () {
-                  changeScreen(context, AllCategory());
-                },
-              ),
-              const HeightGap(gap: 0.010),
-              Consumer<BuyNowCategoryProvider>(
+                  },
+                ),
+                const HeightGap(gap: 0.020),
+                Consumer<AuctionProvider>(
                   builder: (context, provider, _) {
-                    if (provider.categoryLoading) {
-                      return const Center(child: CircularProgressIndicator());
+                    final auctions = provider.upcomingAuctions;
+                    final isLoading = provider.isLoadingUpcoming;
+
+                    if (!isLoading && auctions.isEmpty) {
+                      return const SizedBox.shrink();
                     }
-
-                    if (provider.categories.isEmpty) {
-                      return const Center(child: Text("No categories found"));
-                    }
-
-                    return GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.zero,
-                      itemCount: provider.categories.length,
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 10,
-                          mainAxisExtent: 215
-                      ),
-                      itemBuilder: (context, index) {
-                        final category = provider.categories[index];
-                        return CommonCategoryCard(
-                          image: category.categoryLogo,
-                          title: category.categoryName,
-                          label: "${category.totalItems} items",
-                            onTap: () async {
-
-                              if (_isNavigating) return; // 🚫 block multiple taps
-                              _isNavigating = true;
-
-
-                              final provider = context.read<BuyNowCategoryProvider>();
-
-                              await provider.fetchSubCategories(category.categoryId);
-
-                              if (provider.subCategories.isNotEmpty) {
-
-                                subCategorySheet(context);  /// open subcategory sheet
-
-                              } else {
-                                changeScreen( /// no subcategory → directly show products
-                                  context,
-                                  CategoryProduct(
-                                    subCategoryName: category.categoryName,
-                                    subCategoryId: "", // empty
-                                    categoryId: category.categoryId,
-                                  ),
-                                );
-                              }
-
-                              _isNavigating = false;
-
-                            }
-                      );
+        
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TitleActionRow(
+                          title: "Upcoming Auctions",
+                          actionText: "View All",
+                          onActionTap: () {
+                            changeScreen(context, const UpcomingAuctionAll());
+                            },
+                        ),
+        
+                        CommonCarouselSection(
+                          sectionTitle: "Upcoming Auctions",
+                          isLoading: isLoading,
+                          auctions: auctions,
+                          onAuctionTap: (auction) {
+                            context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
+        
+                            changeScreen(context,
+                              UpcomingAuctionScreen(
+                                appBarTitle: "Upcoming Auctions",
+                                auctionId: auction.id,
+                                banner: auction.auctionImage,
+                                endDate: auction.endDate,
+                                youtubeUrl: auction.streamURL,
+                              ),);
+                            _refreshData();
+                            },
+                        ),
+                        const HeightGap(gap: 0.020),
+                      ],
+                    );
                     },
-                  );
-                  }),
-              const HeightGap(gap: 0.020),
-              AppButton(
-                text: "Sell item with us",
-                height: 40,
-                onTap: () {
-                  if (isGuestUser) {
-                    showLoginRequiredDialog(context);
-                  } else {
-                    changeScreen(context, SellScreen());
-                  }
-                },
-              ),
-              const HeightGap(gap: 0.020),
-            ],
+                ),
+                const HeightGap(gap: 0.020),
+                Consumer<AuctionProvider>(
+                  builder: (context, provider, _) {
+                    final auctions = provider.pastAuctions;
+                    final isLoading = provider.isLoadingLive;
+                    if (!isLoading && auctions.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+        
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TitleActionRow(
+                          title: "Past Auctions",
+                          actionText: "View All",
+                          onActionTap: () {
+                            changeScreen(context, const PastAuctionAll());
+                            },
+                        ),
+        
+                        CommonCarouselSection(
+                          sectionTitle: "Past Auctions",
+                          isLoading: isLoading,
+                          auctions: auctions,
+                          onAuctionTap: (auction) {
+                            context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
+        
+                            changeScreen(context,
+                              UpcomingAuctionScreen(
+                                appBarTitle: "Past Auctions",
+                                auctionId: auction.id,
+                                banner: auction.auctionImage,
+                                endDate: auction.endDate,
+                                youtubeUrl: auction.streamURL,
+                              ),);
+                            _refreshData();
+                            },
+                        ),
+                      ],
+                    );
+                    },
+                ),
+                // TitleActionRow(
+                //   title: "Past Auctions",
+                //   actionText: "View All",
+                //   onActionTap: () {
+                //    changeScreen(context, const PastAuctionAll());
+                //   },
+                // ),
+                // Consumer<AuctionProvider>(
+                //   builder: (context, provider, _) {
+                //     return CommonCarouselSection(
+                //       sectionTitle: "Past Auctions",
+                //       isLoading: provider.isLoadingLive,
+                //       auctions: provider.pastAuctions,
+                //       onAuctionTap: (auction) {
+                //         context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
+                //
+                //         changeScreen(
+                //           context,
+                //           UpcomingAuctionScreen(
+                //             appBarTitle: "Past Auctions",
+                //             auctionId: auction.id,
+                //             banner: auction.auctionImage,
+                //             endDate: auction.endDate,
+                //           ),
+                //         );
+                //       },
+                //     );
+                //   },
+                // ),
+                const HeightGap(gap: 0.020),
+                TitleActionRow(
+                  title: "Buy Now",
+                  actionText: "View All",
+                  onActionTap: () {
+                    changeScreen(context, BuyNow());
+                  },
+                ),
+                const HeightGap(gap: 0.010),
+                Consumer<BuyNowProvider>(
+                    builder: (context, provider, _) {
+                      if (provider.isLoading) {
+                        return const SizedBox(
+                          height: 285,
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                      }
+                      if (provider.errorMessage != null) {
+                        return SizedBox(
+                          height: 285,
+                          child: Center(child: Text(provider.errorMessage!)),
+                        );
+                      }
+                      if (provider.buyNowList.isEmpty) {
+                        return const SizedBox(
+                          height: 285,
+                          child: Center(child: Text("No Buy Now items available")),
+                        );
+                      }
+        
+                      final favProvider = context.watch<FavouriteProvider>();
+        
+                      return ValueListenableBuilder(
+                        valueListenable: Hive.box<CartItem>('cartBox').listenable(),
+                        builder: (context, Box<CartItem> cartBox, _) {
+        
+                          return SizedBox(
+                            height: 285,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              padding: EdgeInsets.zero,
+                              itemCount: provider.buyNowList.length,
+                              separatorBuilder: (context, index) =>
+                              const SizedBox(width: 10),
+                              itemBuilder: (context, index) {
+        
+                                final item = provider.buyNowList[index];
+                                bool isAdded = cartBox.values.any((e) => e.productId == item.id);
+        
+                                bool isFav = favProvider.favouriteModel?.data
+                                    .any((e) => e.product.id == item.id) ??
+                                    false;
+        
+                                return CommonItemCard(
+                                  image: item.productPhotos.isNotEmpty
+                                      ? item.productPhotos.first
+                                      : AppAssets.fruitBasket,
+                                  title: item.productName,
+                                  label: "Price",
+                                  amount: "₹ ${item.sellPrice}",
+                                  buttonText: !item.isActive
+                                      ? "Unavailable"
+                                      : isAdded
+                                      ? "Go to Bag"
+                                      : "Buy Now",
+                                  isDisabled: !item.isActive,
+                                  isFavourite: isFav,
+                                  onFavouriteTap: () {
+                                    if (isGuestUser) {
+                                      showLoginRequiredDialog(context);
+                                    } else {
+                                      favProvider.toggleFavourite(
+                                        context: context,
+                                        productId: item.id,
+                                        isFav: isFav,
+                                      );
+                                    }
+                                  },
+                                  onTap: () {
+                                    changeScreen(context, BuyDetailPage(
+                                      productId: item.id,
+                                      price: "${item.sellPrice}",
+                                      isActive: item.isActive,
+                                    ));
+                                    _refreshData();
+                                  },
+                                  onButtonTap: () {
+        
+                                    if (isGuestUser) {
+                                      showLoginRequiredDialog(context);
+                                    } else {
+                                      if (!item.isActive) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text("This product is unavailable")),
+                                        );
+                                        return;
+                                      }
+        
+                                      if (!isAdded) {
+                                        cartBox.add(
+                                          CartItem(
+                                            productId: item.id,
+                                            name: item.productName,
+                                            price: "${item.sellPrice}",
+                                            photo: item.productPhotos.isNotEmpty
+                                                ? item.productPhotos.first
+                                                : "",
+                                            deliveryType: "delivery"
+                                          ),
+                                        );
+        
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text("Added to bag")),
+                                        );
+                                      } else {
+                                        changeScreen(context, const YourBag());
+                                      }
+                                    }
+                                    },
+                                );
+                                },
+                            ),
+                          );
+                          },
+                      );
+                    }),
+                const HeightGap(gap: 0.020),
+                TitleActionRow(
+                  title: "Categories",
+                  actionText: "View All",
+                  onActionTap: () {
+                    changeScreen(context, AllCategory());
+                  },
+                ),
+                const HeightGap(gap: 0.010),
+                Consumer<BuyNowCategoryProvider>(
+                    builder: (context, provider, _) {
+                      if (provider.categoryLoading) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+        
+                      if (provider.categories.isEmpty) {
+                        return const Center(child: Text("No categories found"));
+                      }
+        
+                      return GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: EdgeInsets.zero,
+                        itemCount: provider.categories.length,
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 8,
+                            mainAxisSpacing: 10,
+                            mainAxisExtent: 215
+                        ),
+                        itemBuilder: (context, index) {
+                          final category = provider.categories[index];
+                          return CommonCategoryCard(
+                            image: category.categoryLogo,
+                            title: category.categoryName,
+                            label: "${category.totalItems} items",
+                              onTap: () async {
+        
+                                if (_isNavigating) return; // 🚫 block multiple taps
+                                _isNavigating = true;
+        
+        
+                                final provider = context.read<BuyNowCategoryProvider>();
+        
+                                await provider.fetchSubCategories(category.categoryId);
+        
+                                if (provider.subCategories.isNotEmpty) {
+        
+                                  subCategorySheet(context);  /// open subcategory sheet
+        
+                                } else {
+                                  changeScreen( /// no subcategory → directly show products
+                                    context,
+                                    CategoryProduct(
+                                      subCategoryName: category.categoryName,
+                                      subCategoryId: "", // empty
+                                      categoryId: category.categoryId,
+                                    ),
+                                  );
+                                }
+        
+                                _isNavigating = false;
+        
+                              }
+                        );
+                      },
+                    );
+                    }),
+                const HeightGap(gap: 0.020),
+                AppButton(
+                  text: "Sell item with us",
+                  height: 40,
+                  onTap: () {
+                    if (isGuestUser) {
+                      showLoginRequiredDialog(context);
+                    } else {
+                      changeScreen(context, SellScreen());
+                    }
+                  },
+                ),
+                const HeightGap(gap: 0.020),
+              ],
+            ),
           ),
         ),
       ),

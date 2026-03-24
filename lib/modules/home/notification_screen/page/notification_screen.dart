@@ -79,56 +79,57 @@ class _NotificationScreenState extends State<NotificationScreen> {
               return  ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 itemCount: notifications.length,
-          separatorBuilder: (_, _) => const Divider(height: 20),
-          itemBuilder: (context, index) {
-            final item = notifications[index];
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CircleAvatar(
-                  radius: 24,
-                  backgroundColor: Colors.blue.shade100,
-                  child: Text(
-                    (item.title != null && item.title!.isNotEmpty)
-                        ? item.title![0].toUpperCase()
-                        : "N",
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-                // CircleAvatar(
-                //   radius: 24,
-                //   backgroundColor: Colors.grey.shade200,
-                //   backgroundImage: AssetImage(item["image"]!),
-                // ),
-
-                const SizedBox(width: 12),
-
-                Expanded(
-                  child: Column(
+                separatorBuilder: (_, _) => const Divider(height: 20),
+                itemBuilder: (context, index) {
+                  final item = notifications[index];
+                  return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        item.message ?? "",
-                        style: TextStyle(fontSize: 14,color: Colors.grey.shade600),
+                      CircleAvatar(
+                        radius: 24,
+                        backgroundColor: Colors.blue.shade100,
+                        child: Text(
+                          (item.title != null && item.title!.isNotEmpty)
+                              ? item.title![0].toUpperCase()
+                              : "N",
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
                       ),
-                      const HeightGap(gap: 0.010),
+                      // CircleAvatar(
+                      //   radius: 24,
+                      //   backgroundColor: Colors.grey.shade200,
+                      //   backgroundImage: AssetImage(item["image"]!),
+                      // ),
 
-                      Text(
-                        _formatDate(item.addedDate),
-                        style: TextStyle(fontSize: 13,color: Colors.grey.shade500),
+                      const SizedBox(width: 12),
+
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.message ?? "",
+                              style: TextStyle(fontSize: 14,color: Colors.grey.shade600),
+                            ),
+                            const HeightGap(gap: 0.010),
+
+                            Text(
+                              _formatDate(item.addedDate),
+                              style: TextStyle(fontSize: 13,color: Colors.grey.shade500),
+
+                            ),
+                          ],
+                        ),
                       ),
                     ],
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-      }),
+                  );
+                  },
+              );
+            }),
       ),
     );
   }

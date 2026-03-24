@@ -250,8 +250,12 @@ class _PersonalInfoState extends State<PersonalInfo> {
             provider.updateProfile(
               context: context,
               fullName: nameController.text.trim(),
-              mobile: mobileController.text.trim(),
-              dob: dobController.text.trim(),
+              mobile: mobileController.text.trim().isEmpty
+                  ? null
+                  : mobileController.text.trim(),
+              dob: dobController.text.trim().isEmpty
+                  ? null
+                  : dobController.text.trim(),
               profilePhoto: _profileImage, // File?
             );
           },

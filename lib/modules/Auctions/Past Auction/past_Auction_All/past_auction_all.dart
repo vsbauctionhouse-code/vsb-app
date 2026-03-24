@@ -84,6 +84,7 @@ class _PastAuctionAllState extends State<PastAuctionAll> {
                       auctionId: auction.id,
                       banner: auction.auctionImage,
                       endDate: auction.endDate,
+                      youtubeUrl: auction.streamURL,
                     ),
                   );
                   },
