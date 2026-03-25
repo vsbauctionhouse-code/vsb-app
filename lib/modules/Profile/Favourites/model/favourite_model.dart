@@ -42,12 +42,14 @@ class Product {
   final String productName;
   final List<String> productPhotos;
   final int sellPrice;
+  final bool isActive;
 
   Product({
     required this.id,
     required this.productName,
     required this.productPhotos,
     required this.sellPrice,
+    required this.isActive,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) {
@@ -57,6 +59,7 @@ class Product {
       productPhotos:
       (json['productPhotos'] as List? ?? []).map((e) => e.toString()).toList(),
       sellPrice: json['sellPrice'] ?? 0,
+      isActive: json['isActive'] ?? false, // ✅ added
     );
   }
 }

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/custom_buttons.dart';
+import '../Add Fields/add_address_fields.dart';
 import '../provider/address_provider.dart';
 
 class AddressBook extends StatefulWidget {
@@ -66,17 +67,18 @@ class _AddressBookState extends State<AddressBook> {
                             Column(
                               children: [
                                 CircleAvatar(
-                                  radius: 16,
+                                  radius: 18,
                                   backgroundColor: Colors.black,
                                   child: Icon(
                                     address.addressType == "work"
                                         ? Icons.work
                                         : Icons.home,
-                                    size: 16,
+                                    size: 18,
                                     color: Colors.white,
                                   ),
                                 ),
-                                const SizedBox(height: 6), Text( "23 Km", style: TextStyle( fontSize: 12, color: Colors.grey.shade500), ),
+                                // const SizedBox(height: 6),
+                                // Text( "23 Km", style: TextStyle( fontSize: 12, color: Colors.grey.shade500)),
                               ],
                             ),
 
@@ -112,22 +114,85 @@ class _AddressBookState extends State<AddressBook> {
                             /// Menu
                             PopupMenuButton<String>(
                               icon: const Icon(Icons.more_vert, size: 18),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              elevation: 4,
+                              color: Colors.white,
                               padding: EdgeInsets.zero,
-                              onSelected: (value) {
-                                 (value == 'Delete');
-                                // if (value == 'Edit') {
-                                // } else if (value == 'Delete') {
-                                // }
-                              },
-                              itemBuilder: (context) => const [
-                                // PopupMenuItem(
-                                //   value: 'Edit',
-                                //   child: Text('Edit'),
-                                // ),
-                                PopupMenuItem(
+                              onSelected: (value) async {
+                                if (value == 'Edit') {
+                                  changeScreen(
+                                    context,
+                                    AddAddressFields(
+                                      lat: address.coordinates != null && address.coordinates!.isNotEmpty
+                                          ? address.coordinates![0]
+                                          : 0.0,
+                                      long: address.coordinates != null && address.coordinates!.length > 1
+                                          ? address.coordinates![1]
+                                          : 0.0,
+                                      address: address, // 👈 pass full object
+                                    ),
+                                  );
+                                }
+                                else if (value == 'Delete') {
+                                  final confirm = await showDialog<bool>(
+                                    context: context,
+                                    builder: (context) {
+                                      return AlertDialog(
+                                        backgroundColor: Colors.white,
+                                        title: const Text("Delete Address"),
+                                        content: const Text("Are you sure you want to delete this address?"),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(context, false),
+                                            child: const Text("Cancel",style:TextStyle(
+                                                fontSize: 14,fontWeight: FontWeight.w600,color: Colors.black54),),
+                                          ),
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(context, true),
+                                            child: const Text("Delete",style:TextStyle(
+                                                fontSize: 14,fontWeight: FontWeight.w600,color: Colors.red),),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  );
 
+                                  if (confirm == true && context.mounted) {
+                                    context.read<AddressProvider>().deleteUserAddress(
+                                      context: context,
+                                      id: address.id ?? "",
+                                    );
+                                  }
+                                }
+                              },
+                              itemBuilder: (context) => [
+                                PopupMenuItem(
+                                  value: 'Edit',
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.edit, size: 18, color: Colors.blue.shade600),
+                                      const SizedBox(width: 10),
+                                      const Text('Edit',
+                                        style: TextStyle(fontSize: 14,fontWeight: FontWeight.w500),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const PopupMenuDivider(),
+
+                                PopupMenuItem(
                                   value: 'Delete',
-                                  child: Text('Delete'),
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.delete, size: 18, color: Colors.red),
+                                      const SizedBox(width: 10),
+                                      const Text('Delete',
+                                        style: TextStyle(fontSize: 14,fontWeight: FontWeight.w500,color: Colors.red),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
@@ -171,36 +236,4 @@ class _AddressBookState extends State<AddressBook> {
   }
 }
 
-// class AddressItem {
-//   final IconData icon;
-//   final String title;
-//   final String address;
-//   final String time;
-//
-//   AddressItem({
-//     required this.icon,
-//     required this.title,
-//     required this.address,
-//     required this.time,
-//   });
-// }
-// final List<AddressItem> addressList = [
-//   AddressItem(
-//     icon: Icons.home,
-//     title: "Home",
-//     address: "2nd floor, Tower A, C271, C Block, sector 63, Noida, Uttar Pradesh",
-//     time: "22 min",
-//   ),
-//   AddressItem(
-//     icon: Icons.business,
-//     title: "Office",
-//     address: "2nd floor, Tower A, C271, C Block, sector 63, Noida, Uttar Pradesh",
-//     time: "22 min",
-//   ),
-//   AddressItem(
-//     icon: Icons.location_on,
-//     title: "Others",
-//     address: "2nd floor, Tower A, C271, C Block, sector 63, Noida, Uttar Pradesh",
-//     time: "22 min",
-//   ),
-// ];
+

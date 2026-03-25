@@ -214,11 +214,11 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                       amount: "${lot.estimatePrice ?? "0"} INR",
                     ),
                     const HeightGap(gap: 0.010),
-                    PriceRowContainer(
-                      label: "StepBid",
-                      amount: "${lot.stepBid ?? "0"} INR",
-                    ),
-                    const HeightGap(gap: 0.010),
+                    // PriceRowContainer(
+                    //   label: "StepBid",
+                    //   amount: "${lot.stepBid ?? "0"} INR",
+                    // ),
+                    // const HeightGap(gap: 0.010),
                     Html(
                       data: lot.lotDescription ?? "",
                     ),

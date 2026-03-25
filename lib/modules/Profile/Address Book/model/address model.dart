@@ -38,6 +38,8 @@ class Address {
   bool? isPrimary;
   bool? isActive;
 
+  List<double>? coordinates;
+
   Address({
     this.id,
     this.addressLine1,
@@ -47,6 +49,7 @@ class Address {
     this.addressType,
     this.isPrimary,
     this.isActive,
+    this.coordinates,
   });
 
   Address.fromJson(Map<String, dynamic> json) {
@@ -58,7 +61,11 @@ class Address {
     addressType = json['addressType'];
     isPrimary = json['isPrimary'];
     isActive = json['isActive'];
+    coordinates = json['coordinates'] != null
+        ? List<double>.from(json['coordinates'])
+        : null;
   }
+
 
   Map<String, dynamic> toJson() {
     return {
@@ -70,6 +77,7 @@ class Address {
       'addressType': addressType,
       'isPrimary': isPrimary,
       'isActive': isActive,
+      'coordinates': coordinates,
     };
   }
 }

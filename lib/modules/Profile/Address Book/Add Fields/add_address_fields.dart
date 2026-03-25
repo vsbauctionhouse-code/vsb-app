@@ -9,12 +9,15 @@ import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
+import '../model/address model.dart';
 import '../provider/address_provider.dart';
 
 class AddAddressFields extends StatefulWidget {
   final lat;
   final long;
-  const AddAddressFields({super.key,required this.lat,required this.long});
+  final Address? address;
+
+  const AddAddressFields({super.key,required this.lat,required this.long,this.address});
 
   @override
   State<AddAddressFields> createState() => _AddAddressFieldsState();
@@ -22,8 +25,8 @@ class AddAddressFields extends StatefulWidget {
 
 class _AddAddressFieldsState extends State<AddAddressFields> {
 
-  String selectedAddressType = "Home";
-  final addressType = ["Home", "Office", "Others"];
+  String selectedAddressType = "home";
+  final addressType = ["home", "work", "other"];
   final address1 = TextEditingController();
   final address2 = TextEditingController();
   final locality = TextEditingController();
@@ -47,6 +50,7 @@ class _AddAddressFieldsState extends State<AddAddressFields> {
     }
 
     final body = {
+      if (widget.address != null) "id": widget.address!.id!,
       "addressLine1": address1.text.trim(),
       "addressLine2": address2.text.trim(),
       "locality": locality.text.trim(),
@@ -56,11 +60,69 @@ class _AddAddressFieldsState extends State<AddAddressFields> {
       "coordinates": jsonEncode([widget.lat, widget.long]),
     };
 
-    Provider.of<AddressProvider>(context, listen: false)
-        .addUserAddress(
-      context: context,
-      body: body,
-    );
+    final provider = context.read<AddressProvider>();
+
+    if (widget.address != null) {
+      // ✅ EDIT
+      provider.updateUserAddress(
+        context: context,
+        body: body,
+      );
+    } else {
+      // ✅ ADD
+      provider.addUserAddress(
+        context: context,
+        body: body,
+      );
+    }
+  }
+  // void _saveAddress(BuildContext context) {
+  //   if (address1.text.trim().isEmpty) {
+  //     showSnackBar("Please enter Address Line 1", context);
+  //     return;
+  //   }
+  //
+  //   if (locality.text.trim().isEmpty) {
+  //     showSnackBar("Please enter Locality", context);
+  //     return;
+  //   }
+  //
+  //   if (pincode.text.trim().isEmpty || pincode.text.length != 6) {
+  //     showSnackBar("Please enter valid Pincode", context);
+  //     return;
+  //   }
+  //
+  //   final body = {
+  //     "addressLine1": address1.text.trim(),
+  //     "addressLine2": address2.text.trim(),
+  //     "locality": locality.text.trim(),
+  //     "pincode": pincode.text.trim(),
+  //     "addressType": selectedAddressType.toLowerCase(),
+  //     "isPrimary": "false",
+  //     "coordinates": jsonEncode([widget.lat, widget.long]),
+  //   };
+  //
+  //   Provider.of<AddressProvider>(context, listen: false)
+  //       .addUserAddress(
+  //     context: context,
+  //     body: body,
+  //   );
+  // }
+
+  @override
+  void initState() {
+    super.initState();
+
+    if (widget.address != null) {
+      final addr = widget.address!;
+
+      address1.text = addr.addressLine1 ?? "";
+      address2.text = addr.addressLine2 ?? "";
+      locality.text = addr.locality ?? "";
+      pincode.text = addr.pincode ?? "";
+
+      selectedAddressType = addr.addressType ?? "home";
+    }
   }
 
   @override
@@ -76,7 +138,8 @@ class _AddAddressFieldsState extends State<AddAddressFields> {
           padding: const EdgeInsets.only(left: 8),
           child: CustomBackButtons(),
         ),
-        title: const Text("Add Address",
+        title:  Text(
+          widget.address != null ? "Edit Address" : "Add Address",
           style: TextStyle(
             fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
         ),
@@ -151,11 +214,15 @@ class _AddAddressFieldsState extends State<AddAddressFields> {
             ),
             child: AppButton(
               backgroundColor: Colors.black,
-              text: provider.isAddingAddress
+              text: provider.isAddingAddress || provider.isUpdatingAddress
                   ? "Saving..."
+                  : widget.address != null
+                  ? "Update Address"
                   : "Save Address",
-              isLoading: provider.isAddingAddress,
-              onTap: provider.isAddingAddress
+
+              isLoading: provider.isAddingAddress || provider.isUpdatingAddress,
+
+              onTap: (provider.isAddingAddress || provider.isUpdatingAddress)
                   ? null
                   : () => _saveAddress(context),
             ),

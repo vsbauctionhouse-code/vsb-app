@@ -63,5 +63,83 @@ class AddressProvider extends ChangeNotifier {
     _isAddingAddress = false;
     notifyListeners();
   }
+
+  bool _isDeletingAddress = false;
+  bool get isDeletingAddress => _isDeletingAddress;
+
+  Future<void> deleteUserAddress({
+    required BuildContext context,
+    required String id,
+  }) async
+  {
+    _isDeletingAddress = true;
+    notifyListeners();
+
+    final jsonData = await callDeleteApi(
+      ApiConstants.deleteAddress,
+      context,
+      {"id": id},
+    );
+
+    if (jsonData != null) {
+      showSnackBar('Address deleted successfully', context);
+
+      // Reset selected if deleted
+      if (_selectedAddress?.id == id) {
+        _selectedAddress = null;
+      }
+
+      await fetchUserAddresses();
+    }
+
+    _isDeletingAddress = false;
+    notifyListeners();
+  }
+
+
+  bool _isUpdatingAddress = false;
+  bool get isUpdatingAddress => _isUpdatingAddress;
+
+  Future<void> updateUserAddress({
+    required BuildContext context,
+    required Map<String, dynamic> body,
+  }) async {
+    _isUpdatingAddress = true;
+    notifyListeners();
+
+    await callPutApi(
+      ApiConstants.editAddress,
+      context,
+      body,
+      onSuccess: (jsonData) async {
+        showSnackBar('Address updated successfully', context);
+
+        final updatedAddress = Address.fromJson(jsonData["data"]);
+
+        // ✅ Safe local update (instant UI)
+        final list = _userAddressResponse.data ?? [];
+
+        final index = list.indexWhere((e) => e.id == body["id"]);
+
+        if (index != -1) {
+          list[index] = updatedAddress;
+        }
+
+        // ✅ Update selected address if needed
+        if (_selectedAddress?.id == body["id"]) {
+          _selectedAddress = updatedAddress;
+        }
+
+        notifyListeners();
+
+        if (context.mounted) {
+          Navigator.pop(context); // ✅ only once
+        }
+      },
+    );
+
+    _isUpdatingAddress = false;
+    notifyListeners();
+  }
 }
 

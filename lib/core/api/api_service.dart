@@ -501,7 +501,7 @@ Future<void> callPutApi(
 
   final headers = {
     'Content-Type': 'application/json',
-    'Authorization': ?authToken,
+    if (authToken != null) 'Authorization': authToken,
   };
 
   log('PUT endpoint: $endpoint');
@@ -708,6 +708,71 @@ Future<void> callPatchApi(
     showSnackBar("Server error. Try again.", context);
     debugPrint("PATCH Exception: $e");
   }
+}
+
+Future<dynamic> callDeleteApi(
+    String url,
+    BuildContext context,
+    Map<String, String> body, {
+      bool shouldSendToken = true,
+    }) async {
+  final connectivityResults = await Connectivity().checkConnectivity();
+
+  if (connectivityResults.contains(ConnectivityResult.none)) {
+    if (context.mounted) {
+      showSnackBar(
+        'No internet connection. Please check your network.',
+        context,
+        isError: true,
+      );
+    }
+    return null;
+  }
+
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  var authToken = prefs.getString("token");
+
+  try {
+    final response = await http.delete(
+      Uri.parse(url),
+      headers: {
+        "Content-Type": "application/json",
+        if (shouldSendToken && authToken != null)
+          "Authorization": authToken,
+      },
+      body: jsonEncode(body),
+    );
+
+    final jsonData = jsonDecode(response.body);
+
+    if (kDebugMode) {
+      log("DELETE BODY: ${jsonEncode(body)}");
+      log("RESPONSE: $jsonData");
+      log("STATUS: ${response.statusCode}");
+    }
+
+    if (response.statusCode == 200) {
+      return jsonData;
+    } else {
+      if (context.mounted) {
+        showSnackBar(
+          jsonData['message'] ?? 'Something went wrong',
+          context,
+          isError: true,
+        );
+      }
+    }
+  } catch (e) {
+    if (context.mounted) {
+      showSnackBar('Server error..try again', context, isError: true);
+    }
+
+    if (kDebugMode) {
+      log('Exception: $e');
+    }
+  }
+
+  return null;
 }
 
 dynamic safeJsonDecode(String responseBody) {

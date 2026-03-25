@@ -50,6 +50,7 @@ class FavouriteProvider extends ChangeNotifier {
               productName: "",
               productPhotos: [],
               sellPrice: 0,
+              isActive: false
             ),
           ),
         );

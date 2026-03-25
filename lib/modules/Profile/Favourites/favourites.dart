@@ -99,7 +99,7 @@ class _FavouritesState extends State<Favourites> {
                             changeScreen(context, BuyDetailPage(
                               productId: item.id,
                               price: item.sellPrice.toString(),
-                              isActive: true,
+                              isActive: item.isActive,
                             ));
                           },
                         );

@@ -1,5 +1,5 @@
 class ApiConstants {
-   // static const String baseUrl = 'http://192.168.1.28:5000';
+  // static const String baseUrl = 'http://192.168.1.28:5000';
   static const String baseUrl = 'https://vsb.youdoyou.cloud';
   static const String imageUrl = '$baseUrl/uploads/';
   static const String apiBaseUrl = '$baseUrl/api/user';
@@ -50,5 +50,6 @@ class ApiConstants {
   static const privacyPolicy ='$apiBaseUrl/privacy-and-policy';
 
   static const listDetail ='$apiBaseUrl/list-detail';
-
+  static const deleteAddress ='$apiBaseUrl/delete-address';
+  static const editAddress = '$apiBaseUrl/edit-address';
 }
