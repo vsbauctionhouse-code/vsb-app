@@ -114,26 +114,14 @@ class AddressProvider extends ChangeNotifier {
       onSuccess: (jsonData) async {
         showSnackBar('Address updated successfully', context);
 
-        final updatedAddress = Address.fromJson(jsonData["data"]);
+        // ❌ REMOVE local update (no data returned)
+        // Address.fromJson(jsonData["data"]);
 
-        // ✅ Safe local update (instant UI)
-        final list = _userAddressResponse.data ?? [];
-
-        final index = list.indexWhere((e) => e.id == body["id"]);
-
-        if (index != -1) {
-          list[index] = updatedAddress;
-        }
-
-        // ✅ Update selected address if needed
-        if (_selectedAddress?.id == body["id"]) {
-          _selectedAddress = updatedAddress;
-        }
-
-        notifyListeners();
+        // ✅ Fetch updated list from server
+        await fetchUserAddresses();
 
         if (context.mounted) {
-          Navigator.pop(context); // ✅ only once
+          Navigator.pop(context);
         }
       },
     );
