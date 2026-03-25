@@ -3,6 +3,7 @@ import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import '../../../core/common/toaster.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
@@ -82,6 +83,39 @@ class _SubmissionFormState extends State<SubmissionForm> {
     "UAE","Saudi Arabia","South Africa","New Zealand","Netherlands",
   ];
 
+  bool _validateStep1(BuildContext context) {
+    if (selectedCategory == null || selectedCategory!.isEmpty) {
+      showSnackBar("Please select a category", context);
+      return false;
+    }
+
+    if (descriptionController.text.trim().isEmpty) {
+      showSnackBar("Please enter description", context);
+      return false;
+    }
+
+    return true;
+  }
+
+  bool _validateStep2(BuildContext context) {
+    if (_images.length < 2) {
+      showSnackBar("Please upload at least 2 images", context);
+      return false;
+    }
+
+    if (selectCountry == null || selectCountry!.isEmpty) {
+      showSnackBar("Please select country", context);
+      return false;
+    }
+
+    if (antiqueListingController.text.trim().isEmpty) {
+      showSnackBar("Please enter listing period", context);
+      return false;
+    }
+
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -134,13 +168,26 @@ class _SubmissionFormState extends State<SubmissionForm> {
                 isLoading: provider.isSubmitting,
                 onTap: () async {
 
-                  if (currentStep < 3) {
-                    setState(() {
-                      currentStep++;
-                    });
+                  // if (currentStep < 3) {
+                  //   setState(() {
+                  //     currentStep++;
+                  //   });
+                  // }
+                  if (currentStep == 1) {
+                    if (_validateStep1(context)) {
+                      setState(() {
+                        currentStep++;
+                      });
+                    }
+                  }
+                  else if (currentStep == 2) {
+                    if (_validateStep2(context)) {
+                      setState(() {
+                        currentStep++;
+                      });
+                    }
                   }
                   else {
-
                     List<File> imageFiles = _images.map((e) => File(e.path)).toList();
 
                     await Provider.of<SellWithUsProvider>(context, listen: false)
@@ -278,6 +325,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
             controller: antiqueListingController,
             label: "Antique Listing Period",
             hintText: "e.g. 1 month, 2 months",
+            keyboardType: TextInputType.phone,
             isRequired: true,
           )
 
