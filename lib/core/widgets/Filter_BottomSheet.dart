@@ -41,20 +41,20 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   final categories = ["Category A", "Category B", "Category C"];
   final pricing = ["Low to High", "High to Low"];
   final sort = ["Ending Soonest","Newly Listed",]; // "Highest Bids"
-  final auctionType = ["All","Live", "Upcoming", "Past","Buy Now"];
+  final auctionType = ["All","LIVE", "UPCOMING", "PAST","BUYNOW"];
   // final auctionType = ["All","Timed Auction", "Reserved Auction", "No-Reserved Auction"];
 
   List<String> getSelectedTypes() {
     return selectedType.map((type) {
       switch (type) {
-        case "Live":
+        case "LIVE":
           return "LIVE";
-        case "Upcoming":
+        case "UPCOMING":
           return "UPCOMING";
-        case "Past":
+        case "PAST":
           return "PAST";
-        case "Buy Now":
-          return "BUY_NOW";
+        case "BUYNOW":
+          return "BUYNOW";
         default:
           return type.toUpperCase();
       }

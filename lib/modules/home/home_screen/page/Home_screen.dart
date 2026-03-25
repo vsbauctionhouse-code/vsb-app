@@ -99,30 +99,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // void subCategorySheet(BuildContext context) {
-  //   showModalBottomSheet(
-  //     context: context,
-  //     isScrollControlled: true,
-  //     backgroundColor: Colors.transparent,
-  //     builder: (_) {
-  //       return DraggableScrollableSheet(
-  //         initialChildSize: 0.50,
-  //         minChildSize: 0.5,
-  //         maxChildSize: 0.9,
-  //         expand: false,
-  //         builder: (context, scrollController) {
-  //           return Container(
-  //             decoration: const BoxDecoration(
-  //               color: Colors.white,
-  //               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-  //             ),
-  //             child: SubCategorySheet(scrollController: scrollController),
-  //           );
-  //         },
-  //       );
-  //     },
-  //   );
-  // }
 
   void subCategorySheet(BuildContext context) {
     openCommonBottomSheet(
