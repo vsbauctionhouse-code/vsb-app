@@ -126,8 +126,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         radius: 24,
                         backgroundColor: Colors.blue.shade100,
                         child: Text(
-                          (item.title != null && item.title!.isNotEmpty)
-                              ? item.title![0].toUpperCase()
+                          (item.message != null && item.message!.isNotEmpty)
+                              ? item.message![0].toUpperCase()
                               : "N",
                           style: const TextStyle(
                             fontSize: 18,
