@@ -14,33 +14,6 @@ class NotificationScreen extends StatefulWidget {
 }
 
 class _NotificationScreenState extends State<NotificationScreen> {
-  // final List<Map<String, String>> notifications = [
-  //   {
-  //     "message": "Hey Peter, we’ve got a new user research opportunity for you. Adam from The Mayor’s Office is looking for people like you.",
-  //     "time": "1 month ago",
-  //     "image": AppAssets.oldUser,
-  //   },
-  //   {
-  //     "message": "Hey Peter, we’ve got a new user research opportunity for you. ",
-  //     "time": "5 month ago",
-  //     "image":  AppAssets.specsUser,
-  //   },
-  //   {
-  //     "message": "Hey Peter, we’ve got a new user research opportunity for you. ",
-  //     "time": "1 month ago",
-  //     "image":  AppAssets.youngUser,
-  //   },
-  //   {
-  //     "message": "Hey Peter, we’ve got a new user research opportunity for you. ",
-  //     "time": "5 month ago",
-  //     "image":  AppAssets.userNew,
-  //   },
-  //   {
-  //     "message": "Hey Peter, we’ve got a new user research opportunity for you. ",
-  //     "time": "1 month ago",
-  //     "image":  AppAssets.oldUser,
-  //   },
-  // ];
 
   final ScrollController _scrollController = ScrollController();
 
@@ -109,7 +82,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 separatorBuilder: (_, _) => const Divider(height: 20),
                 itemBuilder: (context, index) {
 
-                  /// 🔥 Bottom Loader
                   if (index == notifications.length) {
                     return const Padding(
                       padding: EdgeInsets.all(16),
