@@ -19,7 +19,8 @@ class AddressProvider extends ChangeNotifier {
   }
 
   Future<void> fetchUserAddresses() async {
-    final jsonData = await callGetApi(ApiConstants.userAddress);
+    final jsonData = await ApiClient().get(ApiConstants.userAddress);
+    // final jsonData = await callGetApi(ApiConstants.userAddress);
 
     if (jsonData != null) {
       _userAddressResponse = AddressResponse.fromJson(jsonData);
@@ -40,29 +41,70 @@ class AddressProvider extends ChangeNotifier {
   Future<void> addUserAddress({
     required BuildContext context,
     required Map<String, String> body,
-  }) async
-  {
+  }) async {
     _isAddingAddress = true;
     notifyListeners();
 
-    await callPostApi(
-      ApiConstants.addAddress,
-      context,
-      body,
-      onSuccess: (jsonData) async {
-        showSnackBar('Address added successfully', context);
+    try {
+      final jsonData = await ApiClient().post(
+        ApiConstants.addAddress,
+        body,
+      );
+
+      if (jsonData['code'] == 200 || jsonData['code'] == 201) {
+        if (context.mounted) {
+          showSnackBar('Address added successfully', context);
+        }
 
         await fetchUserAddresses();
 
         if (context.mounted) {
           Navigator.pop(context);
         }
-      },
-    );
-
-    _isAddingAddress = false;
-    notifyListeners();
+      } else {
+        if (context.mounted) {
+          showSnackBar(
+            jsonData['message'] ?? "Failed to add address",
+            context,
+          );
+        }
+      }
+    } catch (e) {
+      if (context.mounted) {
+        showSnackBar("Something went wrong", context);
+      }
+    } finally {
+      _isAddingAddress = false;
+      notifyListeners();
+    }
   }
+
+  // Future<void> addUserAddress({
+  //   required BuildContext context,
+  //   required Map<String, String> body,
+  // }) async
+  // {
+  //   _isAddingAddress = true;
+  //   notifyListeners();
+  //
+  //   await callPostApi(
+  //     ApiConstants.addAddress,
+  //     context,
+  //     body,
+  //     onSuccess: (jsonData) async {
+  //       showSnackBar('Address added successfully', context);
+  //
+  //       await fetchUserAddresses();
+  //
+  //       if (context.mounted) {
+  //         Navigator.pop(context);
+  //       }
+  //     },
+  //   );
+  //
+  //   _isAddingAddress = false;
+  //   notifyListeners();
+  // }
 
   bool _isDeletingAddress = false;
   bool get isDeletingAddress => _isDeletingAddress;

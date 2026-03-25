@@ -13,8 +13,8 @@ class FavouriteProvider extends ChangeNotifier {
 
     isLoading = true;
     notifyListeners();
-
-    final response = await callGetApi(ApiConstants.favouriteProducts);
+    final response = await ApiClient().get(ApiConstants.favouriteProducts);
+    // final response = await callGetApi(ApiConstants.favouriteProducts);
 
     if (response != null) {
       if (response['code'] == 200) {
@@ -28,54 +28,135 @@ class FavouriteProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-
   Future<void> toggleFavourite({
     required BuildContext context,
     required String productId,
     required bool isFav,
   }) async {
-
     /// 1️⃣ Instant UI update
     if (favouriteModel != null) {
-
       if (isFav) {
         favouriteModel!.data.removeWhere((e) => e.product.id == productId);
       } else {
-
         favouriteModel!.data.add(
           FavouriteData(
-            id: productId, // temporary id
+            id: productId,
             product: Product(
               id: productId,
               productName: "",
               productPhotos: [],
               sellPrice: 0,
-              isActive: false
+              isActive: false,
             ),
           ),
         );
-
       }
 
       notifyListeners();
     }
 
-    /// 2️⃣ Call API in background
+    /// 2️⃣ API endpoint
     final endpoint = isFav
         ? ApiConstants.removeFavourite
         : ApiConstants.addFavourite;
 
-    await callPostApi(
-      endpoint,
-      context,
-      {"productId": productId},
-      onSuccess: (json) {
+    try {
+      final json = await ApiClient().post(
+        endpoint,
+        {"productId": productId},
+      );
 
-        if (json["code"] != 200 && json["code"] != 201) {
+      /// ❌ If API fails → rollback
+      if (json["code"] != 200 && json["code"] != 201) {
+        _rollbackFavourite(productId, isFav);
+
+        if (context.mounted) {
           showSnackBar(json["message"], context);
         }
+      }
+    } catch (e) {
+      /// ❌ If exception → rollback
+      _rollbackFavourite(productId, isFav);
 
-      },
-    );
+      if (context.mounted) {
+        showSnackBar("Something went wrong", context);
+      }
+    }
   }
+
+  void _rollbackFavourite(String productId, bool wasFav) {
+    if (favouriteModel == null) return;
+
+    if (wasFav) {
+      /// revert remove → add back
+      favouriteModel!.data.add(
+        FavouriteData(
+          id: productId,
+          product: Product(
+            id: productId,
+            productName: "",
+            productPhotos: [],
+            sellPrice: 0,
+            isActive: false,
+          ),
+        ),
+      );
+    } else {
+      /// revert add → remove
+      favouriteModel!.data.removeWhere((e) => e.product.id == productId);
+    }
+
+    notifyListeners();
+  }
+
+  // Future<void> toggleFavourite({
+  //   required BuildContext context,
+  //   required String productId,
+  //   required bool isFav,
+  // }) async
+  // {
+  //
+  //   /// 1️⃣ Instant UI update
+  //   if (favouriteModel != null) {
+  //
+  //     if (isFav) {
+  //       favouriteModel!.data.removeWhere((e) => e.product.id == productId);
+  //     } else {
+  //
+  //       favouriteModel!.data.add(
+  //         FavouriteData(
+  //           id: productId, // temporary id
+  //           product: Product(
+  //             id: productId,
+  //             productName: "",
+  //             productPhotos: [],
+  //             sellPrice: 0,
+  //             isActive: false
+  //           ),
+  //         ),
+  //       );
+  //
+  //     }
+  //
+  //     notifyListeners();
+  //   }
+  //
+  //   /// 2️⃣ Call API in background
+  //   final endpoint = isFav
+  //       ? ApiConstants.removeFavourite
+  //       : ApiConstants.addFavourite;
+  //
+  //   await callPostApi(
+  //     endpoint,
+  //     context,
+  //     {"productId": productId},
+  //     onSuccess: (json) {
+  //
+  //       if (json["code"] != 200 && json["code"] != 201) {
+  //         showSnackBar(json["message"], context);
+  //       }
+  //
+  //     },
+  //   );
+  // }
 }

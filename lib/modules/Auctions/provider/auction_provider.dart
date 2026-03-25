@@ -37,7 +37,8 @@ class AuctionProvider extends ChangeNotifier {
       errorMessage = null;
       notifyListeners();
 
-      final jsonData = await callGetApi(
+      final jsonData = await ApiClient().get(
+      // final jsonData = await callGetApi(
         "${ApiConstants.auctionList}?auctionType=$type",
       );
 
@@ -80,7 +81,8 @@ class AuctionProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final jsonData = await callGetApi(
+      final jsonData = await ApiClient().get(
+      // final jsonData = await callGetApi(
         "${ApiConstants.productsByAuction}?_id=$auctionId",
       );
 
@@ -162,7 +164,8 @@ class AuctionProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final jsonData = await callGetApi(
+      final jsonData = await ApiClient().get(
+      // final jsonData = await callGetApi(
         "${ApiConstants.lotsByAuction}?_id=$auctionId",
       );
 
@@ -206,7 +209,8 @@ class AuctionProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final jsonData = await callGetApi(
+      final jsonData = await ApiClient().get(
+      // final jsonData = await callGetApi(
         "${ApiConstants.productDetails}?id=$productId",
       );
 
@@ -245,7 +249,8 @@ class AuctionProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final jsonData = await callGetApi(
+      final jsonData = await ApiClient().get(
+      // final jsonData = await callGetApi(
         "${ApiConstants.lotDetails}?id=$lotId",
       );
 
@@ -295,7 +300,8 @@ class AuctionProvider extends ChangeNotifier {
 
       final url = "${ApiConstants.bidHistory}?$query";
 
-      final jsonData = await callGetApi(url);
+      final jsonData = await ApiClient().get(url);
+      // final jsonData = await callGetApi(url);
 
       if (jsonData != null && jsonData["code"] == 200) {
 

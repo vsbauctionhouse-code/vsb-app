@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
-
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_appbar.dart';
-import '../../../core/widgets/custom_back_buttons.dart';
 import '../CMS/provider/cms_provider.dart';
 
 class PrivacyPolicy extends StatefulWidget {

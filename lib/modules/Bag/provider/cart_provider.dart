@@ -37,7 +37,8 @@ class CartProvider with ChangeNotifier {
 
       print("🔥 UPDATE CART URL: $url");
 
-      final response = await callGetApi(url);
+      final response = await ApiClient().get(url);
+      // final response = await callGetApi(url);
 
       if (response != null) {
         _cart = UpdateCartModel.fromJson(response);

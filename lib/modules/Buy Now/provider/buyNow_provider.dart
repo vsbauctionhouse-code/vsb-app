@@ -33,7 +33,8 @@ class BuyNowProvider extends ChangeNotifier {
     errorMessage = null;
 
     try {
-      final jsonData = await callGetApi(ApiConstants.buyNow);
+      final jsonData = await ApiClient().get(ApiConstants.buyNow);
+      // final jsonData = await callGetApi(ApiConstants.buyNow);
 
       if (jsonData == null) {
         errorMessage = "No products available";
@@ -63,75 +64,156 @@ class BuyNowProvider extends ChangeNotifier {
     required BuildContext context,
     required List<String> productIds,
     required String addressId,
-  }) async
-  {
-
+  }) async {
     _setPurchasing(true);
 
-    Map<String, dynamic> body = {
+    final body = {
       "productId": productIds,
       "addressId": addressId,
       "deliveryType": "delivery"
     };
 
-    await callPostApi(
-      ApiConstants.purchaseBuyNow,
-      context,
-      body,
-      onSuccess: (json) {
+    try {
+      final json = await ApiClient().post(
+        ApiConstants.purchaseBuyNow,
+        body,
+      );
 
-        if (json["code"] == 200) {
+      if (json["code"] == 200) {
+        String orderId = json["data"]["orderId"];
 
-          String orderId = json["data"]["orderId"];
-
-          verifyOrder(
-            context: context,
-            orderId: orderId,
-          );
-
-        } else {
+        await verifyOrder(
+          context: context,
+          orderId: orderId,
+        );
+      } else {
+        if (context.mounted) {
           showSnackBar(json["message"], context);
-          _setPurchasing(false);
         }
+        _setPurchasing(false);
+      }
+    } catch (e) {
+      _setPurchasing(false);
 
-      },
-    );
+      if (context.mounted) {
+        showSnackBar("Something went wrong", context);
+      }
+    }
   }
+  // Future<void> purchaseBuyNow({
+  //   required BuildContext context,
+  //   required List<String> productIds,
+  //   required String addressId,
+  // }) async
+  // {
+  //
+  //   _setPurchasing(true);
+  //
+  //   Map<String, dynamic> body = {
+  //     "productId": productIds,
+  //     "addressId": addressId,
+  //     "deliveryType": "delivery"
+  //   };
+  //
+  //   await callPostApi(
+  //     ApiConstants.purchaseBuyNow,
+  //     context, body,
+  //     onSuccess: (json) {
+  //
+  //       if (json["code"] == 200) {
+  //
+  //         String orderId = json["data"]["orderId"];
+  //
+  //         verifyOrder(
+  //           context: context,
+  //           orderId: orderId,
+  //         );
+  //
+  //       } else {
+  //         showSnackBar(json["message"], context);
+  //         _setPurchasing(false);
+  //       }
+  //
+  //     },
+  //   );
+  // }
 
   Future<void> verifyOrder({
     required BuildContext context,
     required String orderId,
-  }) async
-  {
-
-    Map<String, String> body = {
+  }) async {
+    final body = {
       "razorpay_order_id": orderId,
       "razorpay_payment_id": "pay_test123456",
       "razorpay_signature": "test_signature_123"
     };
 
-    await callPostApi(
-      ApiConstants.verifyOrder,
-      context,
-      body,
-      onSuccess: (json) {
+    try {
+      final json = await ApiClient().post(
+        ApiConstants.verifyOrder,
+        body,
+      );
 
-        _setPurchasing(false);
+      _setPurchasing(false);
 
-        if (json["code"] == 200 || json["code"] == 201) {
+      if (json["code"] == 200 || json["code"] == 201) {
+        Hive.box<CartItem>('cartBox').clear();
 
-          Hive.box<CartItem>('cartBox').clear();
-
-          if (context.mounted) {
-            showSnackBar("Order placed successfully", context,isSuccess: true);
-            replaceScreen(context, const HomeScreen());
-          }
-
-        } else {
+        if (context.mounted) {
+          showSnackBar(
+            "Order placed successfully",
+            context,
+            isSuccess: true,
+          );
+          replaceScreen(context, const HomeScreen());
+        }
+      } else {
+        if (context.mounted) {
           showSnackBar(json["message"], context);
         }
+      }
+    } catch (e) {
+      _setPurchasing(false);
 
-      },
-    );
+      if (context.mounted) {
+        showSnackBar("Verification failed", context);
+      }
+    }
   }
+  // Future<void> verifyOrder({
+  //   required BuildContext context,
+  //   required String orderId,
+  // }) async
+  // {
+  //
+  //   Map<String, String> body = {
+  //     "razorpay_order_id": orderId,
+  //     "razorpay_payment_id": "pay_test123456",
+  //     "razorpay_signature": "test_signature_123"
+  //   };
+  //
+  //   await callPostApi(
+  //     ApiConstants.verifyOrder,
+  //     context,
+  //     body,
+  //     onSuccess: (json) {
+  //
+  //       _setPurchasing(false);
+  //
+  //       if (json["code"] == 200 || json["code"] == 201) {
+  //
+  //         Hive.box<CartItem>('cartBox').clear();
+  //
+  //         if (context.mounted) {
+  //           showSnackBar("Order placed successfully", context,isSuccess: true);
+  //           replaceScreen(context, const HomeScreen());
+  //         }
+  //
+  //       } else {
+  //         showSnackBar(json["message"], context);
+  //       }
+  //
+  //     },
+  //   );
+  // }
 }

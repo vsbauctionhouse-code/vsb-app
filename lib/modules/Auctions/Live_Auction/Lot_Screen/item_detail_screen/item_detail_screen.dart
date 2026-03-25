@@ -13,7 +13,6 @@ import '../../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../../core/widgets/custom_appbar.dart';
 import '../../../../../core/widgets/custom_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
-import '../../../../../socket/socket_service/socket_service.dart';
 import '../../../../Profile/Profile/provider/profile_provider.dart';
 import '../../../deposit/provider/bidPayment_Provider.dart';
 import '../../../deposit/provider/currentBid_provider.dart';

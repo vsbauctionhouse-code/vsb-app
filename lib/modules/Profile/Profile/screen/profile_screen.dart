@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_appbar.dart';
-import '../../../../core/widgets/custom_back_buttons.dart';
 import '../../../Authentication/provider/auth_provider.dart';
 import '../../Bidding/bidding_screen.dart';
 import '../../Favourites/favourites.dart';

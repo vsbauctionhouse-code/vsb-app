@@ -6,8 +6,6 @@ import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_appbar.dart';
-import '../../../../core/widgets/customtext_fields.dart';
-import '../../../Auctions/Live_Auction/Lot_Screen/item_detail_screen/item_detail_screen.dart';
 import '../../../Buy Now/Detail_Page/buyDetail_page.dart';
 import '../provider/filter_provider.dart';
 

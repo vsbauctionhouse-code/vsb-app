@@ -99,7 +99,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-
   void subCategorySheet(BuildContext context) {
     openCommonBottomSheet(
       context: context,

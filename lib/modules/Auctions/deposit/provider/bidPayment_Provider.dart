@@ -24,9 +24,7 @@ class BidPaymentProvider extends ChangeNotifier {
   }) async {
     if (isLoading) return false;
 
-    bool isSuccess = false;
     errorMessage = null;
-
     _setLoading(true);
 
     final Map<String, String> body = {
@@ -45,45 +43,120 @@ class BidPaymentProvider extends ChangeNotifier {
     }
 
     try {
-      await callPostApi(
+      final res = await ApiClient().post(
         ApiConstants.createOrder,
-        context,
         body,
-        onSuccess: (res) {
-          if (res['code'] == 200 || res['code'] == 201) {
-            isSuccess = true;
-
-            showSnackBar(
-              res['message'] ?? "Bid placed successfully",
-              context,
-              isSuccess: true,
-            );
-          } else {
-            if (res['code'] == 400 || res['code'] == 500) {
-              errorMessage = res['message'] ?? "Failed to place bid";
-
-              showSnackBar(
-                errorMessage!,
-                context,
-                isError: true,
-              );
-            }
-          }
-        },
       );
+
+      if (res['code'] == 200 || res['code'] == 201) {
+        if (context.mounted) {
+          showSnackBar(
+            res['message'] ?? "Bid placed successfully",
+            context,
+            isSuccess: true,
+          );
+        }
+        return true;
+      } else {
+        errorMessage = res['message'] ?? "Failed to place bid";
+
+        if (context.mounted) {
+          showSnackBar(
+            errorMessage!,
+            context,
+            isError: true,
+          );
+        }
+        return false;
+      }
     } catch (e) {
       errorMessage = "Something went wrong";
 
-      showSnackBar(
-        errorMessage!,
-        context,
-        isError: true,
-      );
+      if (context.mounted) {
+        showSnackBar(
+          errorMessage!,
+          context,
+          isError: true,
+        );
+      }
+      return false;
+    } finally {
+      _setLoading(false);
     }
+  }
 
-    _setLoading(false);
-    return isSuccess;
-  }}
+// Future<bool> createBidOrder({
+//   required BuildContext context,
+//   required int amount,
+//   required String auctionId,
+//   required String sellerId,
+//   String? productId,
+//   String? lotId,
+// }) async
+// {
+//   if (isLoading) return false;
+//
+//   bool isSuccess = false;
+//   errorMessage = null;
+//
+//   _setLoading(true);
+//
+//   final Map<String, String> body = {
+//     "bidAmount": amount.toString(),
+//     "paymentType": "BID",
+//     "auctionId": auctionId,
+//     "sellerId": sellerId,
+//   };
+//
+//   if (productId != null) {
+//     body["productId"] = productId;
+//   }
+//
+//   if (lotId != null) {
+//     body["lotId"] = lotId;
+//   }
+//
+//   try {
+//     await callPostApi(
+//       ApiConstants.createOrder,
+//       context,
+//       body,
+//       onSuccess: (res) {
+//         if (res['code'] == 200 || res['code'] == 201) {
+//           isSuccess = true;
+//
+//           showSnackBar(
+//             res['message'] ?? "Bid placed successfully",
+//             context,
+//             isSuccess: true,
+//           );
+//         } else {
+//           if (res['code'] == 400 || res['code'] == 500) {
+//             errorMessage = res['message'] ?? "Failed to place bid";
+//
+//             showSnackBar(
+//               errorMessage!,
+//               context,
+//               isError: true,
+//             );
+//           }
+//         }
+//       },
+//     );
+//   } catch (e) {
+//     errorMessage = "Something went wrong";
+//
+//     showSnackBar(
+//       errorMessage!,
+//       context,
+//       isError: true,
+//     );
+//   }
+//
+//   _setLoading(false);
+//   return isSuccess;
+// }}
+}
 // class BidPaymentProvider extends ChangeNotifier {
 //
 //   bool isLoading = false;

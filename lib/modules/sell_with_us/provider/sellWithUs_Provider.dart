@@ -20,7 +20,8 @@ class SellWithUsProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final jsonData = await callGetApi(ApiConstants.category);
+      final jsonData = await ApiClient().get(ApiConstants.category);
+      // final jsonData = await callGetApi(ApiConstants.category);
 
       if (jsonData != null && jsonData["code"] == 200) {
         List list = jsonData["data"];

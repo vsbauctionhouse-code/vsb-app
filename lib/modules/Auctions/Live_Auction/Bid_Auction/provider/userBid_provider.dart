@@ -29,7 +29,8 @@ class UserBidsProvider extends ChangeNotifier {
     try {
       final url = "${ApiConstants.userBids}?auctionId=$auctionId&type=$type";
 
-      final jsonData = await callGetApi(url);
+      final jsonData = await ApiClient().get(url);
+      // final jsonData = await callGetApi(url);
 
       if (jsonData == null) {
         errorMessage = "No bids Available";
@@ -61,7 +62,8 @@ class UserBidsProvider extends ChangeNotifier {
 
     try {
 
-      final jsonData = await callGetApi(ApiConstants.userAuctionIds);
+      final jsonData = await ApiClient().get(ApiConstants.userAuctionIds);
+      // final jsonData = await callGetApi(ApiConstants.userAuctionIds);
 
       if (jsonData == null) {
         errorMessage = "No response from server";
@@ -101,7 +103,8 @@ class UserBidsProvider extends ChangeNotifier {
         final url =
             "${ApiConstants.userBids}?auctionId=$auctionId&type=$type";
 
-        final jsonData = await callGetApi(url);
+        final jsonData = await ApiClient().get(url);
+        // final jsonData = await callGetApi(url);
 
         if (jsonData != null && jsonData['code'] == 200) {
 

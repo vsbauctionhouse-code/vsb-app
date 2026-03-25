@@ -24,7 +24,8 @@ class FollowProvider extends ChangeNotifier {
 
     _setLoading(true);
 
-    final json = await callGetApi(
+    final json = await ApiClient().get(
+    // final json = await callGetApi(
       "${ApiConstants.followList}?type=$type",
     );
 
@@ -53,9 +54,7 @@ class FollowProvider extends ChangeNotifier {
     String? productId,
     String? lotId,
     String? auctionId,
-  }) async
-  {
-
+  }) async {
     bool wasFollowing = false;
 
     /// -------- OPTIMISTIC UPDATE --------
@@ -87,65 +86,202 @@ class FollowProvider extends ChangeNotifier {
             id: lotId,
             lotName: '',
             lotImage: '',
-            estimatePrice: 0
+            estimatePrice: 0,
           ),
         );
       }
     }
 
-    notifyListeners(); // 🔥 UI updates instantly
+    notifyListeners(); // 🔥 instant UI update
 
     /// -------- API CALL --------
-    Map<String, String> body = {};
+    final Map<String, String> body = {};
 
     if (productId != null) body["productId"] = productId;
     if (lotId != null) body["lotId"] = lotId;
     if (auctionId != null) body["auctionId"] = auctionId;
 
-    await callPostApi(
-      ApiConstants.follow,
-      context,
-      body,
-      onSuccess: (json) {
+    try {
+      final json = await ApiClient().post(
+        ApiConstants.follow,
+        body,
+      );
 
-        if (json["code"] != 200 && json["code"] != 201) {
-
-          if (productId != null) {
-            if (wasFollowing) {
-              followedProducts.add(
-                FollowProduct(
-                  id: productId,
-                  productName: '',
-                  estimatePrice: 0,
-                  productPhotos: [],
-                ),
-              );
-            } else {
-              followedProducts.removeWhere((e) => e.id == productId);
-            }
+      if (json["code"] != 200 && json["code"] != 201) {
+        /// ❌ REVERT CHANGES (rollback)
+        if (productId != null) {
+          if (wasFollowing) {
+            followedProducts.add(
+              FollowProduct(
+                id: productId,
+                productName: '',
+                estimatePrice: 0,
+                productPhotos: [],
+              ),
+            );
+          } else {
+            followedProducts.removeWhere((e) => e.id == productId);
           }
+        }
 
-          if (lotId != null) {
-            if (wasFollowing) {
-              followedLots.add(
-                FollowLot(
-                  id: lotId,
-                  lotName: '',
-                  lotImage: '',
-                  estimatePrice: 0
-                ),
-              );
-            } else {
-              followedLots.removeWhere((e) => e.id == lotId);
-            }
+        if (lotId != null) {
+          if (wasFollowing) {
+            followedLots.add(
+              FollowLot(
+                id: lotId,
+                lotName: '',
+                lotImage: '',
+                estimatePrice: 0,
+              ),
+            );
+          } else {
+            followedLots.removeWhere((e) => e.id == lotId);
           }
+        }
 
-          notifyListeners();
+        notifyListeners();
+
+        if (context.mounted) {
           showSnackBar(json["message"], context);
         }
-      },
-    );
+      }
+    } catch (e) {
+      /// ❌ ALSO REVERT IF API FAILS
+      if (productId != null) {
+        if (wasFollowing) {
+          followedProducts.add(
+            FollowProduct(
+              id: productId,
+              productName: '',
+              estimatePrice: 0,
+              productPhotos: [],
+            ),
+          );
+        } else {
+          followedProducts.removeWhere((e) => e.id == productId);
+        }
+      }
+
+      if (lotId != null) {
+        if (wasFollowing) {
+          followedLots.add(
+            FollowLot(
+              id: lotId,
+              lotName: '',
+              lotImage: '',
+              estimatePrice: 0,
+            ),
+          );
+        } else {
+          followedLots.removeWhere((e) => e.id == lotId);
+        }
+      }
+
+      notifyListeners();
+
+      if (context.mounted) {
+        showSnackBar("Something went wrong", context);
+      }
+    }
   }
+  // Future<void> toggleFollow({
+  //   required BuildContext context,
+  //   String? productId,
+  //   String? lotId,
+  //   String? auctionId,
+  // }) async
+  // {
+  //
+  //   bool wasFollowing = false;
+  //
+  //   /// -------- OPTIMISTIC UPDATE --------
+  //   if (productId != null) {
+  //     wasFollowing = isFollowingProduct(productId);
+  //
+  //     if (wasFollowing) {
+  //       followedProducts.removeWhere((e) => e.id == productId);
+  //     } else {
+  //       followedProducts.add(
+  //         FollowProduct(
+  //           id: productId,
+  //           productName: '',
+  //           estimatePrice: 0,
+  //           productPhotos: [],
+  //         ),
+  //       );
+  //     }
+  //   }
+  //
+  //   if (lotId != null) {
+  //     wasFollowing = isFollowingLot(lotId);
+  //
+  //     if (wasFollowing) {
+  //       followedLots.removeWhere((e) => e.id == lotId);
+  //     } else {
+  //       followedLots.add(
+  //         FollowLot(
+  //           id: lotId,
+  //           lotName: '',
+  //           lotImage: '',
+  //           estimatePrice: 0
+  //         ),
+  //       );
+  //     }
+  //   }
+  //
+  //   notifyListeners(); // 🔥 UI updates instantly
+  //
+  //   /// -------- API CALL --------
+  //   Map<String, String> body = {};
+  //
+  //   if (productId != null) body["productId"] = productId;
+  //   if (lotId != null) body["lotId"] = lotId;
+  //   if (auctionId != null) body["auctionId"] = auctionId;
+  //
+  //   await callPostApi(
+  //     ApiConstants.follow,
+  //     context,
+  //     body,
+  //     onSuccess: (json) {
+  //
+  //       if (json["code"] != 200 && json["code"] != 201) {
+  //
+  //         if (productId != null) {
+  //           if (wasFollowing) {
+  //             followedProducts.add(
+  //               FollowProduct(
+  //                 id: productId,
+  //                 productName: '',
+  //                 estimatePrice: 0,
+  //                 productPhotos: [],
+  //               ),
+  //             );
+  //           } else {
+  //             followedProducts.removeWhere((e) => e.id == productId);
+  //           }
+  //         }
+  //
+  //         if (lotId != null) {
+  //           if (wasFollowing) {
+  //             followedLots.add(
+  //               FollowLot(
+  //                 id: lotId,
+  //                 lotName: '',
+  //                 lotImage: '',
+  //                 estimatePrice: 0
+  //               ),
+  //             );
+  //           } else {
+  //             followedLots.removeWhere((e) => e.id == lotId);
+  //           }
+  //         }
+  //
+  //         notifyListeners();
+  //         showSnackBar(json["message"], context);
+  //       }
+  //     },
+  //   );
+  // }
 
   bool isFollowingProduct(String productId) {
     return followedProducts.any((e) => e.id == productId);

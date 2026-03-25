@@ -66,7 +66,6 @@ class _OtpScreenState extends State<OtpScreen> {
   }
 
 
-
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();

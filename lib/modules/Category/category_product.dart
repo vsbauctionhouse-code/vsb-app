@@ -159,26 +159,25 @@ class _CategoryProductState extends State<CategoryProduct> {
                             ));
                           },
                         );
-
-                          CommonFilterCard(
-                          image: item.photos.isNotEmpty
-                              ? item.photos.first
-                              : AppAssets.fruitBasket,
-                          timerText: "2h 15m",
-                          title: item.productName,
-                          label: "Estimate Bid",
-                          estimate: "Current Bid",
-                          amount: "${item.sellPrice} INR",
-                          bidAmount: "${item.sellPrice} INR",
-
-                          onTap: () {
-                            changeScreen(context, BuyDetailPage(
-                              productId: item.productId,
-                              price: "${item.sellPrice}",
-                              isActive:true,
-                            ));
-                            },
-                        );
+                        //   CommonFilterCard(
+                        //   image: item.photos.isNotEmpty
+                        //       ? item.photos.first
+                        //       : AppAssets.fruitBasket,
+                        //   timerText: "2h 15m",
+                        //   title: item.productName,
+                        //   label: "Estimate Bid",
+                        //   estimate: "Current Bid",
+                        //   amount: "${item.sellPrice} INR",
+                        //   bidAmount: "${item.sellPrice} INR",
+                        //
+                        //   onTap: () {
+                        //     changeScreen(context, BuyDetailPage(
+                        //       productId: item.productId,
+                        //       price: "${item.sellPrice}",
+                        //       isActive:true,
+                        //     ));
+                        //     },
+                        // );
                         },
                     );
                   }),

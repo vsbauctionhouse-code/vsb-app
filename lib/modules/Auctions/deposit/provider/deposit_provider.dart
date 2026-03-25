@@ -26,7 +26,8 @@ class DepositProvider extends ChangeNotifier {
     errorMessage = null;
 
     try {
-      final res = await callGetApi(ApiConstants.depositDetails);
+      final res = await ApiClient().get(ApiConstants.depositDetails);
+      // final res = await callGetApi(ApiConstants.depositDetails);
 
       if (res != null && res['code'] == 200) {
         final data = res['data'];
@@ -53,56 +54,118 @@ class DepositProvider extends ChangeNotifier {
   }
 
   Future<String?> createOrder(BuildContext context, int amount) async {
-    String? createdOrderId;
+    try {
+      final res = await ApiClient().post(
+        ApiConstants.orderDeposit,
+        {
+          "amount": amount.toString(),
+          "paymentType": "DEPOSIT",
+        },
+      );
 
-    await callPostApi(
-      ApiConstants.orderDeposit,
-      context,
-      {
-        "amount": amount.toString(),
-        "paymentType": "DEPOSIT",
-      },
-      onSuccess: (res) {
-        if (res['code'] == 201) {
-          final orderData = res['data']['order'];
-          final order = CreateOrderModel.fromJson(orderData);
-          createdOrderId = order.orderId;
-        } else {
-          paymentError = res['message'] ?? "Failed to create order";
+      if (res['code'] == 201) {
+        final orderData = res['data']['order'];
+        final order = CreateOrderModel.fromJson(orderData);
+        return order.orderId;
+      } else {
+        paymentError = res['message'] ?? "Failed to create order";
+        if (context.mounted) {
           showSnackBar(paymentError!, context);
         }
-      },
-    );
-
-    return createdOrderId;
+        return null;
+      }
+    } catch (e) {
+      paymentError = "Something went wrong";
+      if (context.mounted) {
+        showSnackBar(paymentError!, context);
+      }
+      return null;
+    }
   }
+  // Future<String?> createOrder(BuildContext context, int amount) async {
+  //   String? createdOrderId;
+  //
+  //   await callPostApi(
+  //     ApiConstants.orderDeposit,
+  //     context,
+  //     {
+  //       "amount": amount.toString(),
+  //       "paymentType": "DEPOSIT",
+  //     },
+  //     onSuccess: (res) {
+  //       if (res['code'] == 201) {
+  //         final orderData = res['data']['order'];
+  //         final order = CreateOrderModel.fromJson(orderData);
+  //         createdOrderId = order.orderId;
+  //       } else {
+  //         paymentError = res['message'] ?? "Failed to create order";
+  //         showSnackBar(paymentError!, context);
+  //       }
+  //     },
+  //   );
+  //
+  //   return createdOrderId;
+  // }
 
   Future<bool> verifyPayment(
       BuildContext context,
       String orderId,
-      ) async
-  {
-    bool isSuccess = false;
+      ) async {
+    try {
+      final res = await ApiClient().post(
+        ApiConstants.verifyDeposit,
+        {
+          "orderId": orderId,
+          "paymentId": "1234567890",
+          "signature": "dsdsdasda",
+        },
+      );
 
-    await callPostApi(
-      ApiConstants.verifyDeposit,
-      context,
-      {
-        "orderId": orderId,
-        "paymentId": "1234567890",
-        "signature": "dsdsdasda",
-      },
-      onSuccess: (res) {
-        if (res['code'] == 200) {
-          isSuccess = true;
-        } else {
-          showSnackBar(res['message'] ?? "Verification failed", context,);
+      if (res['code'] == 200) {
+        return true;
+      } else {
+        if (context.mounted) {
+          showSnackBar(
+            res['message'] ?? "Verification failed",
+            context,
+          );
         }
-      },
-    );
-
-    return isSuccess;
+        return false;
+      }
+    } catch (e) {
+      if (context.mounted) {
+        showSnackBar("Something went wrong", context);
+      }
+      return false;
+    }
   }
+  // Future<bool> verifyPayment(
+  //     BuildContext context,
+  //     String orderId,
+  //     ) async
+  // {
+  //   bool isSuccess = false;
+  //
+  //   final res = await ApiClient().post(
+  //   await callPostApi(
+  //     ApiConstants.verifyDeposit,
+  //     context,
+  //     {
+  //       "orderId": orderId,
+  //       "paymentId": "1234567890",
+  //       "signature": "dsdsdasda",
+  //     },
+  //     onSuccess: (res) {
+  //       if (res['code'] == 200) {
+  //         isSuccess = true;
+  //       } else {
+  //         showSnackBar(res['message'] ?? "Verification failed", context,);
+  //       }
+  //     },
+  //   );
+  //
+  //   return isSuccess;
+  // }
 
   Future<void> payDeposit(BuildContext context, int amount) async {
     isPaymentLoading = true;

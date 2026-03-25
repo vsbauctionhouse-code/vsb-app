@@ -82,7 +82,9 @@ class CurrentBidProvider extends ChangeNotifier {
       if (productId != null) url += "&productId=$productId";
       if (lotId != null) url += "&lotId=$lotId";
 
-      final jsonData = await callGetApi(url);
+
+      final jsonData = await ApiClient().get(url);
+      // final jsonData = await callGetApi(url);
 
       if (jsonData == null) {
         errorMessage = "No response";
@@ -119,7 +121,9 @@ class CurrentBidProvider extends ChangeNotifier {
       if (productId != null) url += "&productId=$productId";
       if (lotId != null) url += "&lotId=$lotId";
 
-      final jsonData = await callGetApi(url);
+
+      final jsonData = await ApiClient().get(url);
+      // final jsonData = await callGetApi(url);
 
       if (jsonData != null && jsonData['code'] == 200) {
         final model = CurrentBidResponse.fromJson(jsonData);

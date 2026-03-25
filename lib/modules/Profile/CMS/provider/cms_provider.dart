@@ -34,10 +34,8 @@ class CMSProvider extends ChangeNotifier {
     errorMessage = null;
 
     try {
-
-      final jsonData = await callGetApi(
-        ApiConstants.faq,
-      );
+      final jsonData = await ApiClient().get(ApiConstants.faq);
+      //final jsonData = await callGetApi(ApiConstants.faq);
 
       if (jsonData == null) {
         errorMessage = "No response from server";
@@ -65,7 +63,8 @@ class CMSProvider extends ChangeNotifier {
 
     try {
 
-      final jsonData = await callGetApi(ApiConstants.aboutUs);
+      final jsonData = await ApiClient().get(ApiConstants.aboutUs);
+      // final jsonData = await callGetApi(ApiConstants.aboutUs);
 
       if (jsonData == null) {
         errorMessage = "No response from server";
@@ -92,7 +91,8 @@ class CMSProvider extends ChangeNotifier {
     errorMessage = null;
 
     try {
-      final jsonData = await callGetApi(ApiConstants.termsCondition);
+      final jsonData = await ApiClient().get(ApiConstants.termsCondition);
+      // final jsonData = await callGetApi(ApiConstants.termsCondition);
 
       if (jsonData == null) {
         errorMessage = "No response from server";
@@ -120,7 +120,8 @@ class CMSProvider extends ChangeNotifier {
     errorMessage = null;
 
     try {
-      final jsonData = await callGetApi(ApiConstants.purchaseHistory);
+      final jsonData = await ApiClient().get(ApiConstants.purchaseHistory);
+      // final jsonData = await callGetApi(ApiConstants.purchaseHistory);
 
       if (jsonData == null) {
         errorMessage = "No response from server";
@@ -147,7 +148,8 @@ class CMSProvider extends ChangeNotifier {
     errorMessage = null;
 
     try {
-      final jsonData = await callGetApi(ApiConstants.privacyPolicy);
+      final jsonData = await ApiClient().get(ApiConstants.privacyPolicy);
+      // final jsonData = await callGetApi(ApiConstants.privacyPolicy);
 
       if (jsonData == null) {
         errorMessage = "No response from server";
@@ -174,7 +176,8 @@ class CMSProvider extends ChangeNotifier {
     errorMessage = null;
 
     try {
-      final jsonData = await callGetApi(ApiConstants.listDetail);
+      final jsonData = await ApiClient().get(ApiConstants.listDetail);
+      // final jsonData = await callGetApi(ApiConstants.listDetail);
 
       if (jsonData == null) {
         errorMessage = "No response from server";

@@ -19,7 +19,8 @@ class ProfileProvider extends ChangeNotifier {
   Future<void> fetchProfile(BuildContext context) async {
     setLoading(true);
 
-    final res = await callGetApi(ApiConstants.userProfile);
+    final res = await ApiClient().get(ApiConstants.userProfile);
+    // final res = await callGetApi(ApiConstants.userProfile);
 
     print("FINAL URL: ${ApiConstants.userProfile}");
 

@@ -20,35 +20,61 @@ class FilterProvider extends ChangeNotifier {
     required BuildContext context,
     required Map<String, dynamic> filters,
   }) async {
-
     _setLoading(true);
     error = null;
 
     try {
-
       debugPrint("Filter Body -> $filters");
 
-      await callJsonPostApi(
+      final jsonData = await ApiClient().post(
         ApiConstants.filter,
-        context,
         filters,
-        onSuccess: (jsonData) {
-          if (jsonData["code"] == 200) {
-            final response = FilterProductResponse.fromJson(jsonData);
-            products = response.data;
-          } else {
-            error = jsonData["message"];
-          }
-
-          _setLoading(false);
-        },
       );
 
+      if (jsonData["code"] == 200) {
+        final response = FilterProductResponse.fromJson(jsonData);
+        products = response.data;
+      } else {
+        error = jsonData["message"];
+      }
     } catch (e) {
-
       error = e.toString();
+    } finally {
       _setLoading(false);
-
     }
   }
+
+  // Future<void> fetchFilteredProducts({
+  //   required BuildContext context,
+  //   required Map<String, dynamic> filters,
+  // }) async
+  // {
+  //   _setLoading(true);
+  //   error = null;
+  //
+  //   try {
+  //     debugPrint("Filter Body -> $filters");
+  //     await callJsonPostApi(
+  //       ApiConstants.filter,
+  //       context,
+  //       filters,
+  //       onSuccess: (jsonData) {
+  //         if (jsonData["code"] == 200) {
+  //           final response = FilterProductResponse.fromJson(jsonData);
+  //           products = response.data;
+  //         } else {
+  //           error = jsonData["message"];
+  //         }
+  //
+  //         _setLoading(false);
+  //       },
+  //     );
+  //
+  //   } catch (e) {
+  //
+  //     error = e.toString();
+  //     _setLoading(false);
+  //
+  //   }
+  // }
 }

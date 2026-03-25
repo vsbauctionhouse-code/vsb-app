@@ -148,7 +148,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 10),
 
-              /// 🔹 Signup Link
               RichText(
                 text: TextSpan(
                   text: 'Don’t have any account? ',
@@ -159,16 +158,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       text: 'SignUp',
                       style: const TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        decoration: TextDecoration.underline,
-                        color: Colors.black,
-                      ),
+                        fontWeight: FontWeight.bold,decoration: TextDecoration.underline,color: Colors.black),
                       recognizer: TapGestureRecognizer()
                         ..onTap = () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const SignupScreen()),
+                          Navigator.pushReplacement(context,
+                            MaterialPageRoute(builder: (_) => const SignupScreen()),
                           );
                         },
                     ),

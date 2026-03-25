@@ -49,7 +49,8 @@ class NotificationProvider extends ChangeNotifier {
       final url =
           "${ApiConstants.userNotifications}?page=$_page&limit=$_limit";
 
-      final jsonData = await callGetApi(url);
+      final jsonData = await ApiClient().get(url);
+      // final jsonData = await callGetApi(url);
 
       if (jsonData != null) {
         final response = NotificationResponse.fromJson(jsonData);

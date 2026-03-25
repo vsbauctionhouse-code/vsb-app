@@ -5,7 +5,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:provider/provider.dart';
 import '../modules/Auctions/Live_Auction/Lot_Screen/item_detail_screen/item_detail_screen.dart';
 import '../modules/Authentication/provider/auth_provider.dart';
 

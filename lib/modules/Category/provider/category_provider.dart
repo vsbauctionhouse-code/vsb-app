@@ -22,7 +22,8 @@ class BuyNowCategoryProvider extends ChangeNotifier {
     categoryLoading = true;
     notifyListeners();
 
-    final json = await callGetApi(ApiConstants.buyNowCategory);
+    final json = await ApiClient().get(ApiConstants.buyNowCategory);
+    // final json = await callGetApi(ApiConstants.buyNowCategory);
 
     if (json != null && json["code"] == 200) {
       categories = BuyNowCategoryModel.fromJson(json).data;
@@ -38,7 +39,8 @@ class BuyNowCategoryProvider extends ChangeNotifier {
     subCategoryLoading = true;
     notifyListeners();
 
-    final json = await callGetApi(
+    final json = await ApiClient().get(
+    // final json = await callGetApi(
         "${ApiConstants.buyNowSubCategory}?categoryId=$categoryId");
 
     if (json != null && json["code"] == 200) {
@@ -66,8 +68,8 @@ class BuyNowCategoryProvider extends ChangeNotifier {
     else if (categoryId != null) {
       url = "$url?categoryId=$categoryId";
     }
-
-    final json = await callGetApi(url);
+    final json = await ApiClient().get(url);
+    // final json = await callGetApi(url);
 
     if (json != null && json["code"] == 200) {
       products = BuyNowProductsModel.fromJson(json).data;
