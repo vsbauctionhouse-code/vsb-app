@@ -334,7 +334,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                             "minPrice": priceRange.start.toInt(),
                             "maxPrice": priceRange.end.toInt(),
                             "sort": getSortValue(),
-                            "sortBy": getSortBy(),
+                            if (getSortBy() != null) "sortBy": getSortBy(),
                             // "startDate": getStartDate(),
                           };
 
