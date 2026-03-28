@@ -28,11 +28,9 @@ class _AppLauncherState extends State<AppLauncher> {
 
 
   Future<void> _decideFlow() async {
-    // Splash delay
 
-    // await NotificationService().init();
-    final authProvider = context.read<AuthProvider>(); // firebase notification
-    await NotificationService().init(authProvider); // firebase notification
+    final authProvider = context.read<AuthProvider>();
+    await NotificationService().init(authProvider);
 
     await Future.delayed(const Duration(seconds: 2));
 

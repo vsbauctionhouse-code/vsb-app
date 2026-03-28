@@ -175,6 +175,7 @@ class ApiClient {
   }
 
 }
+
 // Future<void> callPostApi(
 //     String endpoint,
 //     BuildContext context,
@@ -492,7 +493,8 @@ class ApiClient {
       Map<String, dynamic> body, {
         Map<String, File>? filesWithKeys,
         required void Function(Map<String, dynamic>) onSuccess,
-      }) async {
+      }) async
+  {
     final prefs = await SharedPreferences.getInstance();
     final authToken = prefs.getString("token");
 

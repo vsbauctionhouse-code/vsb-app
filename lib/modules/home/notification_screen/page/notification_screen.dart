@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/common/dimensions.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_appbar.dart';
+import '../../../../core/widgets/shimmer_effects.dart';
 import '../provider/notification_provider.dart';
 
 class NotificationScreen extends StatefulWidget {
@@ -60,7 +61,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             builder: (context, provider, _) {
 
               if (provider.isLoading) {
-                return const Center(child: CircularProgressIndicator());
+                return buildNotificationShimmer();
               }
 
               if (provider.errorMessage != null) {
@@ -116,16 +117,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           children: [
                             Text(
                               item.message ?? "",
-                              style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey.shade600),
+                              style: TextStyle(fontSize: 14,color: Colors.grey.shade600),
                             ),
                             const HeightGap(gap: 0.010),
                             Text(
                               _formatDate(item.addedDate),
-                              style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.grey.shade500),
+                              style: TextStyle(fontSize: 13,color: Colors.grey.shade500),
                             ),
                           ],
                         ),
@@ -134,59 +131,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   );
                 },
               );
-              // return  ListView.separated(
-              //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              //   itemCount: notifications.length,
-              //   separatorBuilder: (_, _) => const Divider(height: 20),
-              //   itemBuilder: (context, index) {
-              //     final item = notifications[index];
-              //     return Row(
-              //       crossAxisAlignment: CrossAxisAlignment.start,
-              //       children: [
-              //         CircleAvatar(
-              //           radius: 24,
-              //           backgroundColor: Colors.blue.shade100,
-              //           child: Text(
-              //             (item.title != null && item.title!.isNotEmpty)
-              //                 ? item.title![0].toUpperCase()
-              //                 : "N",
-              //             style: const TextStyle(
-              //               fontSize: 18,
-              //               fontWeight: FontWeight.bold,
-              //               color: Colors.black,
-              //             ),
-              //           ),
-              //         ),
-              //         // CircleAvatar(
-              //         //   radius: 24,
-              //         //   backgroundColor: Colors.grey.shade200,
-              //         //   backgroundImage: AssetImage(item["image"]!),
-              //         // ),
-              //
-              //         const SizedBox(width: 12),
-              //
-              //         Expanded(
-              //           child: Column(
-              //             crossAxisAlignment: CrossAxisAlignment.start,
-              //             children: [
-              //               Text(
-              //                 item.message ?? "",
-              //                 style: TextStyle(fontSize: 14,color: Colors.grey.shade600),
-              //               ),
-              //               const HeightGap(gap: 0.010),
-              //
-              //               Text(
-              //                 _formatDate(item.addedDate),
-              //                 style: TextStyle(fontSize: 13,color: Colors.grey.shade500),
-              //
-              //               ),
-              //             ],
-              //           ),
-              //         ),
-              //       ],
-              //     );
-              //     },
-              // );
             }),
       ),
     );

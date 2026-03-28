@@ -26,6 +26,7 @@ class AuctionProduct {
   final List<String> productPhotos;
   final int estimatePrice;
   final bool isActive;
+  final String reservePrice;
 
   AuctionProduct({
     required this.id,
@@ -33,6 +34,7 @@ class AuctionProduct {
     required this.productPhotos,
     required this.estimatePrice,
     required this.isActive,
+    required this.reservePrice,
   });
 
   factory AuctionProduct.fromJson(Map<String, dynamic> json) {
@@ -43,7 +45,8 @@ class AuctionProduct {
           ? List<String>.from(json['productPhotos'])
           : [],
       estimatePrice: json['estimatePrice'] ?? 0,
-      isActive: json['isActive'] ?? false, // ✅ FIXED
+      isActive: json['isActive'] ?? false,
+      reservePrice: json['reservePrice']?.toString() ?? '', // ✅ FIXED
     );
   }
 }

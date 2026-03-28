@@ -35,12 +35,14 @@ class AuctionLot {
   String lotName;
   String lotImage;
   int estimatePrice;
+  final String reservePrice;
 
   AuctionLot({
     required this.id,
     required this.lotName,
     required this.lotImage,
     required this.estimatePrice,
+    required this.reservePrice,
   });
 
   factory AuctionLot.fromJson(Map<String, dynamic> json) {
@@ -49,6 +51,7 @@ class AuctionLot {
       lotName: json['lotName'],
       lotImage: json['lotImage'],
       estimatePrice: json['estimatePrice'],
+      reservePrice: json['reservePrice']?.toString() ?? '', // ✅ FIXED
     );
   }
 }

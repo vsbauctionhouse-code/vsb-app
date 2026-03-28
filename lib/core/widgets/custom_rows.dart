@@ -32,7 +32,7 @@ class PriceRowContainer extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: backgroundColor ?? Colors.grey.shade100,
+        color: backgroundColor ?? cardBgColor,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -453,7 +453,7 @@ class BillingContainer extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    "₹${item.price}",
+                    "${item.price} INR",
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -523,7 +523,7 @@ class BillingContainer extends StatelessWidget {
                 ),
               ),
               Text(
-                "₹$totalPrice",
+                "$totalPrice INR",
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.black,

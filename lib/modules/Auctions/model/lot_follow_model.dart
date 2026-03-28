@@ -25,12 +25,14 @@ class FollowLot {
   final String lotName;
   final String lotImage;
   final int estimatePrice;
+  final String reservePrice;
 
   FollowLot({
     required this.id,
     required this.lotName,
     required this.lotImage,
     required this.estimatePrice,
+    required this.reservePrice,
   });
 
   factory FollowLot.fromJson(Map<String, dynamic> json) {
@@ -39,6 +41,7 @@ class FollowLot {
       lotName: json['lotName'] ?? '',
       lotImage: json['lotImage'] ?? '',
       estimatePrice: json['estimatePrice'] ?? 0,
+      reservePrice: json['reservePrice']?.toString() ?? '', // ✅ FIXED
     );
   }
 }

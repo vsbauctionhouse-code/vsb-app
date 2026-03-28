@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/common/dimensions.dart';
 import '../../../../core/common/toaster.dart';
@@ -186,8 +187,13 @@ class _AddAddressFieldsState extends State<AddAddressFields> {
               const HeightGap(gap: 0.020),
               CustomTextField(
                 controller: pincode,
-                  label: "Pincode",
-                  hintText: "Enter Pincode"
+                label: "Pincode",
+                hintText: "Enter Pincode",
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(6)
+                ],
               )
             ],
           ),

@@ -19,6 +19,7 @@ class FilterProvider extends ChangeNotifier {
   Future<void> fetchFilteredProducts({
     required BuildContext context,
     required Map<String, dynamic> filters,
+    bool isLiveAuction = false, // 👈 NEW
   }) async {
     _setLoading(true);
     error = null;
@@ -26,10 +27,12 @@ class FilterProvider extends ChangeNotifier {
     try {
       debugPrint("Filter Body -> $filters");
 
-      final jsonData = await ApiClient().post(
-        ApiConstants.filter,
-        filters,
-      );
+      /// ✅ CHANGE API BASED ON FLAG
+      final url = isLiveAuction
+          ? ApiConstants.auctionFilter
+          : ApiConstants.filter;
+
+      final jsonData = await ApiClient().post(url, filters);
 
       if (jsonData["code"] == 200) {
         final response = FilterProductResponse.fromJson(jsonData);
@@ -43,6 +46,8 @@ class FilterProvider extends ChangeNotifier {
       _setLoading(false);
     }
   }
+
+
 
   // Future<void> fetchFilteredProducts({
   //   required BuildContext context,

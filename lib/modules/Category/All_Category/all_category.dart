@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/common/navigation.dart';
@@ -6,6 +8,7 @@ import '../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/customtext_fields.dart';
+import '../../../core/widgets/shimmer_effects.dart';
 import '../category_product.dart';
 import '../provider/category_provider.dart';
 
@@ -66,6 +69,10 @@ class _AllCategoryState extends State<AllCategory> {
     );
   }
 
+  final TextEditingController _searchController = TextEditingController();
+
+  Timer? _debounce;
+
   bool _isNavigating = false;
 
   @override
@@ -90,10 +97,16 @@ class _AllCategoryState extends State<AllCategory> {
           child: Column(
             children: [
               SearchFilterRow(
-                onChanged: (value) { },
-                onFilterTap: () {
-                  openFilterBottomSheet(context);
+                controller: _searchController,
+                onChanged: (value) {
+                  if (_debounce?.isActive ?? false) _debounce!.cancel();
+                  _debounce = Timer(const Duration(milliseconds: 500), () {
+                    context.read<BuyNowCategoryProvider>().fetchCategories(search:value);
+                  });
                 },
+                // onFilterTap: () {
+                //   openFilterBottomSheet(context);
+                // },
               ),
 
               SizedBox(height: 10,),
@@ -101,7 +114,7 @@ class _AllCategoryState extends State<AllCategory> {
                   builder: (context, provider, _) {
 
                     if (provider.categoryLoading) {
-                      return const Center(child: CircularProgressIndicator());
+                      return buildCategoryGridShimmer();
                     }
 
                     if (provider.categories.isEmpty) {
@@ -137,12 +150,10 @@ class _AllCategoryState extends State<AllCategory> {
 
                               if (provider.subCategories.isNotEmpty) {
 
-                                /// open subcategory sheet
                                 subCategorySheet(context);
 
                               } else {
 
-                                /// no subcategory → directly show products
                                 changeScreen(
                                   context,
                                   CategoryProduct(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:hive/hive.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../core/common/dimensions.dart';
 import '../../../core/common/navigation.dart';
@@ -34,13 +35,30 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       context.read<AuctionProvider>().fetchProductDetails(widget.productId);
+
+      final prefs = await SharedPreferences.getInstance();
+      final savedIndex = prefs.getInt("delivery_option");
+
+      if (savedIndex != null) {
+        setState(() {
+          selectedDeliveryIndex = savedIndex;
+        });
+      }
     });
   }
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     context.read<AuctionProvider>().fetchProductDetails(widget.productId);
+  //   });
+  // }
   int selectedIndex = 0;
 
-  int selectedDeliveryIndex = -1; // -1 = nothing selected
+  int selectedDeliveryIndex = 0; // pickup default
 
   void contactInfoSheet(BuildContext context) {
     openCommonBottomSheet(
@@ -220,19 +238,23 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
                       },),
                     const HeightGap(gap: 0.020),
                     InfoCard(
-                      sellerName: product.sellerInfo.sellerName,
-                      sellerMobile: product.sellerInfo.sellerMobile,
-                      sellerEmail: product.sellerInfo.sellerEmail,
-                      sellerImage: product.sellerInfo.sellerPhoto,
+                      sellerName: product.sellerInfo?.sellerName ?? "Unknown Seller",
+                      sellerMobile: product.sellerInfo?.sellerMobile ?? "No mobile",
+                      sellerEmail: product.sellerInfo?.sellerEmail ?? "No email",
+                      sellerImage: product.sellerInfo?.sellerPhoto ?? "Unknown Seller",
                     ),
                     const HeightGap(gap: 0.010),
                     DeliveryOptionSection(
                       selectedIndex: selectedDeliveryIndex,
-                      onChanged: (index) {
+                      onChanged: (index) async {
                         setState(() {
                           selectedDeliveryIndex = index;
                         });
+
+                        final prefs = await SharedPreferences.getInstance();
+                        await prefs.setInt("delivery_option", index);
                       },
+
                     ),
                     const HeightGap(gap: 0.030),
                   ],
@@ -282,7 +304,9 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
                   photo: product.productPhotos.first,
                   deliveryType: selectedDeliveryIndex == 0
                       ? "pickup"
-                      : "delivery",
+                      : selectedDeliveryIndex == 1
+                      ? "delivery"
+                      : null,
                 ),
               );
               setState(() {});

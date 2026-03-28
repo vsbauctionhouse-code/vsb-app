@@ -18,7 +18,7 @@ class LotDetailsResponse {
 
 class LotDetails {
   final String? id;
-  final String? lotName;
+  final String lotName;
   final String? lotDescription;
   final List<String>? productIds;
   final int? estimatePrice;
@@ -29,7 +29,7 @@ class LotDetails {
 
   LotDetails({
     this.id,
-    this.lotName,
+    required this.lotName,
     this.lotDescription,
     this.productIds,
     this.estimatePrice,

@@ -94,7 +94,7 @@ class _FavouritesState extends State<Favourites> {
                           },
                           title: item.productName,
                           estimate: "Price",
-                          estAmount: "₹${item.sellPrice}",
+                          estAmount: "${item.sellPrice} INR",
                           onTap: () {
                             changeScreen(context, BuyDetailPage(
                               productId: item.id,

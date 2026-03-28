@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/api/api_service.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
 import '../../Authentication/hive_localStorage/cart_item.dart';
+import '../../Bag/provider/cart_provider.dart';
 import '../../home/home_screen/page/Home_screen.dart';
 import '../model/buyNow_model.dart';
 
@@ -48,7 +50,13 @@ class BuyNowProvider extends ChangeNotifier {
             jsonData['message']?.toString() ?? "Failed to fetch buy now list";
       }
     } catch (e) {
-      errorMessage = e.toString();
+      if (e.toString().contains('SocketException')) {
+        errorMessage = "Unable to connect to server. Please check your internet.";
+      } else {
+        errorMessage = "Something went wrong. Please try again.";
+      }
+
+      debugPrint("BuyNow Error: $e"); // keep logs in console only
     }
 
     _setLoading(false);
@@ -64,7 +72,8 @@ class BuyNowProvider extends ChangeNotifier {
     required BuildContext context,
     required List<String> productIds,
     required String addressId,
-  }) async {
+  }) async
+  {
     _setPurchasing(true);
 
     final body = {
@@ -141,7 +150,8 @@ class BuyNowProvider extends ChangeNotifier {
   Future<void> verifyOrder({
     required BuildContext context,
     required String orderId,
-  }) async {
+  }) async
+  {
     final body = {
       "razorpay_order_id": orderId,
       "razorpay_payment_id": "pay_test123456",
@@ -157,7 +167,11 @@ class BuyNowProvider extends ChangeNotifier {
       _setPurchasing(false);
 
       if (json["code"] == 200 || json["code"] == 201) {
+
         Hive.box<CartItem>('cartBox').clear();
+
+        /// ✅ 2. CLEAR CART PROVIDER (IMPORTANT FIX)
+        context.read<CartProvider>().clearCart();
 
         if (context.mounted) {
           showSnackBar(

@@ -25,12 +25,14 @@ class FollowProduct {
   final String productName;
   final List<String> productPhotos;
   final int estimatePrice;
+  final String reservePrice;
 
   FollowProduct({
     required this.id,
     required this.productName,
     required this.productPhotos,
     required this.estimatePrice,
+    required this.reservePrice,
   });
 
   factory FollowProduct.fromJson(Map<String, dynamic> json) {
@@ -40,6 +42,7 @@ class FollowProduct {
       productPhotos:
       (json['productPhotos'] as List? ?? []).map((e) => e.toString()).toList(),
       estimatePrice: json['estimatePrice'] ?? 0,
+      reservePrice: json['reservePrice']?.toString() ?? '', // ✅ FIXED
     );
   }
 }

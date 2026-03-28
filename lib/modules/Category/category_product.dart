@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:Galleria/modules/Category/provider/category_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -8,6 +10,7 @@ import '../../core/widgets/Filter_BottomSheet.dart';
 import '../../core/widgets/carousal_custom_cards widget.dart';
 import '../../core/widgets/custom_appbar.dart';
 import '../../core/widgets/customtext_fields.dart';
+import '../../core/widgets/shimmer_effects.dart';
 import '../Buy Now/Detail_Page/buyDetail_page.dart';
 import '../Profile/Favourites/provider/favourite_provider.dart';
 
@@ -26,6 +29,10 @@ class CategoryProduct extends StatefulWidget {
 }
 
 class _CategoryProductState extends State<CategoryProduct> {
+
+  final TextEditingController _searchController = TextEditingController();
+
+  Timer? _debounce;
 
   bool isGuestUser = false;
 
@@ -96,7 +103,18 @@ class _CategoryProductState extends State<CategoryProduct> {
           child: Column(
             children: [
               SearchFilterRow(
-                onChanged: (value) { },
+                controller: _searchController,
+                onChanged: (value) {
+                  if (_debounce?.isActive ?? false) _debounce!.cancel();
+                  _debounce = Timer(const Duration(milliseconds: 500), () {
+                    context.read<BuyNowCategoryProvider>().fetchProducts(
+                      subCategoryId: widget.subCategoryId?.isNotEmpty == true
+                          ? widget.subCategoryId
+                          : null,
+                      categoryId: widget.categoryId,search:value
+                    );
+                  });
+                },
                 onFilterTap: () {
                   openFilterBottomSheet(context);
                 },
@@ -107,7 +125,7 @@ class _CategoryProductState extends State<CategoryProduct> {
                   builder: (context, provider, _) {
 
                     if (provider.productLoading) {
-                      return const Center(child: CircularProgressIndicator());
+                      return buildCategoryGridShimmer();
                     }
 
                     if (provider.products.isEmpty) {
@@ -150,7 +168,7 @@ class _CategoryProductState extends State<CategoryProduct> {
                           },
                           title: item.productName,
                           estimate: "Price",
-                          estAmount: "₹${item.sellPrice}",
+                          estAmount: "${item.sellPrice} INR",
                           onTap: () {
                             changeScreen(context, BuyDetailPage(
                               productId: item.productId,

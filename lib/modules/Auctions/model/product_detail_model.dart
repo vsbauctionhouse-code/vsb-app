@@ -29,7 +29,7 @@ class ProductDetails {
   final int stepBid;
   final String status;
   final bool isActive;
-  final SellerInfo sellerInfo;
+  final SellerInfo? sellerInfo;
 
   ProductDetails({
     required this.id,
@@ -42,7 +42,7 @@ class ProductDetails {
     required this.status,
     required this.stepBid,
     required this.isActive,
-    required this.sellerInfo,
+    this.sellerInfo,
   });
 
   factory ProductDetails.fromJson(Map<String, dynamic> json) {
@@ -57,7 +57,9 @@ class ProductDetails {
       status: json['status'],
       stepBid: json['stepBid'],
       isActive: json['isActive'],
-      sellerInfo: SellerInfo.fromJson(json['sellerInfo']),
+      sellerInfo: json['sellerInfo'] != null
+          ? SellerInfo.fromJson(json['sellerInfo'])
+          : null,
     );
   }
 }

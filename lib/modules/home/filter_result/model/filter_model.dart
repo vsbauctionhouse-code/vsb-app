@@ -26,6 +26,9 @@ class FilterProduct {
   final List<String> productPhotos;
   final int estimatePrice;
   final int sellPrice;
+  final bool isActive;
+  final String auctionId;
+  final DateTime? endDate;
   final String source;
 
   FilterProduct({
@@ -34,7 +37,10 @@ class FilterProduct {
     required this.productPhotos,
     required this.estimatePrice,
     required this.sellPrice,
+    required this.isActive,
+    required this.auctionId,
     required this.source,
+    this.endDate
   });
 
   factory FilterProduct.fromJson(Map<String, dynamic> json) {
@@ -46,6 +52,11 @@ class FilterProduct {
       estimatePrice: json['estimatePrice'] ?? 0,
       sellPrice: json['sellPrice'] ?? 0,
       source: json['source'] ?? '',
+      isActive: json['isActive'] ?? false,
+      auctionId: json['auctionId'] ?? '',
+      endDate: json['endDate'] != null
+          ? DateTime.tryParse(json['endDate'])
+          : null,
     );
   }
 }

@@ -11,6 +11,7 @@ class FollowProvider extends ChangeNotifier {
   List<FollowProduct> followedProducts = [];
   List<FollowLot> followedLots = [];
 
+  List<String> followedAuctions = [];
 
   bool isLoading = false;
   String? error;
@@ -20,33 +21,53 @@ class FollowProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchFollowList(String type) async {
+  int _followRequestId = 0;
+
+  Future<void> fetchFollowList(
+      String auctionId,
+      String type,
+      {
+        String? search,
+      }) async
+  {
+
+    final currentRequestId = ++_followRequestId;
 
     _setLoading(true);
+    error = null;
 
-    final json = await ApiClient().get(
-    // final json = await callGetApi(
-      "${ApiConstants.followList}?type=$type",
-    );
+    try {
+      final encodedSearch =
+      search != null ? Uri.encodeQueryComponent(search) : "";
 
-    if (json != null && json['code'] == 200) {
+      final url =
+          "${ApiConstants.followList}?auctionId=$auctionId&type=$type"
+          "${encodedSearch.isNotEmpty ? "&searchData=$encodedSearch" : ""}";
 
-      if (type == "product") {
+      final json = await ApiClient().get(url);
 
-        followedProducts =
-            FollowProductModel.fromJson(json).data;
+      /// 🔥 Ignore outdated responses
+      if (currentRequestId != _followRequestId) return;
 
-      } else if (type == "lot") {
-
-        followedLots =
-            FollowLotModel.fromJson(json).data;
+      if (json != null && json['code'] == 200) {
+        if (type == "product") {
+          followedProducts =
+              FollowProductModel.fromJson(json).data;
+        } else if (type == "lot") {
+          followedLots =
+              FollowLotModel.fromJson(json).data;
+        }
+      } else {
+        error = json?["message"];
       }
-
-    } else {
-      error = json?["message"];
+    } catch (e) {
+      if (currentRequestId != _followRequestId) return;
+      error = e.toString();
     }
 
-    _setLoading(false);
+    if (currentRequestId == _followRequestId) {
+      _setLoading(false);
+    }
   }
 
   Future<void> toggleFollow({
@@ -54,7 +75,8 @@ class FollowProvider extends ChangeNotifier {
     String? productId,
     String? lotId,
     String? auctionId,
-  }) async {
+  }) async
+  {
     bool wasFollowing = false;
 
     /// -------- OPTIMISTIC UPDATE --------
@@ -70,6 +92,7 @@ class FollowProvider extends ChangeNotifier {
             productName: '',
             estimatePrice: 0,
             productPhotos: [],
+            reservePrice: ""
           ),
         );
       }
@@ -87,12 +110,13 @@ class FollowProvider extends ChangeNotifier {
             lotName: '',
             lotImage: '',
             estimatePrice: 0,
+            reservePrice: ""
           ),
         );
       }
     }
 
-    notifyListeners(); // 🔥 instant UI update
+    notifyListeners();
 
     /// -------- API CALL --------
     final Map<String, String> body = {};
@@ -108,7 +132,7 @@ class FollowProvider extends ChangeNotifier {
       );
 
       if (json["code"] != 200 && json["code"] != 201) {
-        /// ❌ REVERT CHANGES (rollback)
+
         if (productId != null) {
           if (wasFollowing) {
             followedProducts.add(
@@ -117,6 +141,7 @@ class FollowProvider extends ChangeNotifier {
                 productName: '',
                 estimatePrice: 0,
                 productPhotos: [],
+                reservePrice: ""
               ),
             );
           } else {
@@ -131,7 +156,7 @@ class FollowProvider extends ChangeNotifier {
                 id: lotId,
                 lotName: '',
                 lotImage: '',
-                estimatePrice: 0,
+                estimatePrice: 0,reservePrice: ""
               ),
             );
           } else {
@@ -154,7 +179,7 @@ class FollowProvider extends ChangeNotifier {
               id: productId,
               productName: '',
               estimatePrice: 0,
-              productPhotos: [],
+              productPhotos: [],reservePrice: ""
             ),
           );
         } else {
@@ -169,7 +194,7 @@ class FollowProvider extends ChangeNotifier {
               id: lotId,
               lotName: '',
               lotImage: '',
-              estimatePrice: 0,
+              estimatePrice: 0,reservePrice: ""
             ),
           );
         } else {
@@ -184,104 +209,6 @@ class FollowProvider extends ChangeNotifier {
       }
     }
   }
-  // Future<void> toggleFollow({
-  //   required BuildContext context,
-  //   String? productId,
-  //   String? lotId,
-  //   String? auctionId,
-  // }) async
-  // {
-  //
-  //   bool wasFollowing = false;
-  //
-  //   /// -------- OPTIMISTIC UPDATE --------
-  //   if (productId != null) {
-  //     wasFollowing = isFollowingProduct(productId);
-  //
-  //     if (wasFollowing) {
-  //       followedProducts.removeWhere((e) => e.id == productId);
-  //     } else {
-  //       followedProducts.add(
-  //         FollowProduct(
-  //           id: productId,
-  //           productName: '',
-  //           estimatePrice: 0,
-  //           productPhotos: [],
-  //         ),
-  //       );
-  //     }
-  //   }
-  //
-  //   if (lotId != null) {
-  //     wasFollowing = isFollowingLot(lotId);
-  //
-  //     if (wasFollowing) {
-  //       followedLots.removeWhere((e) => e.id == lotId);
-  //     } else {
-  //       followedLots.add(
-  //         FollowLot(
-  //           id: lotId,
-  //           lotName: '',
-  //           lotImage: '',
-  //           estimatePrice: 0
-  //         ),
-  //       );
-  //     }
-  //   }
-  //
-  //   notifyListeners(); // 🔥 UI updates instantly
-  //
-  //   /// -------- API CALL --------
-  //   Map<String, String> body = {};
-  //
-  //   if (productId != null) body["productId"] = productId;
-  //   if (lotId != null) body["lotId"] = lotId;
-  //   if (auctionId != null) body["auctionId"] = auctionId;
-  //
-  //   await callPostApi(
-  //     ApiConstants.follow,
-  //     context,
-  //     body,
-  //     onSuccess: (json) {
-  //
-  //       if (json["code"] != 200 && json["code"] != 201) {
-  //
-  //         if (productId != null) {
-  //           if (wasFollowing) {
-  //             followedProducts.add(
-  //               FollowProduct(
-  //                 id: productId,
-  //                 productName: '',
-  //                 estimatePrice: 0,
-  //                 productPhotos: [],
-  //               ),
-  //             );
-  //           } else {
-  //             followedProducts.removeWhere((e) => e.id == productId);
-  //           }
-  //         }
-  //
-  //         if (lotId != null) {
-  //           if (wasFollowing) {
-  //             followedLots.add(
-  //               FollowLot(
-  //                 id: lotId,
-  //                 lotName: '',
-  //                 lotImage: '',
-  //                 estimatePrice: 0
-  //               ),
-  //             );
-  //           } else {
-  //             followedLots.removeWhere((e) => e.id == lotId);
-  //           }
-  //         }
-  //
-  //         notifyListeners();
-  //         showSnackBar(json["message"], context);
-  //       }
-  //     },
-  //   );
-  // }
 
   bool isFollowingProduct(String productId) {
     return followedProducts.any((e) => e.id == productId);
@@ -290,4 +217,63 @@ class FollowProvider extends ChangeNotifier {
   bool isFollowingLot(String lotId) {
     return followedLots.any((e) => e.id == lotId);
   }
+
+  Future<void> toggleFollowAuction({
+    required BuildContext context,
+    required String auctionId,
+  }) async {
+    bool wasFollowing = followedAuctions.contains(auctionId);
+
+    /// -------- OPTIMISTIC UPDATE --------
+    if (wasFollowing) {
+      followedAuctions.remove(auctionId);
+    } else {
+      followedAuctions.add(auctionId);
+    }
+
+    notifyListeners();
+
+    try {
+      final json = await ApiClient().post(
+        ApiConstants.followAuction,
+        {
+          "auctionId": auctionId,
+        },
+      );
+
+      if (json["code"] != 200 && json["code"] != 201) {
+        /// ❌ REVERT IF FAILED
+        if (wasFollowing) {
+          followedAuctions.add(auctionId);
+        } else {
+          followedAuctions.remove(auctionId);
+        }
+
+        notifyListeners();
+
+        if (context.mounted) {
+          showSnackBar(json["message"] ?? "Failed", context);
+        }
+      }
+    } catch (e) {
+      /// ❌ REVERT ON ERROR
+      if (wasFollowing) {
+        followedAuctions.add(auctionId);
+      } else {
+        followedAuctions.remove(auctionId);
+      }
+
+      notifyListeners();
+
+      if (context.mounted) {
+        showSnackBar("Something went wrong", context);
+      }
+    }
+  }
+
+
+  bool isFollowingAuction(String auctionId) {
+    return followedAuctions.contains(auctionId);
+  }
+
 }

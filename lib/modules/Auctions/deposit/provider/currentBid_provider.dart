@@ -89,12 +89,14 @@ class CurrentBidProvider extends ChangeNotifier {
       if (jsonData == null) {
         errorMessage = "No response";
       } else if (jsonData['code'] == 200) {
+        print(jsonData);
         final model = CurrentBidResponse.fromJson(jsonData);
         currentBid = model.data?.currentBid ?? 0;
 
         /// 🔥 AFTER API → START SOCKET
         initSocket(
           auctionId: auctionId,
+
           productId: productId ?? "",
           lotId: lotId,
         );

@@ -26,9 +26,11 @@ class LotDetailScreen extends StatefulWidget {
   final String auctionTime;
   final bool showBottomBar;
   final String auctionId;
+  final bool isPastAuction;
+  final bool isUpcomingAuction;
 
-  const LotDetailScreen({super.key,required this.lotId,required this.auctionTime,
-  this.showBottomBar = true, required this.auctionId});
+  const LotDetailScreen({super.key,required this.lotId,required this.auctionTime, this.isUpcomingAuction=false,
+  this.showBottomBar = true, required this.auctionId,this.isPastAuction = false});
 
   @override
   State<LotDetailScreen> createState() => _LotDetailScreenState();
@@ -70,7 +72,8 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
       initialSize: 0.55,
       builder: (controller) => BidHistorySheet(scrollController: controller,
       auctionId:widget.auctionId,
-      lotId: widget.lotId,),
+      auctionTime: widget.auctionTime,
+      lotId: widget.lotId,isPastAuction: widget.isPastAuction,),
     );
   }
 
@@ -81,7 +84,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
   @override
   void initState() {
     super.initState();
-
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final prefs = await SharedPreferences.getInstance();
 
@@ -142,7 +144,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text("Lot name",
+                        Text(lot.lotName,
                           style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w600,),),
 
@@ -179,9 +181,10 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                             onTap: () {
                               changeScreen(context, ItemDetailScreen(
                                 productId: product.id,
-                                auctionId: "",
+                                auctionId: widget.auctionId,
                                 showcurrentbid: false,
                                 showBottomBar: false,
+                                showFollowButton: false,
                                 auctionTime: widget.auctionTime,
                               ));
                             },
@@ -191,7 +194,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                     ),
                     const HeightGap(gap: 0.020),
                     PriceRowContainer(
-                      label: "Auction Closes",
+                      label: widget.isPastAuction ? "Auction Closed on" : "Auction Closes",
                       amount: widget.auctionTime,
                     ),
                     const HeightGap(gap: 0.010),
@@ -200,17 +203,18 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                       amount:  "${lot.reservePrice ?? "0"} INR",
                     ),
                     const HeightGap(gap: 0.010),
-                    PriceRowContainer(
-                      label: "Current Bid",
-                      amount: bidProvider.isLoading
-                          ? "Loading..."
-                          : bidProvider.errorMessage != null
-                          ? bidProvider.errorMessage!
-                          : "${bidProvider.currentBid} INR",
-                    ),
+
+                    if (!widget.isUpcomingAuction)
+                      PriceRowContainer(
+                        label: widget.isPastAuction ? "Last Bid" : "Current Bid",
+                        amount: bidProvider.isLoading ?
+                        ""
+                            : bidProvider.errorMessage != null ?
+                        bidProvider.errorMessage! :
+                        "${bidProvider.currentBid} INR", ),
                     const HeightGap(gap: 0.010),
                     PriceRowContainer(
-                      label: "Estimate Price",
+                      label: "Estimate",
                       amount: "${lot.estimatePrice ?? "0"} INR",
                     ),
                     const HeightGap(gap: 0.010),
@@ -453,7 +457,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text("₹ $amount",
+                      Text("$amount INR",
                         style: const TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,

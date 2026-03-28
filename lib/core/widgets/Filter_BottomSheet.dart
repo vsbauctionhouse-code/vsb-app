@@ -1,9 +1,11 @@
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/core/widgets/shimmer_effects.dart';
 import 'package:Galleria/modules/Auctions/deposit/provider/deposit_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../modules/Auctions/provider/auction_provider.dart';
 import '../../modules/Category/category_product.dart';
 import '../../modules/Category/provider/category_provider.dart';
@@ -20,8 +22,11 @@ import 'custom_rows.dart';
 
 class FilterBottomSheet extends StatefulWidget {
   final ScrollController scrollController;
+  final bool isLiveAuction;
+  final String? auctionId;
 
-  const FilterBottomSheet({super.key, required this.scrollController});
+  const FilterBottomSheet({super.key, required this.scrollController,
+    this.isLiveAuction = false,this.auctionId,});
 
   @override
   State<FilterBottomSheet> createState() => _FilterBottomSheetState();
@@ -41,7 +46,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   final categories = ["Category A", "Category B", "Category C"];
   final pricing = ["Low to High", "High to Low"];
   final sort = ["Ending Soonest","Newly Listed",]; // "Highest Bids"
-  final auctionType = ["All","LIVE", "UPCOMING", "PAST","BUYNOW"];
+  final auctionType = ["Live", "Upcoming", "Past","BuyNow"];
   // final auctionType = ["All","Timed Auction", "Reserved Auction", "No-Reserved Auction"];
 
   List<String> getSelectedTypes() {
@@ -78,7 +83,10 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
   String? getStartDate() {
     if (selectedDate == null) return null;
-    return "${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2,'0')}-${selectedDate!.day.toString().padLeft(2,'0')}";
+
+    return selectedDate!
+        .toUtc() // ✅ convert to UTC
+        .toIso8601String(); // ✅ ISO format
   }
 
   @override
@@ -125,7 +133,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               Consumer<SellWithUsProvider>(
                   builder: (context, provider, child) {
                     if (provider.isLoading) {
-                      return const Center(child: CircularProgressIndicator());
+                      return buildCategoryShimmer();
                     }
 
                     List<CategoryModel> categories = provider.categoryList;
@@ -166,43 +174,44 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
               const HeightGap(gap: 0.030),
 
-              sectionTitle("Sort By"),
+              if (!widget.isLiveAuction) ...[
+                sectionTitle("Sort By"),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: sort.map((sort) {
+                    return customChoiceChip(
+                      label: sort,
+                      isSelected: selectedSort == sort,
+                      onTap: () => setState(() => selectedSort = sort),
+                    );
+                  }).toList(),
+                ),
+                const HeightGap(gap: 0.030),
+              ],
 
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: sort.map((sort) {
-                  return customChoiceChip(
-                    label: sort,
-                    isSelected: selectedSort == sort,
-                    onTap: () => setState(() => selectedSort = sort),
-                  );
-                }).toList(),
-              ),
-              const HeightGap(gap: 0.030),
+              if (!widget.isLiveAuction) ...[
+                sectionTitle("Auction Type"),
 
-              sectionTitle("Auction Type"),
-
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: auctionType.map((status) {
-                  final isSelected = selectedType.contains(status);
-                  return customChoiceChip(
-                    label: status,
-                    isSelected: isSelected,
-                    onTap: () {
-                      setState(() {
-                        isSelected
-                            ? selectedType.remove(status)
-                            : selectedType.add(status);
-                      });
-                    },
-                  );
-                }).toList(),
-              ),
-              const HeightGap(gap: 0.030),
-
+                Wrap(
+                  spacing: 8, runSpacing: 8,
+                  children: auctionType.map((status) {
+                    final isSelected = selectedType.contains(status);
+                    return customChoiceChip(
+                      label: status,
+                      isSelected: isSelected,
+                      onTap: () {
+                        setState(() {
+                          isSelected
+                              ? selectedType.remove(status)
+                              : selectedType.add(status);
+                        });
+                        },
+                    );
+                  }).toList(),
+                ),
+                const HeightGap(gap: 0.030),
+              ],
               // sectionTitle("Auction Type"),
               //
               // Wrap(
@@ -231,9 +240,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   sectionTitle("Price Range"),
                   Row(
                     children: [
-                      Text("₹${priceRange.start.toInt()} - ",
+                      Text("${priceRange.start.toInt()}INR - ",
                           style: const TextStyle(fontSize: 12)),
-                      Text("₹${priceRange.end.toInt()}",
+                      Text("${priceRange.end.toInt()}INR",
                           style: const TextStyle(fontSize: 12)),
                     ],
                   ),
@@ -248,8 +257,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 activeColor: Colors.black,
                 inactiveColor: Colors.grey.shade300,
                 labels: RangeLabels(
-                  "₹${priceRange.start.toInt()}",
-                  "₹${priceRange.end.toInt()}",
+                  "${priceRange.start.toInt()}INR",
+                  "${priceRange.end.toInt()}INR",
                 ),
                 onChanged: (values) {
                   setState(() => priceRange = values);
@@ -259,16 +268,17 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
               const HeightGap(gap: 0.010),
 
-              sectionTitle("Date Filter"),
+              if (!widget.isLiveAuction) ...[
+                sectionTitle("Date Filter"),
 
-              InkWell(
-                onTap: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: DateTime.now(),
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime(2030),
-                  );
+                InkWell(
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2030),
+                    );
                   if (picked != null) {
                     setState(() => selectedDate = picked);
                   }
@@ -293,7 +303,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 ),
               ),
 
-              const HeightGap(gap: 0.020),
+                const HeightGap(gap: 0.020),
+              ],
 
               /// Buttons
               Row(
@@ -327,36 +338,63 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       text: "Apply",
                       fontSize: 14,fontWeight: FontWeight.w700,
                         onTap: () {
+                        final filterData = {
+                          "categoryId": selectedCategoryId != null ? [selectedCategoryId] : [],
+                          "minPrice": priceRange.start.toInt(),
+                          "maxPrice": priceRange.end.toInt(),
+                          "sort": getSortValue(),
 
-                          final filterData = {
-                            "categoryId": selectedCategoryId != null ? [selectedCategoryId] : [],
+                          /// ✅ Add auctionId only for LiveAuction
+                          if (widget.isLiveAuction && widget.auctionId != null)
+                            "auctionId": widget.auctionId,
+
+                          /// ❌ Skip these for LiveAuction
+                          if (!widget.isLiveAuction) ...{
                             "type": getSelectedTypes(),
-                            "minPrice": priceRange.start.toInt(),
-                            "maxPrice": priceRange.end.toInt(),
-                            "sort": getSortValue(),
                             if (getSortBy() != null) "sortBy": getSortBy(),
-                            // "startDate": getStartDate(),
-                          };
+                            if (getStartDate() != null) "startDate": getStartDate(),
+                          }
+                        };
 
-                          /// PRINT FILTER DATA
-                          debugPrint("--------- FILTER DATA ---------");
-                          debugPrint("CategoryId: ${filterData["categoryId"]}");
-                          debugPrint("Type: ${filterData["type"]}");
-                          debugPrint("Min Price: ${filterData["minPrice"]}");
-                          debugPrint("Max Price: ${filterData["maxPrice"]}");
-                          debugPrint("Sort: ${filterData["sort"]}");
-                          debugPrint("SortBy: ${filterData["sortBy"]}");
-                          debugPrint("Start Date: ${filterData["startDate"]}");
-                          debugPrint("--------------------------------");
+                        debugPrint("FINAL FILTER BODY -> $filterData");
 
-                          /// PRINT FULL MAP
-                          debugPrint("Full Filter Map -> $filterData");
-
-                          changeScreen(
-                            context,
-                            FilterResult(filters: filterData),
-                          );
-                        }
+                        /// ✅ SAME NAVIGATION FOR BOTH
+                        changeScreen(
+                          context,
+                          FilterResult(filters: filterData,isLiveAuction: widget.isLiveAuction, ),
+                        );
+                      }
+                        // onTap: () {
+                        //
+                        //   final filterData = {
+                        //     "categoryId": selectedCategoryId != null ? [selectedCategoryId] : [],
+                        //     "type": getSelectedTypes(),
+                        //     "minPrice": priceRange.start.toInt(),
+                        //     "maxPrice": priceRange.end.toInt(),
+                        //     "sort": getSortValue(),
+                        //     if (getSortBy() != null) "sortBy": getSortBy(),
+                        //     if (getStartDate() != null) "startDate": getStartDate(),
+                        //   };
+                        //
+                        //   /// PRINT FILTER DATA
+                        //   debugPrint("--------- FILTER DATA ---------");
+                        //   debugPrint("CategoryId: ${filterData["categoryId"]}");
+                        //   debugPrint("Type: ${filterData["type"]}");
+                        //   debugPrint("Min Price: ${filterData["minPrice"]}");
+                        //   debugPrint("Max Price: ${filterData["maxPrice"]}");
+                        //   debugPrint("Sort: ${filterData["sort"]}");
+                        //   debugPrint("SortBy: ${filterData["sortBy"]}");
+                        //   debugPrint("Start Date: ${filterData["startDate"]}");
+                        //   debugPrint("--------------------------------");
+                        //
+                        //   /// PRINT FULL MAP
+                        //   debugPrint("Full Filter Map -> $filterData");
+                        //
+                        //   changeScreen(
+                        //     context,
+                        //     FilterResult(filters: filterData),
+                        //   );
+                        // }
                     ),
                   ),
                 ],
@@ -382,7 +420,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       ),
     );
   }
-
 
 
 Widget customChoiceChip({
@@ -480,7 +517,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                               child: provider.isLoading
                                   ? const CircularProgressIndicator(
                                   color: Colors.white)
-                                  : Text("₹ ${amount.toDouble().toStringAsFixed(2)} (Refundable)",
+                                  : Text("INR ${amount.toDouble().toStringAsFixed(2)} (Refundable)",
                                 style: const TextStyle(
                                   fontSize: 18,fontWeight: FontWeight.w700,color: appWhite,),
                               ),
@@ -554,11 +591,13 @@ class BidHistorySheet extends StatefulWidget {
   final String? productId;
   final String? lotId;
   final ScrollController scrollController;
+  final String auctionTime;
+  final bool? isPastAuction;
 
   const BidHistorySheet({super.key, required this.scrollController,
     required this.auctionId,
     this.productId,
-    this.lotId,
+    this.lotId,required this.auctionTime,this.isPastAuction,
   });
 
   @override
@@ -616,13 +655,20 @@ class _BidHistorySheet extends State<BidHistorySheet> {
                     const SizedBox(height: 10),
 
                     if (provider.isLoading)
-                      const Center(child: CircularProgressIndicator()),
+                      buildBidHistoryShimmer(),
 
                     if (provider.error != null)
                       Center(child: Text(provider.error!)),
 
                     if (!provider.isLoading && provider.history.isEmpty)
-                      const Center(child: Text("No bids yet")),
+                      Center(
+                        child: Text(
+                          (widget.isPastAuction ?? false)
+                              ? "No bidding activity found for this auction."
+                              : "Bidding will begin in ${widget.auctionTime}.\nPlease check back once the bid goes live.",
+                          textAlign: TextAlign.center,style: TextStyle( fontSize: 14,fontWeight: FontWeight.w600,color: Colors.black54),
+                        ),
+                      ),
 
                     /// list
                     if (provider.history.isNotEmpty)
@@ -631,7 +677,7 @@ class _BidHistorySheet extends State<BidHistorySheet> {
                         final index = entry.key;
                         final bid = entry.value;
 
-                        final date = DateTime.tryParse(bid.addedDate);
+                        final date = DateTime.tryParse(bid.addedDate)?.toLocal();
 
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 20),
@@ -640,7 +686,9 @@ class _BidHistorySheet extends State<BidHistorySheet> {
                             label: "Bid by ${bid.userName}",
                             amount: "${bid.bidAmount} INR",
                             bottomRightText: date != null
-                                ? "${date.day}-${date.month}-${date.year}  ${date.hour}:${date.minute}"
+                                ? "${date.day}-${date.month}-${date.year} "
+                                "${date.hour.toString().padLeft(2, '0')}:"
+                                "${date.minute.toString().padLeft(2, '0')}"
                                 : "",
                             circleColor: themeBlack,
                           ),
@@ -707,7 +755,7 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
                 builder: (context, provider, _) {
 
                   if (provider.isLoading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return buildContactInfoShimmer();
                   }
 
                   return Html(
@@ -715,58 +763,8 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
                   );
                 },
               ),
-              //  Text("Contact info",
-              //   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
-              // ),
-              //
-              // const HeightGap(gap: 0.020),
-              //
-              //  Text("Customer service",
-              //   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman),
-              // ),
-              //
-              // const HeightGap(gap: 0.010),
-              //
-              // RichText(
-              //   text: TextSpan(
-              //     style:  TextStyle(
-              //       fontSize: 14,fontWeight: FontWeight.w400,
-              //       fontFamily: AppFonts.timesNewRoman,color: Colors.black),
-              //     children: [
-              //       const TextSpan(
-              //         text:
-              //         "Please contact Customer Support for inquiries regarding transport, payment and other questions.\n\n",
-              //       ),
-              //       const TextSpan(
-              //         text: "Sweden\n",
-              //         style: TextStyle(fontWeight: FontWeight.w400),
-              //       ),
-              //       const TextSpan(
-              //         text: "Telephone hours: Monday – Friday 9 am – 1 pm\n+46 0-000 00 00\n\n",
-              //       ),
-              //       const TextSpan(
-              //         text: "Finland\n",
-              //         style: TextStyle(fontWeight: FontWeight.w400),
-              //       ),
-              //       const TextSpan(
-              //         text: "Telephone hours: Monday – Friday 9 am – 1 pm\n+358-0-000 00 00\n\n",
-              //       ),
-              //       const TextSpan(
-              //         text: "Location: Mastokatu 4-6, Helsinki - V7",
-              //       ),
-              //     ],
-              //   ),
-              // ),
 
               const HeightGap(gap: 0.030),
-
-              // AppButton(
-              //   text: "Customer Service",fontWeight: FontWeight.w500,fontSize: 16,
-              //   onTap: () {
-              //     // print("Button tapped");
-              //   },
-              // ),
-              const HeightGap(gap: 0.020),
             ],
           ),
         ),

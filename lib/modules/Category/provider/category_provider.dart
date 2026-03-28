@@ -16,66 +16,115 @@ class BuyNowCategoryProvider extends ChangeNotifier {
   bool subCategoryLoading = false;
   bool productLoading = false;
 
-  /// CATEGORY
-  Future<void> fetchCategories() async {
+  int _categoryRequestId = 0;
+
+  Future<void> fetchCategories({String? search}) async {
+    final currentRequestId = ++_categoryRequestId;
 
     categoryLoading = true;
     notifyListeners();
 
-    final json = await ApiClient().get(ApiConstants.buyNowCategory);
-    // final json = await callGetApi(ApiConstants.buyNowCategory);
+    try {
+      final encodedSearch =
+      search != null ? Uri.encodeQueryComponent(search) : "";
 
-    if (json != null && json["code"] == 200) {
-      categories = BuyNowCategoryModel.fromJson(json).data;
+      final url =
+          "${ApiConstants.buyNowCategory}"
+          "${encodedSearch.isNotEmpty ? "?searchData=$encodedSearch" : ""}";
+
+      final json = await ApiClient().get(url);
+
+      /// 🔥 ignore outdated response
+      if (currentRequestId != _categoryRequestId) return;
+
+      if (json != null && json["code"] == 200) {
+        categories = BuyNowCategoryModel
+            .fromJson(json)
+            .data;
+      } else {
+        categories = [];
+      }
+    } catch (e) {
+      if (currentRequestId != _categoryRequestId) return;
+      categories = [];
     }
 
-    categoryLoading = false;
-    notifyListeners();
+    if (currentRequestId == _categoryRequestId) {
+      categoryLoading = false;
+      notifyListeners();
+    }
   }
 
   /// SUBCATEGORY
   Future<void> fetchSubCategories(String categoryId) async {
-
     subCategoryLoading = true;
     notifyListeners();
 
     final json = await ApiClient().get(
-    // final json = await callGetApi(
+      // final json = await callGetApi(
         "${ApiConstants.buyNowSubCategory}?categoryId=$categoryId");
 
     if (json != null && json["code"] == 200) {
-      subCategories = BuyNowSubCategoryModel.fromJson(json).data;
+      subCategories = BuyNowSubCategoryModel
+          .fromJson(json)
+          .data;
     }
 
     subCategoryLoading = false;
     notifyListeners();
   }
 
-  /// PRODUCTS
+  int _productRequestId = 0;
+
   Future<void> fetchProducts({
     String? subCategoryId,
     String? categoryId,
+    String? search,
   }) async {
+    final currentRequestId = ++_productRequestId;
 
     productLoading = true;
     notifyListeners();
 
-    String url = ApiConstants.buyNowProducts;
+    try {
+      final queryParams = <String, String>{};
 
-    if (subCategoryId != null) {
-      url = "$url?subCategoryId=$subCategoryId";
-    }
-    else if (categoryId != null) {
-      url = "$url?categoryId=$categoryId";
-    }
-    final json = await ApiClient().get(url);
-    // final json = await callGetApi(url);
+      if (subCategoryId != null && subCategoryId.isNotEmpty) {
+        queryParams["subCategoryId"] = subCategoryId;
+      }
 
-    if (json != null && json["code"] == 200) {
-      products = BuyNowProductsModel.fromJson(json).data;
+      if (categoryId != null && categoryId.isNotEmpty) {
+        queryParams["categoryId"] = categoryId;
+      }
+
+      if (search != null && search.isNotEmpty) {
+        queryParams["searchData"] =
+            Uri.encodeQueryComponent(search);
+      }
+
+      final uri = Uri.parse(ApiConstants.buyNowProducts)
+          .replace(queryParameters: queryParams);
+
+      final json = await ApiClient().get(uri.toString());
+
+      /// 🔥 Ignore outdated response
+      if (currentRequestId != _productRequestId) return;
+
+      if (json != null && json["code"] == 200) {
+        products = BuyNowProductsModel
+            .fromJson(json)
+            .data;
+      } else {
+        products = [];
+      }
+    } catch (e) {
+      if (currentRequestId != _productRequestId) return;
+      products = [];
     }
 
-    productLoading = false;
-    notifyListeners();
+    if (currentRequestId == _productRequestId) {
+      productLoading = false;
+      notifyListeners();
+    }
   }
 }

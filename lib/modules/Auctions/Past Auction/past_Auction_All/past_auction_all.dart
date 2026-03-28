@@ -76,6 +76,7 @@ class _PastAuctionAllState extends State<PastAuctionAll> {
               final auction = auctions[index];
               return AuctionCard(
                 auction: auction,
+                showTime: false,
                 onAuctionTap: () {
                   context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
                   changeScreen(context,

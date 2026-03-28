@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../modules/Auctions/deposit/provider/deposit_provider.dart';
 
@@ -29,10 +30,13 @@ class PlaceBidRow extends StatelessWidget {
             child: TextField(
               controller: controller,
               keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+              ],
               enabled: !isLoading, // 👈 disable while loading
               decoration: InputDecoration(
                 hintText: "Enter amount (INR)",
-                prefixText: "₹ ",
+                prefixText: "INR ",
                 hintStyle: TextStyle(
                   fontFamily: 'regular',
                   color: Colors.grey[400],
@@ -166,7 +170,7 @@ class PayNowRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "₹ ${amount.toStringAsFixed(2)}",
+                      "${amount.toStringAsFixed(2)} INR",
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,

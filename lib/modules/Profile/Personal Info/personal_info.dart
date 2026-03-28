@@ -9,6 +9,7 @@ import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/customtext_fields.dart';
+import '../../../core/widgets/shimmer_effects.dart';
 import '../Profile/model/profile_model.dart';
 import '../Profile/provider/profile_provider.dart';
 
@@ -74,8 +75,8 @@ class _PersonalInfoState extends State<PersonalInfo> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: appWhite,
-      appBar: AppBar(
+        backgroundColor: appWhite,
+        appBar: AppBar(
         backgroundColor: appWhite,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -94,83 +95,78 @@ class _PersonalInfoState extends State<PersonalInfo> {
         ),
         centerTitle: true,
       ),
-      bottomNavigationBar: _bottomBar(),
-      body: Consumer<ProfileProvider>(
-          builder: (context, provider, _) {
-            if (provider.isLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
+        bottomNavigationBar: _bottomBar(),
+        body: Consumer<ProfileProvider>(
+            builder: (context, provider, _) {
+              if (provider.isLoading) {
+                return buildProfileShimmer();
+              }
+              final profile = provider.profile;
+              if (profile != null) {
+                _setInitialData(profile);
+              }
 
-            final profile = provider.profile;
-            if (profile != null) {
-              _setInitialData(profile);
-            }
-
-            return SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
-                child: Column(
-                  children: [
-                    const HeightGap(gap: 0.012),
-                    Center(
-                      child: Stack(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(75),
-                            child: _profileImage != null
-                                ? Image.file(
-                              _profileImage!,
-                              height: 120,
-                              width: 120,
-                              fit: BoxFit.cover,
-                            )
-                                : (profile?.profilePhoto != null && profile!.profilePhoto!.isNotEmpty)
-                                ? Image.network(
-                              profile.profilePhoto!,
-                              height: 120,
-                              width: 120,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) {
-                                return Image.asset(
-                                  AppAssets.phoneUser,
-                                  height: 120,
-                                  width: 120,
-                                  fit: BoxFit.cover,
-                                );
-                              },
-                            )
-                                : Image.asset(
-                              AppAssets.phoneUser,
-                              height: 120,
-                              width: 120,
-                              fit: BoxFit.cover,
+              return SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
+                  child: Column(
+                    children: [
+                      const HeightGap(gap: 0.012),
+                      Center(
+                        child: Stack(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(75),
+                              child: _profileImage != null
+                                  ? Image.file(
+                                _profileImage!,
+                                height: 120,width: 120,
+                                fit: BoxFit.cover,
+                              )
+                                  : (profile?.profilePhoto != null && profile!.profilePhoto!.isNotEmpty)
+                                  ? Image.network(
+                                profile.profilePhoto!,
+                                height: 120,width: 120,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) {
+                                  return Image.asset(
+                                    AppAssets.phoneUser,
+                                    height: 120,width: 120,
+                                    fit: BoxFit.cover,
+                                  );
+                                  },
+                              )
+                                  : Image.asset(
+                                AppAssets.phoneUser,
+                                height: 120,width: 120,
+                                fit: BoxFit.cover,
+                              ),
                             ),
-                          ),
 
-                          Positioned(
-                            right: 16, bottom: 4,
-                            child: GestureDetector(
-                              onTap: _pickImage,
-                              child: Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: const BoxDecoration(
-                                  color: Colors.black,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
+                            Positioned(
+                              right: 16, bottom: 4,
+                              child: GestureDetector(
+                                onTap: _pickImage,
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.black,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
                                   Icons.camera_alt_outlined,
                                   color: Colors.white, size: 22,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const HeightGap(gap: 0.012),
+                      const HeightGap(gap: 0.012),
 
-                    CustomTextField(
-                      label: "Full Name",
+                      CustomTextField(
+                        label: "Full Name",
                       hintText: "Enter Full name",
                       controller: nameController,
                       isRequired: true,

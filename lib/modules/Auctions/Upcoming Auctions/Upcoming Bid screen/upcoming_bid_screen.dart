@@ -111,7 +111,7 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
                   list = provider.bids;
 
                   if (list.isEmpty) {
-                    return  Center(child: Text("Bidding will be in ${widget.auctionTime} Please check\nback once the bid goes live",));
+                    return  Center(child: Text("Bidding will be in ${widget.auctionTime}.\nPlease check back once the bid goes live",));
                   }
 
                   return ListView.builder(

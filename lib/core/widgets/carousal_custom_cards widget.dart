@@ -17,6 +17,7 @@ class CommonCarouselSection extends StatefulWidget {
   final List<Auction> auctions;
   final bool isLoading;
   final Function(Auction auction) onAuctionTap;
+  final bool showTime;
 
   const CommonCarouselSection({
     super.key,
@@ -24,6 +25,7 @@ class CommonCarouselSection extends StatefulWidget {
     required this.auctions,
     required this.isLoading,
     required this.onAuctionTap,
+    this.showTime = true,
   });
 
   @override
@@ -94,28 +96,33 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
 
         const HeightGap(gap: 0.010),
 
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                currentAuction.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 16,fontWeight: FontWeight.w600),
-              ),
-            ),
-            Row(
-              children: [
-                const Icon(Icons.access_time, size: 16, color: Colors.grey),
-                const SizedBox(width: 4),
-                Text(
-                  getTimeLeft(currentAuction.endDate),
-                  style: const TextStyle(fontSize: 13, color: Colors.grey),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  currentAuction.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 16,fontWeight: FontWeight.w600),
                 ),
-              ],
-            ),
-          ],
+              ),
+              widget.showTime
+                  ? Row(
+                children: [
+                  const Icon(Icons.access_time, size: 16, color: Colors.grey),
+                  const SizedBox(width: 4),
+                  Text(
+                    getTimeLeft(currentAuction.endDate),
+                    style: const TextStyle(fontSize: 13, color: Colors.grey),
+                  ),
+                ],
+              )
+                  : const SizedBox(),
+            ],
+          ),
         ),
 
         const HeightGap(gap: 0.010),
@@ -150,11 +157,13 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
 class AuctionCard extends StatelessWidget {
   final Auction auction;
   final VoidCallback onAuctionTap;
+  final bool showTime;
 
   const AuctionCard({
     super.key,
     required this.auction,
     required this.onAuctionTap,
+    this.showTime = true,
   });
 
   String getTimeLeft(DateTime? endDate) {
@@ -200,6 +209,8 @@ class AuctionCard extends StatelessWidget {
                       fontSize: 15,fontWeight: FontWeight.w600,color: Colors.black),
                   ),
                 ),
+                showTime
+                    ?
                 Row(
                   children: [
                     const Icon(
@@ -210,7 +221,8 @@ class AuctionCard extends StatelessWidget {
                       style: const TextStyle(fontSize: 12,color: Colors.grey),
                     ),
                   ],
-                ),
+                )
+                    : const SizedBox(),
               ],
             ),
             const HeightGap(gap: 0.015),
@@ -322,137 +334,132 @@ class CommonItemCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           color: Colors.white,
         ),
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+
+       // padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: image.startsWith('http')
-                      ? Image.network(image,
-                    height: 160,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Image.asset(
-                        AppAssets.imageNotFound,
-                        height: 160,width: double.infinity,fit: BoxFit.cover);
-                    },
-                  )
-                      : Image.asset(
-                    image.isNotEmpty ? image : AppAssets.imageNotFound,
-                    height: 160,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-
-                // Positioned(
-                //   top: 8,
-                //   left: 8,
-                //   child: Container(
-                //     padding:
-                //     const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                //     decoration: BoxDecoration(
-                //       color: Colors.white.withValues(alpha: 0.7),
-                //       borderRadius: BorderRadius.circular(20),
-                //     ),
-                //     child: Row(
-                //       children: const [
-                //         Icon(Icons.access_time,
-                //             size: 12, color: Colors.black),
-                //         SizedBox(width: 2),
-                //         Text(
-                //           "1d 5h",
-                //           style: TextStyle(
-                //             color: Colors.black,
-                //             fontSize: 11,
-                //           ),
-                //         ),
-                //       ],
-                //     ),
-                //   ),
-                // ),
-
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: InkWell(
-                    onTap: onFavouriteTap,
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                      child:AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 200),
-                        child: Icon(
-                          isFavourite ? Icons.favorite : Icons.favorite_border,
-                          key: ValueKey(isFavourite),
-                          size: 16,
-                          color: isFavourite ? Colors.red : Colors.black,
-                        ),
-                      )
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 1),
+              child: Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: image.startsWith('http')
+                        ? Image.network(image,
+                      height: 160,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Image.asset(
+                          AppAssets.imageNotFound,
+                          height: 160,width: double.infinity,fit: BoxFit.cover);
+                      },
+                    )
+                        : Image.asset(
+                      image.isNotEmpty ? image : AppAssets.imageNotFound,
+                      height: 160,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
                     ),
                   ),
-                ),
-              ],
-            ),
 
-
-            const SizedBox(height: 10),
-
-            Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: InkWell(
+                      onTap: onFavouriteTap,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child:AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: Icon(
+                            isFavourite ? Icons.favorite : Icons.favorite_border,
+                            key: ValueKey(isFavourite),
+                            size: 16,
+                            color: isFavourite ? Colors.red : Colors.black,
+                          ),
+                        )
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
 
-            const HeightGap(gap: 0.0020),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: Colors.grey,
-                  ),
+            const SizedBox(height: 4),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                 ),
-                Text(
-                  amount,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+              ),
             ),
 
-            const HeightGap(gap: 0.010),
+            const HeightGap(gap: 0.004),
 
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: Colors.grey.shade300,
+            Container(
+              decoration: BoxDecoration(
+                color: cardBgColor,
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(8)),
+              ),
+              padding: EdgeInsets.symmetric(horizontal: 8,vertical: 4),
+              child: Column(
+                children: [
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        label,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: Colors.grey,
+                        ),
+                      ),
+                      Text(
+                        amount,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const HeightGap(gap: 0.010),
+
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: Colors.grey.shade300,
+                  ),
+
+                  const HeightGap(gap: 0.010),
+
+                  AppButton(
+                    text: buttonText,
+                    onTap: isDisabled ? null : onButtonTap,
+                    backgroundColor: isDisabled ? Colors.grey : themeBlack,
+                  )
+
+                ],
+              ),
             ),
 
-            const SizedBox(height: 6),
 
-            AppButton(
-              text: buttonText,
-              onTap: isDisabled ? null : onButtonTap,
-              backgroundColor: isDisabled ? Colors.grey : themeBlack,
-            )
 
           ],
         ),
@@ -482,11 +489,12 @@ class CommonCategoryCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey.shade300),
-          borderRadius: BorderRadius.circular(8),
-          color: Colors.white,
-        ),
+        color: cardBgColor,
+        // decoration: BoxDecoration(
+        //   border: Border.all(color: Colors.orange),
+        //   // borderRadius: BorderRadius.circular(8),
+        //   color: Colors.white,
+        // ),
         width: 200,
         padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
         child: Column(
@@ -495,29 +503,26 @@ class CommonCategoryCard extends StatelessWidget {
 
             Stack(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: image.startsWith('http')
-                      ? Image.network(
-                    image,
-                    height: 160,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Image.asset(
-                        AppAssets.fruitBasket,
-                        height: 160,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      );
-                    },
-                  )
-                      : Image.asset(
-                    image,
-                    height: 160,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
+                image.startsWith('http')
+                    ? Image.network(
+                  image,
+                  height: 160,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Image.asset(
+                      AppAssets.fruitBasket,
+                      height: 160,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    );
+                  },
+                )
+                    : Image.asset(
+                  image,
+                  height: 160,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
                 ),
 
               ],
@@ -566,6 +571,7 @@ class CommonFilterCard extends StatelessWidget {
   final String amount;
   final String bidAmount;
   final VoidCallback? onTap;
+  final bool showTime;
 
   const CommonFilterCard({
     super.key,
@@ -577,6 +583,7 @@ class CommonFilterCard extends StatelessWidget {
     required this.amount,
     required this.bidAmount,
     this.onTap,
+    this.showTime = true,
   });
 
   @override
@@ -601,7 +608,7 @@ class CommonFilterCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.all(4.0),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(6),
                       child: image.startsWith('http')
                           ? Image.network(
                         image,
@@ -626,7 +633,9 @@ class CommonFilterCard extends StatelessWidget {
 
                     ),
                   ),
-      
+
+                  showTime
+                      ?
                   Positioned(
                     top: 12,
                     left: 10,
@@ -652,8 +661,8 @@ class CommonFilterCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ),
-      
+                  )
+              : const SizedBox(),
                 ],
               ),
 
@@ -670,9 +679,9 @@ class CommonFilterCard extends StatelessWidget {
                   ),
                 ),
               ),
-      
+
               const SizedBox(height: 2),
-      
+
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4.0),
                 child: Row(
@@ -698,9 +707,9 @@ class CommonFilterCard extends StatelessWidget {
               const HeightGap(gap: 0.0040),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
+                  color: cardBgColor,
                   borderRadius: const BorderRadius.only(
                     bottomLeft: Radius.circular(8),
                     bottomRight: Radius.circular(8),
@@ -712,7 +721,7 @@ class CommonFilterCard extends StatelessWidget {
                     Text(
                       estimate,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         color: Colors.black54,
                       ),
                     ),
@@ -734,6 +743,8 @@ class CommonFilterCard extends StatelessWidget {
     );
   }
 }
+
+
 
 class LotDetailCard extends StatelessWidget {
   final String image;
@@ -845,7 +856,7 @@ class InfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.grey[50],
+      color: cardBgColor,
       width: double.infinity,
       child: Padding(
         padding: const EdgeInsets.all(6.0),
@@ -987,7 +998,7 @@ class BuyNowCard extends StatelessWidget {
   final String estimate;
   final String estAmount;
   final VoidCallback? onFavouriteTap;
-  final bool isFavourite;
+  final bool? isFavourite;
   final VoidCallback? onTap;
 
   const BuyNowCard({
@@ -998,7 +1009,7 @@ class BuyNowCard extends StatelessWidget {
     required this.estimate,
     required this.estAmount,
     this.onFavouriteTap,
-    required this.isFavourite,
+    this.isFavourite,
     this.onTap,
   });
 
@@ -1050,30 +1061,31 @@ class BuyNowCard extends StatelessWidget {
                     ),
 
                   ),
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: InkWell(
-                      onTap: onFavouriteTap,
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
+                  if (isFavourite != null)
+                    Positioned(
+                      top: 10,
+                      right: 10,
+                      child: InkWell(
+                        onTap: onFavouriteTap,
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: const BoxDecoration(
                             color: Colors.white,
                             shape: BoxShape.circle,
                           ),
-                          child:AnimatedSwitcher(
+                          child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 200),
                             child: Icon(
-                              isFavourite ? Icons.favorite : Icons.favorite_border,
+                              isFavourite! ? Icons.favorite : Icons.favorite_border,
                               key: ValueKey(isFavourite),
                               size: 16,
-                              color: isFavourite ? Colors.red : Colors.black,
+                              color: isFavourite! ? Colors.red : Colors.black,
                             ),
-                          )
+                          ),
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
 
@@ -1097,7 +1109,7 @@ class BuyNowCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
+                  color: cardBgColor,
                   borderRadius: const BorderRadius.only(
                     bottomLeft: Radius.circular(7),
                     bottomRight: Radius.circular(7),
@@ -1153,7 +1165,7 @@ class DeliveryOptionSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(12),
-      color: cardGrey,
+      color: cardBgColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1247,7 +1259,6 @@ class DeliveryOptionSection extends StatelessWidget {
     );
   }
 }
-
 
 
 

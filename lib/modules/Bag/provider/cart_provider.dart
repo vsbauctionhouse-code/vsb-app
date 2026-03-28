@@ -27,7 +27,8 @@ class CartProvider with ChangeNotifier {
   Future<void> updateCart({
     required List<String> productIds,
     required Box<CartItem> bagBox,
-  }) async {
+  }) async
+  {
     _isLoading = true;
     notifyListeners();
 
@@ -134,6 +135,10 @@ class CartProvider with ChangeNotifier {
     }
 
     _isLoading = false;
+    notifyListeners();
+  }
+
+  void clearCart() {
     notifyListeners();
   }
 }

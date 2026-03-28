@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart';
 import '../../../core/api/api_service.dart';
 import '../../../core/constant/api_url.dart';
 import '../model/auction_model.dart';
@@ -52,7 +55,13 @@ class AuctionProvider extends ChangeNotifier {
         errorMessage = "Failed to load $type auctions";
       }
     } catch (e) {
-      errorMessage = e.toString();
+      if (e.toString().contains('SocketException')) {
+        errorMessage = "Unable to connect to server. Please check your internet.";
+      } else {
+        errorMessage = "Something went wrong. Please try again.";
+      }
+
+      debugPrint("BuyNow Error: $e"); // keep logs in console only
     }
 
     _setLoading(type, false);
@@ -73,18 +82,30 @@ class AuctionProvider extends ChangeNotifier {
   Map<String, String?> productErrors = {};
   Set<String> fetchedProductGroups = {};
 
-  Future<void> fetchProductsByAuction(String auctionId) async {
-    if (productLoading[auctionId] == true) return;
+  int _requestId = 0;
+
+  Future<void> fetchProductsByAuction(
+      String auctionId, {
+        String? search,
+      }) async
+  {
+    final currentRequestId = ++_requestId;
 
     productLoading[auctionId] = true;
     productErrors[auctionId] = null;
     notifyListeners();
 
     try {
-      final jsonData = await ApiClient().get(
-      // final jsonData = await callGetApi(
-        "${ApiConstants.productsByAuction}?_id=$auctionId",
-      );
+      final encodedSearch = search != null ? Uri.encodeQueryComponent(search) : "";
+
+      final url =
+          "${ApiConstants.productsByAuction}?_id=$auctionId"
+          "${encodedSearch.isNotEmpty ? "&searchData=$encodedSearch" : ""}";
+
+      final jsonData = await ApiClient().get(url);
+
+      // 🔥 Ignore old API responses
+      if (currentRequestId != _requestId) return;
 
       if (jsonData != null && jsonData['code'] == 200) {
         final response = AuctionProductsResponse.fromJson(jsonData);
@@ -95,12 +116,26 @@ class AuctionProvider extends ChangeNotifier {
         auctionProducts[auctionId] = [];
       }
     } catch (e) {
-      productErrors[auctionId] = e.toString();
+      if (currentRequestId != _requestId) return;
+
+      String message = "Something went wrong";
+
+      if (e.toString().contains("502")) {
+        message = "Server is down. Please try again later";
+      } else if (e.toString().contains("SocketException")) {
+        message = "No internet connection";
+      } else if (e.toString().contains("Timeout")) {
+        message = "Request timed out";
+      }
+
+      productErrors[auctionId] = message;
       auctionProducts[auctionId] = [];
     }
 
-    productLoading[auctionId] = false;
-    notifyListeners();
+    if (currentRequestId == _requestId) {
+      productLoading[auctionId] = false;
+      notifyListeners();
+    }
   }
 
   Future<void> fetchProductsByIds(List<String> productIds) async {
@@ -158,35 +193,50 @@ class AuctionProvider extends ChangeNotifier {
   Map<String, List<AuctionLot>> auctionLots = {};
   Map<String, String?> lotErrors = {};
 
-  Future<void> fetchLotsByAuction(String auctionId) async {
+  int _lotRequestId = 0;
+
+  Future<void> fetchLotsByAuction(
+      String auctionId, {
+        String? search,
+      }) async {
+    final currentRequestId = ++_lotRequestId;
+
     lotLoading[auctionId] = true;
     lotErrors[auctionId] = null;
     notifyListeners();
 
     try {
-      final jsonData = await ApiClient().get(
-      // final jsonData = await callGetApi(
-        "${ApiConstants.lotsByAuction}?_id=$auctionId",
-      );
+      final encodedSearch = search != null ? Uri.encodeQueryComponent(search) : "";
+
+      final url =
+          "${ApiConstants.lotsByAuction}?_id=$auctionId"
+          "${encodedSearch.isNotEmpty ? "&searchData=$encodedSearch" : ""}";
+
+      final jsonData = await ApiClient().get(url);
+
+      /// 🔥 Ignore outdated responses
+      if (currentRequestId != _lotRequestId) return;
 
       if (jsonData != null && jsonData['code'] == 200) {
-        final response =
-        AuctionLotsResponse.fromJson(jsonData);
+        final response = AuctionLotsResponse.fromJson(jsonData);
 
-        auctionLots[auctionId] =
-            response.data?.lots ?? [];
+        auctionLots[auctionId] = response.data?.lots ?? [];
       } else {
         lotErrors[auctionId] =
             jsonData?['message'] ?? "Failed to load lots";
         auctionLots[auctionId] = [];
       }
     } catch (e) {
+      if (currentRequestId != _lotRequestId) return;
+
       lotErrors[auctionId] = e.toString();
       auctionLots[auctionId] = [];
     }
 
-    lotLoading[auctionId] = false;
-    notifyListeners();
+    if (currentRequestId == _lotRequestId) {
+      lotLoading[auctionId] = false;
+      notifyListeners();
+    }
   }
 
   Map<String, ProductDetails> productDetailsMap = {};
@@ -222,12 +272,19 @@ class AuctionProvider extends ChangeNotifier {
             jsonData?['message'] ?? "Failed to load product details";
       }
     } catch (e) {
-      productDetailsErrors[productId] = e.toString();
+      if (e is SocketException) {
+        productDetailsErrors[productId] = "No internet connection";
+      } else if (e is ClientException) {
+        productDetailsErrors[productId] = "Unable to connect to server";
+      } else {
+        productDetailsErrors[productId] = "Something went wrong";
+      }
     }
 
     productDetailsLoading[productId] = false;
     notifyListeners();
   }
+
   void clearProductDetails() {
     notifyListeners();
   }
@@ -280,7 +337,8 @@ class AuctionProvider extends ChangeNotifier {
     required String auctionId,
     String? productId,
     String? lotId,
-  }) async {
+  }) async
+  {
 
     _bidLoading(true);
     error = null;

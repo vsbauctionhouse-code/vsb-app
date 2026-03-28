@@ -25,6 +25,8 @@ class ItemDetailScreen extends StatefulWidget {
   final String auctionId;
   final bool activeStatus;
   final bool showcurrentbid;
+  final bool isPastAuction;final bool isUpcomingAuction;
+  final bool showFollowButton;
 
   const ItemDetailScreen({super.key,
     required this.productId,
@@ -32,6 +34,9 @@ class ItemDetailScreen extends StatefulWidget {
     required this.auctionTime,
     this.showcurrentbid = true,
     this.activeStatus =true,
+    this.isUpcomingAuction=false,
+    this.isPastAuction = false,
+    this.showFollowButton = true,
     this.showBottomBar = true});
 
   @override
@@ -64,8 +69,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
   @override
   void dispose() {
-    context.read<CurrentBidProvider>().disposeSocket();
+  //  context.read<CurrentBidProvider>().disposeSocket();
     super.dispose();
+
   }
 
   int selectedIndex = 0;
@@ -106,6 +112,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         scrollController: controller,
         auctionId: widget.auctionId,
         productId: widget.productId,
+        auctionTime: widget.auctionTime,
       ),
     );
   }
@@ -113,13 +120,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AuctionProvider>(
-        builder: (context, provider, _) {
+    return Consumer2<AuctionProvider , CurrentBidProvider>(
+        builder: (context, provider,bidProvider, _) {
           final isLoading = provider.isProductDetailsLoading(widget.productId);
           final error = provider.getProductDetailsError(widget.productId);
           final product = provider.getProductDetails(widget.productId);
-
-          final bidProvider = context.watch<CurrentBidProvider>();
 
           final images = product?.productPhotos ?? [];
           return Scaffold(
@@ -250,15 +255,17 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        FollowButton(
-                          productId: widget.productId,
-                          auctionId: widget.auctionId,
-                        ),
+
+                        if (widget.showFollowButton)
+                          FollowButton(
+                            productId: widget.productId,
+                            auctionId: widget.auctionId,
+                          ),
                       ],
                     ),
                     const HeightGap(gap: 0.020),
                     PriceRowContainer(
-                      label: "Auction Closes",
+                      label: widget.isPastAuction ? "Auction Closed on" : "Auction Closes",
                       amount: widget.auctionTime,
                     ),
                     const HeightGap(gap: 0.010),
@@ -267,6 +274,19 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                       amount:  "${product.reservePrice} INR",
                     ),
                     const HeightGap(gap: 0.010),
+
+                    if (!widget.isUpcomingAuction)
+                      if (widget.showcurrentbid)
+                        PriceRowContainer(
+                          label: widget.isPastAuction ? "Last Bid" : "Current Bid",
+                          amount: bidProvider.isLoading ? ""
+                              : bidProvider.errorMessage != null ?
+                          bidProvider.errorMessage! :
+                          "${bidProvider.currentBid} INR", ),
+
+                    if (!widget.isUpcomingAuction)
+                      const HeightGap(gap: 0.010),
+
                     PriceRowContainer(
                       label: "Estimate",
                       amount: "${product.estimatePrice} INR",
@@ -289,20 +309,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                       openHistorySheet(context);},),
                     const HeightGap(gap: 0.020),
                     InfoCard(
-                      sellerName: product.sellerInfo.sellerName,
-                      sellerMobile: product.sellerInfo.sellerMobile,
-                      sellerEmail: product.sellerInfo.sellerEmail,
-                      sellerImage: product.sellerInfo.sellerPhoto,
+                      sellerName: product.sellerInfo?.sellerName ?? "Unknown Seller",
+                      sellerMobile: product.sellerInfo?.sellerMobile ?? "No mobile",
+                      sellerEmail: product.sellerInfo?.sellerEmail ?? "No email",
+                      sellerImage: product.sellerInfo?.sellerPhoto ?? "Unknown Seller",
                     ),
                     const HeightGap(gap: 0.010),
-                    if (widget.showcurrentbid)
-                      PriceRowContainer(
-                        label: "Current Bid",
-                        amount: bidProvider.isLoading ?
-                        "Loading..."
-                            : bidProvider.errorMessage != null ?
-                        bidProvider.errorMessage! :
-                        "${bidProvider.currentBid} INR", ),
+
                     // const HeightGap(gap: 0.010),
                     // PriceRowContainer(
                     //   label: "StepBid",
@@ -386,7 +399,15 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                       return;
                     }
 
-                    final sellerId = product.sellerInfo.id;
+                    final sellerId = product.sellerInfo?.id;
+
+                    if (sellerId == null) {
+                      // handle error properly
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Seller info not available")),
+                      );
+                      return;
+                    }
 
                     final success = await provider.createBidOrder(
                       context: context,
@@ -539,7 +560,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text("₹ $amount",
+                      Text("$amount INR",
                         style: const TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,

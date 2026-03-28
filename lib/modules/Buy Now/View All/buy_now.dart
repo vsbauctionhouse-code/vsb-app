@@ -8,6 +8,8 @@ import '../../../core/constant/colors.dart';
 import '../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../core/widgets/custom_appbar.dart';
+import '../../../core/widgets/customtext_fields.dart';
+import '../../../core/widgets/shimmer_effects.dart';
 import '../../Profile/Favourites/provider/favourite_provider.dart';
 import '../Detail_Page/buyDetail_page.dart';
 import '../provider/buyNow_provider.dart';
@@ -76,18 +78,18 @@ class _BuyNowState extends State<BuyNow> {
           padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 10),
           child: Column(
             children: [
-              // SearchFilterRow(
-              //   onChanged: (value) { },
-              //   onFilterTap: () {
-              //     openFilterBottomSheet(context);
-              //   },
-              // ),
-              //
-              // SizedBox(height: 10,),
+              SearchFilterRow(
+                onChanged: (value) { },
+                onFilterTap: () {
+                  openFilterBottomSheet(context);
+                },
+              ),
+
+              SizedBox(height: 10,),
               Consumer<BuyNowProvider>(
                   builder: (context, provider, _) {
                     if (provider.isLoading) {
-                      return const Center(child: CircularProgressIndicator());
+                      return buildBuyNowShimmer();
                     }
 
                     if (provider.errorMessage != null) {
@@ -137,7 +139,7 @@ class _BuyNowState extends State<BuyNow> {
                           },
                           title: item.productName,
                           estimate: "Price",
-                          estAmount: "₹${item.sellPrice}",
+                          estAmount: "${item.sellPrice} INR",
                           onTap: () {
                             changeScreen(context, BuyDetailPage(
                               productId: item.id,

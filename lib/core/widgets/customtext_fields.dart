@@ -13,7 +13,6 @@ class CustomTextField extends StatelessWidget {
   final VoidCallback? onTap;
 
 
-  /// TextField
   final TextEditingController? controller;
   final TextInputType keyboardType;
   final bool obscureText;
@@ -21,14 +20,14 @@ class CustomTextField extends StatelessWidget {
   final FocusNode? focusNode;
   final inputFormatters;
 
-  /// Dropdown
+
   final bool isDropdown;
   final List<String>? dropdownItems;
   final String? selectedValue;
   final ValueChanged<String?>? onChanged;
   final bool useSimpleDropdown;
 
-  /// Description box
+
   final bool isDescription;
   final int maxLines;
 
@@ -49,7 +48,6 @@ class CustomTextField extends StatelessWidget {
     this.onTap,
 
 
-    // Dropdown
     this.isDropdown = false,
     this.dropdownItems,
     this.selectedValue,
@@ -89,8 +87,6 @@ class CustomTextField extends StatelessWidget {
   }
 
 
-
-  /// TEXT / DESCRIPTION FIELD
   Widget _textField() {
     return TextField(
       controller: controller,
@@ -98,6 +94,7 @@ class CustomTextField extends StatelessWidget {
       isDescription ? TextInputType.multiline : keyboardType,
       obscureText: obscureText,
       focusNode: focusNode,
+      cursorColor: Colors.black,
       inputFormatters: inputFormatters,
       maxLines: isDescription ? maxLines : 1,
       decoration: _decoration(),
@@ -152,7 +149,6 @@ class CustomTextField extends StatelessWidget {
 
 
 
-  /// COMMON DECORATION
   InputDecoration _decoration() {
     return InputDecoration(
       hintText: hintText,
@@ -212,49 +208,58 @@ class SearchFilterRow extends StatelessWidget {
   final VoidCallback? onFilterTap;
   final ValueChanged<String>? onChanged;
 
+  final VoidCallback? onTap;
+  final bool readOnly;
+
   const SearchFilterRow({
     super.key,
     this.controller,
     this.onFilterTap,
     this.onChanged,
+    this.onTap,
+    this.readOnly = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        /// Search Field
+
         Expanded(
           child: Container(
             height: 40,
             decoration: BoxDecoration(
               color: Colors.grey.shade50,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(color: Colors.grey.shade300),
             ),
             child: Row(
               children: [
                 InkWell(
-                  onTap: () {},
-                  borderRadius: BorderRadius.circular(10),
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(4),
                   child: Container(
                     height: 40,
                     width: 42,
                     decoration: BoxDecoration(
                       color: Colors.black,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: Center(
-                      child: Image.asset(AppAssets.search,
+                      child: Image.asset(
+                        AppAssets.search,
                         height: 22,
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
+
                 Expanded(
                   child: TextField(
                     controller: controller,
+                    readOnly: readOnly,
+                    onTap: onTap,
                     onChanged: onChanged,
                     decoration: const InputDecoration(
                       hintText: "Search here....",
@@ -272,18 +277,17 @@ class SearchFilterRow extends StatelessWidget {
           ),
         ),
 
-        /// Show Filter Button ONLY if onFilterTap is not null
         if (onFilterTap != null) ...[
           const SizedBox(width: 6),
           InkWell(
             onTap: onFilterTap,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(4),
             child: Container(
               height: 40,
               width: 42,
               decoration: BoxDecoration(
                 color: Colors.black,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Center(
                 child: Image.asset(
@@ -318,13 +322,12 @@ class MapFilterRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        /// Search Field
         Expanded(
           child: Container(
             height: 40,
             decoration: BoxDecoration(
               color: Colors.grey.shade100,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(color: Colors.grey.shade300),
             ),
             child: Row(
@@ -344,12 +347,12 @@ class MapFilterRow extends StatelessWidget {
                 const SizedBox(width: 8),
                 InkWell(
                   onTap: () {},
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(4),
                   child: Container(
                     height: 40,width: 42,
                     decoration: BoxDecoration(
                       color: Colors.black,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: Center(
                       child: Icon(Icons.my_location,color: appWhite,size: 22),
@@ -386,24 +389,27 @@ class TitleActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(title,
-          style: titleStyle ??
-              TextStyle(fontSize: 15, fontFamily: AppFonts.timesNewRoman,
-                  fontWeight: FontWeight.w400,color: Colors.black),
-        ),
-
-        InkWell(
-          onTap: onActionTap,
-          child: Text(actionText,
-            style: actionStyle ??
-                TextStyle(fontSize: 14, fontFamily: AppFonts.timesNewRoman,
-                    fontWeight: FontWeight.w500, color: Colors.grey),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(title,
+            style: titleStyle ??
+                TextStyle(fontSize: 15, fontFamily: AppFonts.timesNewRoman,
+                    fontWeight: FontWeight.w400,color: Colors.black),
           ),
-        ),
-      ],
+
+          InkWell(
+            onTap: onActionTap,
+            child: Text(actionText,
+              style: actionStyle ??
+                  TextStyle(fontSize: 14, fontFamily: AppFonts.timesNewRoman,
+                      fontWeight: FontWeight.w500, color: Colors.grey),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

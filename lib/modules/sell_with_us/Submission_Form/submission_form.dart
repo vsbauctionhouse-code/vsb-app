@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../core/common/toaster.dart';
@@ -9,6 +10,7 @@ import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
 import '../../../core/widgets/customtext_fields.dart';
+import '../../../core/widgets/shimmer_effects.dart';
 import '../model/category_model.dart';
 import '../provider/sellWithUs_Provider.dart';
 
@@ -228,7 +230,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
       return Consumer<SellWithUsProvider>(
           builder: (context, provider, child) {
             if (provider.isLoading) {
-              return const Center(child: CircularProgressIndicator());
+              return buildSellStepOneShimmer();
             }
 
             List<CategoryModel> categories = provider.categoryList;
@@ -325,8 +327,12 @@ class _SubmissionFormState extends State<SubmissionForm> {
             controller: antiqueListingController,
             label: "Antique Listing Period",
             hintText: "e.g. 1 month, 2 months",
-            keyboardType: TextInputType.phone,
             isRequired: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(2)
+            ],
           )
 
         ],

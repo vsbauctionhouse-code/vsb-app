@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/app_assets.dart';
@@ -6,14 +7,16 @@ import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_appbar.dart';
+import '../../../Auctions/Live_Auction/Lot_Screen/item_detail_screen/item_detail_screen.dart';
 import '../../../Buy Now/Detail_Page/buyDetail_page.dart';
 import '../provider/filter_provider.dart';
 
 class FilterResult extends StatefulWidget {
   final Map<String, dynamic> filters;
+  final bool isLiveAuction;
 
   const FilterResult({super.key,
-  required this.filters});
+  required this.filters,this.isLiveAuction = false,});
 
   @override
   State<FilterResult> createState() => _FilterResultState();
@@ -29,8 +32,15 @@ class _FilterResultState extends State<FilterResult> {
       context.read<FilterProvider>().fetchFilteredProducts(
         context: context,
         filters: widget.filters,
+        isLiveAuction: widget.isLiveAuction, // 👈 KEY
       );
     });
+  }
+
+  String formatDate(DateTime? date) {
+    if (date == null) return "";
+
+    return DateFormat('MMM dd, hh:mm a').format(date);
   }
 
   void openFilterBottomSheet(BuildContext context) {
@@ -106,6 +116,14 @@ class _FilterResultState extends State<FilterResult> {
                       itemBuilder: (context, index) {
                         final product = provider.products[index];
 
+                        final source = product.source.toUpperCase();
+
+                        if (source == "BUYNOW") {
+                          // BuyNow screen
+                        } else if (source == "AUCTION") {
+                          // Auction screen
+                        }
+
                         return BuyNowCard(
                           image:  product.productPhotos.isNotEmpty
                               ? product.productPhotos.first
@@ -114,21 +132,29 @@ class _FilterResultState extends State<FilterResult> {
                           isFavourite: false,
                           title: product.productName,
                           estimate: "Price",
-                          estAmount: "₹${product.sellPrice}",
-                          onTap: () {
-                            changeScreen(context, BuyDetailPage(
-                              productId: product.id,
-                              price: "${product.sellPrice}",
-                              isActive: true,
-                            ));
-
-                            // changeScreen(context, ItemDetailScreen(
-                            //   productId: product.id,
-                            //   auctionId:widget.auctionId,
-                            //   auctionTime:getTimeLeft(widget.endDate),
-                            //   activeStatus:product.isActive,
-                            // ),
-                          },
+                          estAmount: "${product.sellPrice} INR",
+                            onTap: () {
+                              if (product.source == "BUYNOW") {
+                                changeScreen(
+                                  context,
+                                  BuyDetailPage(
+                                    productId: product.id,
+                                    price: "${product.sellPrice}",
+                                    isActive: product.isActive,
+                                  ),
+                                );
+                              } else if (product.source == "AUCTION") {
+                                changeScreen(
+                                  context,
+                                  ItemDetailScreen(
+                                    productId: product.id,
+                                    auctionId: product.auctionId,
+                                    auctionTime: formatDate(product.endDate),
+                                    activeStatus: product.isActive,
+                                  ),
+                                );
+                              }
+                            }
                         );
                         // return CommonFilterCard(
                         //   image: product.productPhotos.isNotEmpty
