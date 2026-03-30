@@ -21,6 +21,7 @@ import '../../../provider/auction_provider.dart';
 class ItemDetailScreen extends StatefulWidget {
   final String productId;
   final String auctionTime;
+  final String? startDate;
   final bool showBottomBar;
   final String auctionId;
   final bool activeStatus;
@@ -32,6 +33,7 @@ class ItemDetailScreen extends StatefulWidget {
     required this.productId,
     required this.auctionId,
     required this.auctionTime,
+    this.startDate,
     this.showcurrentbid = true,
     this.activeStatus =true,
     this.isUpcomingAuction=false,
@@ -263,7 +265,16 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                           ),
                       ],
                     ),
-                    const HeightGap(gap: 0.020),
+                    const HeightGap(gap: 0.010),
+                    if (widget.isUpcomingAuction)
+                      PriceRowContainer(
+                          label:"Auction Start",
+                          amount:widget.startDate ?? ""),
+                    if (widget.isUpcomingAuction)
+                      const HeightGap(gap: 0.010),
+
+                    if (!widget.isUpcomingAuction)
+                    const HeightGap(gap: 0.010),
                     PriceRowContainer(
                       label: widget.isPastAuction ? "Auction Closed on" : "Auction Closes",
                       amount: widget.auctionTime,

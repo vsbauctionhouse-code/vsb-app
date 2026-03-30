@@ -26,11 +26,12 @@ class UpcomingAuctionScreen extends StatefulWidget {
   final String auctionId;
   final String banner;
   final DateTime? endDate;
+  final DateTime? startDate;
   final String?youtubeUrl;
 
   const UpcomingAuctionScreen({super.key,
     required this.appBarTitle,required this.auctionId,
-    required this.youtubeUrl,
+    required this.youtubeUrl,this.startDate,
    this.endDate,required this.banner});
 
   @override
@@ -69,7 +70,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
     if (endDate == null) return "";
 
     final now = DateTime.now();
-    final istEndDate = endDate.toLocal(); // ✅ convert to IST
+    final istEndDate = endDate.toLocal();
 
     final difference = istEndDate.difference(now);
 
@@ -84,7 +85,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
   String formatDate(DateTime? date) {
     if (date == null) return "";
 
-    final istDate = date.toLocal(); // ✅ convert to IST
+    final istDate = date.toLocal();
 
     return DateFormat('MMM dd, hh:mm a').format(istDate);
   }
@@ -187,7 +188,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                           children:  [
                             Icon(Icons.access_time, size: 12, color: Colors.black),
                             SizedBox(width: 4),
-                            Text(getTimeLeft(widget.endDate),
+                            Text(getTimeLeft(widget.startDate),
                               style: TextStyle(color: Colors.black,fontSize: 10),
                             ),
                           ],
@@ -329,22 +330,18 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                                         ? product.productPhotos.first
                                         : AppAssets.fruitBasket,
                                     showTime: !isPastAuction,
-                                    timerText: getTimeLeft(widget.endDate),
+                                    timerText: getTimeLeft(widget.startDate),
                                     title: product.productName,
 
 
-                                    // ✅ hide label if past auction
                                     label: isPastAuction ? "" : "Estimate Price",
-
-                                    // ✅ change estimate text
-                                    // estimate: isPastAuction ? "Last bid amount" : "Current Bid",
 
                                     estimate: isPastAuction
                                         ? "Last bid amount"
                                         : isUpcomingAuction
                                         ? "Reserve Price"
                                         : "Current Bid",
-                                    // ✅ hide amount if past auction
+
                                     amount: isPastAuction ? "" : "${product.estimatePrice} INR",
 
 
@@ -363,6 +360,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                                         ItemDetailScreen(
                                           productId: product.id,
                                           auctionId: widget.auctionId,
+                                          startDate:formatDate(widget.startDate),
                                           auctionTime: isPastAuction
                                               ? formatDate(widget.endDate)
                                               : formatDate(widget.endDate),

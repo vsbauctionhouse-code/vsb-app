@@ -59,7 +59,7 @@ class Product {
       productPhotos:
       (json['productPhotos'] as List? ?? []).map((e) => e.toString()).toList(),
       sellPrice: json['sellPrice'] ?? 0,
-      isActive: json['isActive'] ?? false, // ✅ added
+      isActive: json['isActive'] ?? false,
     );
   }
 }

@@ -63,7 +63,6 @@ class _YourBagState extends State<YourBag> {
   Widget build(BuildContext context) {
     final box = Hive.box<CartItem>('cartBox');
 
-    // ✅ GLOBAL EMPTY CHECK
     if (box.values.isEmpty) {
       return Scaffold(
         backgroundColor: appWhite,
@@ -543,7 +542,7 @@ class _YourBagState extends State<YourBag> {
                       //
                       //
                       //   if (productIds.isEmpty) {
-                      //     showSnackBar("Your bag is empty", context); // ✅ FIX
+                      //     showSnackBar("Your bag is empty", context);
                       //     return;
                       //   }
                       //

@@ -19,41 +19,40 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-
   @override
   Widget build(BuildContext context) {
-
     final auth = context.watch<AuthProvider>();
     return Scaffold(
-        resizeToAvoidBottomInset: true,
-        backgroundColor: Colors.white,
-        bottomNavigationBar: _bottomBar(auth),
-        body: Stack(
+      resizeToAvoidBottomInset: false,
+      backgroundColor: Colors.white,
+      bottomNavigationBar: _bottomBar(auth),
+      body: SizedBox(
+        height: screenHeight(context),
+        child: Stack(
           children: [
-            Image.asset(
-              AppAssets.bgImage,
-              fit: BoxFit.cover,
+            Positioned.fill(
+              child: Image.asset(AppAssets.bgImage, fit: BoxFit.cover),
             ),
-           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: SingleChildScrollView(
-                child: Column(
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: SingleChildScrollView(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       Align(
                         alignment: Alignment.topRight,
                         child: TextButton(
                           onPressed: () async {
-                            final prefs =
-                            await SharedPreferences.getInstance();
+                            final prefs = await SharedPreferences.getInstance();
                             await prefs.clear();
 
                             if (context.mounted) {
                               Navigator.pushReplacement(
                                 context,
-                                MaterialPageRoute(builder: (_) => const AppLauncher()),
+                                MaterialPageRoute(
+                                  builder: (_) => const AppLauncher(),
+                                ),
                               );
                             }
                           },
@@ -61,8 +60,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             "Skip",
                             style: TextStyle(
                               fontFamily: 'regular',
-                              color: Colors.black,fontWeight: FontWeight.w400,
-                              fontSize: 16,decoration: TextDecoration.underline),
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 16,
+                              decoration: TextDecoration.underline,
+                            ),
                           ),
                         ),
                       ),
@@ -70,10 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const HeightGap(gap: 0.030),
 
                       Center(
-                        child: Image.asset(
-                          AppAssets.loginImage,
-                          height: 210,
-                        ),
+                        child: Image.asset(AppAssets.loginImage, height: 210),
                       ),
 
                       const HeightGap(gap: 0.030),
@@ -81,7 +80,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         "Welcome to Smart Auctions",
                         style: TextStyle(
-                          fontSize: 20,fontFamily: 'regular',fontWeight: FontWeight.w400),
+                          fontSize: 20,
+                          fontFamily: 'regular',
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
 
                       const HeightGap(gap: 0.0020),
@@ -89,7 +91,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         "Sign in or create an account to explore live auctions, place bids, and win securely.",
                         style: TextStyle(
-                          color: Colors.grey,fontSize: 16,fontWeight: FontWeight.w400),
+                          color: Colors.grey,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
 
                       const HeightGap(gap: 0.030),
@@ -110,12 +115,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       const HeightGap(gap: 0.1),
 
-                      ]
-                ),),),),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ],
-        )
+        ),
+      ),
     );
   }
+
   Widget _bottomBar(AuthProvider auth) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -129,21 +139,19 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              /// 🔹 Continue Button
               AppButton(
                 text: auth.loginLoader ? "Please wait..." : "Continue",
                 height: 40,
                 onTap: auth.loginLoader
                     ? null
                     : () {
-                  if (auth.emailController.text.isEmpty) {
-                    showSnackBar(
-                        "Please enter your email", context);
-                    return;
-                  }
+                        if (auth.emailController.text.isEmpty) {
+                          showSnackBar("Please enter your email", context);
+                          return;
+                        }
 
-                  auth.loginApi(context);
-                },
+                        auth.loginApi(context);
+                      },
               ),
 
               const SizedBox(height: 10),
@@ -151,18 +159,23 @@ class _LoginScreenState extends State<LoginScreen> {
               RichText(
                 text: TextSpan(
                   text: 'Don’t have any account? ',
-                  style:
-                  const TextStyle(fontSize: 12, color: Colors.black),
+                  style: const TextStyle(fontSize: 12, color: Colors.black),
                   children: [
                     TextSpan(
                       text: 'SignUp',
                       style: const TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.bold,decoration: TextDecoration.underline,color: Colors.black),
+                        fontWeight: FontWeight.bold,
+                        decoration: TextDecoration.underline,
+                        color: Colors.black,
+                      ),
                       recognizer: TapGestureRecognizer()
                         ..onTap = () {
-                          Navigator.pushReplacement(context,
-                            MaterialPageRoute(builder: (_) => const SignupScreen()),
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const SignupScreen(),
+                            ),
                           );
                         },
                     ),

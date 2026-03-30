@@ -61,104 +61,106 @@ class _SignupScreenState extends State<SignupScreen> {
         resizeToAvoidBottomInset: true,
         backgroundColor: Colors.white,
         bottomNavigationBar: _bottomBar(auth),
-        body: Stack(
-          children: [
-            Image.asset(
-              AppAssets.bgImage,
-              fit: BoxFit.cover,
-            ),
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: TextButton(
-                            onPressed: () async {
-                              final prefs = await SharedPreferences.getInstance();
+        body: SizedBox(
+          height: screenHeight(context),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Image.asset(AppAssets.bgImage, fit: BoxFit.cover),
+              ),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Align(
+                            alignment: Alignment.topRight,
+                            child: TextButton(
+                              onPressed: () async {
+                                final prefs = await SharedPreferences.getInstance();
 
-                              await prefs.setBool(PrefKeys.isGuestUser, true);
+                                await prefs.setBool(PrefKeys.isGuestUser, true);
 
-                              if (context.mounted) {
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (_) => const AppLauncher()),
-                                );
-                              }
-                            },
-                            child: const Text("Skip",
-                              style: TextStyle(
-                                fontFamily: 'regular',
-                                color: Colors.black,fontWeight: FontWeight.w400, fontSize: 16,
-                                decoration: TextDecoration.underline,
+                                if (context.mounted) {
+                                  Navigator.pushReplacement(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) => const AppLauncher()),
+                                  );
+                                }
+                              },
+                              child: const Text("Skip",
+                                style: TextStyle(
+                                  fontFamily: 'regular',
+                                  color: Colors.black,fontWeight: FontWeight.w400, fontSize: 16,
+                                  decoration: TextDecoration.underline,
+                                ),
                               ),
                             ),
                           ),
-                        ),
 
-                        const HeightGap(gap: 0.030),
+                          const HeightGap(gap: 0.030),
 
-                        Center(
-                          child: Image.asset(
-                            AppAssets.loginImage,
-                            height: 210,
-                          ),
-                        ),
-
-                        const HeightGap(gap: 0.030),
-
-                        Text(
-                          "Welcome to Smart Auctions",
-                          style: TextStyle(
-                            fontSize: 20, fontFamily: 'regular',
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-
-                        const HeightGap(gap: 0.0020),
-
-                        Text(
-                          "Sign in or create an account to explore live auctions, place bids, and win securely.",
-                          style: TextStyle(
-                            color: Colors.grey, fontSize: 16,fontWeight: FontWeight.w400),
-                        ),
-
-                        const HeightGap(gap: 0.030),
-
-                        CustomTextField(
-                          label: "E-mail",
-                          hintText: "Enter email address",
-                          controller: auth.emailController,
-                          focusNode: _emailFocus,
-                          isRequired: true,
-                          prefixIcon: textFieldPrefix(
-                            icon: Image.asset(
-                              AppAssets.smsColored,
-                              fit: BoxFit.contain,
+                          Center(
+                            child: Image.asset(
+                              AppAssets.loginImage,
+                              height: 210,
                             ),
                           ),
-                          keyboardType: TextInputType.emailAddress,
-                        ),
 
-                        const HeightGap(gap: 0.020),
+                          const HeightGap(gap: 0.030),
 
-                        CustomTextField(
-                          label: "Full Name",
-                          hintText: "Enter full name",
-                          controller: auth.nameController,
-                          focusNode: _nameFocus,
-                          isRequired: true,
-                        ),
+                          Text(
+                            "Welcome to Smart Auctions",
+                            style: TextStyle(
+                              fontSize: 20, fontFamily: 'regular',
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
 
-                        const HeightGap(gap: 0.1),
-                      ]
-                  ),),),),
-          ],
+                          const HeightGap(gap: 0.0020),
+
+                          Text(
+                            "Sign in or create an account to explore live auctions, place bids, and win securely.",
+                            style: TextStyle(
+                              color: Colors.grey, fontSize: 16,fontWeight: FontWeight.w400),
+                          ),
+
+                          const HeightGap(gap: 0.030),
+
+                          CustomTextField(
+                            label: "E-mail",
+                            hintText: "Enter email address",
+                            controller: auth.emailController,
+                            focusNode: _emailFocus,
+                            isRequired: true,
+                            prefixIcon: textFieldPrefix(
+                              icon: Image.asset(
+                                AppAssets.smsColored,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                            keyboardType: TextInputType.emailAddress,
+                          ),
+
+                          const HeightGap(gap: 0.020),
+
+                          CustomTextField(
+                            label: "Full Name",
+                            hintText: "Enter full name",
+                            controller: auth.nameController,
+                            focusNode: _nameFocus,
+                            isRequired: true,
+                          ),
+
+                          const HeightGap(gap: 0.1),
+                        ]
+                    ),),),),
+            ],
+          ),
         )
     );
   }

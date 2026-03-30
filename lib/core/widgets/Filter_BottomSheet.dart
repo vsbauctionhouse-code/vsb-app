@@ -306,7 +306,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 const HeightGap(gap: 0.020),
               ],
 
-              /// Buttons
+
               Row(
                 children: [
                   Expanded(
@@ -344,11 +344,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                           "maxPrice": priceRange.end.toInt(),
                           "sort": getSortValue(),
 
-                          /// ✅ Add auctionId only for LiveAuction
                           if (widget.isLiveAuction && widget.auctionId != null)
                             "auctionId": widget.auctionId,
 
-                          /// ❌ Skip these for LiveAuction
                           if (!widget.isLiveAuction) ...{
                             "type": getSelectedTypes(),
                             if (getSortBy() != null) "sortBy": getSortBy(),
@@ -358,7 +356,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
                         debugPrint("FINAL FILTER BODY -> $filterData");
 
-                        /// ✅ SAME NAVIGATION FOR BOTH
                         changeScreen(
                           context,
                           FilterResult(filters: filterData,isLiveAuction: widget.isLiveAuction, ),
@@ -670,7 +667,7 @@ class _BidHistorySheet extends State<BidHistorySheet> {
                         ),
                       ),
 
-                    /// list
+
                     if (provider.history.isNotEmpty)
                       ...provider.history.asMap().entries.map((entry) {
 

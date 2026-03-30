@@ -73,7 +73,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
     if (endDate == null) return "";
 
     final now = DateTime.now();
-    final istEndDate = endDate.toLocal(); // ✅ convert to IST
+    final istEndDate = endDate.toLocal();
 
     final difference = istEndDate.difference(now);
 
@@ -88,7 +88,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
   String formatDate(DateTime? date) {
     if (date == null) return "";
 
-    final istDate = date.toLocal(); // ✅ convert to IST
+    final istDate = date.toLocal();
 
     return DateFormat('MMM dd, hh:mm a').format(istDate);
   }

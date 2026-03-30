@@ -353,6 +353,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   auctionId: auction.id,
                                   banner: auction.auctionImage,
                                   endDate: auction.endDate,
+                                  startDate: auction.startDate,
                                   youtubeUrl: auction.streamURL,
                                 ),);
                               _refreshData();
@@ -505,7 +506,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                         }
       
                                         if (!isAdded) {
-                                          // ONLY open bottom sheet for Buy Now
                                           openDeliveryBottomSheet(context, item);
                                         }
       
