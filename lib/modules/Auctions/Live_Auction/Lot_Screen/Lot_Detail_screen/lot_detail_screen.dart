@@ -28,9 +28,10 @@ class LotDetailScreen extends StatefulWidget {
   final String auctionId;
   final bool isPastAuction;
   final bool isUpcomingAuction;
+  final bool favouriteStatus;
 
   const LotDetailScreen({super.key,required this.lotId,required this.auctionTime, this.isUpcomingAuction=false,
-  this.showBottomBar = true, required this.auctionId,this.isPastAuction = false});
+  this.showBottomBar = true, required this.auctionId,this.isPastAuction = false,this.favouriteStatus = false,});
 
   @override
   State<LotDetailScreen> createState() => _LotDetailScreenState();
@@ -151,6 +152,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                         FollowButton(
                           lotId: widget.lotId,
                           auctionId: widget.auctionId,
+                          initialFollowing: widget.favouriteStatus,
                         ),
                       ],
                     ),

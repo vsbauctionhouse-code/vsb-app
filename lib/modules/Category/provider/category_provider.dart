@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../../core/api/api_service.dart';
 import '../../../core/constant/api_url.dart';
 import '../model/category_model.dart';
@@ -10,7 +9,10 @@ class BuyNowCategoryProvider extends ChangeNotifier {
 
   List<BuyNowCategory> categories = [];
   List<BuyNowSubCategory> subCategories = [];
-  List<BuyNowProduct> products = [];
+  ProductData _productData = ProductData();
+  ProductData get productData => _productData;
+
+
 
   bool categoryLoading = false;
   bool subCategoryLoading = false;
@@ -34,7 +36,6 @@ class BuyNowCategoryProvider extends ChangeNotifier {
 
       final json = await ApiClient().get(url);
 
-      /// 🔥 ignore outdated response
       if (currentRequestId != _categoryRequestId) return;
 
       if (json != null && json["code"] == 200) {
@@ -55,7 +56,7 @@ class BuyNowCategoryProvider extends ChangeNotifier {
     }
   }
 
-  /// SUBCATEGORY
+
   Future<void> fetchSubCategories(String categoryId) async {
     subCategoryLoading = true;
     notifyListeners();
@@ -98,28 +99,24 @@ class BuyNowCategoryProvider extends ChangeNotifier {
       }
 
       if (search != null && search.isNotEmpty) {
-        queryParams["searchData"] =
-            Uri.encodeQueryComponent(search);
+        queryParams["searchData"] = Uri.encodeQueryComponent(search);
       }
 
-      final uri = Uri.parse(ApiConstants.buyNowProducts)
-          .replace(queryParameters: queryParams);
+      final uri = Uri.parse(ApiConstants.buyNowProducts).replace(queryParameters: queryParams);
 
       final json = await ApiClient().get(uri.toString());
 
-      /// 🔥 Ignore outdated response
       if (currentRequestId != _productRequestId) return;
 
       if (json != null && json["code"] == 200) {
-        products = BuyNowProductsModel
-            .fromJson(json)
-            .data;
+        _productData = ProductModel
+            .fromJson(json).data!;
       } else {
-        products = [];
+
       }
     } catch (e) {
       if (currentRequestId != _productRequestId) return;
-      products = [];
+
     }
 
     if (currentRequestId == _productRequestId) {

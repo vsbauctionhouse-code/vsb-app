@@ -25,6 +25,7 @@ class ItemDetailScreen extends StatefulWidget {
   final bool showBottomBar;
   final String auctionId;
   final bool activeStatus;
+  final bool favouriteStatus;
   final bool showcurrentbid;
   final bool isPastAuction;final bool isUpcomingAuction;
   final bool showFollowButton;
@@ -36,6 +37,7 @@ class ItemDetailScreen extends StatefulWidget {
     this.startDate,
     this.showcurrentbid = true,
     this.activeStatus =true,
+    this.favouriteStatus = false,
     this.isUpcomingAuction=false,
     this.isPastAuction = false,
     this.showFollowButton = true,
@@ -114,7 +116,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         scrollController: controller,
         auctionId: widget.auctionId,
         productId: widget.productId,
-        auctionTime: widget.auctionTime,
+        auctionTime: widget.startDate??"",
       ),
     );
   }
@@ -262,6 +264,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                           FollowButton(
                             productId: widget.productId,
                             auctionId: widget.auctionId,
+                            initialFollowing: widget.favouriteStatus,
                           ),
                       ],
                     ),
@@ -413,7 +416,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                     final sellerId = product.sellerInfo?.id;
 
                     if (sellerId == null) {
-                      // handle error properly
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text("Seller info not available")),
                       );
@@ -449,7 +451,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
 
-          // Image shimmer
           Shimmer.fromColors(
             baseColor: Colors.grey.shade300,
             highlightColor: Colors.grey.shade100,
@@ -465,28 +466,18 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
           const SizedBox(height: 20),
 
-          // Title shimmer
           Shimmer.fromColors(
             baseColor: Colors.grey.shade300,
             highlightColor: Colors.grey.shade100,
-            child: Container(
-              height: 20,
-              width: 200,
-              color: Colors.white,
-            ),
+            child: Container(height: 20,width: 200,color: Colors.white),
           ),
 
           const SizedBox(height: 10),
 
-          // Price shimmer
           Shimmer.fromColors(
             baseColor: Colors.grey.shade300,
             highlightColor: Colors.grey.shade100,
-            child: Container(
-              height: 18,
-              width: 120,
-              color: Colors.white,
-            ),
+            child: Container(height: 18,width: 120,color: Colors.white),
           ),
         ],
       ),
@@ -526,36 +517,25 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
 
-                /// Close Button
                 Align(
                   alignment: Alignment.topRight,
                   child: GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: const Icon(
-                      Icons.close,
-                      color: Colors.white70,
-                    ),
+                    child: const Icon(Icons.close,color: Colors.white70),
                   ),
                 ),
 
                 const SizedBox(height: 10),
 
-                /// Title
-                const Text(
-                  "Verify Your Payment",
+                const Text("Verify Your Payment",
                   style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
+                    fontSize: 22,fontWeight: FontWeight.bold,color: Colors.white),
                 ),
 
                 const SizedBox(height: 20),
 
-                /// Amount Container
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      vertical: 18, horizontal: 20),
+                  padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(16),
@@ -563,20 +543,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Text(
-                        "Bid Amount",
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 14,
-                        ),
+                      const Text("Bid Amount",
+                        style: TextStyle(color: Colors.white70,fontSize: 14),
                       ),
                       const SizedBox(height: 8),
                       Text("$amount INR",
                         style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.greenAccent,
-                        ),
+                          fontSize: 28,fontWeight: FontWeight.bold,color: Colors.greenAccent),
                       ),
                     ],
                   ),
@@ -584,7 +557,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
                 const SizedBox(height: 24),
 
-                /// Pay Now Button
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -598,26 +570,18 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                       elevation: 8,
                       shadowColor: Colors.greenAccent.withValues(alpha: 0.6),
                     ),
-                    child: const Text(
-                      "Pay Now",
+                    child: const Text("Pay Now",
                       style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
+                        fontSize: 18,fontWeight: FontWeight.bold,color: Colors.black),
                     ),
                   ),
                 ),
 
                 const SizedBox(height: 12),
 
-                /// Small Note
                 const Text(
                   "Secure payment gateway enabled",
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white54,
-                  ),
+                  style: TextStyle(fontSize: 12,color: Colors.white54),
                 ),
               ],
             ),

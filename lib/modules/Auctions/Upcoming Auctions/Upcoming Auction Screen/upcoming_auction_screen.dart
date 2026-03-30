@@ -27,11 +27,11 @@ class UpcomingAuctionScreen extends StatefulWidget {
   final String banner;
   final DateTime? endDate;
   final DateTime? startDate;
-  final String?youtubeUrl;
+  final String?youtubeUrl;final bool favouriteStatus;
 
   const UpcomingAuctionScreen({super.key,
     required this.appBarTitle,required this.auctionId,
-    required this.youtubeUrl,this.startDate,
+    required this.youtubeUrl,this.startDate, this.favouriteStatus = false,
    this.endDate,required this.banner});
 
   @override
@@ -223,13 +223,13 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
 
                     if (!isPastAuction)
                       Positioned(
-                        bottom: 8,
-                        left: 8,
+                        bottom: 8,left: 8,
                         child: Consumer<FollowProvider>(
                           builder: (context, followProvider, _) {
 
-                            final isFollowing = followProvider
-                                .isFollowingAuction(widget.auctionId);
+                            final isFollowing =
+                                widget.favouriteStatus ||
+                                    followProvider.isFollowingAuction(widget.auctionId);
 
                             return InkWell(
                               onTap: () {
@@ -237,7 +237,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                                   context: context,
                                   auctionId: widget.auctionId,
                                 );
-                                },
+                              },
                               borderRadius: BorderRadius.circular(20),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -248,12 +248,13 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                                 child: Text(
                                   isFollowing ? "Following" : "Follow Auction",
                                   style: const TextStyle(
-                                    color: Colors.white,fontSize: 12,
+                                    color: Colors.white,
+                                    fontSize: 12,
                                   ),
                                 ),
                               ),
                             );
-                            },
+                          },
                         ),
                       ),
                   ],
@@ -367,6 +368,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                                           isPastAuction: isPastAuction,
                                           isUpcomingAuction: isUpcomingAuction,
                                           showBottomBar: false,
+                                          favouriteStatus: product.isFavourite,
                                         ),
                                       );
                                     },
@@ -378,11 +380,11 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                         ),
                       ],
                     );
-                        })
-                  ],
-                ),
-              ),
-            ),
+                  })
+            ],
+          ),
+        ),
+      ),
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),

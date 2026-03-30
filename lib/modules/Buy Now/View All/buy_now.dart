@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,6 +26,10 @@ class BuyNow extends StatefulWidget {
 class _BuyNowState extends State<BuyNow> {
 
   bool isGuestUser = false;
+
+  final TextEditingController _searchController = TextEditingController();
+
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -79,7 +85,13 @@ class _BuyNowState extends State<BuyNow> {
           child: Column(
             children: [
               SearchFilterRow(
-                onChanged: (value) { },
+                controller: _searchController,
+                onChanged: (value) {
+                  if (_debounce?.isActive ?? false) _debounce!.cancel();
+                  _debounce = Timer(const Duration(milliseconds: 500), () {
+                    context.read<BuyNowProvider>().fetchBuyNowList(search:value);
+                  });
+                },
                 onFilterTap: () {
                   openFilterBottomSheet(context);
                 },

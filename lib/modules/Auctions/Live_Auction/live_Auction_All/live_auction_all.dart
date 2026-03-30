@@ -85,10 +85,11 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
                   changeScreen(
                     context,
                     LiveAuctions(
-                        auctionId: auction.id,
-                        banner: auction.auctionImage,
-                        endDate: auction.endDate,
-                        youtubeUrl: auction.streamURL
+                      auctionId: auction.id,
+                      banner: auction.auctionImage,
+                      endDate: auction.endDate,
+                      youtubeUrl: auction.streamURL,
+                      favouriteStatus: auction.isFavourite,
                     ),
                   );
                 },

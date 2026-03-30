@@ -61,7 +61,7 @@ class AuctionProvider extends ChangeNotifier {
         errorMessage = "Something went wrong. Please try again.";
       }
 
-      debugPrint("BuyNow Error: $e"); // keep logs in console only
+      debugPrint("BuyNow Error: $e");
     }
 
     _setLoading(type, false);
@@ -75,8 +75,6 @@ class AuctionProvider extends ChangeNotifier {
   }
 
 
-  /// ---------------- PRODUCTS (Better Structure) ----------------
-
   Map<String, bool> productLoading = {};
   Map<String, List<AuctionProduct>> auctionProducts = {};
   Map<String, String?> productErrors = {};
@@ -84,10 +82,7 @@ class AuctionProvider extends ChangeNotifier {
 
   int _requestId = 0;
 
-  Future<void> fetchProductsByAuction(
-      String auctionId, {
-        String? search,
-      }) async
+  Future<void> fetchProductsByAuction(String auctionId, {String? search}) async
   {
     final currentRequestId = ++_requestId;
 
@@ -104,15 +99,13 @@ class AuctionProvider extends ChangeNotifier {
 
       final jsonData = await ApiClient().get(url);
 
-      // 🔥 Ignore old API responses
       if (currentRequestId != _requestId) return;
 
       if (jsonData != null && jsonData['code'] == 200) {
         final response = AuctionProductsResponse.fromJson(jsonData);
         auctionProducts[auctionId] = response.data?.products ?? [];
       } else {
-        productErrors[auctionId] =
-            jsonData?['message'] ?? "Failed to load products";
+        productErrors[auctionId] = jsonData?['message'] ?? "Failed to load products";
         auctionProducts[auctionId] = [];
       }
     } catch (e) {
@@ -159,7 +152,7 @@ class AuctionProvider extends ChangeNotifier {
         .toList();
   }
 
-  /// Getter helpers
+
   List<AuctionProduct> getProducts(String auctionId) => auctionProducts[auctionId] ?? [];
 
   bool isProductLoading(String auctionId) => productLoading[auctionId] ?? false;
@@ -173,8 +166,6 @@ class AuctionProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-
-  /// ---------------- LOTS (Same Scalable Structure) ----------------
 
   List<AuctionLot> getLots(String auctionId) => auctionLots[auctionId] ?? [];
 
@@ -196,9 +187,7 @@ class AuctionProvider extends ChangeNotifier {
   int _lotRequestId = 0;
 
   Future<void> fetchLotsByAuction(
-      String auctionId, {
-        String? search,
-      }) async {
+      String auctionId, {String? search,}) async {
     final currentRequestId = ++_lotRequestId;
 
     lotLoading[auctionId] = true;
@@ -214,7 +203,6 @@ class AuctionProvider extends ChangeNotifier {
 
       final jsonData = await ApiClient().get(url);
 
-      /// 🔥 Ignore outdated responses
       if (currentRequestId != _lotRequestId) return;
 
       if (jsonData != null && jsonData['code'] == 200) {
@@ -222,8 +210,7 @@ class AuctionProvider extends ChangeNotifier {
 
         auctionLots[auctionId] = response.data?.lots ?? [];
       } else {
-        lotErrors[auctionId] =
-            jsonData?['message'] ?? "Failed to load lots";
+        lotErrors[auctionId] = jsonData?['message'] ?? "Failed to load lots";
         auctionLots[auctionId] = [];
       }
     } catch (e) {
@@ -243,7 +230,6 @@ class AuctionProvider extends ChangeNotifier {
   Map<String, bool> productDetailsLoading = {};
   Map<String, String?> productDetailsErrors = {};
 
-  /// ---------------- PRODUCT DETAILS (GETTERS) ----------------
 
   bool isProductDetailsLoading(String productId) => productDetailsLoading[productId] ?? false;
 
@@ -268,8 +254,7 @@ class AuctionProvider extends ChangeNotifier {
         final response = ProductDetailsResponse.fromJson(jsonData);
         productDetailsMap[productId] = response.data;
       } else {
-        productDetailsErrors[productId] =
-            jsonData?['message'] ?? "Failed to load product details";
+        productDetailsErrors[productId] = jsonData?['message'] ?? "Failed to load product details";
       }
     } catch (e) {
       if (e is SocketException) {
@@ -315,8 +300,7 @@ class AuctionProvider extends ChangeNotifier {
         final response = LotDetailsResponse.fromJson(jsonData);
         lotDetailsMap[lotId] = response.data!;
       } else {
-        lotDetailsErrors[lotId] =
-            jsonData?['message'] ?? "Failed to load lot details";
+        lotDetailsErrors[lotId] = jsonData?['message'] ?? "Failed to load lot details";
       }
     } catch (e) {
       lotDetailsErrors[lotId] = e.toString();
@@ -345,16 +329,13 @@ class AuctionProvider extends ChangeNotifier {
 
     try {
 
-      /// build query
       final queryParams = {
         "auctionId": auctionId,
         "productId": productId ?? "",
         "lotId": lotId ?? "",
       };
 
-      final query = queryParams.entries
-          .map((e) => "${e.key}=${e.value}")
-          .join("&");
+      final query = queryParams.entries.map((e) => "${e.key}=${e.value}").join("&");
 
       final url = "${ApiConstants.bidHistory}?$query";
 

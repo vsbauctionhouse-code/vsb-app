@@ -49,7 +49,7 @@ class _LotScreenState extends State<LotScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
-    _searchController.dispose(); // 🔥 add this
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -121,68 +121,62 @@ class _LotScreenState extends State<LotScreen> {
         title: "${widget.appBarTitle} - Lot",
       ),
 
-      body:  SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 10),
-                child: Column(
-                  children: [
-                    SearchFilterRow(
-                      controller: _searchController,
-                      onChanged: (value) {
-                        if (_debounce?.isActive ?? false) _debounce!.cancel();
-                        _debounce = Timer(const Duration(milliseconds: 500), () {
-                          context.read<AuctionProvider>().fetchLotsByAuction(
-                            widget.auctionId, search: value,);
-                        });
-                      },
+      body:SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 10),
+          child: Column(
+            children: [
+              SearchFilterRow(
+                controller: _searchController,
+                onChanged: (value) {
+                  if (_debounce?.isActive ?? false) _debounce!.cancel();
+                  _debounce = Timer(const Duration(milliseconds: 500), () {
+                    context.read<AuctionProvider>().fetchLotsByAuction(
+                      widget.auctionId, search: value,);
+                  });
+                  },
                       // onFilterTap: () {
                       //   openFilterBottomSheet(context);
                       //   },
                     ),
-                    SizedBox(height: 10,),
+              SizedBox(height: 10,),
 
-                    /// 🔥 ONLY THIS REBUILDS
-                    Consumer<AuctionProvider>(
-                        builder: (context, provider, _) {
-                          final isLoading = provider.isLotLoading(widget.auctionId);
-                          final lots = provider.getLots(widget.auctionId);
-                          final error = provider.getLotError(widget.auctionId);
+              Consumer<AuctionProvider>(
+                  builder: (context, provider, _) {
+                    final isLoading = provider.isLotLoading(widget.auctionId);
+                    final lots = provider.getLots(widget.auctionId);
+                    final error = provider.getLotError(widget.auctionId);
 
-                          /// ✅ FIRST LOAD ONLY
-                          if (isLoading && lots.isEmpty) {
-                            return GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: 4,
-                              gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 8,
-                                mainAxisSpacing: 10,
-                                mainAxisExtent: 276,
-                              ),
-                              itemBuilder: (_, _) => const LotCardShimmer(),
-                            );
-                          }
+                    if (isLoading && lots.isEmpty) {
+                      return GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: 4,
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 10,
+                          mainAxisExtent: 276,
+                        ),
+                        itemBuilder: (_, _) => const LotCardShimmer(),
+                      );
+                    }
 
-                          /// ❌ ERROR
-                          if (error != null) {
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 40),
-                              child: Text(error, style: const TextStyle(color: Colors.red)),
-                            );
-                          }
+                    if (error != null) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 40),
+                        child: Text(error, style: const TextStyle(color: Colors.red)),
+                      );
+                    }
 
-                          /// ❌ EMPTY
-                          if (lots.isEmpty) {
-                            return const Padding(
-                              padding: EdgeInsets.only(top: 40),
-                              child: Text("No lots found"),
-                            );
-                          }
+                    if (lots.isEmpty) {
+                      return const Padding(
+                        padding: EdgeInsets.only(top: 40),
+                        child: Text("No lots found"),
+                      );
+                    }
 
-                          return
-                            Column(
+                    return Column(
                           children: [
 
                             if (isLoading)
@@ -228,16 +222,14 @@ class _LotScreenState extends State<LotScreen> {
                                             showTime: !isPastAuction,
                                             label: isPastAuction ? "" : "Estimate Price",
 
-                                            // ✅ change estimate text
-                                            // estimate: isPastAuction ? "Last bid amount" : "Current Bid",
                                             estimate: isPastAuction
                                                 ? "Last bid amount"
                                                 : isUpcomingAuction
                                                 ? "Reserve Price"
                                                 : "Current Bid",
-                                            // ✅ hide amount if past auction
+
                                             amount: isPastAuction ? "" : "${lot.estimatePrice} INR",
-                                            // bidAmount: bidText,
+
                                             bidAmount: isUpcomingAuction
                                                 ? "${lot.reservePrice} INR"
                                                 : bidProvider.isLoading
@@ -250,6 +242,7 @@ class _LotScreenState extends State<LotScreen> {
                                                   isPastAuction: isPastAuction,
                                                   isUpcomingAuction: isUpcomingAuction,
                                                   lotId: lot.id,
+                                                  favouriteStatus:lot.isFavourite,
                                                   auctionId: widget.auctionId,
                                                   showBottomBar:widget.appBarTitle.trim().toLowerCase() == "live auctions",
                                                   auctionTime:formatDate(widget.endDate)));
@@ -262,11 +255,11 @@ class _LotScreenState extends State<LotScreen> {
                             ),
                           ],
                         );
-                        })
-                  ],
-                ),
-              ),
-            ),
+                  })
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

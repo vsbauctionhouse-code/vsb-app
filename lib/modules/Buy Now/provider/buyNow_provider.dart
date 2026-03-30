@@ -20,6 +20,8 @@ class BuyNowProvider extends ChangeNotifier {
 
   String? errorMessage;
 
+  int _buyNowRequestId = 0;
+
   void _setLoading(bool value) {
     isLoading = value;
     notifyListeners();
@@ -30,36 +32,56 @@ class BuyNowProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchBuyNowList() async {
+  Future<void> fetchBuyNowList({String? search}) async {
+    final currentRequestId = ++_buyNowRequestId;
+
     _setLoading(true);
     errorMessage = null;
 
     try {
-      final jsonData = await ApiClient().get(ApiConstants.buyNow);
-      // final jsonData = await callGetApi(ApiConstants.buyNow);
+      final encodedSearch =
+      search != null ? Uri.encodeQueryComponent(search) : "";
+
+      final url =
+          "${ApiConstants.buyNow}"
+          "${encodedSearch.isNotEmpty ? "?searchData=$encodedSearch" : ""}";
+
+      final jsonData = await ApiClient().get(url);
+
+      if (currentRequestId != _buyNowRequestId) return;
 
       if (jsonData == null) {
         errorMessage = "No products available";
+        buyNowList = [];
+        _setLoading(false);
+        return;
       }
-      else if (jsonData['code'] == 200) {
+
+      if (jsonData['code'] == 200) {
         final model = BuyNowResponse.fromJson(jsonData);
         buyNowList = model.data;
-      }
-      else {
-        errorMessage =
-            jsonData['message']?.toString() ?? "Failed to fetch buy now list";
+      } else {
+        errorMessage = jsonData['message']?.toString() ??
+            "Failed to fetch buy now list";
+        buyNowList = [];
       }
     } catch (e) {
+      if (currentRequestId != _buyNowRequestId) return;
+
       if (e.toString().contains('SocketException')) {
-        errorMessage = "Unable to connect to server. Please check your internet.";
+        errorMessage =
+        "Unable to connect to server. Please check your internet.";
       } else {
         errorMessage = "Something went wrong. Please try again.";
       }
 
-      debugPrint("BuyNow Error: $e"); // keep logs in console only
+      buyNowList = [];
+      debugPrint("BuyNow Error: $e");
     }
 
-    _setLoading(false);
+    if (currentRequestId == _buyNowRequestId) {
+      _setLoading(false);
+    }
   }
 
   void clearList() {

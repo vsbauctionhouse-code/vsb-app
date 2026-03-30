@@ -16,6 +16,7 @@ import '../../../../core/widgets/customtext_fields.dart';
 import '../../../../core/widgets/shimmer_effects.dart';
 import '../../deposit/provider/currentBid_provider.dart';
 import '../../provider/auction_provider.dart';
+import '../../provider/follow_provider.dart';
 import '../Bid_Auction/Bid_auction_screen/bid_auction_screen.dart';
 import '../Lot_Screen/Lot_Screen/lot_screen.dart';
 import '../Lot_Screen/item_detail_screen/item_detail_screen.dart';
@@ -25,14 +26,15 @@ class LiveAuctions extends StatefulWidget {
   final String auctionId;
   final String banner;
   final DateTime? endDate;
-  final String?youtubeUrl;
+  final String?youtubeUrl;final bool favouriteStatus;
 
   const LiveAuctions({
     super.key,
     required this.auctionId,
     required this.banner,
     required this.youtubeUrl,
-    required this.endDate,});
+    required this.endDate,
+    this.favouriteStatus = false,});
 
   @override
   State<LiveAuctions> createState() => _LiveAuctionsState();
@@ -101,7 +103,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
   void initState() {
     super.initState();
     final data = getYoutubeVideoId(widget.youtubeUrl??"");
-    print(data);
+    // print(data);
     if (data!=null){
       _controller = YoutubePlayerController(
         initialVideoId:data ,
@@ -117,7 +119,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
       context.read<AuctionProvider>().fetchProductsByAuction(
         widget.auctionId,);
       if (widget.youtubeUrl == null || widget.youtubeUrl!.isEmpty) return;
-      print("videoId ${widget.youtubeUrl}");
+      // print("videoId ${widget.youtubeUrl}");
     });
   }
 
@@ -208,26 +210,41 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                           ),
                         ),
                       ),
-                    // Positioned(
-                    //   bottom: 8, left: 8,
-                    //   child: InkWell(
-                    //     onTap: () {
-                    //       // follow auction logic
-                    //     },
-                    //     borderRadius: BorderRadius.circular(20),
-                    //     child: Container(
-                    //       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    //       decoration: BoxDecoration(
-                    //         color: Colors.black,
-                    //         borderRadius: BorderRadius.circular(20),
-                    //       ),
-                    //       child: const Text("Follow Auction",
-                    //         style: TextStyle(
-                    //           color: Colors.white,fontSize: 12),
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
+                    Positioned(
+                      bottom: 8,left: 8,
+                      child: Consumer<FollowProvider>(
+                        builder: (context, followProvider, _) {
+
+                          final isFollowing =
+                              widget.favouriteStatus ||
+                                  followProvider.isFollowingAuction(widget.auctionId);
+
+                          return InkWell(
+                            onTap: () {
+                              context.read<FollowProvider>().toggleFollowAuction(
+                                context: context,
+                                auctionId: widget.auctionId,
+                              );
+                            },
+                            borderRadius: BorderRadius.circular(20),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: isFollowing ? Colors.grey[800] : Colors.black,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                isFollowing ? "Following" : "Follow Auction",
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -313,8 +330,8 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                                         auctionId:widget.auctionId,
                                         auctionTime: formatDate(widget.endDate),
                                         activeStatus:product.isActive,
-                                      ),
-                                      );
+                                        favouriteStatus:product.isFavourite,
+                                      ));
                                       },
                                   );
                                   },

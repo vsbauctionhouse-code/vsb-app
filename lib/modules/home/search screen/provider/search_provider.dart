@@ -28,8 +28,7 @@ class ProductListProvider extends ChangeNotifier {
       final encodedSearch =
       search != null ? Uri.encodeQueryComponent(search) : "";
 
-      final url =
-          "${ApiConstants.productList}?searchData=$encodedSearch";
+      final url = "${ApiConstants.productList}?searchData=$encodedSearch";
 
       final json = await ApiClient().get(url);
 
@@ -38,11 +37,9 @@ class ProductListProvider extends ChangeNotifier {
       if (json != null && json['code'] == 200) {
         final response = ProductListResponse.fromJson(json);
 
-        products = [
-          ...response.data.buyNow,
+        products = [...response.data.buyNow,
 
-        ]; productsAuctions = [
-          ...response.data.auction,
+        ]; productsAuctions = [...response.data.auction,
 
         ];
       } else {

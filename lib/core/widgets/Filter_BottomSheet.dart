@@ -2,10 +2,10 @@ import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/widgets/shimmer_effects.dart';
 import 'package:Galleria/modules/Auctions/deposit/provider/deposit_provider.dart';
+import 'package:Galleria/modules/sell_with_us/model/subcategory_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
 import '../../modules/Auctions/provider/auction_provider.dart';
 import '../../modules/Category/category_product.dart';
 import '../../modules/Category/provider/category_provider.dart';
@@ -36,6 +36,10 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
   String? selectedCategoryId;
   String? selectedCategory;
+
+  String? selectedSubCategory;
+  String? selectedSubCategoryId;
+
   String selectedPricing = "Low to High";
   String selectedSort = "All";
   // List<String> selectedStatus = [];
@@ -45,7 +49,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
   final categories = ["Category A", "Category B", "Category C"];
   final pricing = ["Low to High", "High to Low"];
-  final sort = ["Ending Soonest","Newly Listed",]; // "Highest Bids"
+  final sort = ["Ending Soonest","Newly Listed",];
   final auctionType = ["Live", "Upcoming", "Past","BuyNow"];
   // final auctionType = ["All","Timed Auction", "Reserved Auction", "No-Reserved Auction"];
 
@@ -85,8 +89,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     if (selectedDate == null) return null;
 
     return selectedDate!
-        .toUtc() // ✅ convert to UTC
-        .toIso8601String(); // ✅ ISO format
+        .toUtc()
+        .toIso8601String();
   }
 
   @override
@@ -143,19 +147,72 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       runSpacing: 8,
                       children: categories.map((cat) {
                         return customChoiceChip(
-                          label: cat.categoryName, // use name
+                          label: cat.categoryName,
                           isSelected: selectedCategoryId == cat.id,
                           onTap: () {
                             setState(() {
                               selectedCategory = cat.categoryName;
                               selectedCategoryId = cat.id;
+
+                              selectedSubCategory = null;
+                              selectedSubCategoryId = null;
                             });
+
+                            final provider = context.read<SellWithUsProvider>();
+                            provider.clearSubCategories();
+                            provider.fetchSubCategories(cat.id);
                           },
                         );
                       }).toList(),
                     );
                   }),
 
+
+              Consumer<SellWithUsProvider>(
+                builder: (context, provider, child) {
+
+                  if (selectedCategoryId == null) {
+                    return const SizedBox.shrink();
+                  }
+
+                  if (provider.isSubLoading) {
+                    return buildCategoryShimmer();
+                  }
+
+                  final subCategories = provider.subCategoryList;
+
+                  if (subCategories.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const HeightGap(gap: 0.030),
+                      sectionTitle("Sort By Sub Category"),
+
+                      const HeightGap(gap: 0.010),
+
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: subCategories.map((subCat) {
+                          return customChoiceChip(
+                            label: subCat.name,
+                            isSelected: selectedSubCategoryId == subCat.id,
+                            onTap: () {
+                              setState(() {
+                                selectedSubCategory = subCat.name;
+                                selectedSubCategoryId = subCat.id;
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  );
+                },
+              ),
               const HeightGap(gap: 0.030),
 
               sectionTitle("By Pricing"),
@@ -340,6 +397,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         onTap: () {
                         final filterData = {
                           "categoryId": selectedCategoryId != null ? [selectedCategoryId] : [],
+                          "subCategoryId": selectedSubCategoryId !=null ? [selectedSubCategoryId] :[],
                           "minPrice": priceRange.start.toInt(),
                           "maxPrice": priceRange.end.toInt(),
                           "sort": getSortValue(),
@@ -361,37 +419,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                           FilterResult(filters: filterData,isLiveAuction: widget.isLiveAuction, ),
                         );
                       }
-                        // onTap: () {
-                        //
-                        //   final filterData = {
-                        //     "categoryId": selectedCategoryId != null ? [selectedCategoryId] : [],
-                        //     "type": getSelectedTypes(),
-                        //     "minPrice": priceRange.start.toInt(),
-                        //     "maxPrice": priceRange.end.toInt(),
-                        //     "sort": getSortValue(),
-                        //     if (getSortBy() != null) "sortBy": getSortBy(),
-                        //     if (getStartDate() != null) "startDate": getStartDate(),
-                        //   };
-                        //
-                        //   /// PRINT FILTER DATA
-                        //   debugPrint("--------- FILTER DATA ---------");
-                        //   debugPrint("CategoryId: ${filterData["categoryId"]}");
-                        //   debugPrint("Type: ${filterData["type"]}");
-                        //   debugPrint("Min Price: ${filterData["minPrice"]}");
-                        //   debugPrint("Max Price: ${filterData["maxPrice"]}");
-                        //   debugPrint("Sort: ${filterData["sort"]}");
-                        //   debugPrint("SortBy: ${filterData["sortBy"]}");
-                        //   debugPrint("Start Date: ${filterData["startDate"]}");
-                        //   debugPrint("--------------------------------");
-                        //
-                        //   /// PRINT FULL MAP
-                        //   debugPrint("Full Filter Map -> $filterData");
-                        //
-                        //   changeScreen(
-                        //     context,
-                        //     FilterResult(filters: filterData),
-                        //   );
-                        // }
                     ),
                   ),
                 ],
@@ -433,13 +460,9 @@ Widget customChoiceChip({
         color: isSelected ? Colors.black : themegrey,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        label,
+      child: Text(label,
         style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-          color: isSelected ? Colors.white : Colors.black,
-        ),
+          fontSize: 14,fontWeight: FontWeight.w500,color: isSelected ? Colors.white : Colors.black),
       ),
     ),
   );}
@@ -904,8 +927,7 @@ class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
         controller: widget.scrollController,
         child: Padding(
           padding: EdgeInsets.only(
-            left: 12, right: 12, top: 2,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+            left: 12, right: 12, top: 2,bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -930,43 +952,6 @@ class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
                   );
                 },
               ),
-
-              //  Text(
-              //   "Purchasing info",
-              //   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
-              // ),
-              //
-              // const HeightGap(gap: 0.020),
-              //
-              // RichText(
-              //   text: TextSpan(
-              //     style:  TextStyle(
-              //       fontSize: 14,
-              //       fontWeight: FontWeight.w400,
-              //       fontFamily: AppFonts.timesNewRoman,
-              //       color: Colors.black,
-              //     ),
-              //     children: [
-              //       const TextSpan(
-              //         text: "Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. \n\n",
-              //       ),
-              //       const TextSpan(
-              //         text:
-              //         "It has survived not  only five centuries, but also the leap into electronic typesetting,  remaining essentially unchanged. \n\n",
-              //       ),
-              //       const TextSpan(
-              //         text: "It was popularised in the 1960s with  the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker  including versions of Lorem Ipsum.\n\n",
-              //       ),
-              //       const TextSpan(
-              //         text:
-              //         "Lorem Ipsum is simply dummy text of the printing and  typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of  type and scrambled it to make a type specimen book. \n\n",
-              //       ),
-              //       const TextSpan(
-              //         text: "It was popularised in the 1960s with  the release of Letraset sheets containing Lorem Ipsum passages, and more recently.\n\n",
-              //       ),
-              //     ],
-              //   ),
-              // ),
 
               const HeightGap(gap: 0.020),
             ],
@@ -1092,38 +1077,25 @@ class _SubCategorySheet extends State<SubCategorySheet> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            /// Circular Image
             ClipOval(
-              child: Image.network(
-                image,
-                height: 44,
-                width: 44,
-                fit: BoxFit.cover,
-              ),
+              child: Image.network(image,
+                height: 44,width: 44,fit: BoxFit.cover),
             ),
 
             const SizedBox(height: 4),
 
-            Text(
-              title,
+            Text(title,
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-              ),
+              style: const TextStyle(fontSize: 11,fontWeight: FontWeight.w500),
             ),
 
             const SizedBox(height: 2),
 
             Text(
               price,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: Colors.black,
-              ),
+              style: const TextStyle(fontSize: 11,fontWeight: FontWeight.w500,color: Colors.black),
             ),
           ],
         ),

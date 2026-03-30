@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/common/navigation.dart';
@@ -141,7 +140,7 @@ class _AllCategoryState extends State<AllCategory> {
                           label: "${category.totalItems} items",
                             onTap: () async {
 
-                              if (_isNavigating) return; // 🚫 block multiple taps
+                              if (_isNavigating) return;
                               _isNavigating = true;
 
                               final provider = context.read<BuyNowCategoryProvider>();
@@ -158,7 +157,7 @@ class _AllCategoryState extends State<AllCategory> {
                                   context,
                                   CategoryProduct(
                                     subCategoryName: category.categoryName,
-                                    subCategoryId: "", // empty
+                                    subCategoryId: "",
                                     categoryId: category.categoryId,
                                   ),
                                 );

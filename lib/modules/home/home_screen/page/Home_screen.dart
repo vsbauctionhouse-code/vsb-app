@@ -186,10 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       RichText(
                         text: TextSpan(
                           style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
-                          ),
+                            fontSize: 16,fontWeight: FontWeight.w600,color: Colors.black),
                           children: [
                             const TextSpan(
                               text: "Hello ",
@@ -208,14 +205,10 @@ class _HomeScreenState extends State<HomeScreen> {
       
                       const HeightGap(gap: 0.0010),
       
-                      const Text(
-                        'Let’s Make a Bid!',
+                      const Text('Let’s Make a Bid!',
                         style: TextStyle(
                           fontSize: 14,
-                          fontStyle: FontStyle.italic,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black,
-                        ),
+                          fontStyle: FontStyle.italic,fontWeight: FontWeight.w400,color: Colors.black),
                       ),
                     ],
                   ),
@@ -287,39 +280,52 @@ class _HomeScreenState extends State<HomeScreen> {
                       }
                     },
                   ),
-                  const HeightGap(gap: 0.015),
-      
-                  TitleActionRow(
-                    title: "Live Auctions",
-                    actionText: "View All",
-                    onActionTap: () {
-                        changeScreen(context, const LiveAuctionAll());
-                        _refreshData();
-                    },
-                  ),
+
                   Consumer<AuctionProvider>(
                     builder: (context, provider, _) {
-                      return CommonCarouselSection(
-                        sectionTitle: "Live Auctions",
-                        isLoading: provider.isLoadingLive,
-                        auctions: provider.liveAuctions,
-                        onAuctionTap: (auction) {
-                          context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
-                          changeScreen(
-                            context,
-                            LiveAuctions(
-                              auctionId: auction.id,
-                              banner: auction.auctionImage,
-                              endDate: auction.endDate,
-                              youtubeUrl: auction.streamURL,
-      
-                            ),
-                          );
-                        },
+                      final auctions = provider.liveAuctions;
+                      final isLoading = provider.isLoadingLive;
+
+                      if (!isLoading && auctions.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const HeightGap(gap: 0.015),
+
+                          TitleActionRow(
+                            title: "Live Auctions",
+                            actionText: "View All",
+                            onActionTap: () {
+                              changeScreen(context, const LiveAuctionAll( ));
+                              _refreshData();
+                            },
+                          ),
+
+                          CommonCarouselSection(
+                            sectionTitle: "Live Auctions",
+                            isLoading: isLoading,
+                            auctions: auctions,
+                            onAuctionTap: (auction) {
+                              context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
+                              changeScreen(
+                                context,
+                                LiveAuctions(
+                                  auctionId: auction.id,
+                                  banner: auction.auctionImage,
+                                  endDate: auction.endDate,
+                                  youtubeUrl: auction.streamURL,
+                                  favouriteStatus: auction.isFavourite,
+                                ),
+                              );
+                            },
+                          ),
+                        ],
                       );
                     },
                   ),
-                  const HeightGap(gap: 0.020),
                   Consumer<AuctionProvider>(
                     builder: (context, provider, _) {
                       final auctions = provider.upcomingAuctions;
@@ -332,6 +338,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          const HeightGap(gap: 0.015),
                           TitleActionRow(
                             title: "Upcoming Auctions",
                             actionText: "View All",
@@ -355,6 +362,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   endDate: auction.endDate,
                                   startDate: auction.startDate,
                                   youtubeUrl: auction.streamURL,
+                                  favouriteStatus: auction.isFavourite,
                                 ),);
                               _refreshData();
                               },
@@ -436,13 +444,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Center(child: Text("No Buy Now items available")),
                           );
                         }
-          
+
                         final favProvider = context.watch<FavouriteProvider>();
-          
+
                         return ValueListenableBuilder(
                           valueListenable: Hive.box<CartItem>('cartBox').listenable(),
                           builder: (context, Box<CartItem> cartBox, _) {
-          
+
                             return SizedBox(
                               height: 285,
                               child: ListView.separated(
@@ -452,19 +460,20 @@ class _HomeScreenState extends State<HomeScreen> {
                                 separatorBuilder: (context, index) =>
                                 const SizedBox(width: 10),
                                 itemBuilder: (context, index) {
-          
+
                                   final item = provider.buyNowList[index];
                                   bool isAdded = cartBox.values.any((e) => e.productId == item.id);
-          
+
                                   bool isFav = favProvider.favouriteModel?.data
                                       .any((e) => e.product.id == item.id) ??
                                       false;
-          
+
                                   return CommonItemCard(
                                     image: item.productPhotos.isNotEmpty
                                         ? item.productPhotos.first
                                         : AppAssets.fruitBasket,
                                     title: item.productName,
+
                                     label: "Price",
                                     amount: "${item.sellPrice} INR",
                                     buttonText: !item.isActive
@@ -494,7 +503,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       _refreshData();
                                     },
                                     onButtonTap: () {
-          
+
                                       if (isGuestUser) {
                                         showLoginRequiredDialog(context);
                                       } else {
@@ -504,11 +513,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                           );
                                           return;
                                         }
-      
+
                                         if (!isAdded) {
                                           openDeliveryBottomSheet(context, item);
                                         }
-      
+
                                         if (!isAdded) {
                                           cartBox.add(
                                             CartItem(
@@ -521,7 +530,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                               deliveryType: "delivery"
                                             ),
                                           );
-          
+
                                           ScaffoldMessenger.of(context).showSnackBar(
                                             const SnackBar(content: Text("Added to bag")),
                                           );
@@ -588,11 +597,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                     subCategorySheet(context);
           
                                   } else {
-                                    changeScreen(
-                                      context,
+                                    changeScreen(context,
                                       CategoryProduct(
                                         subCategoryName: category.categoryName,
-                                        subCategoryId: "", // empty
+                                        subCategoryId: "",
                                         categoryId: category.categoryId,
                                       ),
                                     );

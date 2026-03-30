@@ -153,12 +153,14 @@ class FollowButton extends StatelessWidget {
   final String? lotId;
   final String? productId;
   final String? auctionId;
+  final bool initialFollowing;
 
   const FollowButton({
     super.key,
     this.lotId,
     this.productId,
     this.auctionId,
+    this.initialFollowing = false,
   });
 
   @override
@@ -166,7 +168,7 @@ class FollowButton extends StatelessWidget {
 
     final provider = context.watch<FollowProvider>();
 
-    bool isFollowing = false;
+    bool isFollowing = initialFollowing;
 
     if (productId != null) {
       isFollowing = provider.isFollowingProduct(productId!);

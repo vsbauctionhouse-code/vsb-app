@@ -222,83 +222,85 @@ class SearchFilterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-
-        Expanded(
-          child: Container(
-            height: 40,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade50,
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: Row(
-              children: [
-                InkWell(
-                  onTap: onTap,
-                  borderRadius: BorderRadius.circular(4),
-                  child: Container(
-                    height: 40,
-                    width: 42,
-                    decoration: BoxDecoration(
-                      color: Colors.black,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Center(
-                      child: Image.asset(
-                        AppAssets.search,
-                        height: 22,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-
-                Expanded(
-                  child: TextField(
-                    controller: controller,
-                    readOnly: readOnly,
-                    onTap: onTap,
-                    onChanged: onChanged,
-                    decoration: const InputDecoration(
-                      hintText: "Search here....",
-                      hintStyle: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 14,
-                      ),
-                      border: InputBorder.none,
-                      isDense: true,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        if (onFilterTap != null) ...[
-          const SizedBox(width: 6),
-          InkWell(
-            onTap: onFilterTap,
-            borderRadius: BorderRadius.circular(4),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+      child: Row(
+        children: [
+          Expanded(
             child: Container(
               height: 40,
-              width: 42,
               decoration: BoxDecoration(
-                color: Colors.black,
+                color: Colors.grey.shade50,
                 borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: Colors.grey.shade300),
               ),
-              child: Center(
-                child: Image.asset(
-                  'assets/images/filter.png',
-                  height: 30,
-                ),
+              child: Row(
+                children: [
+                  InkWell(
+                    onTap: onTap,
+                    borderRadius: BorderRadius.circular(4),
+                    child: Container(
+                      height: 40,
+                      width: 42,
+                      decoration: BoxDecoration(
+                        color: Colors.black,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Center(
+                        child: Image.asset(
+                          AppAssets.search,
+                          height: 22,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+
+                  Expanded(
+                    child: TextField(
+                      controller: controller,
+                      readOnly: readOnly,
+                      onTap: onTap,
+                      onChanged: onChanged,
+                      decoration: const InputDecoration(
+                        hintText: "Search here....",
+                        hintStyle: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 14,
+                        ),
+                        border: InputBorder.none,
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
+
+          if (onFilterTap != null) ...[
+            const SizedBox(width: 6),
+            InkWell(
+              onTap: onFilterTap,
+              borderRadius: BorderRadius.circular(4),
+              child: Container(
+                height: 40,
+                width: 42,
+                decoration: BoxDecoration(
+                  color: Colors.black,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Center(
+                  child: Image.asset(
+                    'assets/images/filter.png',
+                    height: 30,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -390,7 +392,7 @@ class TitleActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

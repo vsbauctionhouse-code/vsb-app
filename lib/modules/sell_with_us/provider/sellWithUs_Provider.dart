@@ -6,13 +6,16 @@ import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
 import '../../home/home_screen/page/Home_screen.dart';
 import '../model/category_model.dart';
+import '../model/subcategory_model.dart';
 
 class SellWithUsProvider extends ChangeNotifier {
 
   List<CategoryModel> categoryList = [];
+  List<SubCategoryModel> subCategoryList = [];
 
-  bool isLoading = false;      // category loading
-  bool isSubmitting = false;   // form submission loading
+  bool isLoading = false;
+  bool isSubLoading = false;
+  bool isSubmitting = false;
 
   Future<void> fetchSellCategories() async {
 
@@ -37,7 +40,35 @@ class SellWithUsProvider extends ChangeNotifier {
   }
 
 
-  /// SUBMIT PRODUCT
+  Future<void> fetchSubCategories(String categoryId) async {
+    isSubLoading = true;
+    notifyListeners();
+
+    try {
+      final jsonData = await ApiClient().get("${ApiConstants.subCategory}?categoryId=$categoryId");
+
+      if (jsonData != null && jsonData["code"] == 200) {
+        List list = jsonData["data"];
+
+        subCategoryList =
+            list.map((e) => SubCategoryModel.fromJson(e)).toList();
+      } else {
+        subCategoryList = [];
+      }
+    } catch (e) {
+      debugPrint("SubCategory error: $e");
+      subCategoryList = [];
+    }
+
+    isSubLoading = false;
+    notifyListeners();
+  }
+
+  void clearSubCategories() {
+    subCategoryList = [];
+    notifyListeners();
+  }
+
   Future<void> addUserProduct({
     required BuildContext context,
     required String categoryId,
@@ -46,7 +77,8 @@ class SellWithUsProvider extends ChangeNotifier {
     required String listingPeriod,
     required String description,
     required List<File> photos,
-  }) async {
+  }) async
+  {
 
     isSubmitting = true;
     notifyListeners();

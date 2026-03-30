@@ -29,6 +29,7 @@ class Auction {
   final DateTime? startDate;
   final DateTime? endDate;
   final String? streamURL;
+  final bool isFavourite;
 
   Auction({
     required this.id,
@@ -37,6 +38,7 @@ class Auction {
     this.startDate,
     this.endDate,
     this.streamURL,
+    required this.isFavourite,
   });
 
   factory Auction.fromJson(Map<String, dynamic> json) {
@@ -51,6 +53,7 @@ class Auction {
           ? DateTime.tryParse(json['endDate'])
           : null,
       streamURL: json['streamURL'],
+      isFavourite: json['isFollow'] ?? false,
     );
   }
 }

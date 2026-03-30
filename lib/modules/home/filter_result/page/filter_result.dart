@@ -32,7 +32,7 @@ class _FilterResultState extends State<FilterResult> {
       context.read<FilterProvider>().fetchFilteredProducts(
         context: context,
         filters: widget.filters,
-        isLiveAuction: widget.isLiveAuction, // 👈 KEY
+        isLiveAuction: widget.isLiveAuction,
       );
     });
   }

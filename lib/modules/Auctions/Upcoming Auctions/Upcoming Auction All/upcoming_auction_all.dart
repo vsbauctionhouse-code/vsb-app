@@ -69,7 +69,9 @@ class _UpcomingAuctionAllState extends State<UpcomingAuctionAll> {
                         auctionId: auction.id,
                         banner: auction.auctionImage,
                         endDate: auction.endDate,
+                        startDate: auction.startDate,
                         youtubeUrl: auction.streamURL,
+                        favouriteStatus: auction.isFavourite,
                       ),
                     );
                     },

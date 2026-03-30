@@ -1,10 +1,8 @@
 import 'dart:async';
-
 import 'package:Galleria/modules/home/search%20screen/provider/search_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-
 import '../../../core/common/dimensions.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/app_assets.dart';
@@ -32,7 +30,6 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ProductListProvider>().fetchProducts();
     });
@@ -42,7 +39,7 @@ class _SearchScreenState extends State<SearchScreen> {
     if (endDate == null) return "";
 
     final now = DateTime.now();
-    final istEndDate = endDate.toLocal(); // ✅ convert to IST
+    final istEndDate = endDate.toLocal();
 
     final difference = istEndDate.difference(now);
 
@@ -67,13 +64,12 @@ class _SearchScreenState extends State<SearchScreen> {
     _debounce?.cancel();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: const CustomAppBar(
-          title: "Search",
-        ),
-        backgroundColor: appWhite,
+      appBar: const CustomAppBar(title: "Search"),
+      backgroundColor: appWhite,
 
       body: Consumer<ProductListProvider>(
         builder: (context, provider, _) {
@@ -113,46 +109,44 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                     )
 
-
-                    else
-                    ...[  GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: products.length,
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 10,
-                          mainAxisExtent: 215,
-                        ),
-                        itemBuilder: (context, index) {
-
-                          final product = products[index];
-
-                            return BuyNowCard(
-                              image: product.productPhoto.isNotEmpty
-                                  ? product.productPhoto.first
-                                  : AppAssets.imageNotFound,
-                              timerText: "",
-                              // isFavourite: false,
-                              title: product.productName,
-                              estimate: "Price",
-                              estAmount: "${product.sellPrice ?? 0} INR",
-                              onTap: () {
-                                changeScreen(
-                                  context,
-                                  BuyDetailPage(
-                                    productId: product.productId,
-                                    price: "${product.sellPrice}",
-                                    isActive: product.isActive,
-                                  ),
-                                );
-                              },
-                            );
-
-
-                        },
+                  else
+                    ...[
+                      GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: products.length,
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 8,
+                        mainAxisSpacing: 10,
+                        mainAxisExtent: 215,
                       ),
+                      itemBuilder: (context, index) {
+
+                        final product = products[index];
+
+                        return BuyNowCard(
+                          image: product.productPhoto.isNotEmpty
+                              ? product.productPhoto.first
+                              : AppAssets.imageNotFound,
+                          timerText: "",
+                          // isFavourite: false,
+                          title: product.productName,
+                          estimate: "Price",
+                          estAmount: "${product.sellPrice ?? 0} INR",
+                          onTap: () {
+                            changeScreen(
+                              context,
+                              BuyDetailPage(
+                                productId: product.productId,
+                                price: "${product.sellPrice}",
+                                isActive: product.isActive,
+                              ),
+                            );
+                            },
+                        );
+                        },
+                    ),
                       GridView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -166,8 +160,6 @@ class _SearchScreenState extends State<SearchScreen> {
                         itemBuilder: (context, index) {
 
                           final product = provider.productsAuctions[index];
-
-
                           return ChangeNotifierProvider(
                             create: (_) => CurrentBidProvider()
                               ..fetchCurrentBid(
@@ -210,7 +202,6 @@ class _SearchScreenState extends State<SearchScreen> {
                           );
                         },
                       ),
-
                     ]
                 ],
               ),

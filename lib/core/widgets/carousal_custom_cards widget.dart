@@ -97,7 +97,7 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
         const HeightGap(gap: 0.010),
 
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+          padding: const EdgeInsets.symmetric(horizontal: 4.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -340,7 +340,7 @@ class CommonItemCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 1),
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
               child: Stack(
                 children: [
                   ClipRRect(
@@ -392,7 +392,6 @@ class CommonItemCard extends StatelessWidget {
               ),
             ),
 
-
             const SizedBox(height: 4),
 
             Padding(
@@ -413,9 +412,9 @@ class CommonItemCard extends StatelessWidget {
             Container(
               decoration: BoxDecoration(
                 color: cardBgColor,
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(8)),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(6)),
               ),
-              padding: EdgeInsets.symmetric(horizontal: 8,vertical: 4),
+              padding: EdgeInsets.symmetric(horizontal: 8,vertical: 8),
               child: Column(
                 children: [
 
@@ -439,7 +438,7 @@ class CommonItemCard extends StatelessWidget {
                     ],
                   ),
 
-                  const HeightGap(gap: 0.010),
+                  const HeightGap(gap: 0.0020),
 
                   Divider(
                     height: 1,
@@ -453,7 +452,7 @@ class CommonItemCard extends StatelessWidget {
                     text: buttonText,
                     onTap: isDisabled ? null : onButtonTap,
                     backgroundColor: isDisabled ? Colors.grey : themeBlack,
-                  )
+                  ),
 
                 ],
               ),

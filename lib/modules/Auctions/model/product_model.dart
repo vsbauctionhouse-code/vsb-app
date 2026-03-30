@@ -26,7 +26,9 @@ class AuctionProduct {
   final List<String> productPhotos;
   final int estimatePrice;
   final bool isActive;
+  final bool isFavourite;
   final String reservePrice;
+
 
   AuctionProduct({
     required this.id,
@@ -34,6 +36,7 @@ class AuctionProduct {
     required this.productPhotos,
     required this.estimatePrice,
     required this.isActive,
+    required this.isFavourite,
     required this.reservePrice,
   });
 
@@ -46,7 +49,8 @@ class AuctionProduct {
           : [],
       estimatePrice: json['estimatePrice'] ?? 0,
       isActive: json['isActive'] ?? false,
-      reservePrice: json['reservePrice']?.toString() ?? '', // ✅ FIXED
+      reservePrice: json['reservePrice']?.toString() ?? '',
+      isFavourite: json['isFavourite'] ?? false,
     );
   }
 }
