@@ -510,6 +510,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                       child: Container(
                         width: 40,
                         height: 4,
+
                         margin: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
                           color: Colors.grey.shade400,
