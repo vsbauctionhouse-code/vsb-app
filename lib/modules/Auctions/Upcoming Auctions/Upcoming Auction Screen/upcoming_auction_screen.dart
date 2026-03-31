@@ -269,10 +269,11 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                         widget.auctionId,search:value);
                   });
                   },
-                      onFilterTap: () {
-                        openFilterBottomSheet(context);
-                      },
-                    ),
+                onFilterTap: () {
+                  openFilterBottomSheet(context);
+                  },
+
+              ),
               SizedBox(height: 12,),
               Consumer<AuctionProvider>(
                   builder: (context, provider, _) {
@@ -353,7 +354,6 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                                         ? bidProvider.errorMessage!
                                         : "${bidProvider.currentBid} INR",
 
-                                    // bidAmount: bidText,
                                     onTap: () {
                                       changeScreen(
                                         context,

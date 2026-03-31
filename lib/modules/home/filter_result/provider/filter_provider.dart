@@ -27,7 +27,6 @@ class FilterProvider extends ChangeNotifier {
     try {
       debugPrint("Filter Body -> $filters");
 
-
       final url = isLiveAuction
           ? ApiConstants.auctionFilter
           : ApiConstants.filter;

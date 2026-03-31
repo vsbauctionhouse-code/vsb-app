@@ -135,7 +135,7 @@ class _BuyNowState extends State<BuyNow> {
                         return BuyNowCard(
                           image:  item.productPhotos.isNotEmpty
                               ? item.productPhotos.first
-                              : AppAssets.fruitBasket,
+                              : AppAssets.imageNotFound,
                           timerText: "",
                           isFavourite: isFav,
                           onFavouriteTap: () {

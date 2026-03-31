@@ -211,7 +211,7 @@ class _CategoryProductState extends State<CategoryProduct> {
                             return ChangeNotifierProvider(
                               create: (_) => CurrentBidProvider()
                                 ..fetchCurrentBid(
-                                  auctionId: product.auctionId ?? "",
+                                  auctionId: product.auctionId,
                                    productId: product.id,
                                 ),
                               child: Consumer<CurrentBidProvider>(
@@ -231,7 +231,7 @@ class _CategoryProductState extends State<CategoryProduct> {
                                     title: product.productName,
                                     label: "Estimate Price",
                                     estimate: "Current Bid",
-                                    amount: "${product.estimatePrice ?? 0} INR",
+                                    amount: "${product.estimatePrice} INR",
                                     bidAmount: bidText,
                                     onTap: () {
                                       changeScreen(
@@ -270,7 +270,7 @@ class _CategoryProductState extends State<CategoryProduct> {
                             return ChangeNotifierProvider(
                               create: (_) => CurrentBidProvider()
                                 ..fetchCurrentBid(
-                                  auctionId: product.auctionId ?? "",
+                                  auctionId: product.auctionId,
                                   productId: product.id,
                                 ),
                               child: Consumer<CurrentBidProvider>(
@@ -286,11 +286,11 @@ class _CategoryProductState extends State<CategoryProduct> {
                                     image: product.productPhotos.isNotEmpty
                                         ? product.productPhotos.first
                                         : AppAssets.imageNotFound,
-                                    timerText: getTimeLeft(product.endDate),
+                                    timerText: getTimeLeft(product.addedDate),
                                     title: product.productName,
                                     label: "Estimate Price",
                                     estimate: "Current Bid",
-                                    amount: "${product.estimatePrice ?? 0} INR",
+                                    amount: "${product.estimatePrice} INR",
                                     bidAmount: bidText,
                                     onTap: () {
                                       changeScreen(
@@ -298,8 +298,9 @@ class _CategoryProductState extends State<CategoryProduct> {
                                         ItemDetailScreen(
                                           productId: product.id,
                                           auctionId: product.auctionId,
-                                          auctionTime: formatDate(product.endDate),
-                                          activeStatus: product.isActive,
+                                          auctionTime: formatDate(product.addedDate),
+                                          activeStatus: false,
+                                          others: false,
                                         ),
                                       );
                                     },

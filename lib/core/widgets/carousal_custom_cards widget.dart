@@ -456,9 +456,6 @@ class CommonItemCard extends StatelessWidget {
                 ],
               ),
             ),
-
-
-
           ],
         ),
       ),
@@ -488,11 +485,6 @@ class CommonCategoryCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         color: cardBgColor,
-        // decoration: BoxDecoration(
-        //   border: Border.all(color: Colors.orange),
-        //   // borderRadius: BorderRadius.circular(8),
-        //   color: Colors.white,
-        // ),
         width: 200,
         padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
         child: Column(
@@ -528,7 +520,6 @@ class CommonCategoryCard extends StatelessWidget {
 
             const SizedBox(height: 10),
 
-            /// Title
             Column(
               children: [
                 Center(
@@ -590,7 +581,7 @@ class CommonFilterCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: Container(
-        width: 220, // VERY IMPORTANT
+        width: 220,
         decoration: BoxDecoration(
           border: Border.all(color: Colors.grey.shade300),
           borderRadius: BorderRadius.circular(8),
@@ -823,7 +814,7 @@ class LotDetailCard extends StatelessWidget {
         },
         errorBuilder: (context, error, stackTrace) {
           return Image.asset(
-            AppAssets.fruitBasket,
+            AppAssets.imageNotFound,
             height: 100,
             width: double.infinity,
             fit: BoxFit.cover,
@@ -832,7 +823,6 @@ class LotDetailCard extends StatelessWidget {
       );
     }
 
-    /// fallback for local assets
     return Image.asset(
       image,
       height: 100,

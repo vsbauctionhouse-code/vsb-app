@@ -178,7 +178,7 @@ class _FilterResultState extends State<FilterResult> {
                               return ChangeNotifierProvider(
                                 create: (_) => CurrentBidProvider()
                                   ..fetchCurrentBid(
-                                    auctionId: product.auctionId ?? "",
+                                    auctionId: product.auctionId,
                                     productId: product.id,
                                   ),
                                 child: Consumer<CurrentBidProvider>(
@@ -198,14 +198,14 @@ class _FilterResultState extends State<FilterResult> {
                                       title: product.productName,
                                       label: "Estimate Price",
                                       estimate: "Current Bid",
-                                      amount: "${product.estimatePrice ?? 0} INR",
+                                      amount: "${product.estimatePrice} INR",
                                       bidAmount: bidText,
                                       onTap: () {
                                         changeScreen(
                                           context,
                                           ItemDetailScreen(
                                             productId: product.id,
-                                            auctionId: product.auctionId ?? "",
+                                            auctionId: product.auctionId,
                                             auctionTime: formatDate(product.endDate),
                                             activeStatus: product.isActive,
                                           ),

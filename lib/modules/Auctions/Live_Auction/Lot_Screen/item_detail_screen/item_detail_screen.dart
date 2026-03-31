@@ -28,6 +28,7 @@ class ItemDetailScreen extends StatefulWidget {
   final bool favouriteStatus;
   final bool showcurrentbid;
   final bool isPastAuction;final bool isUpcomingAuction;
+  final bool others;
   final bool showFollowButton;
 
   const ItemDetailScreen({super.key,
@@ -39,6 +40,7 @@ class ItemDetailScreen extends StatefulWidget {
     this.activeStatus =true,
     this.favouriteStatus = false,
     this.isUpcomingAuction=false,
+    this.others =false,
     this.isPastAuction = false,
     this.showFollowButton = true,
     this.showBottomBar = true});
@@ -325,7 +327,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                           bidProvider.errorMessage! :
                           "${bidProvider.currentBid} INR", ),
 
-                    if (!widget.isUpcomingAuction)
+                    if (!widget.isUpcomingAuction )
                       const HeightGap(gap: 0.010),
 
                     PriceRowContainer(
@@ -346,8 +348,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                     InfoRowContainer(label: "Contact Info",onTap: (){
                       contactInfoSheet(context);},),
                     const HeightGap(gap: 0.010),
+                    if (!widget.isUpcomingAuction && widget.others)
                     InfoRowContainer(label: "Check Bid History",onTap: (){
                       openHistorySheet(context);},),
+                    if (!widget.isUpcomingAuction && widget.others)
                     const HeightGap(gap: 0.020),
                     InfoCard(
                       sellerName: product.sellerInfo?.sellerName ?? "Unknown Seller",
