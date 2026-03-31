@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:Galleria/core/common/dimensions.dart';
 import 'package:Galleria/modules/Category/provider/category_provider.dart';
 import 'package:flutter/material.dart';
@@ -75,7 +74,6 @@ class _CategoryProductState extends State<CategoryProduct> {
             : null,
         categoryId: widget.categoryId,
       );
-
     });
   }
 
@@ -103,6 +101,7 @@ class _CategoryProductState extends State<CategoryProduct> {
       },
     );
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -142,9 +141,6 @@ class _CategoryProductState extends State<CategoryProduct> {
                       return buildCategoryGridShimmer();
                     }
 
-                    // if (provider.products.isEmpty) {
-                    //   return const Center(child: Text("No products found"));
-                    // }
                     final favProvider = context.watch<FavouriteProvider>();
 
                     return Column(
@@ -168,7 +164,7 @@ class _CategoryProductState extends State<CategoryProduct> {
                             return BuyNowCard(
                               image:item.productPhotos.isNotEmpty
                                   ? item.productPhotos.first
-                                  : AppAssets.fruitBasket,
+                                  : AppAssets.imageNotFound,
                               timerText: "",
                               isFavourite: isFav,
                               onFavouriteTap: () {
@@ -217,6 +213,65 @@ class _CategoryProductState extends State<CategoryProduct> {
                                 ..fetchCurrentBid(
                                   auctionId: product.auctionId ?? "",
                                    productId: product.id,
+                                ),
+                              child: Consumer<CurrentBidProvider>(
+                                builder: (context, bidProvider, _) {
+
+                                  final bidText = bidProvider.isLoading
+                                      ? ""
+                                      : bidProvider.errorMessage != null
+                                      ? "0 INR"
+                                      : "${bidProvider.currentBid} INR";
+
+                                  return CommonFilterCard(
+                                    image: product.productPhotos.isNotEmpty
+                                        ? product.productPhotos.first
+                                        : AppAssets.imageNotFound,
+                                    timerText: getTimeLeft(product.endDate),
+                                    title: product.productName,
+                                    label: "Estimate Price",
+                                    estimate: "Current Bid",
+                                    amount: "${product.estimatePrice ?? 0} INR",
+                                    bidAmount: bidText,
+                                    onTap: () {
+                                      changeScreen(
+                                        context,
+                                        ItemDetailScreen(
+                                          productId: product.id,
+                                          auctionId: product.auctionId,
+                                          auctionTime: formatDate(product.endDate),
+                                          activeStatus: product.isActive,
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                        ),
+
+                        HeightGap(gap: 0.01),
+
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: provider.productData.others.length,
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 8,
+                            mainAxisSpacing: 10,
+                            mainAxisExtent: 255,
+                          ),
+                          itemBuilder: (context, index) {
+
+                            final product = provider.productData.others[index];
+
+                            return ChangeNotifierProvider(
+                              create: (_) => CurrentBidProvider()
+                                ..fetchCurrentBid(
+                                  auctionId: product.auctionId ?? "",
+                                  productId: product.id,
                                 ),
                               child: Consumer<CurrentBidProvider>(
                                 builder: (context, bidProvider, _) {

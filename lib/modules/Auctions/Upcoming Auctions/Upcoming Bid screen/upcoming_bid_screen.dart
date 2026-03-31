@@ -172,36 +172,3 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
   }
 }
 
-// class AllBidsView extends StatelessWidget {
-//   const AllBidsView({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Center(
-//       child: Text("Bidding will begin in 1 day 5 hours \nPlease check back once the bid goes live",
-//         style: TextStyle(fontSize: 14),),
-//     );
-//   }
-// }
-//
-// class WinningBidsView extends StatelessWidget {
-//   const WinningBidsView({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Center(
-//       child: Text("Winning Bids"),
-//     );
-//   }
-// }
-//
-// class LosingBidsView extends StatelessWidget {
-//   const LosingBidsView({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Center(
-//       child: Text("Losing Bids"),
-//     );
-//   }
-// }

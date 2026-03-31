@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/app_assets.dart';
@@ -248,7 +247,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                                 child: Text(
                                   isFollowing ? "Following" : "Follow Auction",
                                   style: const TextStyle(
-                                    color: Colors.white,
+                                    color: appWhite,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -455,53 +454,6 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-  Widget _buildShimmer() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-
-          Shimmer.fromColors(
-            baseColor: Colors.grey.shade300,
-            highlightColor: Colors.grey.shade100,
-            child: Container(
-              height: 20,
-              width: 150,
-              color: Colors.white,
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: 4,
-            gridDelegate:
-            const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 10,
-              mainAxisExtent: 152,
-            ),
-            itemBuilder: (_, _) {
-              return Shimmer.fromColors(
-                baseColor: Colors.grey.shade300,
-                highlightColor: Colors.grey.shade100,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
       ),
     );
   }
