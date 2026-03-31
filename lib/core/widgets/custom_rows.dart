@@ -379,7 +379,7 @@ class _ImageRowSectionState extends State<ImageRowSection> {
                         );
                         },
                       child: Text("Remove",
-                        style: const TextStyle(fontSize: 13,color: Colors.red),),
+                        style: const TextStyle(fontSize: 13,color: themeRed),),
                     ),
                   ],
                 ),

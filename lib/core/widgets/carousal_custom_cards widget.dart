@@ -381,7 +381,7 @@ class CommonItemCard extends StatelessWidget {
                             isFavourite ? Icons.favorite : Icons.favorite_border,
                             key: ValueKey(isFavourite),
                             size: 16,
-                            color: isFavourite ? Colors.red : Colors.black,
+                            color: isFavourite ? themeRed : themeBlack,
                           ),
                         )
                       ),
@@ -1078,7 +1078,7 @@ class BuyNowCard extends StatelessWidget {
                               isFavourite! ? Icons.favorite : Icons.favorite_border,
                               key: ValueKey(isFavourite),
                               size: 16,
-                              color: isFavourite! ? Colors.red : Colors.black,
+                              color: isFavourite! ? themeRed : themeBlack,
                             ),
                           ),
                         ),

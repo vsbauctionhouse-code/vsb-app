@@ -152,7 +152,7 @@ class _AddressBookState extends State<AddressBook> {
                                           TextButton(
                                             onPressed: () => Navigator.pop(context, true),
                                             child: const Text("Delete",style:TextStyle(
-                                                fontSize: 14,fontWeight: FontWeight.w600,color: Colors.red),),
+                                                fontSize: 14,fontWeight: FontWeight.w600,color: themeRed),),
                                           ),
                                         ],
                                       );
@@ -186,10 +186,10 @@ class _AddressBookState extends State<AddressBook> {
                                   value: 'Delete',
                                   child: Row(
                                     children: [
-                                      Icon(Icons.delete, size: 18, color: Colors.red),
+                                      Icon(Icons.delete, size: 18, color: themeRed),
                                       const SizedBox(width: 10),
                                       const Text('Delete',
-                                        style: TextStyle(fontSize: 14,fontWeight: FontWeight.w500,color: Colors.red),
+                                        style: TextStyle(fontSize: 14,fontWeight: FontWeight.w500,color: themeRed),
                                       ),
                                     ],
                                   ),

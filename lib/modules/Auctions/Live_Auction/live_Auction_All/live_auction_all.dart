@@ -59,7 +59,7 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
             return Center(
               child: Text(
                 provider.errorMessage!,
-                style: const TextStyle(color: Colors.red),
+                style: const TextStyle(color: themeRed),
               ),
             );
           }

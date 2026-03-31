@@ -105,7 +105,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     Center(
                       child: Text(
                         provider.error!,
-                        style: const TextStyle(color: Colors.red),
+                        style: const TextStyle(color: themeRed),
                       ),
                     )
 
