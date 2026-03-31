@@ -1,6 +1,6 @@
 class ApiConstants {
-   // static const String baseUrl = 'http://192.168.1.28:5000';
-   static const String baseUrl = 'https://vsb.youdoyou.cloud';
+  // static const String baseUrl = 'http://192.168.1.19:5000';
+  static const String baseUrl = 'https://vsb.youdoyou.cloud';
   static const String imageUrl = '$baseUrl/uploads/';
   static const String apiBaseUrl = '$baseUrl/api/user';
 

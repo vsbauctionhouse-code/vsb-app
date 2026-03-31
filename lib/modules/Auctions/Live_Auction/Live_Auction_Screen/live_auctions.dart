@@ -286,59 +286,67 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     }
                     return Column(children: [
                       GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: EdgeInsets.zero,
-                          itemCount: products.length,
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 8,
-                              mainAxisSpacing: 10,
-                              mainAxisExtent: 256
-                          ),
-                          itemBuilder: (context, index) {
-                            final product = products[index];
-
-                            return ChangeNotifierProvider(
-                              create: (_) => CurrentBidProvider()
-                                ..fetchCurrentBid(
-                                  auctionId: widget.auctionId,
-                                  productId: product.id,
-                                ),
-                              child: Consumer<CurrentBidProvider>(
-                                builder: (context, bidProvider, _) {
-                                  String bidText = "0 INR";
-
-                                  if (bidProvider.errorMessage != null) {
-                                    bidText = "0 INR";
-                                  } else {
-                                    bidText = "${bidProvider.currentBid} INR";
-                                  }
-                                  return CommonFilterCard(
-                                    image: product.productPhotos.isNotEmpty
-                                        ? product.productPhotos.first
-                                        : AppAssets.fruitBasket,
-                                    timerText: getTimeLeft(widget.endDate),
-                                    title: product.productName,
-                                    label: "Estimate Price",
-                                    estimate: "Current Bid",
-                                    amount: "${product.estimatePrice} INR",
-                                    bidAmount: bidText,
-                                    onTap: () {
-                                      changeScreen(context, ItemDetailScreen(
-                                        productId: product.id,
-                                        auctionId:widget.auctionId,
-                                        auctionTime: formatDate(widget.endDate),
-                                        activeStatus:product.isActive,
-                                        favouriteStatus:product.isFavourite,
-                                      ));
-                                      },
-                                  );
-                                  },
-                              ),
-                            );
-                            },
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: EdgeInsets.zero,
+                        itemCount: products.length,
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 8,
+                            mainAxisSpacing: 10,
+                            mainAxisExtent: 256
                         ),
+                        itemBuilder: (context, index) {
+                          final product = products[index];
+
+                          return ChangeNotifierProvider(
+                            create: (_) => CurrentBidProvider()
+                              ..fetchCurrentBid(
+                                auctionId: widget.auctionId,
+                                productId: product.id,
+                              ),
+                            child: Consumer<CurrentBidProvider>(
+                              builder: (context, bidProvider, _) {
+                                String bidText = "0 INR";
+
+                                if (bidProvider.errorMessage != null) {
+                                  bidText = "0 INR";
+                                } else {
+                                  bidText = "${bidProvider.currentBid} INR";
+                                }
+                                return CommonFilterCard(
+                                  image: product.productPhotos.isNotEmpty
+                                      ? product.productPhotos.first
+                                      : AppAssets.fruitBasket,
+                                  timerText: getTimeLeft(widget.endDate),
+                                  title: product.productName,
+                                  label: "Estimate Price",
+                                  estimate: "Current Bid",
+                                  amount: "${product.estimatePrice} INR",
+                                  bidAmount: bidText,
+                                  onTap: () async{
+                                    changeScreen(context, ItemDetailScreen(
+                                      productId: product.id,
+                                      auctionId:widget.auctionId,
+                                      auctionTime: formatDate(widget.endDate),
+                                      activeStatus:product.isActive,
+                                      favouriteStatus:product.isFavourite,
+                                    ));
+                                    final products = context.read<AuctionProvider>().getProducts(widget.auctionId);
+
+                                    for (var p in products) {
+                                      context.read<CurrentBidProvider>().fetchCurrentBid(
+                                        auctionId: widget.auctionId,
+                                        productId: p.id,
+                                      );
+                                    }
+                                    },
+                                );
+                                },
+                            ),
+                          );
+                          },
+                      ),
                     ],
                     );
                   }),

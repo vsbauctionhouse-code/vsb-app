@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/Launcher/app_launcher.dart';
+import '../../../../core/common/common_text.dart';
 import '../../../../core/common/dimensions.dart';
+import '../../../../core/common/navigation.dart';
 import '../../../../core/common/toaster.dart';
+import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
 import '../../provider/auth_provider.dart';
@@ -24,7 +27,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final auth = context.watch<AuthProvider>();
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      backgroundColor: Colors.white,
+      backgroundColor: appWhite,
       bottomNavigationBar: _bottomBar(auth),
       body: SizedBox(
         height: screenHeight(context),
@@ -56,45 +59,33 @@ class _LoginScreenState extends State<LoginScreen> {
                               );
                             }
                           },
-                          child: const Text(
-                            "Skip",
-                            style: TextStyle(
-                              fontFamily: 'regular',
-                              color: Colors.black,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 16,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
+                          child: CommonText(
+                            text: "Skip",
+                            fontSize: 16,
+                            decoration: TextDecoration.underline,
+                          )
+
                         ),
                       ),
 
                       const HeightGap(gap: 0.030),
 
-                      Center(
-                        child: Image.asset(AppAssets.loginImage, height: 210),
-                      ),
+                      Center(child: Image.asset(AppAssets.loginImage, height: 210)),
 
                       const HeightGap(gap: 0.030),
 
-                      Text(
-                        "Welcome to Smart Auctions",
-                        style: TextStyle(
+                      CommonText(
+                        text: "Welcome to Smart Auctions",
                           fontSize: 20,
-                          fontFamily: 'regular',
                           fontWeight: FontWeight.w400,
                         ),
-                      ),
 
-                      const HeightGap(gap: 0.0020),
+                      const HeightGap(gap: 0.0030),
 
-                      Text(
-                        "Sign in or create an account to explore live auctions, place bids, and win securely.",
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w400,
-                        ),
+                      CommonText(
+                        text:  "Sign in or create an account to explore live auctions, place bids, and win securely.",
+                        fontSize: 16, color: greyColor,
+                        fontWeight: FontWeight.w400,
                       ),
 
                       const HeightGap(gap: 0.030),
@@ -159,7 +150,7 @@ class _LoginScreenState extends State<LoginScreen> {
               RichText(
                 text: TextSpan(
                   text: 'Don’t have any account? ',
-                  style: const TextStyle(fontSize: 12, color: Colors.black),
+                  style: const TextStyle(fontSize: 12, color: themeBlack),
                   children: [
                     TextSpan(
                       text: 'SignUp',
@@ -167,16 +158,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                         decoration: TextDecoration.underline,
-                        color: Colors.black,
+                        color: themeBlack,
                       ),
                       recognizer: TapGestureRecognizer()
                         ..onTap = () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const SignupScreen(),
-                            ),
-                          );
+                          replaceScreen(context,SignupScreen());
                         },
                     ),
                   ],

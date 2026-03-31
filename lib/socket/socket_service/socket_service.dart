@@ -72,7 +72,6 @@ class SocketService {
   }
 
 
-  // JOIN BID ROOM
   Future<void> joinBidRoom({
     required String auctionId,
     String? productId,
@@ -97,14 +96,11 @@ class SocketService {
     socket?.on("joinedBidRoom", callback);
   }
 
-
-  // LISTEN NEW BID
   void onNewBid(Function(dynamic) callback) {
     socket?.off("newBid");
     socket?.on("newBid", callback);
   }
 
-  // REFRESH EVENT
   void onRefresh(Function(dynamic) callback) {
     socket?.off("refresh");
     socket?.on("refresh", callback);
@@ -116,7 +112,6 @@ class SocketService {
     socket?.off("joinedBidRoom");
   }
 
-  //  PLACE BID
   Future<void> placeBid({
     required String productId,
     required double amount,

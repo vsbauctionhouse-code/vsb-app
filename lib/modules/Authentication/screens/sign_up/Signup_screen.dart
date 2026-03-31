@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/Launcher/app_launcher.dart';
+import '../../../../core/common/common_text.dart';
 import '../../../../core/common/dimensions.dart';
+import '../../../../core/common/navigation.dart';
 import '../../../../core/common/toaster.dart';
 import '../../../../core/constant/app_assets.dart';
+import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
 import '../../provider/auth_provider.dart';
@@ -59,7 +62,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
     return Scaffold(
         resizeToAvoidBottomInset: true,
-        backgroundColor: Colors.white,
+        backgroundColor:appWhite,
         bottomNavigationBar: _bottomBar(auth),
         body: SizedBox(
           height: screenHeight(context),
@@ -87,46 +90,34 @@ class _SignupScreenState extends State<SignupScreen> {
                                 if (context.mounted) {
                                   Navigator.pushReplacement(
                                     context,
-                                    MaterialPageRoute(
-                                        builder: (_) => const AppLauncher()),
+                                    MaterialPageRoute(builder: (_) => const AppLauncher()),
                                   );
                                 }
                               },
-                              child: const Text("Skip",
-                                style: TextStyle(
-                                  fontFamily: 'regular',
-                                  color: Colors.black,fontWeight: FontWeight.w400, fontSize: 16,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
+                              child:  CommonText(
+                                text: "Skip",
+                                fontSize: 16,
+                                decoration: TextDecoration.underline,
+                              )
                             ),
                           ),
 
                           const HeightGap(gap: 0.030),
 
-                          Center(
-                            child: Image.asset(
-                              AppAssets.loginImage,
-                              height: 210,
-                            ),
+                          Center(child: Image.asset(AppAssets.loginImage,height: 210),
                           ),
 
                           const HeightGap(gap: 0.030),
 
-                          Text(
-                            "Welcome to Smart Auctions",
-                            style: TextStyle(
-                              fontSize: 20, fontFamily: 'regular',
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
+                          CommonText(
+                            text: "Welcome to Smart Auctions",
+                            fontSize: 20,),
 
-                          const HeightGap(gap: 0.0020),
+                          const HeightGap(gap: 0.0030),
 
-                          Text(
-                            "Sign in or create an account to explore live auctions, place bids, and win securely.",
-                            style: TextStyle(
-                              color: Colors.grey, fontSize: 16,fontWeight: FontWeight.w400),
+                          CommonText(
+                            text:  "Sign in or create an account to explore live auctions, place bids, and win securely.",
+                            fontSize: 16, color: greyColor,
                           ),
 
                           const HeightGap(gap: 0.030),
@@ -164,7 +155,6 @@ class _SignupScreenState extends State<SignupScreen> {
         )
     );
   }
-  /// 🔹 Bottom Bar
   Widget _bottomBar(AuthProvider auth) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -178,7 +168,6 @@ class _SignupScreenState extends State<SignupScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              /// 🔹 Continue Button
               AppButton(
                 text: auth.signupLoader ? "Please wait..." : "Continue",
                 height: 40,
@@ -187,8 +176,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     : () {
                   if (auth.emailController.text.isEmpty ||
                       auth.nameController.text.isEmpty) {
-                    showSnackBar(
-                        "Please fill all required fields", context);
+                    showSnackBar("Please fill all required fields", context);
                     return;
                   }
 
@@ -198,12 +186,10 @@ class _SignupScreenState extends State<SignupScreen> {
 
               const SizedBox(height: 10),
 
-              /// 🔹 Login
               RichText(
                 text: TextSpan(
                   text: 'Already have an account? ',
-                  style:
-                  const TextStyle(fontSize: 12, color: Colors.black),
+                  style: const TextStyle(fontSize: 12, color: themeBlack),
                   children: [
                     TextSpan(
                       text: 'Login',
@@ -211,16 +197,10 @@ class _SignupScreenState extends State<SignupScreen> {
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                         decoration: TextDecoration.underline,
-                        color: Colors.black,
+                        color: themeBlack,
                       ),
                       recognizer: TapGestureRecognizer()
-                        ..onTap = () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const LoginScreen()),
-                          );
-                        },
+                        ..onTap = () {replaceScreen(context,LoginScreen());},
                     ),
                   ],
                 ),

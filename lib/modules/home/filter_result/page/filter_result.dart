@@ -79,13 +79,6 @@ class _FilterResultState extends State<FilterResult> {
           padding: const EdgeInsets.symmetric(vertical: 10,horizontal: 12),
           child: Column(
             children: [
-              // SearchFilterRow(
-              //   onChanged: (value) { },
-              //   onFilterTap: () {
-              //      openFilterBottomSheet(context);
-              //   },
-              // ),
-
               SizedBox(height: 10,),
               Consumer<FilterProvider>(
                   builder: (context, provider, _) {

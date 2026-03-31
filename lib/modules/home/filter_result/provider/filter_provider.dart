@@ -19,7 +19,7 @@ class FilterProvider extends ChangeNotifier {
   Future<void> fetchFilteredProducts({
     required BuildContext context,
     required Map<String, dynamic> filters,
-    bool isLiveAuction = false, // 👈 NEW
+    bool isLiveAuction = false,
   }) async {
     _setLoading(true);
     error = null;
@@ -27,7 +27,7 @@ class FilterProvider extends ChangeNotifier {
     try {
       debugPrint("Filter Body -> $filters");
 
-      /// ✅ CHANGE API BASED ON FLAG
+
       final url = isLiveAuction
           ? ApiConstants.auctionFilter
           : ApiConstants.filter;

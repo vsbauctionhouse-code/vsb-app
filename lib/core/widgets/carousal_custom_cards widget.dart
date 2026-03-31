@@ -335,7 +335,6 @@ class CommonItemCard extends StatelessWidget {
           color: Colors.white,
         ),
 
-       // padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -398,7 +397,7 @@ class CommonItemCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
                 title,
-                maxLines: 2,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 16,
@@ -595,7 +594,7 @@ class CommonFilterCard extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border.all(color: Colors.grey.shade300),
           borderRadius: BorderRadius.circular(8),
-          color: Colors.white,
+          color: appWhite,
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(0, 2, 0, 0),
@@ -670,7 +669,7 @@ class CommonFilterCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4.0),
                 child: Text(
                   title,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 14,

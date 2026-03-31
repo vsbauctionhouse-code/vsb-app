@@ -8,6 +8,7 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../core/Launcher/app_launcher.dart';
 import '../../../../core/common/dimensions.dart';
 import '../../../../core/common/navigation.dart';
+import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/Filter_BottomSheet.dart';
 import '../../../../core/widgets/carousal_custom_cards widget.dart';
 import '../../../../core/widgets/custom_appbar.dart';
@@ -59,15 +60,6 @@ class _HomeScreenState extends State<HomeScreen> {
         context.read<ProfileProvider>().fetchProfile(context);
       }
 
-      // final auctionProvider = context.read<AuctionProvider>();
-      // auctionProvider.fetchAuctions("live");
-      // auctionProvider.fetchAuctions("upcoming");
-      // auctionProvider.fetchAuctions("past");
-
-      // context.read<BuyNowProvider>().fetchBuyNowList();
-      // context.read<FavouriteProvider>().fetchFavourites(context);
-      // context.read<BuyNowCategoryProvider>().fetchCategories();
-
       _refreshData();
     });
   }
@@ -88,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (context, scrollController) {
             return Container(
               decoration: const BoxDecoration(
-                color: Colors.white,
+                color:appWhite,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
               child: FilterBottomSheet(scrollController: scrollController),
@@ -146,10 +138,10 @@ class _HomeScreenState extends State<HomeScreen> {
         return true;
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor:appWhite,
         appBar: AppBar(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.white,
+          backgroundColor: appWhite,
+          surfaceTintColor:appWhite,
           elevation: 2,
           automaticallyImplyLeading: false,
           titleSpacing: 0,
@@ -208,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const Text('Let’s Make a Bid!',
                         style: TextStyle(
                           fontSize: 14,
-                          fontStyle: FontStyle.italic,fontWeight: FontWeight.w400,color: Colors.black),
+                          fontStyle: FontStyle.italic,fontWeight: FontWeight.w400,color: themeBlack),
                       ),
                     ],
                   ),
@@ -232,8 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       }
                     },
                     borderRadius: BorderRadius.circular(30),
-                    child: Image.asset(AppAssets.cart,
-                        height: 22,width: 22),
+                    child: Image.asset(AppAssets.cart, height: 22,width: 22),
                   ),
                   const SizedBox(width: 10),
                   InkWell(
@@ -254,8 +245,8 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         body: RefreshIndicator(
-          color: Colors.white,
-          backgroundColor: Colors.black,
+          color: appWhite,
+          backgroundColor: themeBlack,
           onRefresh: () async{
             _refreshData();
             },
@@ -555,75 +546,81 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   ),
                   const HeightGap(gap: 0.010),
-                  Consumer<BuyNowCategoryProvider>(
-                      builder: (context, provider, _) {
-                        if (provider.categoryLoading) {
-                          return _buildShimmer();
-                        }
-          
-                        if (provider.categories.isEmpty) {
-                          return const Center(child: Text("No categories found"));
-                        }
-          
-                        return GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: EdgeInsets.zero,
-                          itemCount: provider.categories.length,
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 8,
-                              mainAxisSpacing: 10,
-                              mainAxisExtent: 215
-                          ),
-                          itemBuilder: (context, index) {
-                            final category = provider.categories[index];
-                            return CommonCategoryCard(
-                              image: category.categoryLogo,
-                              title: category.categoryName,
-                              label: "${category.totalItems} items",
-                                onTap: () async {
-          
-                                  if (_isNavigating) return;
-                                  _isNavigating = true;
-          
-          
-                                  final provider = context.read<BuyNowCategoryProvider>();
-          
-                                  await provider.fetchSubCategories(category.categoryId);
-          
-                                  if (provider.subCategories.isNotEmpty) {
-          
-                                    subCategorySheet(context);
-          
-                                  } else {
-                                    changeScreen(context,
-                                      CategoryProduct(
-                                        subCategoryName: category.categoryName,
-                                        subCategoryId: "",
-                                        categoryId: category.categoryId,
-                                      ),
-                                    );
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: Consumer<BuyNowCategoryProvider>(
+                        builder: (context, provider, _) {
+                          if (provider.categoryLoading) {
+                            return _buildShimmer();
+                          }
+
+                          if (provider.categories.isEmpty) {
+                            return const Center(child: Text("No categories found"));
+                          }
+
+                          return GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            padding: EdgeInsets.zero,
+                            itemCount: provider.categories.length,
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 8,
+                                mainAxisSpacing: 10,
+                                mainAxisExtent: 215
+                            ),
+                            itemBuilder: (context, index) {
+                              final category = provider.categories[index];
+                              return CommonCategoryCard(
+                                image: category.categoryLogo,
+                                title: category.categoryName,
+                                label: "${category.totalItems} items",
+                                  onTap: () async {
+
+                                    if (_isNavigating) return;
+                                    _isNavigating = true;
+
+
+                                    final provider = context.read<BuyNowCategoryProvider>();
+
+                                    await provider.fetchSubCategories(category.categoryId);
+
+                                    if (provider.subCategories.isNotEmpty) {
+
+                                      subCategorySheet(context);
+
+                                    } else {
+                                      changeScreen(context,
+                                        CategoryProduct(
+                                          subCategoryName: category.categoryName,
+                                          subCategoryId: "",
+                                          categoryId: category.categoryId,
+                                        ),
+                                      );
+                                    }
+
+                                    _isNavigating = false;
+
                                   }
-          
-                                  _isNavigating = false;
-          
-                                }
-                          );
-                        },
-                      );
-                      }),
+                            );
+                          },
+                        );
+                        }),
+                  ),
                   const HeightGap(gap: 0.020),
-                  AppButton(
-                    text: "Sell item with us",
-                    height: 40,
-                    onTap: () {
-                      if (isGuestUser) {
-                        showLoginRequiredDialog(context);
-                      } else {
-                        changeScreen(context, SellScreen());
-                      }
-                    },
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: AppButton(
+                      text: "Sell item with us",
+                      height: 40,
+                      onTap: () {
+                        if (isGuestUser) {
+                          showLoginRequiredDialog(context);
+                        } else {
+                          changeScreen(context, SellScreen());
+                        }
+                      },
+                    ),
                   ),
                   const HeightGap(gap: 0.020),
                 ],

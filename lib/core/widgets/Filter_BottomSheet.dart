@@ -51,7 +51,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   final pricing = ["Low to High", "High to Low"];
   final sort = ["Ending Soonest","Newly Listed",];
   final auctionType = ["Live", "Upcoming", "Past","BuyNow"];
-  // final auctionType = ["All","Timed Auction", "Reserved Auction", "No-Reserved Auction"];
 
   List<String> getSelectedTypes() {
     return selectedType.map((type) {
@@ -613,10 +612,11 @@ class BidHistorySheet extends StatefulWidget {
   final ScrollController scrollController;
   final String auctionTime;
   final bool? isPastAuction;
+  final bool? isUpcomingAuction;
 
   const BidHistorySheet({super.key, required this.scrollController,
     required this.auctionId,
-    this.productId,
+    this.productId,this.isUpcomingAuction,
     this.lotId,required this.auctionTime,this.isPastAuction,
   });
 
@@ -685,8 +685,15 @@ class _BidHistorySheet extends State<BidHistorySheet> {
                         child: Text(
                           (widget.isPastAuction ?? false)
                               ? "No bidding activity found for this auction."
-                              : "Bidding will begin in ${widget.auctionTime}.\nPlease check back once the bid goes live.",
-                          textAlign: TextAlign.center,style: TextStyle( fontSize: 14,fontWeight: FontWeight.w600,color: Colors.black54),
+                              : (widget.isUpcomingAuction ?? false)
+                              ? "Bidding will begin in ${widget.auctionTime}.\nPlease check back once the bid goes live."
+                              : "No bids yet. Be the first to place a bid!",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black54,
+                          ),
                         ),
                       ),
 

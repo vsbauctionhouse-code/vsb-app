@@ -48,31 +48,27 @@ class _AppLauncherState extends State<AppLauncher> {
 
     if (!mounted) return;
 
-    /// 1️⃣ Guest user → Home
     if (isGuestUser) {
       _go(const HomeScreen());
       return;
     }
 
-    /// 2️⃣ Not signed up
+
     if (!isSignedUp) {
       _go(const SignupScreen());
       return;
     }
 
-    /// 3️⃣ Signed up but not logged in
     if (token == null || token.isEmpty) {
       _go(const LoginScreen());
       return;
     }
 
-    /// 4️⃣ Logged in but OTP not verified
     if (!isOtpVerified) {
       _go(const OtpScreen(isFromLogin: true));
       return;
     }
 
-    /// 5️⃣ Everything done
     _go(const HomeScreen());
   }
 
@@ -96,5 +92,5 @@ class PrefKeys {
   static const String token = "token";
   static const String isSignedUp = "is_signed_up";
   static const String isOtpVerified = "is_otp_verified";
-  static const String isGuestUser = "is_guest_user"; // to remove guest
+  static const String isGuestUser = "is_guest_user";
 }
