@@ -198,53 +198,6 @@ class _CategoryProductState extends State<CategoryProduct> {
 
                         HeightGap(gap: 0.01),
 
-                        // GridView.builder(
-                        //   shrinkWrap: true,
-                        //   physics: const NeverScrollableScrollPhysics(),
-                        //   padding: EdgeInsets.zero,
-                        //   itemCount: provider.productData.auction.length,
-                        //   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        //       crossAxisCount: 2,
-                        //       crossAxisSpacing: 8,
-                        //       mainAxisSpacing: 10,
-                        //       mainAxisExtent: 214
-                        //   ),
-                        //
-                        //   itemBuilder: (context, index) {
-                        //     final product = provider.productData.auction[index];
-                        //     bool isFav = favProvider.favouriteModel?.data
-                        //         .any((e) => e.product.id == product.id) ??false;
-                        //
-                        //     final bidText = bidProvider.isLoading
-                        //         ? ""
-                        //         : bidProvider.errorMessage != null
-                        //         ? "0 INR"
-                        //         : "${bidProvider.currentBid} INR";
-                        //     return CommonFilterCard(
-                        //       image: product.productPhotos.isNotEmpty
-                        //           ? product.productPhotos.first
-                        //           : AppAssets.imageNotFound,
-                        //       timerText: getTimeLeft(product.endDate),
-                        //       title: product.productName,
-                        //       label: "Estimate Price",
-                        //       estimate: "Current Bid",
-                        //       amount: "${product.estimatePrice ?? 0} INR",
-                        //       bidAmount: bidText,
-                        //       onTap: () {
-                        //         changeScreen(
-                        //           context,
-                        //           ItemDetailScreen(
-                        //             productId: product.id,
-                        //             auctionId: product.auctionId ?? "",
-                        //             auctionTime:" formatDate(product.endDate)",
-                        //             activeStatus: product.isActive,
-                        //           ),
-                        //         );
-                        //       },
-                        //     );
-                        //   },
-                        // ),
-
                         GridView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),

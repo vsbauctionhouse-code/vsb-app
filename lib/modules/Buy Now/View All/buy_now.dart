@@ -64,7 +64,7 @@ class _BuyNowState extends State<BuyNow> {
                 color: Colors.white,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
-              child: FilterBottomSheet(scrollController: scrollController),
+              child: FilterBottomSheet(scrollController: scrollController, isBuyNow: true,),
             );
           },
         );

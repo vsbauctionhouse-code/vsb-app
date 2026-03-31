@@ -98,7 +98,6 @@ class _OtpScreenState extends State<OtpScreen> {
 
                         const HeightGap(gap: 0.010),
 
-
                         CommonText(
                           text:  "Enter the 6-digit verification code sent to your registered email to continue securely.",
                           fontSize: 16,color: greyColor,

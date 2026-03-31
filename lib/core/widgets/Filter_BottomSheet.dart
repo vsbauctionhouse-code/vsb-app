@@ -23,10 +23,11 @@ import 'custom_rows.dart';
 class FilterBottomSheet extends StatefulWidget {
   final ScrollController scrollController;
   final bool isLiveAuction;
+  final bool isBuyNow;
   final String? auctionId;
 
   const FilterBottomSheet({super.key, required this.scrollController,
-    this.isLiveAuction = false,this.auctionId,});
+    this.isLiveAuction = false,this.auctionId,this.isBuyNow =false,});
 
   @override
   State<FilterBottomSheet> createState() => _FilterBottomSheetState();
@@ -230,7 +231,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
               const HeightGap(gap: 0.030),
 
-              if (!widget.isLiveAuction) ...[
+              if (!widget.isLiveAuction && !widget.isBuyNow) ...[
                 sectionTitle("Sort By"),
                 Wrap(
                   spacing: 8,
@@ -246,7 +247,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 const HeightGap(gap: 0.030),
               ],
 
-              if (!widget.isLiveAuction) ...[
+              if (!widget.isLiveAuction && !widget.isBuyNow) ...[
                 sectionTitle("Auction Type"),
 
                 Wrap(
@@ -324,7 +325,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
               const HeightGap(gap: 0.010),
 
-              if (!widget.isLiveAuction) ...[
+              if (!widget.isLiveAuction && !widget.isBuyNow) ...[
                 sectionTitle("Date Filter"),
 
                 InkWell(
@@ -404,6 +405,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                           if (widget.isLiveAuction && widget.auctionId != null)
                             "auctionId": widget.auctionId,
 
+                          if (widget.isBuyNow)
+                            "type": ["BUYNOW"],
+
                           if (!widget.isLiveAuction) ...{
                             "type": getSelectedTypes(),
                             if (getSortBy() != null) "sortBy": getSortBy(),
@@ -411,7 +415,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                           }
                         };
 
-                        debugPrint("FINAL FILTER BODY -> $filterData");
+                        debugPrint("Final Filter Body Data $filterData");
 
                         changeScreen(
                           context,
