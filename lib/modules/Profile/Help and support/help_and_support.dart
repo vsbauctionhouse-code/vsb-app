@@ -87,7 +87,7 @@ class _HelpAndSupportState extends State<HelpAndSupport> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: provider.faqs.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      separatorBuilder: (_, i) => const Divider(height: 1),
                       itemBuilder: (context, index) {
                         // final faq = provider.faqs[index];
                         return _FaqTile(

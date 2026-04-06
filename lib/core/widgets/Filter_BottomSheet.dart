@@ -2,7 +2,6 @@ import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/widgets/shimmer_effects.dart';
 import 'package:Galleria/modules/Auctions/deposit/provider/deposit_provider.dart';
-import 'package:Galleria/modules/sell_with_us/model/subcategory_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';

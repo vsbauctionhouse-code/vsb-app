@@ -48,7 +48,7 @@ class _AddressBookState extends State<AddressBook> {
 
                 return ListView.separated(
                   itemCount: addressList.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  separatorBuilder: (_, i) => const Divider(height: 1),
                   itemBuilder: (context, index) {
                     final address = addressList[index];
                     final isSelected = provider.selectedAddress?.id == address.id;

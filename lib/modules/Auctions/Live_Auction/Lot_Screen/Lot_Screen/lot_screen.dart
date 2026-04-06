@@ -158,7 +158,7 @@ class _LotScreenState extends State<LotScreen> {
                           mainAxisSpacing: 10,
                           mainAxisExtent: 276,
                         ),
-                        itemBuilder: (_, _) => const LotCardShimmer(),
+                        itemBuilder: (_, i) => const LotCardShimmer(),
                       );
                     }
 

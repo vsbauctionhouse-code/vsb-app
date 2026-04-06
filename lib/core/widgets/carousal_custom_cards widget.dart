@@ -77,7 +77,7 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
                   auction.auctionImage,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, _,_) =>
+                  errorBuilder: (_, e, __) =>
                       Image.asset(AppAssets.imageNotFound,width: double.infinity,fit: BoxFit.cover),
                 ),
               );
@@ -192,7 +192,7 @@ class AuctionCard extends StatelessWidget {
                 width: double.infinity,
                 height: 170,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) =>
+                errorBuilder: (_, e, __) =>
                     Image.asset(AppAssets.imageNotFound,
                         width: double.infinity, height: 170,fit: BoxFit.cover),
               ),
@@ -876,7 +876,7 @@ class InfoCard extends StatelessWidget {
                       height: 80,
                       width: 90,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) =>
+                      errorBuilder: (_, e, __) =>
                           Image.asset(AppAssets.phoneUser, height: 80, width: 90),
                     )
                         : Image.asset(
@@ -1180,7 +1180,7 @@ class DeliveryOptionSection extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: options.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 4),
+            separatorBuilder: (_, i) => const SizedBox(height: 4),
             itemBuilder: (context, index) {
               final isSelected = selectedIndex == index;
               return GestureDetector(

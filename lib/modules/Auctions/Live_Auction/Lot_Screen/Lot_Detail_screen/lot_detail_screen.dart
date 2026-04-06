@@ -364,7 +364,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
               mainAxisSpacing: 10,
               mainAxisExtent: 152,
             ),
-            itemBuilder: (_, _) {
+            itemBuilder: (_, i) {
               return Shimmer.fromColors(
                 baseColor: Colors.grey.shade300,
                 highlightColor: Colors.grey.shade100,

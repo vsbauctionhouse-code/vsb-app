@@ -126,7 +126,7 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
                                       images[selectedIndex],
                                       height: 180, width: double.infinity,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, _, _) =>
+                                      errorBuilder: (_, e, __) =>
                                       const Icon(Icons.image),
                                     ),
                                   ),

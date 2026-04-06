@@ -154,7 +154,7 @@ class AuthProvider extends ChangeNotifier {
             await sendFcmTokenToServer(fcmToken);
           }
         } catch (e) {
-          print("FCM Error: $e");
+          debugPrint("FCM Error: $e");
         }
 
         otpController.clear();
@@ -198,9 +198,9 @@ class AuthProvider extends ChangeNotifier {
         },
       );
 
-      print("FCM token saved");
+    debugPrint("FCM token saved");
     } catch (e) {
-      print(" Failed to save FCM token: $e");
+      debugPrint(" Failed to save FCM token: $e");
     }
   }
 

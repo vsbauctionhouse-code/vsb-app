@@ -19,7 +19,7 @@ class AppAssets {
   //todo: login/signup
 
   static const loginImage = "$imagesBaseUrl/signup_bg.png";
-  static const quickAccessGirl = "$imagesBaseUrl/quick_access_girl.png";
+  static const quickAccessGirl = "$imagesBaseUrl/signup_bg.png";
 
   //todo: background Pattern
 

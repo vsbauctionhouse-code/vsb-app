@@ -79,7 +79,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 controller: _scrollController,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 itemCount: notifications.length + (provider.hasMore ? 1 : 0),
-                separatorBuilder: (_, _) => const Divider(height: 20),
+                separatorBuilder: (_, i) => const Divider(height: 20),
                 itemBuilder: (context, index) {
 
                   if (index == notifications.length) {

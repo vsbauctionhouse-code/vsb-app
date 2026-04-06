@@ -52,7 +52,7 @@ class NotificationService {
       String? token = await _messaging.getToken();
 
       if (kDebugMode) {
-        print("🔥 FCM TOKEN: $token");
+        debugPrint("FCM TOKEN: $token");
       }
 
       authProvider.fcmToken = token;

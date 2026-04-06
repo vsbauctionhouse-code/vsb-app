@@ -116,26 +116,21 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
 
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
         final now = DateTime.now();
-
         if (_lastBackPressed == null ||
             now.difference(_lastBackPressed!) > const Duration(seconds: 2)) {
-
           _lastBackPressed = now;
-
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text("Press back again to exit"),
               duration: Duration(seconds: 2),
             ),
           );
-
-          return false;
         }
-
-        return true;
       },
       child: Scaffold(
         backgroundColor:appWhite,

@@ -341,7 +341,7 @@ Widget buildNotificationShimmer() {
   return ListView.separated(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     itemCount: 6,
-    separatorBuilder: (_, _) => const SizedBox(height: 20),
+    separatorBuilder: (_, i) => const SizedBox(height: 20),
     itemBuilder: (context, index) {
       return Shimmer.fromColors(
         baseColor: Colors.grey[300]!,

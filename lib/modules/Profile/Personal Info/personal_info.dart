@@ -128,7 +128,7 @@ class _PersonalInfoState extends State<PersonalInfo> {
                                 profile.profilePhoto!,
                                 height: 120,width: 120,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) {
+                                errorBuilder: (_, e, __) {
                                   return Image.asset(
                                     AppAssets.phoneUser,
                                     height: 120,width: 120,

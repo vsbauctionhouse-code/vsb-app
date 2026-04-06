@@ -132,14 +132,14 @@ class _AppLifecycleHandlerState extends State<AppLifecycleHandler>
 
     if (state == AppLifecycleState.resumed) {
       if (kDebugMode) {
-        print("App resumed → reconnect socket");
+        debugPrint("App resumed → reconnect socket");
       }
       socket.connect();
     }
 
     if (state == AppLifecycleState.paused) {
       if (kDebugMode) {
-        print("⏸ App paused");
+        debugPrint("App paused");
       }
     }
   }
