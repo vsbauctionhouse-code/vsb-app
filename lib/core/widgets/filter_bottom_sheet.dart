@@ -5,19 +5,21 @@ import 'package:Galleria/modules/auctions/deposit/provider/deposit_provider.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
+
 import '../../modules/auctions/provider/auction_provider.dart';
 import '../../modules/category/category_product.dart';
 import '../../modules/category/provider/category_provider.dart';
-import '../../modules/profile/cms/provider/cms_provider.dart';
 import '../../modules/home/filter_result/page/filter_result.dart';
+import '../../modules/profile/cms/provider/cms_provider.dart';
 import '../../modules/sell_with_us/model/category_model.dart';
 import '../../modules/sell_with_us/provider/sell_with_us_provider.dart';
 import '../common/dimensions.dart';
 import '../common/navigation.dart';
 import '../constant/colors.dart';
-import 'place_bid_row.dart';
 import 'custom_buttons.dart';
+import 'custom_cached_image.dart';
 import 'custom_rows.dart';
+import 'place_bid_row.dart';
 
 class FilterBottomSheet extends StatefulWidget {
   final ScrollController scrollController;
@@ -25,15 +27,19 @@ class FilterBottomSheet extends StatefulWidget {
   final bool isBuyNow;
   final String? auctionId;
 
-  const FilterBottomSheet({super.key, required this.scrollController,
-    this.isLiveAuction = false,this.auctionId,this.isBuyNow =false,});
+  const FilterBottomSheet({
+    super.key,
+    required this.scrollController,
+    this.isLiveAuction = false,
+    this.auctionId,
+    this.isBuyNow = false,
+  });
 
   @override
   State<FilterBottomSheet> createState() => _FilterBottomSheetState();
 }
 
 class _FilterBottomSheetState extends State<FilterBottomSheet> {
-
   String? selectedCategoryId;
   String? selectedCategory;
 
@@ -49,8 +55,11 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
   final categories = ["Category A", "Category B", "Category C"];
   final pricing = ["Low to High", "High to Low"];
-  final sort = ["Ending Soonest","Newly Listed",];
-  final auctionType = ["Live", "Upcoming", "Past","BuyNow"];
+  final sort = [
+    "Ending Soonest",
+    "Newly Listed",
+  ];
+  final auctionType = ["Live", "Upcoming", "Past", "BuyNow"];
 
   List<String> getSelectedTypes() {
     return selectedType.map((type) {
@@ -87,16 +96,15 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   String? getStartDate() {
     if (selectedDate == null) return null;
 
-    return selectedDate!
-        .toUtc()
-        .toIso8601String();
+    return selectedDate!.toUtc().toIso8601String();
   }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<SellWithUsProvider>(context, listen: false).fetchSellCategories();
+      Provider.of<SellWithUsProvider>(context, listen: false)
+          .fetchSellCategories();
     });
   }
 
@@ -107,7 +115,10 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
         physics: const BouncingScrollPhysics(),
         controller: widget.scrollController,
         child: Padding(
-          padding: EdgeInsets.only(left: 12,right: 12,top: 12,
+          padding: EdgeInsets.only(
+            left: 12,
+            right: 12,
+            top: 12,
             bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
           child: Column(
@@ -126,50 +137,48 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 ),
               ),
 
-              const Text("Filter",
+              const Text(
+                "Filter",
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
 
               const HeightGap(gap: 0.030),
               sectionTitle("Sort By Category"),
 
-              Consumer<SellWithUsProvider>(
-                  builder: (context, provider, child) {
-                    if (provider.isLoading) {
-                      return buildCategoryShimmer();
-                    }
+              Consumer<SellWithUsProvider>(builder: (context, provider, child) {
+                if (provider.isLoading) {
+                  return buildCategoryShimmer();
+                }
 
-                    List<CategoryModel> categories = provider.categoryList;
+                List<CategoryModel> categories = provider.categoryList;
 
-                    return Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: categories.map((cat) {
-                        return customChoiceChip(
-                          label: cat.categoryName,
-                          isSelected: selectedCategoryId == cat.id,
-                          onTap: () {
-                            setState(() {
-                              selectedCategory = cat.categoryName;
-                              selectedCategoryId = cat.id;
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: categories.map((cat) {
+                    return customChoiceChip(
+                      label: cat.categoryName,
+                      isSelected: selectedCategoryId == cat.id,
+                      onTap: () {
+                        setState(() {
+                          selectedCategory = cat.categoryName;
+                          selectedCategoryId = cat.id;
 
-                              selectedSubCategory = null;
-                              selectedSubCategoryId = null;
-                            });
+                          selectedSubCategory = null;
+                          selectedSubCategoryId = null;
+                        });
 
-                            final provider = context.read<SellWithUsProvider>();
-                            provider.clearSubCategories();
-                            provider.fetchSubCategories(cat.id);
-                          },
-                        );
-                      }).toList(),
+                        final provider = context.read<SellWithUsProvider>();
+                        provider.clearSubCategories();
+                        provider.fetchSubCategories(cat.id);
+                      },
                     );
-                  }),
-
+                  }).toList(),
+                );
+              }),
 
               Consumer<SellWithUsProvider>(
                 builder: (context, provider, child) {
-
                   if (selectedCategoryId == null) {
                     return const SizedBox.shrink();
                   }
@@ -189,9 +198,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     children: [
                       const HeightGap(gap: 0.030),
                       sectionTitle("Sort By Sub Category"),
-
                       const HeightGap(gap: 0.010),
-
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
@@ -248,9 +255,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
               if (!widget.isLiveAuction && !widget.isBuyNow) ...[
                 sectionTitle("Auction Type"),
-
                 Wrap(
-                  spacing: 8, runSpacing: 8,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: auctionType.map((status) {
                     final isSelected = selectedType.contains(status);
                     return customChoiceChip(
@@ -262,7 +269,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                               ? selectedType.remove(status)
                               : selectedType.add(status);
                         });
-                        },
+                      },
                     );
                   }).toList(),
                 ),
@@ -321,12 +328,10 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 },
               ),
 
-
               const HeightGap(gap: 0.010),
 
               if (!widget.isLiveAuction && !widget.isBuyNow) ...[
                 sectionTitle("Date Filter"),
-
                 InkWell(
                   onTap: () async {
                     final picked = await showDatePicker(
@@ -335,42 +340,41 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       firstDate: DateTime(2020),
                       lastDate: DateTime(2030),
                     );
-                  if (picked != null) {
-                    setState(() => selectedDate = picked);
-                  }
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.calendar_today, size: 18),
-                      const SizedBox(width: 8),
-                      Text(
-                        selectedDate == null
-                            ? "Select Date"
-                            : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
-                      ),
-                    ],
+                    if (picked != null) {
+                      setState(() => selectedDate = picked);
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey.shade300),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.calendar_today, size: 18),
+                        const SizedBox(width: 8),
+                        Text(
+                          selectedDate == null
+                              ? "Select Date"
+                              : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-
                 const HeightGap(gap: 0.020),
               ],
-
 
               Row(
                 children: [
                   Expanded(
-                    child:  AppButton(
+                    child: AppButton(
                       height: 40,
                       backgroundColor: greyColor,
                       text: "Clear All or close",
-                      fontSize: 14,fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                       onTap: () {
                         Navigator.pop(context);
                         setState(() {
@@ -383,45 +387,48 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         });
                       },
                     ),
-
                   ),
                   const SizedBox(width: 12),
-
                   Expanded(
-                    child:  AppButton(
-                      height: 40,
-                      backgroundColor: themeBlack,
-                      text: "Apply",
-                      fontSize: 14,fontWeight: FontWeight.w700,
+                    child: AppButton(
+                        height: 40,
+                        backgroundColor: themeBlack,
+                        text: "Apply",
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
                         onTap: () {
-                        final filterData = {
-                          "categoryId": selectedCategoryId != null ? [selectedCategoryId] : [],
-                          "subCategoryId": selectedSubCategoryId !=null ? [selectedSubCategoryId] :[],
-                          "minPrice": priceRange.start.toInt(),
-                          "maxPrice": priceRange.end.toInt(),
-                          "sort": getSortValue(),
+                          final filterData = {
+                            "categoryId": selectedCategoryId != null
+                                ? [selectedCategoryId]
+                                : [],
+                            "subCategoryId": selectedSubCategoryId != null
+                                ? [selectedSubCategoryId]
+                                : [],
+                            "minPrice": priceRange.start.toInt(),
+                            "maxPrice": priceRange.end.toInt(),
+                            "sort": getSortValue(),
+                            if (widget.isLiveAuction &&
+                                widget.auctionId != null)
+                              "auctionId": widget.auctionId,
+                            if (widget.isBuyNow) "type": ["BUYNOW"],
+                            if (!widget.isLiveAuction) ...{
+                              "type": getSelectedTypes(),
+                              if (getSortBy() != null) "sortBy": getSortBy(),
+                              if (getStartDate() != null)
+                                "startDate": getStartDate(),
+                            }
+                          };
 
-                          if (widget.isLiveAuction && widget.auctionId != null)
-                            "auctionId": widget.auctionId,
+                          debugPrint("Final Filter Body Data $filterData");
 
-                          if (widget.isBuyNow)
-                            "type": ["BUYNOW"],
-
-                          if (!widget.isLiveAuction) ...{
-                            "type": getSelectedTypes(),
-                            if (getSortBy() != null) "sortBy": getSortBy(),
-                            if (getStartDate() != null) "startDate": getStartDate(),
-                          }
-                        };
-
-                        debugPrint("Final Filter Body Data $filterData");
-
-                        changeScreen(
-                          context,
-                          FilterResult(filters: filterData,isLiveAuction: widget.isLiveAuction, ),
-                        );
-                      }
-                    ),
+                          changeScreen(
+                            context,
+                            FilterResult(
+                              filters: filterData,
+                              isLiveAuction: widget.isLiveAuction,
+                            ),
+                          );
+                        }),
                   ),
                 ],
               ),
@@ -431,22 +438,21 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       ),
     );
   }
+}
 
-  }
-  Widget sectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w500,
-          color: Colors.black,
-        ),
+Widget sectionTitle(String title) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      title,
+      style: const TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
+        color: Colors.black,
       ),
-    );
-  }
-
+    ),
+  );
+}
 
 Widget customChoiceChip({
   required String label,
@@ -462,14 +468,16 @@ Widget customChoiceChip({
         color: isSelected ? Colors.black : themegrey,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(label,
+      child: Text(
+        label,
         style: TextStyle(
-          fontSize: 14,fontWeight: FontWeight.w500,color: isSelected ? Colors.white : Colors.black),
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: isSelected ? Colors.white : Colors.black),
       ),
     ),
-  );}
-
-
+  );
+}
 
 class BidInstructionSheet extends StatefulWidget {
   final ScrollController scrollController;
@@ -479,8 +487,8 @@ class BidInstructionSheet extends StatefulWidget {
   @override
   State<BidInstructionSheet> createState() => _BidInstructionSheet();
 }
-class _BidInstructionSheet extends State<BidInstructionSheet> {
 
+class _BidInstructionSheet extends State<BidInstructionSheet> {
   @override
   void initState() {
     super.initState();
@@ -492,106 +500,121 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<DepositProvider>(
-        builder: (context, provider, _) {
-          final amount = provider.depositAmount;
-          return SafeArea(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              controller: widget.scrollController,
-              child: Padding(
-                padding: EdgeInsets.only(left: 10, right: 10, top: 2, bottom: 0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-
-                        margin: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade400,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
+    return Consumer<DepositProvider>(builder: (context, provider, _) {
+      final amount = provider.depositAmount;
+      return SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          controller: widget.scrollController,
+          child: Padding(
+            padding: EdgeInsets.only(left: 10, right: 10, top: 2, bottom: 0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade400,
+                      borderRadius: BorderRadius.circular(10),
                     ),
-
-                    Center(child: Image.asset(AppAssets.lock, height: 80, width: 80)),
-                    const HeightGap(gap: 0.010),
-                    Center(
-                      child: Text("Security Deposit Required",
-                        style: TextStyle(fontSize: 18,
-                            fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman),
-                      ),
-                    ),
-
-                    const HeightGap(gap: 0.010),
-                    sectionTitle("To start bidding, a refundable security deposit is required. This helps maintain a safe and trusted bidding environment."),
-                    Container(
-                      color: Colors.black,
-                      width: double.infinity,
-                      child: Padding(
-                        padding: const EdgeInsets.all(4.0),
-                        child: Column(
-                          children: [
-                            Center(
-                              child: provider.isLoading
-                                  ? const CircularProgressIndicator(
-                                  color: Colors.white)
-                                  : Text("INR ${amount.toDouble().toStringAsFixed(2)} (Refundable)",
-                                style: const TextStyle(
-                                  fontSize: 18,fontWeight: FontWeight.w700,color: appWhite,),
-                              ),
-                            ),
-                            bullet("This amount will be locked as a safety deposit",
-                                textColor: appWhite),
-                            bullet("You can bid freely after payment",
-                                textColor: appWhite),
-                            bullet("No charges will be deducted unless policy is violated",
-                                textColor: appWhite),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const HeightGap(gap: 0.010),
-                    const Text("Refund Assurance",
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                    ),
-                    bullet("This amount will be locked as a safety deposit"),
-                    bullet("You can bid freely after payment"),
-                    bullet("No charges will be deducted unless policy is violated"),
-                    const HeightGap(gap: 0.010),
-                    const Text("Refunds are processed within 5–10 business days after account closure.",
-                      style: TextStyle(fontSize: 12,
-                        fontWeight: FontWeight.w500,fontStyle: FontStyle.italic,),
-                    ),
-                    const HeightGap(gap: 0.010),
-                    const Text("Why This Deposit?",
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                    ),
-                    const HeightGap(gap: 0.010),
-                    bullet("This amount will be locked as a safety deposit"),
-                    bullet("You can bid freely after payment"),
-                    bullet("No charges will be deducted unless policy is violated"),
-                    const HeightGap(gap: 0.010),
-                    Center(
-                      child: const Text(
-                        "By continuing, you agree to our Security Deposit Policy \nand Terms & Conditions",
-                        style: TextStyle(fontSize: 12,fontWeight: FontWeight.w500,fontStyle: FontStyle.italic),
-                      ),
-                    ),
-                    const HeightGap(gap: 0.040),
-                    PayNowRow(
-                      amount: amount,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                Center(
+                    child: Image.asset(AppAssets.lock, height: 80, width: 80)),
+                const HeightGap(gap: 0.010),
+                Center(
+                  child: Text(
+                    "Security Deposit Required",
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: AppFonts.timesNewRoman),
+                  ),
+                ),
+                const HeightGap(gap: 0.010),
+                sectionTitle(
+                    "To start bidding, a refundable security deposit is required. This helps maintain a safe and trusted bidding environment."),
+                Container(
+                  color: Colors.black,
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.all(4.0),
+                    child: Column(
+                      children: [
+                        Center(
+                          child: provider.isLoading
+                              ? const CircularProgressIndicator(
+                                  color: Colors.white)
+                              : Text(
+                                  "INR ${amount.toDouble().toStringAsFixed(2)} (Refundable)",
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    color: appWhite,
+                                  ),
+                                ),
+                        ),
+                        bullet("This amount will be locked as a safety deposit",
+                            textColor: appWhite),
+                        bullet("You can bid freely after payment",
+                            textColor: appWhite),
+                        bullet(
+                            "No charges will be deducted unless policy is violated",
+                            textColor: appWhite),
+                      ],
+                    ),
+                  ),
+                ),
+                const HeightGap(gap: 0.010),
+                const Text(
+                  "Refund Assurance",
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
+                bullet("This amount will be locked as a safety deposit"),
+                bullet("You can bid freely after payment"),
+                bullet("No charges will be deducted unless policy is violated"),
+                const HeightGap(gap: 0.010),
+                const Text(
+                  "Refunds are processed within 5–10 business days after account closure.",
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+                const HeightGap(gap: 0.010),
+                const Text(
+                  "Why This Deposit?",
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
+                const HeightGap(gap: 0.010),
+                bullet("This amount will be locked as a safety deposit"),
+                bullet("You can bid freely after payment"),
+                bullet("No charges will be deducted unless policy is violated"),
+                const HeightGap(gap: 0.010),
+                Center(
+                  child: const Text(
+                    "By continuing, you agree to our Security Deposit Policy \nand Terms & Conditions",
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        fontStyle: FontStyle.italic),
+                  ),
+                ),
+                const HeightGap(gap: 0.040),
+                PayNowRow(
+                  amount: amount,
+                ),
+              ],
             ),
-          );
-        });
+          ),
+        ),
+      );
+    });
   }
 
   Widget sectionTitle(String title) {
@@ -599,15 +622,15 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         title,
-        style:  TextStyle(
-          fontSize: 13,
-          fontFamily: AppFonts.timesNewRoman,fontWeight: FontWeight.w500,color: Colors.black),
+        style: TextStyle(
+            fontSize: 13,
+            fontFamily: AppFonts.timesNewRoman,
+            fontWeight: FontWeight.w500,
+            color: Colors.black),
       ),
     );
   }
 }
-
-
 
 class BidHistorySheet extends StatefulWidget {
   final String auctionId;
@@ -618,123 +641,123 @@ class BidHistorySheet extends StatefulWidget {
   final bool? isPastAuction;
   final bool? isUpcomingAuction;
 
-  const BidHistorySheet({super.key, required this.scrollController,
+  const BidHistorySheet({
+    super.key,
+    required this.scrollController,
     required this.auctionId,
-    this.productId,this.isUpcomingAuction,
-    this.lotId,required this.auctionTime,this.isPastAuction,
+    this.productId,
+    this.isUpcomingAuction,
+    this.lotId,
+    required this.auctionTime,
+    this.isPastAuction,
   });
 
   @override
   State<BidHistorySheet> createState() => _BidHistorySheet();
 }
-class _BidHistorySheet extends State<BidHistorySheet> {
 
+class _BidHistorySheet extends State<BidHistorySheet> {
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AuctionProvider>().fetchBidHistory(
-        auctionId: widget.auctionId,
-        productId: widget.productId,
-        lotId: widget.lotId,
-      );
+            auctionId: widget.auctionId,
+            productId: widget.productId,
+            lotId: widget.lotId,
+          );
     });
   }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Consumer<AuctionProvider>(
-          builder: (context, provider, _) {
-            return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              controller: widget.scrollController,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  left: 12,right: 12,top: 2,
-                  bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        margin: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade400,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
-
-                    Text(
-                      "Bid History (${provider.history.length})",
-                      style: TextStyle(fontSize: 16,
-                          fontWeight: FontWeight.w700,fontFamily: AppFonts.timesNewRoman),
-                    ),
-
-                    const SizedBox(height: 10),
-
-                    if (provider.isLoading)
-                      buildBidHistoryShimmer(),
-
-                    if (provider.error != null)
-                      Center(child: Text(provider.error!)),
-
-                    if (!provider.isLoading && provider.history.isEmpty)
-                      Center(
-                        child: Text(
-                          (widget.isPastAuction ?? false)
-                              ? "No bidding activity found for this auction."
-                              : (widget.isUpcomingAuction ?? false)
-                              ? "Bidding will begin in ${widget.auctionTime}.\nPlease check back once the bid goes live."
-                              : "No bids yet. Be the first to place a bid!",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black54,
-                          ),
-                        ),
-                      ),
-
-
-                    if (provider.history.isNotEmpty)
-                      ...provider.history.asMap().entries.map((entry) {
-
-                        final index = entry.key;
-                        final bid = entry.value;
-
-                        final date = DateTime.tryParse(bid.addedDate)?.toLocal();
-
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 20),
-                          child: HistoryRowContainer(
-                            circleText: "${index + 1}",
-                            label: "Bid by ${bid.userName}",
-                            amount: "${bid.bidAmount} INR",
-                            bottomRightText: date != null
-                                ? "${date.day}-${date.month}-${date.year} "
-                                "${date.hour.toString().padLeft(2, '0')}:"
-                                "${date.minute.toString().padLeft(2, '0')}"
-                                : "",
-                            circleColor: themeBlack,
-                          ),
-                        );
-                      }),
-                  ],
-                ),
+        builder: (context, provider, _) {
+          return SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            controller: widget.scrollController,
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 12,
+                right: 12,
+                top: 2,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 16,
               ),
-            );
-          },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade400,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    "Bid History (${provider.history.length})",
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: AppFonts.timesNewRoman),
+                  ),
+                  const SizedBox(height: 10),
+                  if (provider.isLoading) buildBidHistoryShimmer(),
+                  if (provider.error != null)
+                    Center(child: Text(provider.error!)),
+                  if (!provider.isLoading && provider.history.isEmpty)
+                    Center(
+                      child: Text(
+                        (widget.isPastAuction ?? false)
+                            ? "No bidding activity found for this auction."
+                            : (widget.isUpcomingAuction ?? false)
+                                ? "Bidding will begin in ${widget.auctionTime}.\nPlease check back once the bid goes live."
+                                : "No bids yet. Be the first to place a bid!",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ),
+                  if (provider.history.isNotEmpty)
+                    ...provider.history.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final bid = entry.value;
+
+                      final date = DateTime.tryParse(bid.addedDate)?.toLocal();
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: HistoryRowContainer(
+                          circleText: "${index + 1}",
+                          label: "Bid by ${bid.userName}",
+                          amount: "${bid.bidAmount} INR",
+                          bottomRightText: date != null
+                              ? "${date.day}-${date.month}-${date.year} "
+                                  "${date.hour.toString().padLeft(2, '0')}:"
+                                  "${date.minute.toString().padLeft(2, '0')}"
+                              : "",
+                          circleColor: themeBlack,
+                        ),
+                      );
+                    }),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
 }
-
 
 class ContactInfoSheet extends StatefulWidget {
   final ScrollController scrollController;
@@ -744,8 +767,8 @@ class ContactInfoSheet extends StatefulWidget {
   @override
   State<ContactInfoSheet> createState() => _ContactInfoSheet();
 }
-class _ContactInfoSheet extends State<ContactInfoSheet> {
 
+class _ContactInfoSheet extends State<ContactInfoSheet> {
   @override
   void initState() {
     super.initState();
@@ -763,7 +786,9 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
         controller: widget.scrollController,
         child: Padding(
           padding: EdgeInsets.only(
-            left: 12,right: 12,top: 2,
+            left: 12,
+            right: 12,
+            top: 2,
             bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
           child: Column(
@@ -781,10 +806,8 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
                   ),
                 ),
               ),
-
               Consumer<CMSProvider>(
                 builder: (context, provider, _) {
-
                   if (provider.isLoading) {
                     return buildContactInfoShimmer();
                   }
@@ -794,7 +817,6 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
                   );
                 },
               ),
-
               const HeightGap(gap: 0.030),
             ],
           ),
@@ -804,8 +826,6 @@ class _ContactInfoSheet extends State<ContactInfoSheet> {
   }
 }
 
-
-
 class TransportCostSheet extends StatefulWidget {
   final ScrollController scrollController;
 
@@ -814,8 +834,8 @@ class TransportCostSheet extends StatefulWidget {
   @override
   State<TransportCostSheet> createState() => _TransportCostSheet();
 }
-class _TransportCostSheet extends State<TransportCostSheet> {
 
+class _TransportCostSheet extends State<TransportCostSheet> {
   @override
   void initState() {
     super.initState();
@@ -833,7 +853,9 @@ class _TransportCostSheet extends State<TransportCostSheet> {
         controller: widget.scrollController,
         child: Padding(
           padding: EdgeInsets.only(
-            left: 12,right: 12,top: 2,
+            left: 12,
+            right: 12,
+            top: 2,
             bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
           child: Column(
@@ -909,8 +931,6 @@ class _TransportCostSheet extends State<TransportCostSheet> {
   }
 }
 
-
-
 class PurchaseInfoSheet extends StatefulWidget {
   final ScrollController scrollController;
 
@@ -919,8 +939,8 @@ class PurchaseInfoSheet extends StatefulWidget {
   @override
   State<PurchaseInfoSheet> createState() => _PurchaseInfoSheet();
 }
-class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
 
+class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
   @override
   void initState() {
     super.initState();
@@ -938,7 +958,10 @@ class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
         controller: widget.scrollController,
         child: Padding(
           padding: EdgeInsets.only(
-            left: 12, right: 12, top: 2,bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+            left: 12,
+            right: 12,
+            top: 2,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -955,7 +978,6 @@ class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
                   ),
                 ),
               ),
-
               Consumer<CMSProvider>(
                 builder: (context, provider, _) {
                   return Html(
@@ -963,7 +985,6 @@ class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
                   );
                 },
               ),
-
               const HeightGap(gap: 0.020),
             ],
           ),
@@ -973,8 +994,6 @@ class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
   }
 }
 
-
-
 class SubCategorySheet extends StatefulWidget {
   final ScrollController scrollController;
 
@@ -983,8 +1002,8 @@ class SubCategorySheet extends StatefulWidget {
   @override
   State<SubCategorySheet> createState() => _SubCategorySheet();
 }
-class _SubCategorySheet extends State<SubCategorySheet> {
 
+class _SubCategorySheet extends State<SubCategorySheet> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -993,7 +1012,9 @@ class _SubCategorySheet extends State<SubCategorySheet> {
         controller: widget.scrollController,
         child: Padding(
           padding: EdgeInsets.only(
-            left: 12,right: 12,top: 2,
+            left: 12,
+            right: 12,
+            top: 2,
             bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
           child: Column(
@@ -1010,58 +1031,53 @@ class _SubCategorySheet extends State<SubCategorySheet> {
                   ),
                 ),
               ),
-
-              Text("Sub Category",
+              Text(
+                "Sub Category",
                 style: TextStyle(
-                  fontSize: 16,fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: AppFonts.timesNewRoman),
               ),
-
               const HeightGap(gap: 0.020),
+              Consumer<BuyNowCategoryProvider>(builder: (context, provider, _) {
+                if (provider.subCategoryLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-              Consumer<BuyNowCategoryProvider>(
-                  builder: (context, provider, _) {
+                if (provider.subCategories.isEmpty) {
+                  return const Center(child: Text("No sub categories"));
+                }
 
-                    if (provider.subCategoryLoading) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  itemCount: provider.subCategories.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 4,
+                      crossAxisSpacing: 6,
+                      mainAxisSpacing: 10,
+                      mainAxisExtent: 120),
+                  itemBuilder: (context, index) {
+                    final item = provider.subCategories[index];
+                    return _subCategoryCard(
+                        title: item.subCategoryName,
+                        price: "${item.totalItems} Items",
+                        image: item.subCategoryLogo,
+                        onTap: () {
+                          Navigator.pop(context);
 
-                    if (provider.subCategories.isEmpty) {
-                      return const Center(child: Text("No sub categories"));
-                    }
-
-                    return GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.zero,
-                      itemCount: provider.subCategories.length,
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 4,
-                          crossAxisSpacing: 6,
-                          mainAxisSpacing: 10,
-                          mainAxisExtent: 120
-                      ),
-                      itemBuilder: (context, index) {
-                        final item = provider.subCategories[index];
-                        return _subCategoryCard(
-                            title: item.subCategoryName,
-                            price: "${item.totalItems} Items",
-                            image: item.subCategoryLogo,
-
-                            onTap: () {
-                              Navigator.pop(context);
-
-                              changeScreen(
-                                context,
-                                CategoryProduct(
-                                  subCategoryName: item.subCategoryName,
-                                  subCategoryId: item.subCategoryId,
-                                ),
-                              );
-                            }
-                            );
-                        },
-                    );
-                  }),
+                          changeScreen(
+                            context,
+                            CategoryProduct(
+                              subCategoryName: item.subCategoryName,
+                              subCategoryId: item.subCategoryId,
+                            ),
+                          );
+                        });
+                  },
+                );
+              }),
             ],
           ),
         ),
@@ -1074,8 +1090,7 @@ class _SubCategorySheet extends State<SubCategorySheet> {
     required String price,
     required String image,
     required VoidCallback onTap,
-  })
-  {
+  }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -1089,24 +1104,24 @@ class _SubCategorySheet extends State<SubCategorySheet> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             ClipOval(
-              child: Image.network(image,
-                height: 44,width: 44,fit: BoxFit.cover),
+              child: CustomCachedImage(
+                  imageUrl: image, height: 44, width: 44, fit: BoxFit.cover),
             ),
-
             const SizedBox(height: 4),
-
-            Text(title,
+            Text(
+              title,
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11,fontWeight: FontWeight.w500),
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
             ),
-
             const SizedBox(height: 2),
-
             Text(
               price,
-              style: const TextStyle(fontSize: 11,fontWeight: FontWeight.w500,color: Colors.black),
+              style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black),
             ),
           ],
         ),
@@ -1115,15 +1130,13 @@ class _SubCategorySheet extends State<SubCategorySheet> {
   }
 }
 
-
 void openCommonBottomSheet({
   required BuildContext context,
   required Widget Function(ScrollController controller) builder,
   double initialSize = 0.6,
   double minSize = 0.5,
   double maxSize = 0.9,
-})
-{
+}) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -1138,8 +1151,7 @@ void openCommonBottomSheet({
           return Container(
             decoration: const BoxDecoration(
               color: Colors.white,
-              borderRadius:
-              BorderRadius.vertical(top: Radius.circular(20)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
             child: builder(scrollController),
           );

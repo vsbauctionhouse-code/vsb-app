@@ -1,9 +1,10 @@
 ﻿import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/constant/colors.dart';
-import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
+
 import '../../modules/auctions/model/auction_model.dart';
 import '../../modules/profile/address_book/address_book_screen/address_book.dart';
 import '../../modules/profile/address_book/provider/address_provider.dart';
@@ -11,6 +12,7 @@ import '../common/dimensions.dart';
 import '../common/navigation.dart';
 import '../constant/app_assets.dart';
 import 'custom_buttons.dart';
+import 'custom_cached_image.dart';
 
 class CommonCarouselSection extends StatefulWidget {
   final String sectionTitle;
@@ -63,7 +65,6 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const HeightGap(gap: 0.015),
-
         GestureDetector(
           onTap: () => widget.onAuctionTap(currentAuction),
           child: CarouselSlider.builder(
@@ -71,15 +72,13 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
             itemBuilder: (context, index, _) {
               final auction = widget.auctions[index];
 
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  auction.auctionImage,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, e, __) =>
-                      Image.asset(AppAssets.imageNotFound,width: double.infinity,fit: BoxFit.cover),
-                ),
+              return CustomCachedImage(
+                imageUrl: auction.auctionImage,
+                width: double.infinity,
+                borderRadius: 8,
+                fit: BoxFit.cover,
+                // errorBuilder: (_, e, __) =>
+                //     Image.asset(AppAssets.imageNotFound,width: double.infinity,fit: BoxFit.cover),
               );
             },
             options: CarouselOptions(
@@ -93,9 +92,7 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
             ),
           ),
         ),
-
         const HeightGap(gap: 0.010),
-
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4.0),
           child: Row(
@@ -106,32 +103,33 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
                   currentAuction.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 16,fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w600),
                 ),
               ),
               widget.showTime
                   ? Row(
-                children: [
-                  const Icon(Icons.access_time, size: 16, color: Colors.grey),
-                  const SizedBox(width: 4),
-                  Text(
-                    getTimeLeft(currentAuction.endDate),
-                    style: const TextStyle(fontSize: 13, color: Colors.grey),
-                  ),
-                ],
-              )
+                      children: [
+                        const Icon(Icons.access_time,
+                            size: 16, color: Colors.grey),
+                        const SizedBox(width: 4),
+                        Text(
+                          getTimeLeft(currentAuction.endDate),
+                          style:
+                              const TextStyle(fontSize: 13, color: Colors.grey),
+                        ),
+                      ],
+                    )
                   : const SizedBox(),
             ],
           ),
         ),
-
         const HeightGap(gap: 0.010),
-
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(
             widget.auctions.length,
-                (index) => AnimatedContainer(
+            (index) => AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               margin: const EdgeInsets.symmetric(horizontal: 4),
               height: 6,
@@ -149,10 +147,6 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
     );
   }
 }
-
-
-
-
 
 class AuctionCard extends StatelessWidget {
   final Auction auction;
@@ -185,43 +179,42 @@ class AuctionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Image.network(
-                auction.auctionImage,
-                width: double.infinity,
-                height: 170,
-                fit: BoxFit.cover,
-                errorBuilder: (_, e, __) =>
-                    Image.asset(AppAssets.imageNotFound,
-                        width: double.infinity, height: 170,fit: BoxFit.cover),
-              ),
+            CustomCachedImage(
+              imageUrl: auction.auctionImage,
+              width: double.infinity,
+              borderRadius: 16,
+              height: 170,
+              fit: BoxFit.cover,
+              // errorBuilder: (_, e, __) =>
+              //     Image.asset(AppAssets.imageNotFound,
+              //         width: double.infinity, height: 170,fit: BoxFit.cover),
             ),
-
             const HeightGap(gap: 0.010),
-
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(auction.title,
+                  child: Text(
+                    auction.title,
                     style: const TextStyle(
-                      fontSize: 15,fontWeight: FontWeight.w600,color: Colors.black),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black),
                   ),
                 ),
                 showTime
-                    ?
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.access_time,size: 14,color: Colors.grey),
-                    const SizedBox(width: 4),
-                    Text(
-                      getTimeLeft(auction.endDate),
-                      style: const TextStyle(fontSize: 12,color: Colors.grey),
-                    ),
-                  ],
-                )
+                    ? Row(
+                        children: [
+                          const Icon(Icons.access_time,
+                              size: 14, color: Colors.grey),
+                          const SizedBox(width: 4),
+                          Text(
+                            getTimeLeft(auction.endDate),
+                            style: const TextStyle(
+                                fontSize: 12, color: Colors.grey),
+                          ),
+                        ],
+                      )
                     : const SizedBox(),
               ],
             ),
@@ -232,6 +225,7 @@ class AuctionCard extends StatelessWidget {
     );
   }
 }
+
 Widget _buildShimmer() {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -247,8 +241,7 @@ Widget _buildShimmer() {
           ),
           const HeightGap(gap: 0.012),
           Row(
-            mainAxisAlignment:
-            MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: shimmerBox(height: 16),
@@ -262,15 +255,13 @@ Widget _buildShimmer() {
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(
               3,
-                  (index) => Container(
-                margin:
-                const EdgeInsets.symmetric(horizontal: 4),
+              (index) => Container(
+                margin: const EdgeInsets.symmetric(horizontal: 4),
                 height: 6,
                 width: index == 0 ? 18 : 6,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius:
-                  BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
             ),
@@ -285,8 +276,7 @@ Widget shimmerBox({
   double height = 12,
   double width = double.infinity,
   BorderRadius? radius,
-})
-{
+}) {
   return Container(
     height: height,
     width: width,
@@ -334,7 +324,6 @@ class CommonItemCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           color: Colors.white,
         ),
-
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -345,24 +334,25 @@ class CommonItemCard extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: image.startsWith('http')
-                        ? Image.network(image,
-                      height: 160,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Image.asset(
-                          AppAssets.imageNotFound,
-                          height: 160,width: double.infinity,fit: BoxFit.cover);
-                      },
-                    )
+                        ? CustomCachedImage(
+                            imageUrl: image,
+                            height: 160,
+                            borderRadius: 8,
+                            width: double.infinity,
+                            fit: BoxFit
+                                .cover, // errorBuilder: (context, error, stackTrace) {
+                            //   return Image.asset(
+                            //     AppAssets.imageNotFound,
+                            //     height: 160,width: double.infinity,fit: BoxFit.cover);
+                            // },
+                          )
                         : Image.asset(
-                      image.isNotEmpty ? image : AppAssets.imageNotFound,
-                      height: 160,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
+                            image.isNotEmpty ? image : AppAssets.imageNotFound,
+                            height: 160,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          ),
                   ),
-
                   Positioned(
                     top: 8,
                     right: 8,
@@ -370,29 +360,28 @@ class CommonItemCard extends StatelessWidget {
                       onTap: onFavouriteTap,
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child:AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 200),
-                          child: Icon(
-                            isFavourite ? Icons.favorite : Icons.favorite_border,
-                            key: ValueKey(isFavourite),
-                            size: 16,
-                            color: isFavourite ? themeRed : themeBlack,
+                          padding: const EdgeInsets.all(6),
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
                           ),
-                        )
-                      ),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            child: Icon(
+                              isFavourite
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
+                              key: ValueKey(isFavourite),
+                              size: 16,
+                              color: isFavourite ? themeRed : themeBlack,
+                            ),
+                          )),
                     ),
                   ),
                 ],
               ),
             ),
-
             const SizedBox(height: 4),
-
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
@@ -405,18 +394,15 @@ class CommonItemCard extends StatelessWidget {
                 ),
               ),
             ),
-
             const HeightGap(gap: 0.004),
-
             Container(
               decoration: BoxDecoration(
                 color: cardBgColor,
                 borderRadius: BorderRadius.vertical(bottom: Radius.circular(6)),
               ),
-              padding: EdgeInsets.symmetric(horizontal: 8,vertical: 8),
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               child: Column(
                 children: [
-
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -436,23 +422,18 @@ class CommonItemCard extends StatelessWidget {
                       ),
                     ],
                   ),
-
                   const HeightGap(gap: 0.0020),
-
                   Divider(
                     height: 1,
                     thickness: 1,
                     color: Colors.grey.shade300,
                   ),
-
                   const HeightGap(gap: 0.010),
-
                   AppButton(
                     text: buttonText,
                     onTap: isDisabled ? null : onButtonTap,
                     backgroundColor: isDisabled ? Colors.grey : themeBlack,
                   ),
-
                 ],
               ),
             ),
@@ -470,14 +451,13 @@ class CommonCategoryCard extends StatelessWidget {
   final VoidCallback? onFavouriteTap;
   final VoidCallback? onTap;
 
-  const CommonCategoryCard({
-    super.key,
-    required this.image,
-    required this.title,
-    required this.label,
-    this.onFavouriteTap,
-    this.onTap
-  });
+  const CommonCategoryCard(
+      {super.key,
+      required this.image,
+      required this.title,
+      required this.label,
+      this.onFavouriteTap,
+      this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -490,36 +470,32 @@ class CommonCategoryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             Stack(
               children: [
                 image.startsWith('http')
-                    ? Image.network(
-                  image,
-                  height: 160,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Image.asset(
-                      AppAssets.fruitBasket,
-                      height: 160,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    );
-                  },
-                )
+                    ? CustomCachedImage(
+                        imageUrl: image,
+                        height: 160,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        // errorBuilder: (context, error, stackTrace) {
+                        //   return Image.asset(
+                        //     AppAssets.fruitBasket,
+                        //     height: 160,
+                        //     width: double.infinity,
+                        //     fit: BoxFit.cover,
+                        //   );
+                        // },
+                      )
                     : Image.asset(
-                  image,
-                  height: 160,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
-
+                        image,
+                        height: 160,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      ),
               ],
             ),
-
             const SizedBox(height: 10),
-
             Column(
               children: [
                 Center(
@@ -534,7 +510,6 @@ class CommonCategoryCard extends StatelessWidget {
                   ),
                 ),
                 const HeightGap(gap: 0.0030),
-
                 Text(
                   label,
                   style: const TextStyle(
@@ -599,62 +574,60 @@ class CommonFilterCard extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(6),
                       child: image.startsWith('http')
-                          ? Image.network(
-                        image,
-                        height: 160,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Image.asset(
-                            AppAssets.imageNotFound,
-                            height: 160,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                          );
-                        },
-                      )
+                          ? CustomCachedImage(
+                              imageUrl: image,
+                              height: 160,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              // errorBuilder: (context, error, stackTrace) {
+                              //   return Image.asset(
+                              //     AppAssets.imageNotFound,
+                              //     height: 160,
+                              //     width: double.infinity,
+                              //     fit: BoxFit.cover,
+                              //   );
+                              // },
+                            )
                           : Image.asset(
-                        image.isNotEmpty ? image : AppAssets.imageNotFound,
-                        height: 160,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      ),
-
+                              image.isNotEmpty
+                                  ? image
+                                  : AppAssets.imageNotFound,
+                              height: 160,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
                     ),
                   ),
-
                   showTime
-                      ?
-                  Positioned(
-                    top: 12,
-                    left: 10,
-                    child: Container(
-                      padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        children:  [
-                          Icon(Icons.access_time,
-                              size: 12, color: Colors.black),
-                          SizedBox(width: 2),
-                          Text(
-                            timerText,
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 11,
+                      ? Positioned(
+                          top: 12,
+                          left: 10,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.access_time,
+                                    size: 12, color: Colors.black),
+                                SizedBox(width: 2),
+                                Text(
+                                  timerText,
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  )
-              : const SizedBox(),
+                        )
+                      : const SizedBox(),
                 ],
               ),
-
               const HeightGap(gap: 0.010),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4.0),
@@ -668,9 +641,7 @@ class CommonFilterCard extends StatelessWidget {
                   ),
                 ),
               ),
-
               const SizedBox(height: 2),
-
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4.0),
                 child: Row(
@@ -733,8 +704,6 @@ class CommonFilterCard extends StatelessWidget {
   }
 }
 
-
-
 class LotDetailCard extends StatelessWidget {
   final String image;
   final String title;
@@ -789,37 +758,37 @@ class LotDetailCard extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-
             ],
           ),
         ),
       ),
     );
   }
+
   Widget _buildImage() {
     if (image.startsWith('http')) {
-      return Image.network(
-        image,
+      return CustomCachedImage(
+        imageUrl: image,
         height: 100,
         width: double.infinity,
         fit: BoxFit.cover,
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-          return const SizedBox(
-            height: 100,
-            child: Center(
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          );
-        },
-        errorBuilder: (context, error, stackTrace) {
-          return Image.asset(
-            AppAssets.imageNotFound,
-            height: 100,
-            width: double.infinity,
-            fit: BoxFit.cover,
-          );
-        },
+        // loadingBuilder: (context, child, loadingProgress) {
+        //   if (loadingProgress == null) return child;
+        //   return const SizedBox(
+        //     height: 100,
+        //     child: Center(
+        //       child: CircularProgressIndicator(strokeWidth: 2),
+        //     ),
+        //   );
+        // },
+        // errorBuilder: (context, error, stackTrace) {
+        //   return Image.asset(
+        //     AppAssets.imageNotFound,
+        //     height: 100,
+        //     width: double.infinity,
+        //     fit: BoxFit.cover,
+        //   );
+        // },
       );
     }
 
@@ -838,8 +807,12 @@ class InfoCard extends StatelessWidget {
   final String? sellerEmail;
   final String? sellerImage;
 
-  const InfoCard({super.key,required this.sellerMobile,required this.sellerEmail,
-  required this.sellerImage,required this.sellerName});
+  const InfoCard(
+      {super.key,
+      required this.sellerMobile,
+      required this.sellerEmail,
+      required this.sellerImage,
+      required this.sellerName});
 
   @override
   Widget build(BuildContext context) {
@@ -855,12 +828,13 @@ class InfoCard extends StatelessWidget {
               "Seller Info",
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style:  TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontFamily: 'TimesNewRoman',
                 fontWeight: FontWeight.w600,
               ),
             ),
+
             /// TOP CONTENT
             Padding(
               padding: const EdgeInsets.all(8),
@@ -871,19 +845,19 @@ class InfoCard extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: sellerImage != null && sellerImage!.isNotEmpty
-                        ? Image.network(
-                      sellerImage!,
-                      height: 80,
-                      width: 90,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, e, __) =>
-                          Image.asset(AppAssets.phoneUser, height: 80, width: 90),
-                    )
+                        ? CustomCachedImage(
+                            imageUrl: sellerImage!,
+                            height: 80,
+                            width: 90,
+                            fit: BoxFit.cover,
+                            // errorBuilder: (_, e, __) =>
+                            //     Image.asset(AppAssets.phoneUser, height: 80, width: 90),
+                          )
                         : Image.asset(
-                      AppAssets.phoneUser,
-                      height: 80,
-                      width: 90,
-                    ),
+                            AppAssets.phoneUser,
+                            height: 80,
+                            width: 90,
+                          ),
                   ),
 
                   const SizedBox(width: 12),
@@ -893,22 +867,25 @@ class InfoCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Row(
                               children: [
-                                Image.asset( AppAssets.profile,
+                                Image.asset(
+                                  AppAssets.profile,
                                   height: 20,
                                   width: 20,
                                   fit: BoxFit.cover,
                                 ),
-                                SizedBox(width: 6,),
+                                SizedBox(
+                                  width: 6,
+                                ),
                                 Text(
-                                  sellerName ??"Lorem Ipsum Dollar",
-                                  style:  TextStyle(
-                                    fontSize: 15,fontFamily: AppFonts.timesNewRoman,
+                                  sellerName ?? "Lorem Ipsum Dollar",
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontFamily: AppFonts.timesNewRoman,
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -916,22 +893,28 @@ class InfoCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(height: 6,),
+                        SizedBox(
+                          height: 6,
+                        ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Row(
                               children: [
-                                Image.asset(AppAssets.call,
+                                Image.asset(
+                                  AppAssets.call,
                                   height: 20,
                                   width: 20,
                                   fit: BoxFit.cover,
                                 ),
-                                SizedBox(width: 6,),
+                                SizedBox(
+                                  width: 6,
+                                ),
                                 Text(
-                                  sellerMobile ??"+44 09876543210",
-                                  style:  TextStyle(
-                                    fontSize: 15,fontFamily: AppFonts.timesNewRoman,
+                                  sellerMobile ?? "+44 09876543210",
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontFamily: AppFonts.timesNewRoman,
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -939,7 +922,9 @@ class InfoCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(height: 6,),
+                        SizedBox(
+                          height: 6,
+                        ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -951,11 +936,14 @@ class InfoCard extends StatelessWidget {
                                   width: 20,
                                   fit: BoxFit.cover,
                                 ),
-                                SizedBox(width: 6,),
+                                SizedBox(
+                                  width: 6,
+                                ),
                                 Text(
-                                  sellerEmail??"example123@gmail.com",
-                                  style:  TextStyle(
-                                    fontSize: 15,fontFamily: AppFonts.timesNewRoman,
+                                  sellerEmail ?? "example123@gmail.com",
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontFamily: AppFonts.timesNewRoman,
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -969,15 +957,12 @@ class InfoCard extends StatelessWidget {
                 ],
               ),
             ),
-
           ],
         ),
       ),
     );
   }
 }
-
-
 
 class BuyNowCard extends StatelessWidget {
   final String image;
@@ -1025,29 +1010,29 @@ class BuyNowCard extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
                       child: image.startsWith('http')
-                          ? Image.network(
-                        image,
-                        height: 137,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Image.asset(
-                            AppAssets.imageNotFound,
-                            height: 137,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                          );
-                        },
-                      )
+                          ? CustomCachedImage(
+                              imageUrl: image,
+                              height: 137,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              // errorBuilder: (context, error, stackTrace) {
+                              //   return Image.asset(
+                              //     AppAssets.imageNotFound,
+                              //     height: 137,
+                              //     width: double.infinity,
+                              //     fit: BoxFit.cover,
+                              //   );
+                              // },
+                            )
                           : Image.asset(
-                        image.isNotEmpty ? image : AppAssets.imageNotFound,
-                        height: 137,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      ),
-
+                              image.isNotEmpty
+                                  ? image
+                                  : AppAssets.imageNotFound,
+                              height: 137,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
                     ),
-
                   ),
                   if (isFavourite != null)
                     Positioned(
@@ -1065,7 +1050,9 @@ class BuyNowCard extends StatelessWidget {
                           child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 200),
                             child: Icon(
-                              isFavourite! ? Icons.favorite : Icons.favorite_border,
+                              isFavourite!
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
                               key: ValueKey(isFavourite),
                               size: 16,
                               color: isFavourite! ? themeRed : themeBlack,
@@ -1076,7 +1063,6 @@ class BuyNowCard extends StatelessWidget {
                     ),
                 ],
               ),
-
               const HeightGap(gap: 0.010),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4.0),
@@ -1090,9 +1076,7 @@ class BuyNowCard extends StatelessWidget {
                   ),
                 ),
               ),
-
               const HeightGap(gap: 0.0026),
-
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -1108,12 +1092,15 @@ class BuyNowCard extends StatelessWidget {
                   children: [
                     Text(
                       estimate,
-                      style: const TextStyle(fontSize: 12,color: Colors.black54),
+                      style:
+                          const TextStyle(fontSize: 12, color: Colors.black54),
                     ),
                     Text(
                       estAmount,
                       style: const TextStyle(
-                          fontSize: 12,fontWeight: FontWeight.w600,color: Colors.black),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black),
                     ),
                   ],
                 ),
@@ -1126,13 +1113,11 @@ class BuyNowCard extends StatelessWidget {
   }
 }
 
-
-
 class DeliveryOptionSection extends StatelessWidget {
   final int selectedIndex;
   final Function(int) onChanged;
 
-   DeliveryOptionSection({
+  DeliveryOptionSection({
     super.key,
     required this.selectedIndex,
     required this.onChanged,
@@ -1141,11 +1126,13 @@ class DeliveryOptionSection extends StatelessWidget {
   final List<Map<String, String>> options = [
     {
       "title": "Pick up your order from museum",
-      "subtitle": "Select this option if you prefer to collect your order directly from the museum.",
+      "subtitle":
+          "Select this option if you prefer to collect your order directly from the museum.",
     },
     {
       "title": "Get your antique delivered to you",
-      "subtitle": "Select this option if you want your order delivered from the museum to you.",
+      "subtitle":
+          "Select this option if you want your order delivered from the museum to you.",
     },
   ];
 
@@ -1170,7 +1157,6 @@ class DeliveryOptionSection extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w400,
-
             ),
           ),
           const HeightGap(gap: 0.010),
@@ -1209,9 +1195,7 @@ class DeliveryOptionSection extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: isSelected
-                                    ? appWhite
-                                    : themeBlack,
+                                color: isSelected ? appWhite : themeBlack,
                               ),
                             ),
                             const HeightGap(gap: 0.010),
@@ -1219,9 +1203,7 @@ class DeliveryOptionSection extends StatelessWidget {
                               options[index]["subtitle"]!,
                               style: TextStyle(
                                 fontSize: 12,
-                                color: isSelected
-                                    ? appWhite
-                                    : Colors.grey,
+                                color: isSelected ? appWhite : Colors.grey,
                               ),
                             ),
                           ],
@@ -1233,8 +1215,7 @@ class DeliveryOptionSection extends StatelessWidget {
                         isSelected
                             ? Icons.radio_button_checked
                             : Icons.radio_button_off,
-                        color:
-                        isSelected ? appWhite : Colors.grey.shade600,
+                        color: isSelected ? appWhite : Colors.grey.shade600,
                       ),
                     ],
                   ),
@@ -1248,8 +1229,6 @@ class DeliveryOptionSection extends StatelessWidget {
   }
 }
 
-
-
 class ShippingAddSection extends StatefulWidget {
   const ShippingAddSection({super.key});
 
@@ -1262,94 +1241,97 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AddressProvider>(
-        builder: (context, provider, child) {
-          // final addressList = provider.userAddressResponse.data ?? [];
-          final address = provider.selectedAddress;
-          // final address = addressList.isNotEmpty ? addressList.first : null;
+    return Consumer<AddressProvider>(builder: (context, provider, child) {
+      // final addressList = provider.userAddressResponse.data ?? [];
+      final address = provider.selectedAddress;
+      // final address = addressList.isNotEmpty ? addressList.first : null;
 
-          return Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: cardGrey,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      return Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: cardGrey,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children:  [
-                    Text("Shipping Address",
-                      style: TextStyle(fontSize: 14,fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    GestureDetector(
-                        onTap: (){ changeScreen(context, AddressBook());},
-                        child: Icon(Icons.edit, size: 18)),
-                  ],
-                ),
-                const HeightGap(gap: 0.0030),
-                if (address != null)
-                  Text(
-                    "${address.addressLine1 ?? ''}, "
-                        "${address.addressLine2 ?? ''}, "
-                        "${address.locality ?? ''} - "
-                        "${address.pincode ?? ''}",
-                    style: const TextStyle(
-                      fontSize: 13,color: Colors.black87),
-                  )
-                else
-                  const Text("No address available",
-                    style: TextStyle(fontSize: 13),
+                Text(
+                  "Shipping Address",
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
                   ),
-                // const Text(
-                //   "285 CMT8, D.10, HCM city lorem ipsum lorem ipsum",
-                //   style: TextStyle(
-                //     fontSize: 13,
-                //     color: Colors.black87,
-                //   ),
-                // ),
-                const HeightGap(gap: 0.010),
-
-                // DashedDivider(color: greyColor),
-                //
-                // Row(
-                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //   children: [
-                //     const Text(
-                //       "Billing Address",
-                //       style: TextStyle(
-                //         fontSize: 14,
-                //         fontWeight: FontWeight.w600,
-                //       ),
-                //     ),
-                //     Checkbox(
-                //       activeColor: Colors.black,
-                //       value: isBillingSame,
-                //       onChanged: (value) {
-                //         setState(() {
-                //           isBillingSame = value ?? false;
-                //         });
-                //       },
-                //       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                //     ),
-                //   ],
-                // ),
-                // Text(
-                //   "Same as shipping address",
-                //   style: const TextStyle(
-                //     fontSize: 13,
-                //     color: Colors.black54,
-                //   ),
-                // ),
+                ),
+                GestureDetector(
+                    onTap: () {
+                      changeScreen(context, AddressBook());
+                    },
+                    child: Icon(Icons.edit, size: 18)),
               ],
             ),
-          );
-        });
+            const HeightGap(gap: 0.0030),
+            if (address != null)
+              Text(
+                "${address.addressLine1 ?? ''}, "
+                "${address.addressLine2 ?? ''}, "
+                "${address.locality ?? ''} - "
+                "${address.pincode ?? ''}",
+                style: const TextStyle(fontSize: 13, color: Colors.black87),
+              )
+            else
+              const Text(
+                "No address available",
+                style: TextStyle(fontSize: 13),
+              ),
+            // const Text(
+            //   "285 CMT8, D.10, HCM city lorem ipsum lorem ipsum",
+            //   style: TextStyle(
+            //     fontSize: 13,
+            //     color: Colors.black87,
+            //   ),
+            // ),
+            const HeightGap(gap: 0.010),
+
+            // DashedDivider(color: greyColor),
+            //
+            // Row(
+            //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //   children: [
+            //     const Text(
+            //       "Billing Address",
+            //       style: TextStyle(
+            //         fontSize: 14,
+            //         fontWeight: FontWeight.w600,
+            //       ),
+            //     ),
+            //     Checkbox(
+            //       activeColor: Colors.black,
+            //       value: isBillingSame,
+            //       onChanged: (value) {
+            //         setState(() {
+            //           isBillingSame = value ?? false;
+            //         });
+            //       },
+            //       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            //     ),
+            //   ],
+            // ),
+            // Text(
+            //   "Same as shipping address",
+            //   style: const TextStyle(
+            //     fontSize: 13,
+            //     color: Colors.black54,
+            //   ),
+            // ),
+          ],
+        ),
+      );
+    });
   }
 }
-
 
 class DashedDivider extends StatelessWidget {
   final Color color;
@@ -1368,7 +1350,7 @@ class DashedDivider extends StatelessWidget {
         final dashWidth = 6.0;
         final dashSpace = 4.0;
         final dashCount =
-        (constraints.maxWidth / (dashWidth + dashSpace)).floor();
+            (constraints.maxWidth / (dashWidth + dashSpace)).floor();
 
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

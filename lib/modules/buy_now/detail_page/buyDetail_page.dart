@@ -5,14 +5,16 @@ import 'package:hive/hive.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
+
 import '../../../core/common/dimensions.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/colors.dart';
-import '../../../core/widgets/filter_bottom_sheet.dart';
 import '../../../core/widgets/carousel_custom_cards.dart';
 import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
+import '../../../core/widgets/custom_cached_image.dart';
 import '../../../core/widgets/custom_rows.dart';
+import '../../../core/widgets/filter_bottom_sheet.dart';
 import '../../auctions/provider/auction_provider.dart';
 import '../../authentication/hive_local_storage/cart_item.dart';
 
@@ -21,17 +23,17 @@ class BuyDetailPage extends StatefulWidget {
   final String price;
   final bool isActive;
 
-  const BuyDetailPage({super.key,
-    required this.productId,
-    required this.price,
-    required this.isActive});
+  const BuyDetailPage(
+      {super.key,
+      required this.productId,
+      required this.price,
+      required this.isActive});
 
   @override
   State<BuyDetailPage> createState() => _BuyDetailPageState();
 }
 
 class _BuyDetailPageState extends State<BuyDetailPage> {
-
   @override
   void initState() {
     super.initState();
@@ -49,6 +51,7 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
       }
     });
   }
+
   // @override
   // void initState() {
   //   super.initState();
@@ -64,7 +67,9 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
     openCommonBottomSheet(
       context: context,
       initialSize: 0.50,
-      builder: (controller) => ContactInfoSheet(scrollController: controller,),
+      builder: (controller) => ContactInfoSheet(
+        scrollController: controller,
+      ),
     );
   }
 
@@ -72,7 +77,9 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
     openCommonBottomSheet(
       context: context,
       initialSize: 0.55,
-      builder: (controller) => TransportCostSheet(scrollController: controller,),
+      builder: (controller) => TransportCostSheet(
+        scrollController: controller,
+      ),
     );
   }
 
@@ -80,7 +87,9 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
     openCommonBottomSheet(
       context: context,
       initialSize: 0.65,
-      builder:(controller) => PurchaseInfoSheet(scrollController: controller,),
+      builder: (controller) => PurchaseInfoSheet(
+        scrollController: controller,
+      ),
     );
   }
 
@@ -88,183 +97,218 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AuctionProvider>(
-        builder: (context, provider, _) {
-          final isLoading = provider.isProductDetailsLoading(widget.productId);
-          final error = provider.getProductDetailsError(widget.productId);
-          final product = provider.getProductDetails(widget.productId);
+    return Consumer<AuctionProvider>(builder: (context, provider, _) {
+      final isLoading = provider.isProductDetailsLoading(widget.productId);
+      final error = provider.getProductDetailsError(widget.productId);
+      final product = provider.getProductDetails(widget.productId);
 
-          final images = product?.productPhotos ?? [];
-          return Scaffold(
-            backgroundColor: appWhite,
-            appBar: const CustomAppBar(
-              title: "Item Details",
-            ),
-            body:  error != null
-                ? Center(child: Text(error))
-                : (isLoading && product == null)
+      final images = product?.productPhotos ?? [];
+      return Scaffold(
+        backgroundColor: appWhite,
+        appBar: const CustomAppBar(
+          title: "Item Details",
+        ),
+        body: error != null
+            ? Center(child: Text(error))
+            : (isLoading && product == null)
                 ? _buildShimmer()
                 : product == null
-                ? const Center(
-              child: Text("No product details found"),
-            ) : SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      height: 200,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              children: [
-                                ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Image.network(
-                                      images[selectedIndex],
-                                      height: 180, width: double.infinity,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, e, __) =>
-                                      const Icon(Icons.image),
-                                    ),
-                                  ),
-                                const HeightGap(gap: 0.010),
-                                /// DOT INDICATOR
-                                Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: List.generate(
-                                      images.length,
-                                          (index) => Container(
-                                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                                        height: 6,
-                                        width: selectedIndex == index ? 18 : 6,
-                                        decoration: BoxDecoration(
-                                          color: selectedIndex == index
-                                              ? Colors.black
-                                              : Colors.grey.shade400,
-                                          borderRadius: BorderRadius.circular(10),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-
-                          const SizedBox(width: 8),
-                          SizedBox(
-                              width: 50,
-                              child: ListView.builder(
-                                itemCount: images.length > 4 ? 4 : images.length,
-                                itemBuilder: (context, index) {
-                                  final bool isLast = index == 3 && images.length > 4;
-
-                                  return GestureDetector(
-                                    onTap: () {
-                                      if (!isLast) {
-                                        setState(() => selectedIndex = index);
-                                      }
-                                    },
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(bottom: 6),
-                                      child: Stack(
+                    ? const Center(
+                        child: Text("No product details found"),
+                      )
+                    : SingleChildScrollView(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 4.0, horizontal: 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                height: 200,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
                                         children: [
-                                          ClipRRect(
-                                            borderRadius: BorderRadius.circular(8),
-                                            child: Image.network(
-                                              images[index],
-                                              height: 40, width: 40,
-                                              fit: BoxFit.cover,
-                                            ),
+                                          CustomCachedImage(
+                                            imageUrl: images[selectedIndex],
+                                            borderRadius: 12,
+                                            height: 180, width: double.infinity,
+                                            fit: BoxFit.cover,
+                                            // errorBuilder: (_, e, __) =>
+                                            // const Icon(Icons.image),
                                           ),
-                                          /// +5 OVERLAY
-                                          if (isLast)
-                                            Container(
-                                              height: 40,
-                                              width: 40,
-                                              decoration: BoxDecoration(
-                                                color: Colors.black.withValues(alpha: 0.6),
-                                                borderRadius: BorderRadius.circular(8),
-                                              ),
-                                              child: Center(
-                                                child: Text(
-                                                  "+${images.length - 4}",
-                                                  style: const TextStyle(
-                                                      color: Colors.white,fontWeight: FontWeight.bold),
+                                          const HeightGap(gap: 0.010),
+
+                                          /// DOT INDICATOR
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: List.generate(
+                                              images.length,
+                                              (index) => Container(
+                                                margin:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 3),
+                                                height: 6,
+                                                width: selectedIndex == index
+                                                    ? 18
+                                                    : 6,
+                                                decoration: BoxDecoration(
+                                                  color: selectedIndex == index
+                                                      ? Colors.black
+                                                      : Colors.grey.shade400,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
                                                 ),
                                               ),
                                             ),
+                                          ),
                                         ],
                                       ),
                                     ),
-                                  );
+                                    const SizedBox(width: 8),
+                                    SizedBox(
+                                      width: 50,
+                                      child: ListView.builder(
+                                        itemCount: images.length > 4
+                                            ? 4
+                                            : images.length,
+                                        itemBuilder: (context, index) {
+                                          final bool isLast =
+                                              index == 3 && images.length > 4;
+
+                                          return GestureDetector(
+                                            onTap: () {
+                                              if (!isLast) {
+                                                setState(() =>
+                                                    selectedIndex = index);
+                                              }
+                                            },
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(
+                                                  bottom: 6),
+                                              child: Stack(
+                                                children: [
+                                                  CustomCachedImage(
+                                                    imageUrl: images[index],
+                                                    borderRadius: 8,
+                                                    height: 40,
+                                                    width: 40,
+                                                    fit: BoxFit.cover,
+                                                  ),
+
+                                                  /// +5 OVERLAY
+                                                  if (isLast)
+                                                    Container(
+                                                      height: 40,
+                                                      width: 40,
+                                                      decoration: BoxDecoration(
+                                                        color: Colors.black
+                                                            .withValues(
+                                                                alpha: 0.6),
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(8),
+                                                      ),
+                                                      child: Center(
+                                                        child: Text(
+                                                          "+${images.length - 4}",
+                                                          style: const TextStyle(
+                                                              color:
+                                                                  Colors.white,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      product.productName,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const HeightGap(gap: 0.010),
+                              Html(
+                                data: product.productDescription, // ?? "",
+                              ),
+                              const HeightGap(gap: 0.010),
+                              InfoRowContainer(
+                                label: "What will the transport cost?",
+                                onTap: () {
+                                  transportCostSheet(context);
                                 },
                               ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            product.productName,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 16,fontWeight: FontWeight.w600),
+                              const HeightGap(gap: 0.010),
+                              InfoRowContainer(
+                                label: "Purchasing info",
+                                onTap: () {
+                                  purchaseInfoSheet(context);
+                                },
+                              ),
+                              const HeightGap(gap: 0.010),
+                              InfoRowContainer(
+                                label: "Contact Info",
+                                onTap: () {
+                                  contactInfoSheet(context);
+                                },
+                              ),
+                              const HeightGap(gap: 0.020),
+                              InfoCard(
+                                sellerName: product.sellerInfo?.sellerName ??
+                                    "Unknown Seller",
+                                sellerMobile:
+                                    product.sellerInfo?.sellerMobile ??
+                                        "No mobile",
+                                sellerEmail: product.sellerInfo?.sellerEmail ??
+                                    "No email",
+                                sellerImage: product.sellerInfo?.sellerPhoto ??
+                                    "Unknown Seller",
+                              ),
+                              const HeightGap(gap: 0.010),
+                              DeliveryOptionSection(
+                                selectedIndex: selectedDeliveryIndex,
+                                onChanged: (index) async {
+                                  setState(() {
+                                    selectedDeliveryIndex = index;
+                                  });
+
+                                  final prefs =
+                                      await SharedPreferences.getInstance();
+                                  await prefs.setInt("delivery_option", index);
+                                },
+                              ),
+                              const HeightGap(gap: 0.030),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                    const HeightGap(gap: 0.010),
-                    Html(
-                      data: product.productDescription,// ?? "",
-                    ),
-                    const HeightGap(gap: 0.010),
-                    InfoRowContainer(
-                      label: "What will the transport cost?", onTap: () {
-                        transportCostSheet(context);
-                        },),
-                    const HeightGap(gap: 0.010),
-                    InfoRowContainer(label: "Purchasing info", onTap: () {
-                      purchaseInfoSheet(context);
-                      },),
-                    const HeightGap(gap: 0.010),
-                    InfoRowContainer(label: "Contact Info", onTap: () {
-                      contactInfoSheet(context);
-                      },),
-                    const HeightGap(gap: 0.020),
-                    InfoCard(
-                      sellerName: product.sellerInfo?.sellerName ?? "Unknown Seller",
-                      sellerMobile: product.sellerInfo?.sellerMobile ?? "No mobile",
-                      sellerEmail: product.sellerInfo?.sellerEmail ?? "No email",
-                      sellerImage: product.sellerInfo?.sellerPhoto ?? "Unknown Seller",
-                    ),
-                    const HeightGap(gap: 0.010),
-                    DeliveryOptionSection(
-                      selectedIndex: selectedDeliveryIndex,
-                      onChanged: (index) async {
-                        setState(() {
-                          selectedDeliveryIndex = index;
-                        });
-
-                        final prefs = await SharedPreferences.getInstance();
-                        await prefs.setInt("delivery_option", index);
-                      },
-
-                    ),
-                    const HeightGap(gap: 0.030),
-                  ],
-                ),
-              ),
-            ),
-            bottomNavigationBar: _bottomPriceBar(product),
-          );
-        });
+                      ),
+        bottomNavigationBar: _bottomPriceBar(product),
+      );
+    });
   }
+
   Widget _bottomPriceBar(product) {
     final box = Hive.box<CartItem>('cartBox');
 
@@ -287,33 +331,32 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
           text: !widget.isActive
               ? "Unavailable"
               : isAdded
-              ? "Go to Bag"
-              : "Buy Now",
+                  ? "Go to Bag"
+                  : "Buy Now",
           height: 40,
-          backgroundColor:
-          widget.isActive ? themeBlack : Colors.grey,
+          backgroundColor: widget.isActive ? themeBlack : Colors.grey,
           onTap: (!widget.isActive)
               ? null
               : () {
-            if (!isAdded) {
-              box.add(
-                CartItem(
-                  productId: widget.productId,
-                  name: product.productName,
-                  price: widget.price,
-                  photo: product.productPhotos.first,
-                  deliveryType: selectedDeliveryIndex == 0
-                      ? "pickup"
-                      : selectedDeliveryIndex == 1
-                      ? "delivery"
-                      : null,
-                ),
-              );
-              setState(() {});
-            } else {
-              changeScreen(context, const YourBag());
-            }
-          },
+                  if (!isAdded) {
+                    box.add(
+                      CartItem(
+                        productId: widget.productId,
+                        name: product.productName,
+                        price: widget.price,
+                        photo: product.productPhotos.first,
+                        deliveryType: selectedDeliveryIndex == 0
+                            ? "pickup"
+                            : selectedDeliveryIndex == 1
+                                ? "delivery"
+                                : null,
+                      ),
+                    );
+                    setState(() {});
+                  } else {
+                    changeScreen(context, const YourBag());
+                  }
+                },
         ),
       ),
     );
@@ -321,12 +364,10 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
 
   Widget _buildShimmer() {
     return SingleChildScrollView(
-      padding:
-      const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           // Image shimmer
           Shimmer.fromColors(
             baseColor: Colors.grey.shade300,
@@ -371,4 +412,3 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
     );
   }
 }
-

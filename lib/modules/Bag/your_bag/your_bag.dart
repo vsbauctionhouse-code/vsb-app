@@ -3,6 +3,7 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../core/common/dimensions.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/common/toaster.dart';
@@ -14,8 +15,8 @@ import '../../../core/widgets/custom_rows.dart';
 import '../../../core/widgets/customtext_fields.dart';
 import '../../../core/widgets/shimmer_effects.dart';
 import '../../authentication/hive_local_storage/cart_item.dart';
-import '../../buy_now/view_all/buy_now.dart';
 import '../../buy_now/provider/buy_now_provider.dart';
+import '../../buy_now/view_all/buy_now.dart';
 import '../../profile/address_book/provider/address_provider.dart';
 import '../../profile/cms/provider/cms_provider.dart';
 import '../provider/cart_provider.dart';
@@ -28,9 +29,7 @@ class YourBag extends StatefulWidget {
 }
 
 class _YourBagState extends State<YourBag> {
-
   final Box<CartItem> bagBox = Hive.box<CartItem>('cartBox');
-
 
   @override
   void initState() {
@@ -48,9 +47,9 @@ class _YourBagState extends State<YourBag> {
       final productIds = items.map((e) => e.productId).toList();
 
       if (productIds.isNotEmpty) {
-        context.read<CartProvider>().updateCart(
-            productIds: productIds,
-            bagBox: bagBox);
+        context
+            .read<CartProvider>()
+            .updateCart(productIds: productIds, bagBox: bagBox);
       }
     });
   }
@@ -133,7 +132,6 @@ class _YourBagState extends State<YourBag> {
                   replaceScreen(context, BuyNow());
                 },
               ),
-
               ValueListenableBuilder(
                 valueListenable: box.listenable(),
                 builder: (context, Box<CartItem> box, _) {
@@ -153,25 +151,20 @@ class _YourBagState extends State<YourBag> {
                   );
                 },
               ),
-
               const HeightGap(gap: 0.020),
-
               ValueListenableBuilder(
                 valueListenable: box.listenable(),
                 builder: (context, Box<CartItem> box, _) {
                   final items = box.values.toList();
 
                   final filteredItems = items.where((item) {
-                    return !cartProvider.outOfStockIds
-                        .contains(item.productId);
+                    return !cartProvider.outOfStockIds.contains(item.productId);
                   }).toList();
 
                   return BillingContainer(items: filteredItems);
                 },
               ),
-
               const HeightGap(gap: 0.020),
-
               Consumer<CMSProvider>(
                 builder: (context, provider, _) {
                   if (provider.isLoading) {
@@ -187,8 +180,7 @@ class _YourBagState extends State<YourBag> {
           ),
         ),
       ),
-      bottomNavigationBar:
-      _bottomPriceBar(selectedAddressId, totalPrice),
+      bottomNavigationBar: _bottomPriceBar(selectedAddressId, totalPrice),
     );
   }
 
@@ -448,14 +440,14 @@ class _YourBagState extends State<YourBag> {
         ),
         child: Row(
           children: [
-              Text("$totalPrice INR", // "${widget.price} INR",
-              style: TextStyle(fontSize: 18,fontWeight: FontWeight.w600),
+            Text(
+              "$totalPrice INR", // "${widget.price} INR",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Consumer<BuyNowProvider>(
                 builder: (context, provider, _) {
-
                   if (provider.isPurchasing) {
                     return Container(
                       height: 40,
@@ -465,7 +457,8 @@ class _YourBagState extends State<YourBag> {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const SizedBox(
-                        height: 18,width: 18,
+                        height: 18,
+                        width: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: Colors.white,
@@ -475,8 +468,8 @@ class _YourBagState extends State<YourBag> {
                   }
 
                   return AppButton(
-                    height: 40,
-                    text: "Proceed to Payment",
+                      height: 40,
+                      text: "Proceed to Payment",
                       onTap: () async {
                         if (addressId == null) {
                           showSnackBar("Please select address", context);
@@ -484,7 +477,8 @@ class _YourBagState extends State<YourBag> {
                         }
 
                         final items = bagBox.values.toList();
-                        final productIds = items.map((e) => e.productId).toList();
+                        final productIds =
+                            items.map((e) => e.productId).toList();
 
                         if (productIds.isEmpty) {
                           showSnackBar("Your bag is empty", context);
@@ -515,13 +509,13 @@ class _YourBagState extends State<YourBag> {
                         }
 
                         final validProductIds =
-                        cart.data.inStock.map((e) => e.id).toList();
+                            cart.data.inStock.map((e) => e.id).toList();
 
                         context.read<BuyNowProvider>().purchaseBuyNow(
-                          context: context,
-                          productIds: validProductIds,
-                          addressId: addressId,
-                        );
+                              context: context,
+                              productIds: validProductIds,
+                              addressId: addressId,
+                            );
                       }
                       // onTap: () {
                       //   if (addressId == null) {
@@ -550,7 +544,7 @@ class _YourBagState extends State<YourBag> {
                       //     addressId: addressId,
                       //   );
                       // }
-                  );
+                      );
                 },
               ),
             )
@@ -560,5 +554,3 @@ class _YourBagState extends State<YourBag> {
     );
   }
 }
-
-

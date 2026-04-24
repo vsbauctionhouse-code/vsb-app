@@ -4,12 +4,14 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
-import 'core/launcher/app_launcher.dart';
+
 import 'core/constant/app_fonts.dart';
-import 'modules/auctions/live_auction/bid_auction/provider/user_bid_provider.dart';
+import 'core/launcher/app_launcher.dart';
 import 'modules/auctions/deposit/provider/bid_payment_provider.dart';
 import 'modules/auctions/deposit/provider/deposit_provider.dart';
+import 'modules/auctions/live_auction/bid_auction/provider/user_bid_provider.dart';
 import 'modules/auctions/provider/auction_provider.dart';
 import 'modules/auctions/provider/follow_provider.dart';
 import 'modules/authentication/hive_local_storage/cart_item.dart';
@@ -17,17 +19,15 @@ import 'modules/authentication/provider/auth_provider.dart';
 import 'modules/bag/provider/cart_provider.dart';
 import 'modules/buy_now/provider/buy_now_provider.dart';
 import 'modules/category/provider/category_provider.dart';
+import 'modules/home/filter_result/provider/filter_provider.dart';
+import 'modules/home/notification_screen/provider/notification_provider.dart';
+import 'modules/home/search_screen/provider/search_provider.dart';
 import 'modules/profile/address_book/provider/address_provider.dart';
 import 'modules/profile/cms/provider/cms_provider.dart';
 import 'modules/profile/favourites/provider/favourite_provider.dart';
 import 'modules/profile/profile_section/provider/profile_provider.dart';
-import 'modules/home/filter_result/provider/filter_provider.dart';
-import 'modules/home/notification_screen/provider/notification_provider.dart';
-import 'modules/home/search_screen/provider/search_provider.dart';
 import 'modules/sell_with_us/provider/sell_with_us_provider.dart';
 import 'modules/splash/views/splash_screen.dart';
-import 'package:hive_flutter/hive_flutter.dart';
-
 
 Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
@@ -36,7 +36,6 @@ Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
   }
 }
 
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -44,7 +43,7 @@ void main() async {
 
   FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
 
-  await Future.wait([Hive.initFlutter() ]);
+  await Future.wait([Hive.initFlutter()]);
 
   Hive.registerAdapter(CartItemAdapter());
   await Hive.openBox<CartItem>('cartBox');
@@ -78,7 +77,9 @@ void main() async {
           navigatorKey: NavigationService.navigatorKey,
           title: 'Galleria',
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(fontFamily: AppFonts.timesNewRoman,),
+          theme: ThemeData(
+            fontFamily: AppFonts.timesNewRoman,
+          ),
           home: AppLauncher(),
           // home: const SplashScreen(),
         ),
@@ -92,10 +93,13 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const cacheSize200Mb = 300 * 1024 * 1024;
+    PaintingBinding.instance.imageCache.maximumSizeBytes = cacheSize200Mb;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        fontFamily: AppFonts.timesNewRoman,),
+        fontFamily: AppFonts.timesNewRoman,
+      ),
       home: const SplashScreen(),
     );
   }
@@ -111,7 +115,6 @@ class AppLifecycleHandler extends StatefulWidget {
 
 class _AppLifecycleHandlerState extends State<AppLifecycleHandler>
     with WidgetsBindingObserver {
-
   @override
   void initState() {
     super.initState();
@@ -147,8 +150,6 @@ class _AppLifecycleHandlerState extends State<AppLifecycleHandler>
     return widget.child;
   }
 }
-
-
 
 // void main() async {
 //

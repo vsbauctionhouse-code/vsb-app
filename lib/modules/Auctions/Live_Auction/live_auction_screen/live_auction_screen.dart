@@ -6,21 +6,23 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
-import '../../../../core/widgets/filter_bottom_sheet.dart';
 import '../../../../core/widgets/bottom_action_buttons.dart';
 import '../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../core/widgets/custom_appbar.dart';
+import '../../../../core/widgets/custom_cached_image.dart';
 import '../../../../core/widgets/customtext_fields.dart';
+import '../../../../core/widgets/filter_bottom_sheet.dart';
 import '../../../../core/widgets/shimmer_effects.dart';
 import '../../deposit/provider/current_bid_provider.dart';
 import '../../provider/auction_provider.dart';
 import '../../provider/follow_provider.dart';
 import '../bid_auction/bid_auction_screen/bid_auction_screen.dart';
-import '../lot_screen/lot_screen_inner/lot_screen.dart';
-import '../lot_screen/item_detail_screen/item_detail_screen.dart';
 import '../follow_auction_screen/follow_auction_screen.dart';
+import '../lot_screen/item_detail_screen/item_detail_screen.dart';
+import '../lot_screen/lot_screen_inner/lot_screen.dart';
 
 class LiveAuctions extends StatefulWidget {
   final String auctionId;
@@ -138,43 +140,47 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                               controller: _controller!,
                               showVideoProgressIndicator: true,
                             )
-                          : Image.network(
-                              widget.banner,
+                          : CustomCachedImage(
+                              imageUrl: widget.banner,
                               fit: BoxFit.cover,
                               width: double.infinity,
-                              errorBuilder: (_, __, ___) => const Center(
-                                child: Icon(Icons.image, size: 40, color: Colors.grey),
-                              ),
-                              loadingBuilder: (_, child, progress) {
-                                if (progress == null) return child;
-                                return const Center(
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                );
-                              },
+                              // errorBuilder: (_, __, ___) => const Center(
+                              //   child: Icon(Icons.image, size: 40, color: Colors.grey),
+                              // ),
+                              // loadingBuilder: (_, child, progress) {
+                              //   if (progress == null) return child;
+                              //   return const Center(
+                              //     child: CircularProgressIndicator(strokeWidth: 2),
+                              //   );
+                              // },
                             ),
                     ),
                     Positioned(
                       top: 8,
                       left: 8,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.9),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.access_time, size: 12, color: Colors.black),
+                            const Icon(Icons.access_time,
+                                size: 12, color: Colors.black),
                             const SizedBox(width: 4),
                             Text(
                               getTimeLeft(widget.endDate),
-                              style: const TextStyle(color: Colors.black, fontSize: 10),
+                              style: const TextStyle(
+                                  color: Colors.black, fontSize: 10),
                             ),
                           ],
                         ),
                       ),
                     ),
-                    if (widget.youtubeUrl != null && widget.youtubeUrl!.isNotEmpty)
+                    if (widget.youtubeUrl != null &&
+                        widget.youtubeUrl!.isNotEmpty)
                       Positioned(
                         top: 8,
                         right: 8,
@@ -189,7 +195,8 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                                 color: Colors.white,
                                 shape: BoxShape.circle,
                               ),
-                              child: Image.asset("assets/images/video.png", width: 22),
+                              child: Image.asset("assets/images/video.png",
+                                  width: 22),
                             ),
                           ),
                         ),
@@ -200,22 +207,29 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                       child: Consumer<FollowProvider>(
                         builder: (context, followProvider, _) {
                           final isFollowing = widget.favouriteStatus ||
-                              followProvider.isFollowingAuction(widget.auctionId);
+                              followProvider
+                                  .isFollowingAuction(widget.auctionId);
                           return InkWell(
-                            onTap: () => context.read<FollowProvider>().toggleFollowAuction(
+                            onTap: () => context
+                                .read<FollowProvider>()
+                                .toggleFollowAuction(
                                   context: context,
                                   auctionId: widget.auctionId,
                                 ),
                             borderRadius: BorderRadius.circular(20),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
-                                color: isFollowing ? Colors.grey[800] : Colors.black,
+                                color: isFollowing
+                                    ? Colors.grey[800]
+                                    : Colors.black,
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
                                 isFollowing ? "Following" : "Follow Auction",
-                                style: const TextStyle(color: Colors.white, fontSize: 12),
+                                style: const TextStyle(
+                                    color: Colors.white, fontSize: 12),
                               ),
                             ),
                           );
@@ -231,9 +245,9 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                 onChanged: (value) {
                   if (_debounce?.isActive ?? false) _debounce!.cancel();
                   _debounce = Timer(const Duration(milliseconds: 500), () {
-                    context
-                        .read<AuctionProvider>()
-                        .fetchProductsByAuction(widget.auctionId, search: value);
+                    context.read<AuctionProvider>().fetchProductsByAuction(
+                        widget.auctionId,
+                        search: value);
                   });
                 },
                 onFilterTap: () => openFilterBottomSheet(context),
@@ -245,10 +259,12 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   final products = provider.getProducts(widget.auctionId);
                   final error = provider.getProductError(widget.auctionId);
 
-                  if (isLoading && products.isEmpty) return buildProductGridShimmer();
+                  if (isLoading && products.isEmpty)
+                    return buildProductGridShimmer();
 
                   if (error != null) {
-                    return Text(error, style: const TextStyle(color: Colors.red));
+                    return Text(error,
+                        style: const TextStyle(color: Colors.red));
                   }
 
                   if (products.isEmpty) {
@@ -263,7 +279,8 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     physics: const NeverScrollableScrollPhysics(),
                     padding: EdgeInsets.zero,
                     itemCount: products.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       crossAxisSpacing: 8,
                       mainAxisSpacing: 10,
@@ -330,7 +347,8 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     ),
                   ),
                 ),
-                VerticalDivider(width: 16, thickness: 1, color: Colors.grey.shade300),
+                VerticalDivider(
+                    width: 16, thickness: 1, color: Colors.grey.shade300),
                 Expanded(
                   child: BottomActionButton(
                     label: "Bid",
@@ -340,7 +358,8 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     ),
                   ),
                 ),
-                VerticalDivider(width: 16, thickness: 1, color: Colors.grey.shade300),
+                VerticalDivider(
+                    width: 16, thickness: 1, color: Colors.grey.shade300),
                 Expanded(
                   child: BottomActionButton(
                     label: "Follow",
@@ -443,11 +462,13 @@ String? getYoutubeVideoId(String url) {
     }
     if (uri.pathSegments.contains('live')) {
       final index = uri.pathSegments.indexOf('live');
-      if (uri.pathSegments.length > index + 1) return uri.pathSegments[index + 1];
+      if (uri.pathSegments.length > index + 1)
+        return uri.pathSegments[index + 1];
     }
     if (uri.pathSegments.contains('embed')) {
       final index = uri.pathSegments.indexOf('embed');
-      if (uri.pathSegments.length > index + 1) return uri.pathSegments[index + 1];
+      if (uri.pathSegments.length > index + 1)
+        return uri.pathSegments[index + 1];
     }
     return null;
   } catch (e) {

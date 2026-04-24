@@ -1,8 +1,10 @@
 ﻿import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/core/widgets/custom_cached_image.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import 'package:provider/provider.dart';
+
 import '../../modules/authentication/hive_local_storage/cart_item.dart';
 import '../../modules/bag/provider/cart_provider.dart';
 import '../constant/colors.dart';
@@ -41,21 +43,22 @@ class PriceRowContainer extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 14,color: labelColor ?? Colors.black54,fontWeight: FontWeight.w500),
+                fontSize: 14,
+                color: labelColor ?? Colors.black54,
+                fontWeight: FontWeight.w500),
           ),
           Text(
             amount,
             style: TextStyle(
-              fontSize: 14,color: amountColor ?? Colors.black,fontWeight: amountWeight ?? FontWeight.w600),
+                fontSize: 14,
+                color: amountColor ?? Colors.black,
+                fontWeight: amountWeight ?? FontWeight.w600),
           ),
         ],
       ),
     );
   }
 }
-
-
-
 
 class HistoryRowContainer extends StatelessWidget {
   final String label;
@@ -112,12 +115,12 @@ class HistoryRowContainer extends StatelessWidget {
                       child: Text(
                         circleText!,
                         style: const TextStyle(
-                          color: Colors.white,fontSize: 14,fontWeight: FontWeight.w600),
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600),
                       ),
                     ),
-
                   if (circleText != null) const SizedBox(width: 10),
-
                   Expanded(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -125,12 +128,16 @@ class HistoryRowContainer extends StatelessWidget {
                         Text(
                           label,
                           style: TextStyle(
-                            fontSize: 13,color: labelColor ?? Colors.black54,fontWeight: FontWeight.w500),
+                              fontSize: 13,
+                              color: labelColor ?? Colors.black54,
+                              fontWeight: FontWeight.w500),
                         ),
                         Text(
                           amount,
                           style: TextStyle(
-                            fontSize: 13,color: amountColor ?? Colors.black,fontWeight: amountWeight ?? FontWeight.w600),
+                              fontSize: 13,
+                              color: amountColor ?? Colors.black,
+                              fontWeight: amountWeight ?? FontWeight.w600),
                         ),
                       ],
                     ),
@@ -146,9 +153,12 @@ class HistoryRowContainer extends StatelessWidget {
             alignment: Alignment.bottomRight,
             child: Text(
               bottomRightText!,
-              style:  TextStyle(
-                fontSize: 13,fontWeight: FontWeight.w500,
-                fontFamily: AppFonts.timesNewRoman,fontStyle: FontStyle.italic,color: Colors.black54),
+              style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: AppFonts.timesNewRoman,
+                  fontStyle: FontStyle.italic,
+                  color: Colors.black54),
             ),
           ),
         ],
@@ -214,9 +224,7 @@ class SellRow extends StatelessWidget {
                         ),
                       ),
                     ),
-
                   if (circleText != null) const SizedBox(width: 10),
-
                   Expanded(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -277,15 +285,13 @@ class InfoRowContainer extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontSize: 13,fontFamily: AppFonts.timesNewRoman,
+                fontSize: 13,
+                fontFamily: AppFonts.timesNewRoman,
                 color: labelColor ?? appWhite,
                 fontWeight: FontWeight.w500,
               ),
             ),
-            Icon(
-                Icons.arrow_forward_ios,
-                size: 13, color: appWhite
-            ),
+            Icon(Icons.arrow_forward_ios, size: 13, color: appWhite),
           ],
         ),
       ),
@@ -295,7 +301,7 @@ class InfoRowContainer extends StatelessWidget {
 
 class ImageRowSection extends StatefulWidget {
   final CartItem item;
-  const ImageRowSection({super.key,required this.item});
+  const ImageRowSection({super.key, required this.item});
 
   @override
   State<ImageRowSection> createState() => _ImageRowSectionState();
@@ -318,31 +324,32 @@ class _ImageRowSectionState extends State<ImageRowSection> {
               ),
               child: widget.item.photo.isEmpty
                   ? Image.asset(
-                AppAssets.imageNotFound,
-                height: 80,
-                width: 80,
-                fit: BoxFit.cover,
-              )
-                  : Image.network(
-                widget.item.photo,
-                height: 80,
-                width: 80,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Image.asset(
-                    AppAssets.imageNotFound,
-                    height: 80,
-                    width: 80,
-                    fit: BoxFit.cover,
-                  );
-                },
-              ),
+                      AppAssets.imageNotFound,
+                      height: 80,
+                      width: 80,
+                      fit: BoxFit.cover,
+                    )
+                  : CustomCachedImage(
+                      imageUrl: widget.item.photo,
+                      height: 80,
+                      width: 80,
+                      fit: BoxFit.cover,
+                      // errorBuilder: (context, error, stackTrace) {
+                      //   return Image.asset(
+                      //     AppAssets.imageNotFound,
+                      //     height: 80,
+                      //     width: 80,
+                      //     fit: BoxFit.cover,
+                      //   );
+                      // },
+                    ),
             ),
-            Expanded(child: Column(
+            Expanded(
+                child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                 Text(
-                   widget.item.name,
+                Text(
+                  widget.item.name,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -371,15 +378,18 @@ class _ImageRowSectionState extends State<ImageRowSection> {
                         widget.item.delete();
 
                         final updatedItems = bagBox.values.toList();
-                        final updatedIds = updatedItems.map((e) => e.productId).toList();
+                        final updatedIds =
+                            updatedItems.map((e) => e.productId).toList();
 
                         await context.read<CartProvider>().updateCart(
-                          productIds: updatedIds,
-                          bagBox: bagBox,
-                        );
-                        },
-                      child: Text("Remove",
-                        style: const TextStyle(fontSize: 13,color: themeRed),),
+                              productIds: updatedIds,
+                              bagBox: bagBox,
+                            );
+                      },
+                      child: Text(
+                        "Remove",
+                        style: const TextStyle(fontSize: 13, color: themeRed),
+                      ),
                     ),
                   ],
                 ),
@@ -411,28 +421,26 @@ class _ImageRowSectionState extends State<ImageRowSection> {
   }
 }
 
-
-
 class BillingContainer extends StatelessWidget {
   final List<CartItem> items;
 
   const BillingContainer({
-    super.key,required this.items,});
+    super.key,
+    required this.items,
+  });
 
   @override
   Widget build(BuildContext context) {
-
     double totalPrice = items.fold(
       0,
-          (sum, item) => sum + double.parse(item.price),
+      (sum, item) => sum + double.parse(item.price),
     );
-
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color:cardGrey,
+        color: cardGrey,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -539,9 +547,9 @@ class BillingContainer extends StatelessWidget {
 }
 
 Widget bullet(
-    String text, {
-      Color? textColor,
-    }) {
+  String text, {
+  Color? textColor,
+}) {
   return Padding(
     padding: const EdgeInsets.only(bottom: 6),
     child: Row(
@@ -549,7 +557,7 @@ Widget bullet(
       children: [
         Text(
           "• ",
-          style: TextStyle(fontSize: 14,color:textColor ?? Colors.black ),
+          style: TextStyle(fontSize: 14, color: textColor ?? Colors.black),
         ),
         Expanded(
           child: Text(
@@ -617,34 +625,32 @@ class _InlineEditTextState extends State<InlineEditText> {
             height: 20,
             width: 20,
           ),
-
           const SizedBox(width: 6),
-
           Expanded(
             child: isEditing
                 ? TextField(
-              controller: _controller,
-              autofocus: true,
-              style: widget.textStyle ??
-                  const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                  ),
-              decoration: const InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-              ),
-              onSubmitted: (_) => _finishEditing(),
-              onEditingComplete: _finishEditing,
-            )
+                    controller: _controller,
+                    autofocus: true,
+                    style: widget.textStyle ??
+                        const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      border: InputBorder.none,
+                    ),
+                    onSubmitted: (_) => _finishEditing(),
+                    onEditingComplete: _finishEditing,
+                  )
                 : Text(
-              _controller.text,
-              style: widget.textStyle ??
-                  const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
+                    _controller.text,
+                    style: widget.textStyle ??
+                        const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
                   ),
-            ),
           ),
         ],
       ),

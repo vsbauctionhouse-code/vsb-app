@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constant/app_assets.dart';
 import '../constant/colors.dart';
+import 'custom_cached_image.dart';
 
 class BidItemCard extends StatelessWidget {
   final String image;
@@ -29,10 +30,8 @@ class BidItemCard extends StatelessWidget {
     this.onFavouriteTap,
   });
 
-
   @override
   Widget build(BuildContext context) {
-
     Color statusColor;
 
     String normalizedStatus = status.toUpperCase();
@@ -68,7 +67,6 @@ class BidItemCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-
             Padding(
               padding: const EdgeInsets.all(8),
               child: Row(
@@ -78,26 +76,26 @@ class BidItemCard extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: finalImageUrl.startsWith("http")
-                        ? Image.network(
-                      finalImageUrl,
-                      height: 61,
-                      width: 81,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Image.asset(
-                          AppAssets.imageNotFound,
-                          height: 61,
-                          width: 81,
-                          fit: BoxFit.cover,
-                        );
-                      },
-                    )
+                        ? CustomCachedImage(
+                            imageUrl: finalImageUrl,
+                            height: 61,
+                            width: 81,
+                            fit: BoxFit.cover,
+                            // errorBuilder: (context, error, stackTrace) {
+                            //   return Image.asset(
+                            //     AppAssets.imageNotFound,
+                            //     height: 61,
+                            //     width: 81,
+                            //     fit: BoxFit.cover,
+                            //   );
+                            // },
+                          )
                         : Image.asset(
-                      AppAssets.imageNotFound,
-                      height: 61,
-                      width: 81,
-                      fit: BoxFit.cover,
-                    ),
+                            AppAssets.imageNotFound,
+                            height: 61,
+                            width: 81,
+                            fit: BoxFit.cover,
+                          ),
                   ),
 
                   const SizedBox(width: 10),
@@ -132,7 +130,9 @@ class BidItemCard extends StatelessWidget {
                                     color: Colors.grey,
                                   ),
                                 ),
-                                SizedBox(width: 6,),
+                                SizedBox(
+                                  width: 6,
+                                ),
                                 Text(
                                   amount,
                                   style: const TextStyle(
@@ -158,10 +158,9 @@ class BidItemCard extends StatelessWidget {
                 ],
               ),
             ),
-
             Container(
               width: double.infinity,
-              padding:  EdgeInsets.fromLTRB(6, 8, 6, 4),
+              padding: EdgeInsets.fromLTRB(6, 8, 6, 4),
               decoration: BoxDecoration(
                 color: containerGrey,
                 borderRadius: const BorderRadius.only(
@@ -197,7 +196,6 @@ class BidItemCard extends StatelessWidget {
 
                   if (normalizedStatus == "YOU LOSS") ...[
                     const SizedBox(height: 4),
-
                     SizedBox(
                       width: double.infinity,
                       height: 36,
@@ -229,7 +227,6 @@ class BidItemCard extends StatelessWidget {
         ),
       ),
     );
-
   }
 }
 
@@ -245,11 +242,8 @@ class PurchaseHisCard extends StatelessWidget {
     required this.amount,
   });
 
-
   @override
   Widget build(BuildContext context) {
-
-
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Container(
@@ -261,7 +255,6 @@ class PurchaseHisCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-
             /// TOP CONTENT
             Padding(
               padding: const EdgeInsets.all(8),
@@ -272,27 +265,26 @@ class PurchaseHisCard extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: image.startsWith('http')
-                        ? Image.network(
-                      image,
-                      height: 70,
-                      width: 90,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Image.asset(
-                          AppAssets.imageNotFound,
-                          height: 160,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        );
-                      },
-                    )
+                        ? CustomCachedImage(
+                            imageUrl: image,
+                            height: 70,
+                            width: 90,
+                            fit: BoxFit.cover,
+                            // errorBuilder: (context, error, stackTrace) {
+                            //   return Image.asset(
+                            //     AppAssets.imageNotFound,
+                            //     height: 160,
+                            //     width: double.infinity,
+                            //     fit: BoxFit.cover,
+                            //   );
+                            // },
+                          )
                         : Image.asset(
-                      image.isNotEmpty ? image : AppAssets.imageNotFound,
-                      height: 70,
-                      width: 90,
-                      fit: BoxFit.cover,
-                    ),
-
+                            image.isNotEmpty ? image : AppAssets.imageNotFound,
+                            height: 70,
+                            width: 90,
+                            fit: BoxFit.cover,
+                          ),
                   ),
 
                   const SizedBox(width: 10),
@@ -329,7 +321,9 @@ class PurchaseHisCard extends StatelessWidget {
                                     color: themeBlack,
                                   ),
                                 ),
-                                SizedBox(width: 6,),
+                                SizedBox(
+                                  width: 6,
+                                ),
                                 Text(
                                   '$amount INR',
                                   style: const TextStyle(
@@ -351,6 +345,5 @@ class PurchaseHisCard extends StatelessWidget {
         ),
       ),
     );
-
   }
 }

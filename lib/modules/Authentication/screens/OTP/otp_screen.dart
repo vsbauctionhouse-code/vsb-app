@@ -1,10 +1,13 @@
 import 'dart:async';
+
 import 'package:Galleria/core/constant/app_assets.dart';
+import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../core/common/common_text.dart';
 import '../../../../core/common/dimensions.dart';
 import '../../../../core/common/toaster.dart';
@@ -17,7 +20,7 @@ import '../sign_up/signup_screen.dart';
 class OtpScreen extends StatefulWidget {
   final bool isFromLogin;
 
-  const OtpScreen({super.key,required this.isFromLogin});
+  const OtpScreen({super.key, required this.isFromLogin});
 
   @override
   State<OtpScreen> createState() => _OtpScreenState();
@@ -40,7 +43,7 @@ class _OtpScreenState extends State<OtpScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    context.read<AuthProvider>().otpController.clear();
+    NavigationService.context!.read<AuthProvider>().otpController.clear();
     super.dispose();
   }
 
@@ -67,7 +70,6 @@ class _OtpScreenState extends State<OtpScreen> {
     });
   }
 
-
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
@@ -84,33 +86,31 @@ class _OtpScreenState extends State<OtpScreen> {
             ),
             SafeArea(
               child: Padding(
-                padding: const EdgeInsets.only(top: 30,left: 20,right: 20),
+                padding: const EdgeInsets.only(top: 30, left: 20, right: 20),
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.only(bottom: 120),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
                         CommonText(
                           text: "Verify Your Account",
                           fontSize: 20,
                         ),
-
                         const HeightGap(gap: 0.010),
-
                         CommonText(
-                          text:  "Enter the 6-digit verification code sent to your registered email to continue securely.",
-                          fontSize: 16,color: greyColor,
+                          text:
+                              "Enter the 6-digit verification code sent to your registered email to continue securely.",
+                          fontSize: 16,
+                          color: greyColor,
                         ),
-
-
                         const HeightGap(gap: 0.020),
                         Container(
                           alignment: Alignment.topLeft,
                           margin: const EdgeInsets.only(top: 10),
                           child: InkWell(
                             onTap: () {
-                              Navigator.pushReplacement(context,
+                              Navigator.pushReplacement(
+                                context,
                                 MaterialPageRoute(
                                   builder: (_) => widget.isFromLogin
                                       ? const LoginScreen()
@@ -120,16 +120,18 @@ class _OtpScreenState extends State<OtpScreen> {
                             },
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
-                              children:  [
+                              children: [
                                 Image.asset(
-                                 AppAssets.edit,
-                                  height: 20,width: 20,
+                                  AppAssets.edit,
+                                  height: 20,
+                                  width: 20,
                                 ),
                                 SizedBox(width: 4),
-
                                 CommonText(
                                   text: "Edit E-Mail",
-                                  fontSize: 14,color: themeBlack,decoration: TextDecoration.underline,
+                                  fontSize: 14,
+                                  color: themeBlack,
+                                  decoration: TextDecoration.underline,
                                 ),
                               ],
                             ),
@@ -155,7 +157,6 @@ class _OtpScreenState extends State<OtpScreen> {
                             ),
                           ),
                         ),
-
                         Container(
                           alignment: Alignment.center,
                           margin: const EdgeInsets.only(top: 10),
@@ -176,29 +177,31 @@ class _OtpScreenState extends State<OtpScreen> {
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                     fontStyle: FontStyle.italic,
-                                    color: _canResend ? Colors.blue : themeBlack,
-                                    decoration: _canResend ? TextDecoration.underline : TextDecoration.none,
+                                    color:
+                                        _canResend ? Colors.blue : themeBlack,
+                                    decoration: _canResend
+                                        ? TextDecoration.underline
+                                        : TextDecoration.none,
                                   ),
                                   recognizer: TapGestureRecognizer()
                                     ..onTap = _canResend
                                         ? () {
-                                      debugPrint("OTP Resent");
+                                            debugPrint("OTP Resent");
 
-                                      _startResendTimer();
-                                    }
+                                            _startResendTimer();
+                                          }
                                         : null,
                                 ),
                               ],
                             ),
                           ),
                         ),
-                      ]
-                  ),),
-
-              ),),
+                      ]),
+                ),
+              ),
+            ),
           ],
-        )
-    );
+        ));
   }
 
   Widget _bottomBar(AuthProvider auth) {
@@ -210,8 +213,7 @@ class _OtpScreenState extends State<OtpScreen> {
       child: SafeArea(
         top: false,
         child: Container(
-          padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -221,17 +223,14 @@ class _OtpScreenState extends State<OtpScreen> {
                 onTap: auth.otpLoader
                     ? null
                     : () {
-                  if (auth.otpController.text.length != 6) {
-                    showSnackBar("Enter valid 6-digit OTP", context);
-                    return;
-                  }
-                  auth.otpVerifyApi(context);
-                },
+                        if (auth.otpController.text.length != 6) {
+                          showSnackBar("Enter valid 6-digit OTP", context);
+                          return;
+                        }
+                        auth.otpVerifyApi(context);
+                      },
               ),
-
               const SizedBox(height: 10),
-
-
               RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(
@@ -240,11 +239,15 @@ class _OtpScreenState extends State<OtpScreen> {
                     TextSpan(text: "By continuing, you agree to our "),
                     TextSpan(
                       text: "Terms & ",
-                      style: TextStyle(fontWeight: FontWeight.bold,decoration: TextDecoration.underline),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          decoration: TextDecoration.underline),
                     ),
                     TextSpan(
                       text: "Privacy Policy.",
-                      style: TextStyle(fontWeight: FontWeight.bold,decoration: TextDecoration.underline),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          decoration: TextDecoration.underline),
                     ),
                   ],
                 ),
@@ -257,11 +260,11 @@ class _OtpScreenState extends State<OtpScreen> {
   }
 
   PinTheme _pinTheme(Color borderColor) => PinTheme(
-    width: 48,
-    height: 56,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(38),
-      border: Border.all(color: borderColor),
-    ),
-  );
+        width: 48,
+        height: 56,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(38),
+          border: Border.all(color: borderColor),
+        ),
+      );
 }
