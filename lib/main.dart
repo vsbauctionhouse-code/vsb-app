@@ -1,31 +1,30 @@
-import 'package:Galleria/core/common/navigation.dart';
+﻿import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:Galleria/socket/socket_service/socket_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'core/Launcher/app_launcher.dart';
+import 'core/launcher/app_launcher.dart';
 import 'core/constant/app_fonts.dart';
-import 'modules/Auctions/Live_Auction/Bid_Auction/provider/userBid_provider.dart';
-import 'modules/Auctions/deposit/provider/bidPayment_Provider.dart';
-import 'modules/Auctions/deposit/provider/currentBid_provider.dart';
-import 'modules/Auctions/deposit/provider/deposit_provider.dart';
-import 'modules/Auctions/provider/auction_provider.dart';
-import 'modules/Auctions/provider/follow_provider.dart';
-import 'modules/Authentication/hive_localStorage/cart_item.dart';
-import 'modules/Authentication/provider/auth_provider.dart';
-import 'modules/Bag/provider/cart_provider.dart';
-import 'modules/Buy Now/provider/buyNow_provider.dart';
-import 'modules/Category/provider/category_provider.dart';
-import 'modules/Profile/Address Book/provider/address_provider.dart';
-import 'modules/Profile/CMS/provider/cms_provider.dart';
-import 'modules/Profile/Favourites/provider/favourite_provider.dart';
-import 'modules/Profile/Profile/provider/profile_provider.dart';
+import 'modules/auctions/live_auction/bid_auction/provider/user_bid_provider.dart';
+import 'modules/auctions/deposit/provider/bid_payment_provider.dart';
+import 'modules/auctions/deposit/provider/deposit_provider.dart';
+import 'modules/auctions/provider/auction_provider.dart';
+import 'modules/auctions/provider/follow_provider.dart';
+import 'modules/authentication/hive_local_storage/cart_item.dart';
+import 'modules/authentication/provider/auth_provider.dart';
+import 'modules/bag/provider/cart_provider.dart';
+import 'modules/buy_now/provider/buy_now_provider.dart';
+import 'modules/category/provider/category_provider.dart';
+import 'modules/profile/address_book/provider/address_provider.dart';
+import 'modules/profile/cms/provider/cms_provider.dart';
+import 'modules/profile/favourites/provider/favourite_provider.dart';
+import 'modules/profile/profile_section/provider/profile_provider.dart';
 import 'modules/home/filter_result/provider/filter_provider.dart';
 import 'modules/home/notification_screen/provider/notification_provider.dart';
-import 'modules/home/search screen/provider/search_provider.dart';
-import 'modules/sell_with_us/provider/sellWithUs_Provider.dart';
+import 'modules/home/search_screen/provider/search_provider.dart';
+import 'modules/sell_with_us/provider/sell_with_us_provider.dart';
 import 'modules/splash/views/splash_screen.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -63,7 +62,6 @@ void main() async {
           ChangeNotifierProvider(create: (context) => AuctionProvider()),
           ChangeNotifierProvider(create: (context) => DepositProvider()),
           ChangeNotifierProvider(create: (context) => BidPaymentProvider()),
-          ChangeNotifierProvider(create: (context) => CurrentBidProvider()),
           ChangeNotifierProvider(create: (context) => BuyNowProvider()),
           ChangeNotifierProvider(create: (context) => UserBidsProvider()),
           ChangeNotifierProvider(create: (context) => CMSProvider()),
@@ -77,7 +75,7 @@ void main() async {
           ChangeNotifierProvider(create: (context) => ProductListProvider()),
         ],
         child: MaterialApp(
-          navigatorKey: Navigation.navigatorKey,
+          navigatorKey: NavigationService.navigatorKey,
           title: 'Galleria',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(fontFamily: AppFonts.timesNewRoman,),

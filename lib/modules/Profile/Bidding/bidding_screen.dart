@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/common/custom_tab_bar.dart';
 import '../../../core/common/dimensions.dart';
@@ -6,10 +6,10 @@ import '../../../core/common/navigation.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/live_auction_itemcard.dart';
-import '../../Auctions/Live_Auction/Bid_Auction/model/userBid_model.dart';
-import '../../Auctions/Live_Auction/Bid_Auction/provider/userBid_provider.dart';
-import '../../Auctions/Live_Auction/Lot_Screen/Lot_Detail_screen/lot_detail_screen.dart';
-import '../../Auctions/Live_Auction/Lot_Screen/item_detail_screen/item_detail_screen.dart';
+import '../../auctions/live_auction/bid_auction/model/user_bid_model.dart';
+import '../../auctions/live_auction/bid_auction/provider/user_bid_provider.dart';
+import '../../auctions/live_auction/lot_screen/lot_detail_screen/lot_detail_screen.dart';
+import '../../auctions/live_auction/lot_screen/item_detail_screen/item_detail_screen.dart';
 
 class BiddingScreen extends StatefulWidget {
   const BiddingScreen({super.key});

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../../core/common/custom_tab_bar.dart';
 import '../../../../../core/common/dimensions.dart';
@@ -6,10 +6,10 @@ import '../../../../../core/common/navigation.dart';
 import '../../../../../core/constant/colors.dart';
 import '../../../../../core/widgets/custom_appbar.dart';
 import '../../../../../core/widgets/live_auction_itemcard.dart';
-import '../../Lot_Screen/Lot_Detail_screen/lot_detail_screen.dart';
-import '../../Lot_Screen/item_detail_screen/item_detail_screen.dart';
-import '../model/userBid_model.dart';
-import '../provider/userBid_provider.dart';
+import '../../lot_screen/lot_detail_screen/lot_detail_screen.dart';
+import '../../lot_screen/item_detail_screen/item_detail_screen.dart';
+import '../model/user_bid_model.dart';
+import '../provider/user_bid_provider.dart';
 
 class BidAuctionScreen extends StatefulWidget {
   final String auctionId;

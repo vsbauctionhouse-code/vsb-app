@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../modules/Authentication/screens/sign_up/Signup_screen.dart';
-import '../Launcher/app_launcher.dart';
+import '../../modules/authentication/screens/sign_up/signup_screen.dart';
+import '../launcher/app_launcher.dart';
 import '../common/navigation.dart';
 import 'custom_back_buttons.dart';
 

@@ -1,13 +1,13 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../core/Launcher/app_launcher.dart';
+import '../../../core/launcher/app_launcher.dart';
 import '../../../core/api/api_service.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
-import '../../home/home_screen/page/Home_screen.dart';
-import '../screens/OTP/otp_screen.dart';
+import '../../home/home_screen/page/home_screen.dart';
+import '../screens/otp/otp_screen.dart';
 
 
 class AuthProvider extends ChangeNotifier {

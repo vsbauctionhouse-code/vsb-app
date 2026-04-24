@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart';
@@ -6,7 +6,7 @@ import '../../../core/api/api_service.dart';
 import '../../../core/constant/api_url.dart';
 import '../model/auction_model.dart';
 import '../model/bid_history_model.dart';
-import '../model/lot_details-model.dart';
+import '../model/lot_details_model.dart';
 import '../model/lot_model.dart';
 import '../model/product_detail_model.dart';
 import '../model/product_model.dart';

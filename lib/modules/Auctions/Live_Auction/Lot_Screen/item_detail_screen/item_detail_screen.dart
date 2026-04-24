@@ -1,21 +1,21 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
-import '../../../../../core/Launcher/app_launcher.dart';
+import '../../../../../core/launcher/app_launcher.dart';
 import '../../../../../core/common/dimensions.dart';
 import '../../../../../core/common/toaster.dart';
 import '../../../../../core/constant/colors.dart';
-import '../../../../../core/widgets/Filter_BottomSheet.dart';
-import '../../../../../core/widgets/Place_BidRow.dart';
-import '../../../../../core/widgets/carousal_custom_cards widget.dart';
+import '../../../../../core/widgets/filter_bottom_sheet.dart';
+import '../../../../../core/widgets/place_bid_row.dart';
+import '../../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../../core/widgets/custom_appbar.dart';
 import '../../../../../core/widgets/custom_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
-import '../../../../Profile/Profile/provider/profile_provider.dart';
-import '../../../deposit/provider/bidPayment_Provider.dart';
-import '../../../deposit/provider/currentBid_provider.dart';
+import '../../../../profile/profile_section/provider/profile_provider.dart';
+import '../../../deposit/provider/bid_payment_provider.dart';
+import '../../../deposit/provider/current_bid_provider.dart';
 import '../../../provider/auction_provider.dart';
 
 class ItemDetailScreen extends StatefulWidget {

@@ -73,16 +73,16 @@ class ProductData extends Equatable {
 
   factory ProductData.fromJson(Map<String, dynamic> json){
     return ProductData(
-      auction: json["auction"] == null ? [] : List<Auction>.from(json["auction"]!.map((x) => Auction.fromJson(x))),
-      buyNow: json["buyNow"] == null ? [] : List<Auction>.from(json["buyNow"]!.map((x) => Auction.fromJson(x))),
-      others: json["others"] == null ? [] : List<Auction>.from(json["others"]!.map((x) => Auction.fromJson(x))),
+      auction: json["auction"] == null ? [] : List<Auction>.from(json["auction"].map((x) => Auction.fromJson(x))),
+      buyNow: json["buyNow"] == null ? [] : List<Auction>.from(json["buyNow"].map((x) => Auction.fromJson(x))),
+      others: json["others"] == null ? [] : List<Auction>.from(json["others"].map((x) => Auction.fromJson(x))),
     );
   }
 
   Map<String, dynamic> toJson() => {
-    "auction": auction.map((x) => x?.toJson()).toList(),
-    "buyNow": buyNow.map((x) => x?.toJson()).toList(),
-    "others": others.map((x) => x?.toJson()).toList(),
+    "auction": auction.map((x) => x.toJson()).toList(),
+    "buyNow": buyNow.map((x) => x.toJson()).toList(),
+    "others": others.map((x) => x.toJson()).toList(),
   };
 
   @override
@@ -123,8 +123,7 @@ class Auction extends Equatable {
   final String id;
   final String productName;
   final String categoryId;
-  final dynamic subCategoryId;
-  final String sellerId;
+  final dynamic subCategoryId;  final String sellerId;
   final List<String> productPhotos;
   final String productDescription;
   final num reservePrice;
@@ -145,7 +144,7 @@ class Auction extends Equatable {
     String? id,
     String? productName,
     String? categoryId,
-    dynamic? subCategoryId,
+    dynamic subCategoryId,
     String? sellerId,
     List<String>? productPhotos,
     String? productDescription,

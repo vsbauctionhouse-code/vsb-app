@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,7 +12,7 @@ import '../../../core/widgets/custom_rows.dart';
 import '../../../core/widgets/customtext_fields.dart';
 import '../../../core/widgets/shimmer_effects.dart';
 import '../model/category_model.dart';
-import '../provider/sellWithUs_Provider.dart';
+import '../provider/sell_with_us_provider.dart';
 
 class SubmissionForm extends StatefulWidget {
   const SubmissionForm({super.key});

@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../../../core/api/api_service.dart';
 import '../../../../core/constant/api_url.dart';
-import '../model/aboutUs_model.dart';
+import '../model/about_us_model.dart';
 import '../model/faq_model.dart';
 import '../model/listing_detail.dart';
-import '../model/privacyPolicy_model.dart';
-import '../model/purchaseHistory_model.dart';
+import '../model/privacy_policy_model.dart';
+import '../model/purchase_history_model.dart';
 import '../model/terms_condition_model.dart';
 
 class CMSProvider extends ChangeNotifier {

@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
-import '../../../../core/widgets/carousal_custom_cards widget.dart';
+import '../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../provider/auction_provider.dart';
-import '../Live_Auction_Screen/live_auctions.dart';
+import '../live_auction_screen/live_auction_screen.dart';
 
 class LiveAuctionAll extends StatefulWidget {
   const LiveAuctionAll({super.key});

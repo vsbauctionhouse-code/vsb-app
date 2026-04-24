@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../modules/Auctions/provider/follow_provider.dart';
+import '../../modules/auctions/provider/follow_provider.dart';
 import '../constant/colors.dart';
 
 class AppButton extends StatelessWidget {

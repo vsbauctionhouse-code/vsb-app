@@ -1,0 +1,73 @@
+﻿import 'package:provider/provider.dart';
+import '../services/navigation_service.dart';
+import '../../modules/authentication/provider/auth_provider.dart';
+import '../../modules/auctions/provider/auction_provider.dart';
+import '../../modules/auctions/provider/follow_provider.dart';
+import '../../modules/auctions/deposit/provider/deposit_provider.dart';
+import '../../modules/auctions/deposit/provider/bid_payment_provider.dart';
+import '../../modules/auctions/live_auction/bid_auction/provider/user_bid_provider.dart';
+import '../../modules/buy_now/provider/buy_now_provider.dart';
+import '../../modules/category/provider/category_provider.dart';
+import '../../modules/profile/address_book/provider/address_provider.dart';
+import '../../modules/profile/cms/provider/cms_provider.dart';
+import '../../modules/profile/favourites/provider/favourite_provider.dart';
+import '../../modules/profile/profile_section/provider/profile_provider.dart';
+import '../../modules/home/filter_result/provider/filter_provider.dart';
+import '../../modules/home/notification_screen/provider/notification_provider.dart';
+import '../../modules/home/search_screen/provider/search_provider.dart';
+import '../../modules/sell_with_us/provider/sell_with_us_provider.dart';
+import '../../modules/bag/provider/cart_provider.dart';
+
+AuthProvider authProvider() =>
+    Provider.of<AuthProvider>(NavigationService.context!, listen: false);
+
+ProfileProvider profileProvider() =>
+    Provider.of<ProfileProvider>(NavigationService.context!, listen: false);
+
+AddressProvider addressProvider() =>
+    Provider.of<AddressProvider>(NavigationService.context!, listen: false);
+
+AuctionProvider auctionProvider() =>
+    Provider.of<AuctionProvider>(NavigationService.context!, listen: false);
+
+DepositProvider depositProvider() =>
+    Provider.of<DepositProvider>(NavigationService.context!, listen: false);
+
+BidPaymentProvider bidPaymentProvider() =>
+    Provider.of<BidPaymentProvider>(NavigationService.context!, listen: false);
+
+UserBidsProvider userBidsProvider() =>
+    Provider.of<UserBidsProvider>(NavigationService.context!, listen: false);
+
+BuyNowProvider buyNowProvider() =>
+    Provider.of<BuyNowProvider>(NavigationService.context!, listen: false);
+
+BuyNowCategoryProvider buyNowCategoryProvider() =>
+    Provider.of<BuyNowCategoryProvider>(NavigationService.context!, listen: false);
+
+// CategoryProvider categoryProvider() =>
+//     Provider.of<CategoryProvider>(NavigationService.context!, listen: false);
+
+CMSProvider cmsProvider() =>
+    Provider.of<CMSProvider>(NavigationService.context!, listen: false);
+
+SellWithUsProvider sellWithUsProvider() =>
+    Provider.of<SellWithUsProvider>(NavigationService.context!, listen: false);
+
+FavouriteProvider favouriteProvider() =>
+    Provider.of<FavouriteProvider>(NavigationService.context!, listen: false);
+
+FollowProvider followProvider() =>
+    Provider.of<FollowProvider>(NavigationService.context!, listen: false);
+
+FilterProvider filterProvider() =>
+    Provider.of<FilterProvider>(NavigationService.context!, listen: false);
+
+CartProvider cartProvider() =>
+    Provider.of<CartProvider>(NavigationService.context!, listen: false);
+
+NotificationProvider notificationProvider() =>
+    Provider.of<NotificationProvider>(NavigationService.context!, listen: false);
+
+ProductListProvider productListProvider() =>
+    Provider.of<ProductListProvider>(NavigationService.context!, listen: false);

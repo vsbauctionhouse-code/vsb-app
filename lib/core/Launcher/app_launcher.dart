@@ -1,13 +1,13 @@
-import 'package:Galleria/modules/home/home_screen/page/Home_screen.dart';
+import 'package:Galleria/modules/home/home_screen/page/home_screen.dart';
 import 'package:Galleria/modules/splash/views/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../modules/Authentication/provider/auth_provider.dart';
-import '../../modules/Authentication/screens/OTP/otp_screen.dart';
-import '../../modules/Authentication/screens/login/login_screen.dart';
-import '../../modules/Authentication/screens/sign_up/Signup_screen.dart';
+import '../../modules/authentication/provider/auth_provider.dart';
+import '../../modules/authentication/screens/otp/otp_screen.dart';
+import '../../modules/authentication/screens/login/login_screen.dart';
+import '../../modules/authentication/screens/sign_up/signup_screen.dart';
 import '../../notification_service/notification_service.dart';
 
 class AppLauncher extends StatefulWidget {
@@ -23,7 +23,7 @@ class _AppLauncherState extends State<AppLauncher> {
   @override
   void initState() {
     super.initState();
-    _decideFlow();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _decideFlow());
   }
 
 

@@ -3,6 +3,7 @@ import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/constant/colors.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class CustomTextField extends StatelessWidget {
   final String label;
@@ -18,7 +19,7 @@ class CustomTextField extends StatelessWidget {
   final bool obscureText;
   final Widget? prefixIcon;
   final FocusNode? focusNode;
-  final inputFormatters;
+  final List<TextInputFormatter>? inputFormatters;
 
 
   final bool isDropdown;

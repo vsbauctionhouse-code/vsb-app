@@ -12,7 +12,7 @@ import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../../provider/auth_provider.dart';
 import '../login/login_screen.dart';
-import '../sign_up/Signup_screen.dart';
+import '../sign_up/signup_screen.dart';
 
 class OtpScreen extends StatefulWidget {
   final bool isFromLogin;

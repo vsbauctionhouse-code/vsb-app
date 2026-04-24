@@ -1,12 +1,12 @@
-import 'package:Galleria/core/constant/app_assets.dart';
+﻿import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import 'package:provider/provider.dart';
-import '../../modules/Authentication/hive_localStorage/cart_item.dart';
-import '../../modules/Bag/provider/cart_provider.dart';
+import '../../modules/authentication/hive_local_storage/cart_item.dart';
+import '../../modules/bag/provider/cart_provider.dart';
 import '../constant/colors.dart';
-import 'carousal_custom_cards widget.dart';
+import 'carousel_custom_cards.dart';
 
 class PriceRowContainer extends StatelessWidget {
   final String label;

@@ -3,7 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../core/Launcher/app_launcher.dart';
+import '../../../../core/launcher/app_launcher.dart';
 import '../../../../core/common/common_text.dart';
 import '../../../../core/common/dimensions.dart';
 import '../../../../core/common/navigation.dart';
@@ -12,7 +12,7 @@ import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
 import '../../provider/auth_provider.dart';
-import '../sign_up/Signup_screen.dart';
+import '../sign_up/signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});

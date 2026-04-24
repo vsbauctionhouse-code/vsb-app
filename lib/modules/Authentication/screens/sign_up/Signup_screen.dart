@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../core/Launcher/app_launcher.dart';
+import '../../../../core/launcher/app_launcher.dart';
 import '../../../../core/common/common_text.dart';
 import '../../../../core/common/dimensions.dart';
 import '../../../../core/common/navigation.dart';

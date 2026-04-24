@@ -5,8 +5,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import '../modules/Auctions/Live_Auction/Lot_Screen/item_detail_screen/item_detail_screen.dart';
-import '../modules/Authentication/provider/auth_provider.dart';
+import '../modules/auctions/live_auction/lot_screen/item_detail_screen/item_detail_screen.dart';
+import '../modules/authentication/provider/auth_provider.dart';
 
 class NotificationService {
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;

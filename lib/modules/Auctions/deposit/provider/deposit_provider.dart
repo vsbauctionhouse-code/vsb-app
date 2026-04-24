@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/api/api_service.dart';
 import '../../../../core/common/toaster.dart';
 import '../../../../core/constant/api_url.dart';
-import '../../../Profile/Profile/provider/profile_provider.dart';
+import '../../../profile/profile_section/provider/profile_provider.dart';
 import '../model/deposit_model.dart';
 import '../model/order_model.dart';
 
