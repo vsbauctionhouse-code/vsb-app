@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 
 import 'core/constant/app_fonts.dart';
 import 'core/launcher/app_launcher.dart';
+import 'modules/Auctions/deposit/provider/current_bid_provider.dart';
 import 'modules/auctions/deposit/provider/bid_payment_provider.dart';
 import 'modules/auctions/deposit/provider/deposit_provider.dart';
 import 'modules/auctions/live_auction/bid_auction/provider/user_bid_provider.dart';
@@ -46,6 +47,7 @@ void main() async {
   await Future.wait([Hive.initFlutter()]);
 
   Hive.registerAdapter(CartItemAdapter());
+
   await Hive.openBox<CartItem>('cartBox');
 
   final socketService = SocketService();
@@ -59,6 +61,7 @@ void main() async {
           ChangeNotifierProvider(create: (context) => ProfileProvider()),
           ChangeNotifierProvider(create: (context) => AddressProvider()),
           ChangeNotifierProvider(create: (context) => AuctionProvider()),
+          ChangeNotifierProvider(create: (context) => CurrentBidProvider()),
           ChangeNotifierProvider(create: (context) => DepositProvider()),
           ChangeNotifierProvider(create: (context) => BidPaymentProvider()),
           ChangeNotifierProvider(create: (context) => BuyNowProvider()),

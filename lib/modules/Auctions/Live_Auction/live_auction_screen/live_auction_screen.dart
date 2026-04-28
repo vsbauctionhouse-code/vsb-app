@@ -141,6 +141,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                               showVideoProgressIndicator: true,
                             )
                           : CustomCachedImage(
+                              height: 189,
                               imageUrl: widget.banner,
                               fit: BoxFit.cover,
                               width: double.infinity,

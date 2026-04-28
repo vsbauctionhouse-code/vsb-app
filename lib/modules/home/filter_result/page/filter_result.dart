@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:Galleria/core/network/api_helper.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/common/navigation.dart';
@@ -31,6 +32,7 @@ class _FilterResultState extends State<FilterResult> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      developerPrint(widget.filters);
       context.read<FilterProvider>().fetchFilteredProducts(
             context: context,
             filters: widget.filters,

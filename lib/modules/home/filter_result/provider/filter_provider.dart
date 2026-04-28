@@ -5,7 +5,6 @@ import '../../../../core/constant/api_url.dart';
 import '../model/filter_model.dart';
 
 class FilterProvider extends ChangeNotifier {
-
   bool isLoading = false;
   String? error;
 
@@ -28,7 +27,7 @@ class FilterProvider extends ChangeNotifier {
       debugPrint("Filter Body -> $filters");
 
       final url = isLiveAuction
-          ? ApiConstants.auctionFilter
+          ? "${ApiConstants.auctionFilter}?auctionId=${filters['auctionId']}"
           : ApiConstants.filter;
 
       final jsonData = await ApiClient().post(url, filters);
@@ -45,8 +44,6 @@ class FilterProvider extends ChangeNotifier {
       _setLoading(false);
     }
   }
-
-
 
   // Future<void> fetchFilteredProducts({
   //   required BuildContext context,

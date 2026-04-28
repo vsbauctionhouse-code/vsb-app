@@ -17,8 +17,8 @@ import '../../../../../core/widgets/filter_bottom_sheet.dart';
 import '../../../../../core/widgets/place_bid_row.dart';
 import '../../../../profile/profile_section/provider/profile_provider.dart';
 import '../../../deposit/provider/bid_payment_provider.dart';
-import '../../../deposit/provider/current_bid_provider.dart';
-import '../../../provider/auction_provider.dart';
+import 'package:Galleria/modules/Auctions/deposit/provider/current_bid_provider.dart';
+import 'package:Galleria/modules/Auctions/provider/auction_provider.dart';
 
 class ItemDetailScreen extends StatefulWidget {
   final String productId;

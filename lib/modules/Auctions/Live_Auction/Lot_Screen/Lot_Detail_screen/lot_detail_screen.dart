@@ -3,18 +3,18 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
-import '../../../../../core/launcher/app_launcher.dart';
+
 import '../../../../../core/common/dimensions.dart';
-import '../../../../../core/common/navigation.dart';
 import '../../../../../core/common/toaster.dart';
 import '../../../../../core/constant/app_assets.dart';
 import '../../../../../core/constant/colors.dart';
-import '../../../../../core/widgets/filter_bottom_sheet.dart';
-import '../../../../../core/widgets/place_bid_row.dart';
+import '../../../../../core/launcher/app_launcher.dart';
 import '../../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../../core/widgets/custom_appbar.dart';
 import '../../../../../core/widgets/custom_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
+import '../../../../../core/widgets/filter_bottom_sheet.dart';
+import '../../../../../core/widgets/place_bid_row.dart';
 import '../../../../profile/profile_section/provider/profile_provider.dart';
 import '../../../deposit/provider/bid_payment_provider.dart';
 import '../../../deposit/provider/current_bid_provider.dart';
@@ -30,8 +30,16 @@ class LotDetailScreen extends StatefulWidget {
   final bool isUpcomingAuction;
   final bool favouriteStatus;
 
-  const LotDetailScreen({super.key,required this.lotId,required this.auctionTime, this.isUpcomingAuction=false,
-  this.showBottomBar = true, required this.auctionId,this.isPastAuction = false,this.favouriteStatus = false,});
+  const LotDetailScreen({
+    super.key,
+    required this.lotId,
+    required this.auctionTime,
+    this.isUpcomingAuction = false,
+    this.showBottomBar = true,
+    required this.auctionId,
+    this.isPastAuction = false,
+    this.favouriteStatus = false,
+  });
 
   @override
   State<LotDetailScreen> createState() => _LotDetailScreenState();
@@ -42,39 +50,52 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
     openCommonBottomSheet(
       context: context,
       initialSize: 0.90,
-      builder: (controller) => BidInstructionSheet(scrollController: controller),
+      builder: (controller) =>
+          BidInstructionSheet(scrollController: controller),
     );
   }
-  
+
   void transportCostSheet(BuildContext context) {
     openCommonBottomSheet(
       context: context,
       initialSize: 0.55,
-      builder: (controller) => TransportCostSheet(scrollController: controller,),
+      builder: (controller) => TransportCostSheet(
+        scrollController: controller,
+      ),
     );
   }
+
   void purchaseInfoSheet(BuildContext context) {
     openCommonBottomSheet(
       context: context,
       initialSize: 0.65,
-      builder: (controller) => PurchaseInfoSheet(scrollController: controller,),
+      builder: (controller) => PurchaseInfoSheet(
+        scrollController: controller,
+      ),
     );
   }
+
   void contactInfoSheet(BuildContext context) {
     openCommonBottomSheet(
       context: context,
       initialSize: 0.50,
-      builder: (controller) => ContactInfoSheet(scrollController: controller,),
+      builder: (controller) => ContactInfoSheet(
+        scrollController: controller,
+      ),
     );
   }
+
   void openHistorySheet(BuildContext context) {
     openCommonBottomSheet(
       context: context,
       initialSize: 0.55,
-      builder: (controller) => BidHistorySheet(scrollController: controller,
-      auctionId:widget.auctionId,
-      auctionTime: widget.auctionTime,
-      lotId: widget.lotId,isPastAuction: widget.isPastAuction,),
+      builder: (controller) => BidHistorySheet(
+        scrollController: controller,
+        auctionId: widget.auctionId,
+        auctionTime: widget.auctionTime,
+        lotId: widget.lotId,
+        isPastAuction: widget.isPastAuction,
+      ),
     );
   }
 
@@ -100,9 +121,9 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
         provider.fetchProductsByIds(lot.productIds ?? []);
       }
       await context.read<CurrentBidProvider>().fetchCurrentBid(
-        auctionId: widget.auctionId,
-        lotId: widget.lotId,
-      );
+            auctionId: widget.auctionId,
+            lotId: widget.lotId,
+          );
     });
   }
 
@@ -114,150 +135,192 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AuctionProvider>(
-        builder: (context, provider, _) {
+    return Consumer<AuctionProvider>(builder: (context, provider, _) {
+      final isLoading = provider.isLotDetailsLoading(widget.lotId);
+      final error = provider.getLotDetailsError(widget.lotId);
+      final lot = provider.getLotDetails(widget.lotId);
+      final products = provider.getProductsByIds(lot?.productIds ?? []);
 
-          final isLoading = provider.isLotDetailsLoading(widget.lotId);
-          final error = provider.getLotDetailsError(widget.lotId);
-          final lot = provider.getLotDetails(widget.lotId);
-          final products = provider.getProductsByIds(lot?.productIds ?? []);
+      final bidProvider = context.watch<CurrentBidProvider>();
 
-          final bidProvider = context.watch<CurrentBidProvider>();
-
-          return Scaffold(
-            resizeToAvoidBottomInset: true,
-            backgroundColor: appWhite,
-            appBar: const CustomAppBar(
-              title: "Lot Details",
-            ),
-            body: error != null
-                ? Center(child: Text(error))
-                : (isLoading && lot == null)
+      return Scaffold(
+        resizeToAvoidBottomInset: true,
+        backgroundColor: appWhite,
+        appBar: const CustomAppBar(
+          title: "Lot Details",
+        ),
+        body: error != null
+            ? Center(child: Text(error))
+            : (isLoading && lot == null)
                 ? _buildShimmer()
                 : lot == null
-                ? const Center(child: Text("No lot details found"))
-                :SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(lot.lotName,
-                          style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w600,),),
+                    ? const Center(child: Text("No lot details found"))
+                    : SingleChildScrollView(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 10.0, horizontal: 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    lot.lotName,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  FollowButton(
+                                    lotId: widget.lotId,
+                                    auctionId: widget.auctionId,
+                                    initialFollowing: widget.favouriteStatus,
+                                  ),
+                                ],
+                              ),
+                              const HeightGap(gap: 0.010),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 2.0),
+                                child: GridView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  padding: EdgeInsets.zero,
+                                  itemCount: products.length,
+                                  // number of categories
+                                  gridDelegate:
+                                      const SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: 2,
+                                          crossAxisSpacing: 8,
+                                          mainAxisSpacing: 10,
+                                          mainAxisExtent: 152),
+                                  itemBuilder: (context, index) {
+                                    final product = products[index];
+                                    return LotDetailCard(
+                                      image: product.productPhotos.isNotEmpty
+                                          ? product.productPhotos.first
+                                          : AppAssets.fruitBasket,
+                                      title: product.productName,
+                                      // title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
+                                      label: "Estimate Bid",
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => MultiProvider(
+                                              providers: [
+                                                ChangeNotifierProvider.value(
+                                                  value: context
+                                                      .read<AuctionProvider>(),
+                                                ),
+                                                ChangeNotifierProvider.value(
+                                                  value: context.read<
+                                                      CurrentBidProvider>(),
+                                                ),
+                                              ],
+                                              child: ItemDetailScreen(
+                                                productId: product.id,
+                                                auctionId: widget.auctionId,
+                                                showcurrentbid: false,
+                                                showBottomBar: false,
+                                                showFollowButton: false,
+                                                auctionTime: widget.auctionTime,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  },
+                                ),
+                              ),
+                              const HeightGap(gap: 0.020),
+                              PriceRowContainer(
+                                label: widget.isPastAuction
+                                    ? "Auction Closed on"
+                                    : "Auction Closes",
+                                amount: widget.auctionTime,
+                              ),
+                              const HeightGap(gap: 0.010),
+                              PriceRowContainer(
+                                label: "Reserved Price",
+                                amount: "${lot.reservePrice ?? "0"} INR",
+                              ),
+                              const HeightGap(gap: 0.010),
 
-                        FollowButton(
-                          lotId: widget.lotId,
-                          auctionId: widget.auctionId,
-                          initialFollowing: widget.favouriteStatus,
+                              if (!widget.isUpcomingAuction)
+                                PriceRowContainer(
+                                  label: widget.isPastAuction
+                                      ? "Last Bid"
+                                      : "Current Bid",
+                                  amount: bidProvider.isLoading
+                                      ? ""
+                                      : bidProvider.errorMessage != null
+                                          ? bidProvider.errorMessage!
+                                          : "${bidProvider.currentBid} INR",
+                                ),
+                              const HeightGap(gap: 0.010),
+                              PriceRowContainer(
+                                label: "Estimate",
+                                amount: "${lot.estimatePrice ?? "0"} INR",
+                              ),
+                              const HeightGap(gap: 0.010),
+                              // PriceRowContainer(
+                              //   label: "StepBid",
+                              //   amount: "${lot.stepBid ?? "0"} INR",
+                              // ),
+                              // const HeightGap(gap: 0.010),
+                              Html(
+                                data: lot.lotDescription ?? "",
+                              ),
+                              InfoRowContainer(
+                                label: "What will the transport cost?",
+                                onTap: () {
+                                  transportCostSheet(context);
+                                },
+                              ),
+                              const HeightGap(gap: 0.010),
+                              InfoRowContainer(
+                                label: "Purchasing info",
+                                onTap: () {
+                                  purchaseInfoSheet(context);
+                                },
+                              ),
+                              const HeightGap(gap: 0.010),
+                              InfoRowContainer(
+                                label: "Contact Info",
+                                onTap: () {
+                                  contactInfoSheet(context);
+                                },
+                              ),
+                              const HeightGap(gap: 0.010),
+                              InfoRowContainer(
+                                label: "Check Bid History",
+                                onTap: () {
+                                  openHistorySheet(context);
+                                },
+                              ),
+
+                              // const HeightGap(gap: 0.020),
+                              // InfoCard(
+                              //   sellerEmail: "",
+                              //   sellerImage: "",
+                              //   sellerMobile: "",
+                              //   sellerName: "",
+                              // ),
+                              const HeightGap(gap: 0.020),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                    const HeightGap(gap: 0.010),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                      child: GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        padding: EdgeInsets.zero,
-                        itemCount:  products.length,
-                        // number of categories
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 8,
-                            mainAxisSpacing: 10,
-                            mainAxisExtent: 152
-                        ),
-                        itemBuilder: (context, index) {
-                          final product = products[index];
-                          return LotDetailCard(
-                            image: product.productPhotos.isNotEmpty
-                                ? product.productPhotos.first
-                                : AppAssets.fruitBasket,
-                            title: product.productName,
-                            // title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
-                            label: "Estimate Bid",
-                            onTap: () {
-                              changeScreen(context, ItemDetailScreen(
-                                productId: product.id,
-                                auctionId: widget.auctionId,
-                                showcurrentbid: false,
-                                showBottomBar: false,
-                                showFollowButton: false,
-                                auctionTime: widget.auctionTime,
-                              ));
-                            },
-                          );
-                        },
                       ),
-                    ),
-                    const HeightGap(gap: 0.020),
-                    PriceRowContainer(
-                      label: widget.isPastAuction ? "Auction Closed on" : "Auction Closes",
-                      amount: widget.auctionTime,
-                    ),
-                    const HeightGap(gap: 0.010),
-                    PriceRowContainer(
-                      label: "Reserved Price",
-                      amount:  "${lot.reservePrice ?? "0"} INR",
-                    ),
-                    const HeightGap(gap: 0.010),
-
-                    if (!widget.isUpcomingAuction)
-                      PriceRowContainer(
-                        label: widget.isPastAuction ? "Last Bid" : "Current Bid",
-                        amount: bidProvider.isLoading ?
-                        ""
-                            : bidProvider.errorMessage != null ?
-                        bidProvider.errorMessage! :
-                        "${bidProvider.currentBid} INR", ),
-                    const HeightGap(gap: 0.010),
-                    PriceRowContainer(
-                      label: "Estimate",
-                      amount: "${lot.estimatePrice ?? "0"} INR",
-                    ),
-                    const HeightGap(gap: 0.010),
-                    // PriceRowContainer(
-                    //   label: "StepBid",
-                    //   amount: "${lot.stepBid ?? "0"} INR",
-                    // ),
-                    // const HeightGap(gap: 0.010),
-                    Html(
-                      data: lot.lotDescription ?? "",
-                    ),
-                    InfoRowContainer(
-                      label: "What will the transport cost?", onTap: () {
-                      transportCostSheet(context);},),
-                    const HeightGap(gap: 0.010),
-                    InfoRowContainer(label: "Purchasing info", onTap: () {
-                      purchaseInfoSheet(context);},),
-                    const HeightGap(gap: 0.010),
-                    InfoRowContainer(label: "Contact Info", onTap: () {
-                      contactInfoSheet(context);},),
-                    const HeightGap(gap: 0.010),
-                    InfoRowContainer(label: "Check Bid History", onTap: () {
-                      openHistorySheet(context);},),
-
-                    // const HeightGap(gap: 0.020),
-                    // InfoCard(
-                    //   sellerEmail: "",
-                    //   sellerImage: "",
-                    //   sellerMobile: "",
-                    //   sellerName: "",
-                    // ),
-                    const HeightGap(gap: 0.020),
-                  ],
-                ),
-              ),
-            ),
-            bottomNavigationBar: widget.showBottomBar ? _bottomPriceBar() : null,
-            // bottomNavigationBar: _bottomPriceBar(),
-          );
-        });
+        bottomNavigationBar: widget.showBottomBar ? _bottomPriceBar() : null,
+        // bottomNavigationBar: _bottomPriceBar(),
+      );
+    });
   }
+
   Widget _bottomPriceBar() {
     final profileProvider = context.watch<ProfileProvider>();
     final depositPaid = profileProvider.profile?.depositPaid ?? false;
@@ -267,7 +330,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOut,
       padding: EdgeInsets.only(bottom: bottomInset),
-      child:  SafeArea(
+      child: SafeArea(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
@@ -293,15 +356,13 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                     openFilterBottomSheet(context);
                   }
                 },
-
                 onPlaceBid: () async {
-
                   if (isGuestUser) {
                     showLoginRequiredDialog(context);
                   } else {
                     if (provider.isLoading) return;
-                    final enteredAmount = int.tryParse(
-                        bidController.text.trim()) ?? 0;
+                    final enteredAmount =
+                        int.tryParse(bidController.text.trim()) ?? 0;
 
                     if (enteredAmount <= 0) {
                       showSnackBar("Enter valid bid amount", context);
@@ -320,14 +381,14 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                       bidController.clear();
 
                       context.read<CurrentBidProvider>().fetchCurrentBid(
-                        auctionId: widget.auctionId,
-                        lotId: widget.lotId,
-                      );
+                            auctionId: widget.auctionId,
+                            lotId: widget.lotId,
+                          );
                     }
                   }
-                  },
+                },
               );
-              },
+            },
           ),
         ),
       ),
@@ -340,7 +401,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           Shimmer.fromColors(
             baseColor: Colors.grey.shade300,
             highlightColor: Colors.grey.shade100,
@@ -350,15 +410,12 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
               color: Colors.white,
             ),
           ),
-
           const SizedBox(height: 20),
-
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: 4,
-            gridDelegate:
-            const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               crossAxisSpacing: 8,
               mainAxisSpacing: 10,
@@ -383,13 +440,12 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
   }
 
   Future<bool?> showVerifyPaymentDialog(
-      BuildContext context, {
-        required int amount,
-        required String auctionId,
-        required String lotId,
-        required String sellerId,
-      })
-  {
+    BuildContext context, {
+    required int amount,
+    required String auctionId,
+    required String lotId,
+    required String sellerId,
+  }) {
     return showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -414,7 +470,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-
                 Align(
                   alignment: Alignment.topRight,
                   child: GestureDetector(
@@ -440,10 +495,9 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
 
                 const SizedBox(height: 20),
 
-
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      vertical: 18, horizontal: 20),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(16),
@@ -459,7 +513,8 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text("$amount INR",
+                      Text(
+                        "$amount INR",
                         style: const TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
@@ -513,6 +568,3 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
     );
   }
 }
-
-
-

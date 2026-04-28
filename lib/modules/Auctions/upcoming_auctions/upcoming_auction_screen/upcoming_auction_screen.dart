@@ -170,6 +170,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                           : CustomCachedImage(
                               imageUrl: widget.banner,
                               fit: BoxFit.cover,
+                              height: 189,
                               width: double.infinity,
                               // errorBuilder: (context, error, stackTrace) {
                               //   return const Center(
