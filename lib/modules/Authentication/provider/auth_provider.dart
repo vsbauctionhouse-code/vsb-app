@@ -1,17 +1,16 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../core/launcher/app_launcher.dart';
+
 import '../../../core/api/api_service.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
+import '../../../core/launcher/app_launcher.dart';
 import '../../home/home_screen/page/home_screen.dart';
 import '../screens/otp/otp_screen.dart';
 
-
 class AuthProvider extends ChangeNotifier {
-
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController otpController = TextEditingController();
@@ -20,11 +19,10 @@ class AuthProvider extends ChangeNotifier {
   bool loginLoader = false;
   bool otpLoader = false;
 
-
   String _fcmToken = "";
   String get fcmToken => _fcmToken;
 
-  set fcmToken(value){
+  set fcmToken(value) {
     _fcmToken = value;
     notifyListeners();
   }
@@ -63,8 +61,8 @@ class AuthProvider extends ChangeNotifier {
         await prefs.remove(PrefKeys.isGuestUser);
         await prefs.setString("user_email", emailController.text.trim());
 
-        nameController.clear();
-        emailController.clear();
+        // nameController.clear();
+        // emailController.clear();
 
         if (context.mounted) {
           changeScreen(context, const OtpScreen(isFromLogin: false));
@@ -77,6 +75,13 @@ class AuthProvider extends ChangeNotifier {
     }
 
     setSignupLoader(false);
+  }
+
+  Future<void> clearControllers() async {
+    otpController.clear();
+    emailController.clear();
+    nameController.clear();
+    notifyListeners();
   }
 
   Future<void> loginApi(BuildContext context) async {
@@ -97,7 +102,7 @@ class AuthProvider extends ChangeNotifier {
         await prefs.remove(PrefKeys.isGuestUser);
         await prefs.setString("user_email", emailController.text.trim());
 
-        emailController.clear();
+        // emailController.clear();
 
         if (context.mounted) {
           changeScreen(context, const OtpScreen(isFromLogin: true));
@@ -111,7 +116,6 @@ class AuthProvider extends ChangeNotifier {
 
     setLoginLoader(false);
   }
-
 
   Future<void> otpVerifyApi(BuildContext context) async {
     setOtpLoader(true);
@@ -183,11 +187,10 @@ class AuthProvider extends ChangeNotifier {
     if (context.mounted) {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const AppLauncher()),
-            (route) => false,
+        (route) => false,
       );
     }
   }
-
 
   Future<void> sendFcmTokenToServer(String token) async {
     try {
@@ -198,7 +201,7 @@ class AuthProvider extends ChangeNotifier {
         },
       );
 
-    debugPrint("FCM token saved");
+      debugPrint("FCM token saved");
     } catch (e) {
       debugPrint(" Failed to save FCM token: $e");
     }

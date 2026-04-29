@@ -1,5 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/carousel_custom_cards.dart';
@@ -15,7 +16,6 @@ class UpcomingAuctionAll extends StatefulWidget {
 }
 
 class _UpcomingAuctionAllState extends State<UpcomingAuctionAll> {
-
   @override
   void initState() {
     super.initState();
@@ -33,53 +33,54 @@ class _UpcomingAuctionAllState extends State<UpcomingAuctionAll> {
         title: "Upcoming Auctions",
       ),
       backgroundColor: appWhite,
-      body:  Consumer<AuctionProvider>(
-          builder: (context, provider, _) {
-            if (provider.isLoadingUpcoming) {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
-            }
-            if (provider.errorMessage != null) {
-              return Center(
-                child: Text(
-                  provider.errorMessage!,
-                  style: const TextStyle(color: Colors.red),
-                ),
-              );
-            }
-            final auctions = provider.upcomingAuctions;
-            if (auctions.isEmpty) {
-              return const Center(
-                child: Text("No upcoming auctions found"),
-              );
-            }
-            return ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              itemCount: auctions.length,
-              itemBuilder: (context, index) {
-                final auction = auctions[index];
-                return AuctionCard(
-                  auction: auction,
-                  onAuctionTap: () {
-                    context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
-                    changeScreen(context,
-                      UpcomingAuctionScreen(
-                        appBarTitle: "Upcoming Auctions",
-                        auctionId: auction.id,
-                        banner: auction.auctionImage,
-                        endDate: auction.endDate,
-                        startDate: auction.startDate,
-                        youtubeUrl: auction.streamURL,
-                        favouriteStatus: auction.isFavourite,
-                      ),
-                    );
-                    },
+      body: Consumer<AuctionProvider>(builder: (context, provider, _) {
+        if (provider.isLoadingUpcoming) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
+        if (provider.errorMessage != null) {
+          return Center(
+            child: Text(
+              provider.errorMessage!,
+              style: const TextStyle(color: Colors.red),
+            ),
+          );
+        }
+        final auctions = provider.upcomingAuctions;
+        if (auctions.isEmpty) {
+          return const Center(
+            child: Text("No upcoming auctions found"),
+          );
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          itemCount: auctions.length,
+          itemBuilder: (context, index) {
+            final auction = auctions[index];
+            return AuctionCard(
+              auction: auction,
+              onAuctionTap: () {
+                context
+                    .read<AuctionProvider>()
+                    .fetchProductsByAuction(auction.id);
+                changeScreen(
+                  context,
+                  UpcomingAuctionScreen(
+                    appBarTitle: "Upcoming Auctions",
+                    auctionId: auction.id,
+                    banner: auction.auctionImage,
+                    endDate: auction.endDate,
+                    startDate: auction.startDate,
+                    youtubeUrl: auction.streamURL,
+                    favouriteStatus: auction.isFavourite,
+                  ),
                 );
-                },
+              },
             );
-          }
-          ),
+          },
+        );
+      }),
     );
   }
 }

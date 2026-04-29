@@ -395,46 +395,49 @@ class CommonItemCard extends StatelessWidget {
               ),
             ),
             const HeightGap(gap: 0.004),
-            Container(
-              decoration: BoxDecoration(
-                color: cardBgColor,
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(6)),
-              ),
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        label,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          color: Colors.grey,
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: cardBgColor,
+                  borderRadius:
+                      BorderRadius.vertical(bottom: Radius.circular(6)),
+                ),
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          label,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            color: Colors.grey,
+                          ),
                         ),
-                      ),
-                      Text(
-                        amount,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
+                        Text(
+                          amount,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const HeightGap(gap: 0.0020),
-                  Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: Colors.grey.shade300,
-                  ),
-                  const HeightGap(gap: 0.010),
-                  AppButton(
-                    text: buttonText,
-                    onTap: isDisabled ? null : onButtonTap,
-                    backgroundColor: isDisabled ? Colors.grey : themeBlack,
-                  ),
-                ],
+                      ],
+                    ),
+                    const HeightGap(gap: 0.0020),
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: Colors.grey.shade300,
+                    ),
+                    const HeightGap(gap: 0.010),
+                    AppButton(
+                      text: buttonText,
+                      onTap: isDisabled ? null : onButtonTap,
+                      backgroundColor: isDisabled ? Colors.grey : themeBlack,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -665,35 +668,38 @@ class CommonFilterCard extends StatelessWidget {
                 ),
               ),
               const HeightGap(gap: 0.0040),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                decoration: BoxDecoration(
-                  color: cardBgColor,
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(8),
-                    bottomRight: Radius.circular(8),
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: cardBgColor,
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(8),
+                      bottomRight: Radius.circular(8),
+                    ),
                   ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      estimate,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.black54,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        estimate,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.black54,
+                        ),
                       ),
-                    ),
-                    Text(
-                      bidAmount,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
+                      Text(
+                        bidAmount,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],

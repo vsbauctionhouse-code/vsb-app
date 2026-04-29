@@ -1,7 +1,7 @@
 ﻿import 'package:Galleria/modules/bag/your_bag/your_bag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
@@ -312,53 +312,58 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
   Widget _bottomPriceBar(product) {
     final box = Hive.box<CartItem>('cartBox');
 
-    bool isAdded = box.values.any((item) => item.productId == widget.productId);
+    return ValueListenableBuilder(
+      valueListenable: box.listenable(),
+      builder: (context, Box<CartItem> box, _) {
+        bool isAdded =
+            box.values.any((item) => item.productId == widget.productId);
 
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: appWhite,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, -2),
+        return SafeArea(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: appWhite,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 8,
+                  offset: const Offset(0, -2),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: AppButton(
-          text: !widget.isActive
-              ? "Unavailable"
-              : isAdded
-                  ? "Go to Bag"
-                  : "Buy Now",
-          height: 40,
-          backgroundColor: widget.isActive ? themeBlack : Colors.grey,
-          onTap: (!widget.isActive)
-              ? null
-              : () {
-                  if (!isAdded) {
-                    box.add(
-                      CartItem(
-                        productId: widget.productId,
-                        name: product.productName,
-                        price: widget.price,
-                        photo: product.productPhotos.first,
-                        deliveryType: selectedDeliveryIndex == 0
-                            ? "pickup"
-                            : selectedDeliveryIndex == 1
-                                ? "delivery"
-                                : null,
-                      ),
-                    );
-                    setState(() {});
-                  } else {
-                    changeScreen(context, const YourBag());
-                  }
-                },
-        ),
-      ),
+            child: AppButton(
+              text: !widget.isActive
+                  ? "Unavailable"
+                  : isAdded
+                      ? "Go to Bag"
+                      : "Buy Now",
+              height: 40,
+              backgroundColor: widget.isActive ? themeBlack : Colors.grey,
+              onTap: (!widget.isActive)
+                  ? null
+                  : () {
+                      if (!isAdded) {
+                        box.add(
+                          CartItem(
+                            productId: widget.productId,
+                            name: product.productName,
+                            price: widget.price,
+                            photo: product.productPhotos.first,
+                            deliveryType: selectedDeliveryIndex == 0
+                                ? "pickup"
+                                : selectedDeliveryIndex == 1
+                                    ? "delivery"
+                                    : null,
+                          ),
+                        );
+                      } else {
+                        changeScreen(context, const YourBag());
+                      }
+                    },
+            ),
+          ),
+        );
+      },
     );
   }
 

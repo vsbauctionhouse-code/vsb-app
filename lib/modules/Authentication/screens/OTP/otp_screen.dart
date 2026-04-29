@@ -109,14 +109,16 @@ class _OtpScreenState extends State<OtpScreen> {
                           margin: const EdgeInsets.only(top: 10),
                           child: InkWell(
                             onTap: () {
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => widget.isFromLogin
-                                      ? const LoginScreen()
-                                      : const SignupScreen(),
-                                ),
-                              );
+                              // Navigator.pushReplacement(
+                              //   context,
+                              //   MaterialPageRoute(
+                              //     builder: (_) => widget.isFromLogin
+                              //         ? const LoginScreen()
+                              //         : const SignupScreen(),
+                              //   ),
+                              // );
+
+                              NavigationService.pop();
                             },
                             child: Row(
                               mainAxisSize: MainAxisSize.min,

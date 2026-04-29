@@ -2,13 +2,15 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../core/launcher/app_launcher.dart';
+
 import '../../../../core/common/common_text.dart';
 import '../../../../core/common/dimensions.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/common/toaster.dart';
 import '../../../../core/constant/app_assets.dart';
 import '../../../../core/constant/colors.dart';
+import '../../../../core/launcher/app_launcher.dart';
+import '../../../../core/utils/run_after_build.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../../../../core/widgets/customtext_fields.dart';
 import '../../provider/auth_provider.dart';
@@ -22,7 +24,6 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-
   final ScrollController _scrollController = ScrollController();
 
   final FocusNode _emailFocus = FocusNode();
@@ -31,6 +32,10 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   void initState() {
     super.initState();
+    final auth = Provider.of<AuthProvider>(context, listen: false);
+    runAfterBuild(() async {
+      await auth.clearControllers();
+    });
     _emailFocus.addListener(() => _scrollToField(_emailFocus));
     _nameFocus.addListener(() => _scrollToField(_nameFocus));
   }
@@ -62,7 +67,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
     return Scaffold(
         resizeToAvoidBottomInset: true,
-        backgroundColor:appWhite,
+        backgroundColor: appWhite,
         bottomNavigationBar: _bottomBar(auth),
         body: SizedBox(
           height: screenHeight(context),
@@ -82,46 +87,45 @@ class _SignupScreenState extends State<SignupScreen> {
                           Align(
                             alignment: Alignment.topRight,
                             child: TextButton(
-                              onPressed: () async {
-                                final prefs = await SharedPreferences.getInstance();
+                                onPressed: () async {
+                                  final prefs =
+                                      await SharedPreferences.getInstance();
 
-                                await prefs.setBool(PrefKeys.isGuestUser, true);
+                                  await prefs.setBool(
+                                      PrefKeys.isGuestUser, true);
 
-                                if (context.mounted) {
-                                  Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(builder: (_) => const AppLauncher()),
-                                  );
-                                }
-                              },
-                              child:  CommonText(
-                                text: "Skip",
-                                fontSize: 16,
-                                decoration: TextDecoration.underline,
-                              )
-                            ),
+                                  if (context.mounted) {
+                                    Navigator.pushReplacement(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (_) => const AppLauncher()),
+                                    );
+                                  }
+                                },
+                                child: CommonText(
+                                  text: "Skip",
+                                  fontSize: 16,
+                                  decoration: TextDecoration.underline,
+                                )),
                           ),
-
                           const HeightGap(gap: 0.030),
-
-                          Center(child: Image.asset(AppAssets.loginImage,height: 210),
+                          Center(
+                            child:
+                                Image.asset(AppAssets.loginImage, height: 210),
                           ),
-
                           const HeightGap(gap: 0.030),
-
                           CommonText(
                             text: "Welcome to Smart Auctions",
-                            fontSize: 20,),
-
-                          const HeightGap(gap: 0.0030),
-
-                          CommonText(
-                            text:  "Sign in or create an account to explore live auctions, place bids, and win securely.",
-                            fontSize: 16, color: greyColor,
+                            fontSize: 20,
                           ),
-
+                          const HeightGap(gap: 0.0030),
+                          CommonText(
+                            text:
+                                "Sign in or create an account to explore live auctions, place bids, and win securely.",
+                            fontSize: 16,
+                            color: greyColor,
+                          ),
                           const HeightGap(gap: 0.030),
-
                           CustomTextField(
                             label: "E-mail",
                             hintText: "Enter email address",
@@ -136,9 +140,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             ),
                             keyboardType: TextInputType.emailAddress,
                           ),
-
                           const HeightGap(gap: 0.020),
-
                           CustomTextField(
                             label: "Full Name",
                             hintText: "Enter full name",
@@ -146,15 +148,16 @@ class _SignupScreenState extends State<SignupScreen> {
                             focusNode: _nameFocus,
                             isRequired: true,
                           ),
-
                           const HeightGap(gap: 0.1),
-                        ]
-                    ),),),),
+                        ]),
+                  ),
+                ),
+              ),
             ],
           ),
-        )
-    );
+        ));
   }
+
   Widget _bottomBar(AuthProvider auth) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -174,18 +177,17 @@ class _SignupScreenState extends State<SignupScreen> {
                 onTap: auth.signupLoader
                     ? null
                     : () {
-                  if (auth.emailController.text.isEmpty ||
-                      auth.nameController.text.isEmpty) {
-                    showSnackBar("Please fill all required fields", context);
-                    return;
-                  }
+                        if (auth.emailController.text.isEmpty ||
+                            auth.nameController.text.isEmpty) {
+                          showSnackBar(
+                              "Please fill all required fields", context);
+                          return;
+                        }
 
-                  auth.signupApi(context);
-                },  
+                        auth.signupApi(context);
+                      },
               ),
-
               const SizedBox(height: 10),
-
               RichText(
                 text: TextSpan(
                   text: 'Already have an account? ',
@@ -200,7 +202,9 @@ class _SignupScreenState extends State<SignupScreen> {
                         color: themeBlack,
                       ),
                       recognizer: TapGestureRecognizer()
-                        ..onTap = () {replaceScreen(context,LoginScreen());},
+                        ..onTap = () {
+                          replaceScreen(context, LoginScreen());
+                        },
                     ),
                   ],
                 ),
@@ -212,5 +216,3 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 }
-
-

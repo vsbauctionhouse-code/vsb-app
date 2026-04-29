@@ -9,7 +9,7 @@ import 'package:provider/provider.dart';
 
 import 'core/constant/app_fonts.dart';
 import 'core/launcher/app_launcher.dart';
-import 'modules/Auctions/deposit/provider/current_bid_provider.dart';
+import 'modules/auctions/deposit/provider/current_bid_provider.dart';
 import 'modules/auctions/deposit/provider/bid_payment_provider.dart';
 import 'modules/auctions/deposit/provider/deposit_provider.dart';
 import 'modules/auctions/live_auction/bid_auction/provider/user_bid_provider.dart';

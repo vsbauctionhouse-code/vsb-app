@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -206,31 +207,14 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                                       // title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",
                                       label: "Estimate Bid",
                                       onTap: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) => MultiProvider(
-                                              providers: [
-                                                ChangeNotifierProvider.value(
-                                                  value: context
-                                                      .read<AuctionProvider>(),
-                                                ),
-                                                ChangeNotifierProvider.value(
-                                                  value: context.read<
-                                                      CurrentBidProvider>(),
-                                                ),
-                                              ],
-                                              child: ItemDetailScreen(
-                                                productId: product.id,
-                                                auctionId: widget.auctionId,
-                                                showcurrentbid: false,
-                                                showBottomBar: false,
-                                                showFollowButton: false,
-                                                auctionTime: widget.auctionTime,
-                                              ),
-                                            ),
-                                          ),
-                                        );
+                                        NavigationService.push(ItemDetailScreen(
+                                          productId: product.id,
+                                          auctionId: widget.auctionId,
+                                          showcurrentbid: false,
+                                          showBottomBar: false,
+                                          showFollowButton: false,
+                                          auctionTime: widget.auctionTime,
+                                        ));
                                       },
                                     );
                                   },

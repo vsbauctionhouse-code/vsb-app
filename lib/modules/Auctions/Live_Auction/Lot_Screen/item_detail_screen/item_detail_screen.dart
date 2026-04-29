@@ -15,10 +15,10 @@ import '../../../../../core/widgets/custom_cached_image.dart';
 import '../../../../../core/widgets/custom_rows.dart';
 import '../../../../../core/widgets/filter_bottom_sheet.dart';
 import '../../../../../core/widgets/place_bid_row.dart';
+import '../../../../auctions/deposit/provider/bid_payment_provider.dart';
+import '../../../../auctions/deposit/provider/current_bid_provider.dart';
+import '../../../../auctions/provider/auction_provider.dart';
 import '../../../../profile/profile_section/provider/profile_provider.dart';
-import '../../../deposit/provider/bid_payment_provider.dart';
-import 'package:Galleria/modules/Auctions/deposit/provider/current_bid_provider.dart';
-import 'package:Galleria/modules/Auctions/provider/auction_provider.dart';
 
 class ItemDetailScreen extends StatefulWidget {
   final String productId;
@@ -153,7 +153,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
       return Scaffold(
         resizeToAvoidBottomInset: true,
         backgroundColor: appWhite,
-
         appBar: const CustomAppBar(
           title: "Item Details",
         ),
@@ -200,10 +199,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                               },
                                             ),
                                           ),
-
                                           const HeightGap(gap: 0.010),
-
-                                          /// DOT INDICATOR
                                           Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.center,
@@ -271,8 +267,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                                     width: 40,
                                                     fit: BoxFit.cover,
                                                   ),
-
-                                                  /// +5 OVERLAY
                                                   if (isLast)
                                                     Container(
                                                       height: 40,
@@ -307,7 +301,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                   ],
                                 ),
                               ),
-
                               Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
@@ -339,7 +332,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                     amount: widget.startDate ?? ""),
                               if (widget.isUpcomingAuction)
                                 const HeightGap(gap: 0.010),
-
                               if (!widget.isUpcomingAuction)
                                 const HeightGap(gap: 0.010),
                               PriceRowContainer(
@@ -354,7 +346,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                 amount: "${product.reservePrice} INR",
                               ),
                               const HeightGap(gap: 0.010),
-
                               if (!widget.isUpcomingAuction)
                                 if (widget.showcurrentbid)
                                   PriceRowContainer(
@@ -367,17 +358,15 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                             ? bidProvider.errorMessage!
                                             : "${bidProvider.currentBid} INR",
                                   ),
-
                               if (!widget.isUpcomingAuction)
                                 const HeightGap(gap: 0.010),
-
                               PriceRowContainer(
                                 label: "Estimate",
                                 amount: "${product.estimatePrice} INR",
                               ),
                               const HeightGap(gap: 0.010),
                               Html(
-                                data: product.productDescription, // ?? "",
+                                data: product.productDescription,
                               ),
                               const HeightGap(gap: 0.010),
                               InfoRowContainer(
@@ -422,12 +411,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                     "Unknown Seller",
                               ),
                               const HeightGap(gap: 0.010),
-
-                              // const HeightGap(gap: 0.010),
-                              // PriceRowContainer(
-                              //   label: "StepBid",
-                              //   amount: "${product.stepBid} INR",
-                              // ),
                               const HeightGap(gap: 0.010),
                             ],
                           ),
@@ -436,104 +419,102 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         bottomNavigationBar: (widget.showBottomBar && (widget.activeStatus))
             ? _bottomBar()
             : null,
-        // bottomNavigationBar: _bottomBar(),
       );
     });
   }
 
   Widget _bottomBar() {
-    final profileProvider = context.watch<ProfileProvider>();
-    final auctionProvider = context.watch<AuctionProvider>();
+    // final profileProvider = context.watch<ProfileProvider>();
+    // final auctionProvider = context.watch<AuctionProvider>();
 
-    final depositPaid = profileProvider.profile?.depositPaid ?? false;
-    final product = auctionProvider.getProductDetails(widget.productId);
+    return Consumer2<ProfileProvider, AuctionProvider>(
+        builder: (context, profileProvider, auctionProvider, _) {
+      final depositPaid = profileProvider.profile?.depositPaid ?? false;
+      final product = auctionProvider.getProductDetails(widget.productId);
 
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: SafeArea(
-        child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: appWhite,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 8,
-                  offset: const Offset(0, -2),
-                ),
-              ],
-            ),
-            child: Consumer<BidPaymentProvider>(
-              builder: (context, provider, _) {
-                return PlaceBidRow(
-                  controller: bidController,
-                  depositPaid: depositPaid,
-                  isLoading: provider.isLoading,
-                  onLockedTap: () {
-                    if (isGuestUser) {
-                      showLoginRequiredDialog(context);
-                    } else {
-                      openFilterBottomSheet(context);
-                    }
-                  },
-                  onPlaceBid: () async {
-                    if (isGuestUser) {
-                      showLoginRequiredDialog(context);
-                    } else {
-                      if (provider.isLoading) return;
-
-                      final enteredAmount =
-                          int.tryParse(bidController.text.trim()) ?? 0;
-
-                      if (enteredAmount <= 0) {
-                        showSnackBar("Enter valid bid amount", context);
-                        return;
+      final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+      return AnimatedPadding(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+        padding: EdgeInsets.only(bottom: bottomInset),
+        child: SafeArea(
+          child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: appWhite,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
+              ),
+              child: Consumer<BidPaymentProvider>(
+                builder: (context, provider, _) {
+                  return PlaceBidRow(
+                    controller: bidController,
+                    depositPaid: depositPaid,
+                    isLoading: provider.isLoading,
+                    onLockedTap: () {
+                      if (isGuestUser) {
+                        showLoginRequiredDialog(context);
+                      } else {
+                        openFilterBottomSheet(context);
                       }
+                    },
+                    onPlaceBid: () async {
+                      if (isGuestUser) {
+                        showLoginRequiredDialog(context);
+                      } else {
+                        if (provider.isLoading) return;
 
-                      if (product == null) return;
+                        final enteredAmount =
+                            int.tryParse(bidController.text.trim()) ?? 0;
 
-                      final currentBid =
-                          context.read<CurrentBidProvider>().currentBid;
+                        if (enteredAmount <= 0) {
+                          showSnackBar("Enter valid bid amount", context);
+                          return;
+                        }
 
-                      if (enteredAmount <= currentBid) {
-                        showSnackBar(
-                            "Bid must be higher than current bid", context);
-                        return;
-                      }
+                        if (product == null) return;
 
-                      final sellerId = product.sellerInfo?.id;
+                        final currentBid =
+                            context.read<CurrentBidProvider>().currentBid;
 
-                      if (sellerId == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text("Seller info not available")),
+                        if (enteredAmount <= currentBid) {
+                          showSnackBar(
+                              "Bid must be higher than current bid", context);
+                          return;
+                        }
+
+                        final sellerId = product.sellerInfo?.id;
+
+                        if (sellerId == null) {
+                          ToastUtil.showErrorToast("Seller info not available");
+                          return;
+                        }
+
+                        final success = await provider.createBidOrder(
+                          context: context,
+                          amount: enteredAmount,
+                          auctionId: widget.auctionId,
+                          productId: widget.productId,
+                          sellerId: sellerId,
                         );
-                        return;
-                      }
 
-                      final success = await provider.createBidOrder(
-                        context: context,
-                        amount: enteredAmount,
-                        auctionId: widget.auctionId,
-                        productId: widget.productId,
-                        sellerId: sellerId,
-                      );
-
-                      if (success) {
-                        FocusScope.of(context).unfocus();
-                        bidController.clear();
+                        if (success) {
+                          FocusScope.of(context).unfocus();
+                          bidController.clear();
+                        }
                       }
-                    }
-                  },
-                );
-              },
-            )),
-      ),
-    );
+                    },
+                  );
+                },
+              )),
+        ),
+      );
+    });
   }
 
   Widget _buildShimmer() {

@@ -544,6 +544,7 @@ class _UpcomingBidCardState extends State<_UpcomingBidCard> {
                   : bidProvider.errorMessage != null
                       ? bidProvider.errorMessage!
                       : '${bidProvider.currentBid} INR');
+
           return CommonFilterCard(
             onTap: widget.onTap,
             image: widget.image,
