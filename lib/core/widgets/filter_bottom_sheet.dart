@@ -718,7 +718,7 @@ class _BidHistorySheet extends State<BidHistorySheet> {
                             ? "No bidding activity found for this auction."
                             : (widget.isUpcomingAuction ?? false)
                                 ? "Bidding will begin in ${widget.auctionTime}.\nPlease check back once the bid goes live."
-                                : "No bids yet. Be the first to place a bid!",
+                                : "No bids were placed.",
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 14,

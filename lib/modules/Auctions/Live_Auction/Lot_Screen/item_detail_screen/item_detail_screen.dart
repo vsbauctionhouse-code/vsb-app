@@ -390,7 +390,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                 },
                               ),
                               const HeightGap(gap: 0.010),
-                              if (!widget.isUpcomingAuction && widget.others)
+                              if (!widget.isUpcomingAuction && !widget.others)
                                 InfoRowContainer(
                                   label: "Check Bid History",
                                   onTap: () {

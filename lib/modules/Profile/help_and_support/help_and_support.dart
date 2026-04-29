@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/common/dimensions.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/customtext_fields.dart';
-import '../CMS/provider/cms_provider.dart';
+import '../../profile/cms/provider/cms_provider.dart';
 
 class HelpAndSupport extends StatefulWidget {
   const HelpAndSupport({super.key});
@@ -15,7 +16,6 @@ class HelpAndSupport extends StatefulWidget {
 }
 
 class _HelpAndSupportState extends State<HelpAndSupport> {
-
   @override
   void initState() {
     super.initState();
@@ -34,7 +34,6 @@ class _HelpAndSupportState extends State<HelpAndSupport> {
       appBar: const CustomAppBar(
         title: "Help & Support",
       ),
-
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
@@ -42,10 +41,10 @@ class _HelpAndSupportState extends State<HelpAndSupport> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SearchFilterRow(
-                onChanged: (value) { },
+                onChanged: (value) {},
               ),
               const HeightGap(gap: 0.010),
-               Text(
+              Text(
                 "Frequently Asked Questions",
                 style: const TextStyle(fontFamily: 'semibold', fontSize: 18),
               ),
@@ -59,50 +58,48 @@ class _HelpAndSupportState extends State<HelpAndSupport> {
               //   ),
               // ),
               const HeightGap(gap: 0.010),
-              Consumer<CMSProvider>(
-                  builder: (context, provider, _) {
+              Consumer<CMSProvider>(builder: (context, provider, _) {
+                if (provider.isLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-                    if (provider.isLoading) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
+                if (provider.errorMessage != null) {
+                  return Center(child: Text(provider.errorMessage!));
+                }
 
-                    if (provider.errorMessage != null) {
-                      return Center(child: Text(provider.errorMessage!));
-                    }
-
-                    if (faqList.isEmpty && provider.faqs.isNotEmpty) {
-                      faqList = provider.faqs.map((faq) {
-                        return FaqItem(
-                          question: faq.question,
-                          answer: faq.answer,
-                          isExpanded: false,
-                        );
-                      }).toList();
-                    }
-
-                    if (faqList.isEmpty) {
-                      return const Text("No FAQs available");
-                    }
-                    return ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: provider.faqs.length,
-                      separatorBuilder: (_, i) => const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        // final faq = provider.faqs[index];
-                        return _FaqTile(
-
-                          item: faqList[index],
-                          onTap: () {
-                            setState(() {
-                              faqList[index].isExpanded =
-                              !faqList[index].isExpanded;
-                            });
-                            },
-                        );
-                        },
+                if (faqList.isEmpty && provider.faqs.isNotEmpty) {
+                  faqList = provider.faqs.map((faq) {
+                    return FaqItem(
+                      question: faq.question,
+                      answer: faq.answer,
+                      isExpanded: false,
                     );
-                  })
+                  }).toList();
+                }
+
+                if (faqList.isEmpty) {
+                  return const Text("No FAQs available");
+                }
+
+                return ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: provider.faqs.length,
+                  separatorBuilder: (_, i) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    // final faq = provider.faqs[index];
+                    return _FaqTile(
+                      item: faqList[index],
+                      onTap: () {
+                        setState(() {
+                          faqList[index].isExpanded =
+                              !faqList[index].isExpanded;
+                        });
+                      },
+                    );
+                  },
+                );
+              })
             ],
           ),
         ),
@@ -184,15 +181,15 @@ Widget _bottomPriceBar() {
         color: appWhite,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha:0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),
         ],
       ),
       child: AppButton(
-        text:  "Get Support Help.",
-        onTap: () { },
+        text: "Get Support Help.",
+        onTap: () {},
       ),
     ),
   );
