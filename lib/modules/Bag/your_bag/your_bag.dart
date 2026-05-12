@@ -8,6 +8,7 @@ import '../../../core/common/dimensions.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/common/toaster.dart';
 import '../../../core/constant/colors.dart';
+import '../../../core/network/api_helper.dart';
 import '../../../core/widgets/carousel_custom_cards.dart';
 import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
@@ -469,8 +470,11 @@ class _YourBagState extends State<YourBag> {
 
                   return AppButton(
                       height: 40,
+                      isLoading: provider.isPurchasing,
+                      isDisabled: provider.isPurchasing,
                       text: "Proceed to Payment",
                       onTap: () async {
+                        if (provider.isPurchasing) return;
                         if (addressId == null) {
                           showSnackBar("Please select address", context);
                           return;
@@ -484,38 +488,44 @@ class _YourBagState extends State<YourBag> {
                           showSnackBar("Your bag is empty", context);
                           return;
                         }
+                        try {
+                          provider.setPurchasing(true);
+                          final cartProvider = context.read<CartProvider>();
 
-                        final cartProvider = context.read<CartProvider>();
+                          await cartProvider.updateCart(
+                            productIds: productIds,
+                            bagBox: bagBox,
+                          );
 
-                        await cartProvider.updateCart(
-                          productIds: productIds,
-                          bagBox: bagBox,
-                        );
+                          final cart = cartProvider.cart;
 
-                        final cart = cartProvider.cart;
+                          if (cart == null) {
+                            showSnackBar("Something went wrong", context);
+                            return;
+                          }
 
-                        if (cart == null) {
-                          showSnackBar("Something went wrong", context);
-                          return;
+                          if (cart.data.outOfStock.isNotEmpty) {
+                            final names = cart.data.outOfStock
+                                .map((e) => e.productName)
+                                .join(", ");
+
+                            showSnackBar("Out of stock: $names", context);
+                            return;
+                          }
+
+                          final validProductIds =
+                              cart.data.inStock.map((e) => e.id).toList();
+
+                          await context.read<BuyNowProvider>().purchaseBuyNow(
+                                context: context,
+                                productIds: validProductIds,
+                                addressId: addressId,
+                              );
+                        } catch (e) {
+                          developerPrint(e);
+                        } finally {
+                          provider.setPurchasing(false);
                         }
-
-                        if (cart.data.outOfStock.isNotEmpty) {
-                          final names = cart.data.outOfStock
-                              .map((e) => e.productName)
-                              .join(", ");
-
-                          showSnackBar("Out of stock: $names", context);
-                          return;
-                        }
-
-                        final validProductIds =
-                            cart.data.inStock.map((e) => e.id).toList();
-
-                        context.read<BuyNowProvider>().purchaseBuyNow(
-                              context: context,
-                              productIds: validProductIds,
-                              addressId: addressId,
-                            );
                       }
                       // onTap: () {
                       //   if (addressId == null) {

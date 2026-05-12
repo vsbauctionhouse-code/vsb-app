@@ -504,7 +504,7 @@ class CommonCategoryCard extends StatelessWidget {
                 Center(
                   child: Text(
                     title,
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 13,
@@ -515,6 +515,8 @@ class CommonCategoryCard extends StatelessWidget {
                 const HeightGap(gap: 0.0030),
                 Text(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w400,

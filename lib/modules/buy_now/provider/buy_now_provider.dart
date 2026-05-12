@@ -27,7 +27,7 @@ class BuyNowProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _setPurchasing(bool value) {
+  void setPurchasing(bool value) {
     _isPurchasing = value;
     notifyListeners();
   }
@@ -40,10 +40,9 @@ class BuyNowProvider extends ChangeNotifier {
 
     try {
       final encodedSearch =
-      search != null ? Uri.encodeQueryComponent(search) : "";
+          search != null ? Uri.encodeQueryComponent(search) : "";
 
-      final url =
-          "${ApiConstants.buyNow}"
+      final url = "${ApiConstants.buyNow}"
           "${encodedSearch.isNotEmpty ? "?searchData=$encodedSearch" : ""}";
 
       final jsonData = await ApiClient().get(url);
@@ -61,8 +60,8 @@ class BuyNowProvider extends ChangeNotifier {
         final model = BuyNowResponse.fromJson(jsonData);
         buyNowList = model.data;
       } else {
-        errorMessage = jsonData['message']?.toString() ??
-            "Failed to fetch buy now list";
+        errorMessage =
+            jsonData['message']?.toString() ?? "Failed to fetch buy now list";
         buyNowList = [];
       }
     } catch (e) {
@@ -70,7 +69,7 @@ class BuyNowProvider extends ChangeNotifier {
 
       if (e.toString().contains('SocketException')) {
         errorMessage =
-        "Unable to connect to server. Please check your internet.";
+            "Unable to connect to server. Please check your internet.";
       } else {
         errorMessage = "Something went wrong. Please try again.";
       }
@@ -94,9 +93,8 @@ class BuyNowProvider extends ChangeNotifier {
     required BuildContext context,
     required List<String> productIds,
     required String addressId,
-  }) async
-  {
-    _setPurchasing(true);
+  }) async {
+    setPurchasing(true);
 
     final body = {
       "productId": productIds,
@@ -121,10 +119,10 @@ class BuyNowProvider extends ChangeNotifier {
         if (context.mounted) {
           showSnackBar(json["message"], context);
         }
-        _setPurchasing(false);
+        setPurchasing(false);
       }
     } catch (e) {
-      _setPurchasing(false);
+      setPurchasing(false);
 
       if (context.mounted) {
         showSnackBar("Something went wrong", context);
@@ -138,7 +136,7 @@ class BuyNowProvider extends ChangeNotifier {
   // }) async
   // {
   //
-  //   _setPurchasing(true);
+  //   setPurchasing(true);
   //
   //   Map<String, dynamic> body = {
   //     "productId": productIds,
@@ -162,7 +160,7 @@ class BuyNowProvider extends ChangeNotifier {
   //
   //       } else {
   //         showSnackBar(json["message"], context);
-  //         _setPurchasing(false);
+  //         setPurchasing(false);
   //       }
   //
   //     },
@@ -172,8 +170,7 @@ class BuyNowProvider extends ChangeNotifier {
   Future<void> verifyOrder({
     required BuildContext context,
     required String orderId,
-  }) async
-  {
+  }) async {
     final body = {
       "razorpay_order_id": orderId,
       "razorpay_payment_id": "pay_test123456",
@@ -186,10 +183,9 @@ class BuyNowProvider extends ChangeNotifier {
         body,
       );
 
-      _setPurchasing(false);
+      setPurchasing(false);
 
       if (json["code"] == 200 || json["code"] == 201) {
-
         Hive.box<CartItem>('cartBox').clear();
 
         /// ✅ 2. CLEAR CART PROVIDER (IMPORTANT FIX)
@@ -209,7 +205,7 @@ class BuyNowProvider extends ChangeNotifier {
         }
       }
     } catch (e) {
-      _setPurchasing(false);
+      setPurchasing(false);
 
       if (context.mounted) {
         showSnackBar("Verification failed", context);
@@ -234,7 +230,7 @@ class BuyNowProvider extends ChangeNotifier {
   //     body,
   //     onSuccess: (json) {
   //
-  //       _setPurchasing(false);
+  //       setPurchasing(false);
   //
   //       if (json["code"] == 200 || json["code"] == 201) {
   //
