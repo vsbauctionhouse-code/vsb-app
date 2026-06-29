@@ -1,5 +1,6 @@
 ﻿import 'dart:io';
 import 'package:Galleria/core/constant/app_assets.dart';
+import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -150,22 +151,14 @@ class _SubmissionFormState extends State<SubmissionForm> {
       curve: Curves.easeOut,
       padding: EdgeInsets.only(bottom: bottomInset),
       child: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: appWhite,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 8,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          child: Consumer<SellWithUsProvider>(
-            builder: (context, provider, _) {
-              return AppButton(
+        child: Consumer<SellWithUsProvider>(
+          builder: (context, provider, _) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 10),
+              child: AppButton(
                 height: 40,
+                backgroundColor: primaryColor,
+                textColor: themeBlack,
                 text: currentStep == 3 ? "Submit" : "Continue",
                 isLoading: provider.isSubmitting,
                 onTap: () async {
@@ -204,9 +197,9 @@ class _SubmissionFormState extends State<SubmissionForm> {
                     );
                   }
                 },
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -272,12 +265,12 @@ class _SubmissionFormState extends State<SubmissionForm> {
         children: [
           Text(
             "Upload Photos",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700,fontFamily: AppFonts.helvetica),
           ),
           SizedBox(height: 6),
           Text(
             "Photos (3) & DocumentsMinimum 3 photos. Include front, back and details",
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400,fontFamily: AppFonts.helvetica),
           ),
           SizedBox(height: 20),
           GridView.builder(
@@ -301,7 +294,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
           SizedBox(height: 10,),
           Text(
             "More Details about item",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700,fontFamily: AppFonts.helvetica),
           ),
           SizedBox(height: 10),
           CustomTextField(
@@ -343,7 +336,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
         children: [
           Text(
             "Category",
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700,fontFamily: AppFonts.helvetica),
           ),
           SizedBox(height: 8),
           InlineEditText(
@@ -357,7 +350,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
           SizedBox(height: 10),
           Text(
             "Item Details",
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600,fontFamily: AppFonts.helvetica),
           ),
           SizedBox(height: 6),
           InlineEditText(
@@ -370,7 +363,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
           ),
           SizedBox(height: 8),
           Text("Photos",
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600,fontFamily: AppFonts.helvetica),
           ),
           SizedBox(height: 4),
           Text("Photos Include front, back and details",
@@ -379,7 +372,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
           _reviewImageGrid(),
           SizedBox(height: 10),
           Text("Where is the item located?",
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600,fontFamily: AppFonts.helvetica),
           ),
           SizedBox(height: 4),
           InlineEditText(
@@ -392,7 +385,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
           ),
           SizedBox(height: 10),
           Text("Listing Period",
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600,fontFamily: AppFonts.helvetica),
           ),
           SizedBox(height: 4),
           InlineEditText(
@@ -426,14 +419,15 @@ class _SubmissionFormState extends State<SubmissionForm> {
       height: 28,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isActive ? Colors.black : Colors.grey.shade300,
+        color: isActive ? primaryColor : Colors.grey.shade300,
       ),
       child: Center(
         child: Text(
           step.toString(),
           style: TextStyle(
-            color: isActive ? Colors.white : Colors.black,
+            color: themeBlack,
             fontWeight: FontWeight.w600,
+            fontFamily: AppFonts.helvetica
           ),
         ),
       ),
@@ -444,7 +438,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
     return Expanded(
       child: Container(
         height: 2,
-        color: isActive ? Colors.black : Colors.grey.shade300,
+        color: isActive ? primaryColor : Colors.grey.shade300,
       ),
     );
   }

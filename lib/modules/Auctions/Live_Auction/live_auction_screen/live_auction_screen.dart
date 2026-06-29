@@ -163,7 +163,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
@@ -323,20 +323,14 @@ class _LiveAuctionsState extends State<LiveAuctions> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.grey[50],
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 8,
-                offset: const Offset(0, -2),
-              ),
-            ],
+            color: cardBgColor,
           ),
           child: IntrinsicHeight(
             child: Row(
               children: [
                 Expanded(
                   child: BottomActionButton(
+                    borderRadius: 5,
                     label: "Lot",
                     onTap: () => changeScreen(
                       context,
@@ -352,6 +346,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     width: 16, thickness: 1, color: Colors.grey.shade300),
                 Expanded(
                   child: BottomActionButton(
+                    borderRadius: 5,
                     label: "Bid",
                     onTap: () => changeScreen(
                       context,
@@ -363,6 +358,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     width: 16, thickness: 1, color: Colors.grey.shade300),
                 Expanded(
                   child: BottomActionButton(
+                    borderRadius: 5,
                     label: "Follow",
                     onTap: () => changeScreen(
                       context,

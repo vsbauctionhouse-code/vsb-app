@@ -1,3 +1,4 @@
+import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -46,7 +47,7 @@ class _HelpAndSupportState extends State<HelpAndSupport> {
               const HeightGap(gap: 0.010),
               Text(
                 "Frequently Asked Questions",
-                style: const TextStyle(fontFamily: 'semibold', fontSize: 18),
+                style: const TextStyle(fontFamily: AppFonts.helvetica, fontSize: 18),
               ),
               // const HeightGap(gap: 0.010),
               // Text(
@@ -145,8 +146,9 @@ class _FaqTile extends StatelessWidget {
                   child: Text(
                     item.question,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
+                      fontFamily: AppFonts.helvetica
                     ),
                   ),
                 ),
@@ -160,9 +162,10 @@ class _FaqTile extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 item.answer,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Colors.black87,
+                style:  TextStyle(
+                  fontSize: 13,
+                  color:themeBlack.withValues(alpha: 0.7),
+                    fontFamily: AppFonts.helvetica
                 ),
               ),
             ],
@@ -175,20 +178,12 @@ class _FaqTile extends StatelessWidget {
 
 Widget _bottomPriceBar() {
   return SafeArea(
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: appWhite,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 10),
       child: AppButton(
         text: "Get Support Help.",
+        backgroundColor: primaryColor,
+        textColor: themeBlack,
         onTap: () {},
       ),
     ),

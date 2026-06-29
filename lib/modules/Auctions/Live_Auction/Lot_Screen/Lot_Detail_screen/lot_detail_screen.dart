@@ -52,7 +52,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
       context: context,
       initialSize: 0.90,
       builder: (controller) =>
-          BidInstructionSheet(scrollController: controller),
+          BidInstructionSheet(),
     );
   }
 

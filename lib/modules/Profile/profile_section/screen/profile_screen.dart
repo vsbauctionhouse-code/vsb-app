@@ -1,4 +1,5 @@
-﻿import 'package:Galleria/modules/profile/about_us/about_us.dart';
+﻿import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/modules/profile/about_us/about_us.dart';
 import 'package:Galleria/modules/profile/address_book/address_book_screen/address_book.dart';
 import 'package:Galleria/modules/profile/terms_condition/terms_condition.dart';
 import 'package:flutter/material.dart';
@@ -35,7 +36,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             const Text(
               "Personal Information",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600,fontFamily: AppFonts.helvetica),
             ),
             const SizedBox(height: 20),
             ProfileTile(title: 'Profile Information', icon: Icons.person,ontap: () {
@@ -51,7 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             const SizedBox(height: 10),
             const Text("Policies",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600,fontFamily: AppFonts.helvetica),
             ),
             const SizedBox(height: 6),
 
@@ -209,17 +210,17 @@ class ProfileTile extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color:  Colors.black,
+            color:  primaryColor,
           ),
           child: Icon(
             icon,
-            color: Colors.white,
+            color: themeBlack2,
           ),
         ),
 
         title: Text(
           title,
-          style: const TextStyle(fontSize: 15),
+          style: const TextStyle(fontSize: 14,fontFamily: AppFonts.helvetica,fontWeight: FontWeight.w400),
         ),
         trailing: const Icon(
           Icons.arrow_forward_ios,color: themeBlack,size: 20,

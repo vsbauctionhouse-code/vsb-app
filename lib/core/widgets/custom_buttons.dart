@@ -1,3 +1,4 @@
+import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -58,7 +59,7 @@ class AppButton extends StatelessWidget {
           style: TextStyle(
             fontSize: fontSize,
             color: textColor,
-            fontFamily: 'regular',
+            fontFamily: AppFonts.helvetica,
             fontWeight: fontWeight,
           ),
         ),
@@ -96,7 +97,7 @@ class _SwipeToStartButtonState extends State<SwipeToStartButton> {
       height: buttonHeight,
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: Colors.black,
+        color: primaryColor,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Stack(
@@ -109,7 +110,7 @@ class _SwipeToStartButtonState extends State<SwipeToStartButton> {
               child: Text(
                 "Swipe to Start Submission",
                 style: TextStyle(
-                  fontSize: 14,fontWeight: FontWeight.w500,color: Colors.grey.shade200),
+                  fontSize: 13,fontWeight: FontWeight.w400,color: themeBlack,fontFamily: AppFonts.helvetica),
               ),
             ),
           ),
@@ -153,6 +154,10 @@ class FollowButton extends StatelessWidget {
   final String? lotId;
   final String? productId;
   final String? auctionId;
+  final Color buttonColor;
+  final Color followingButtonColor;
+  final Color buttonTextColor;
+  final Color followingButtonTextColor;
   final bool initialFollowing;
 
   const FollowButton({
@@ -161,6 +166,10 @@ class FollowButton extends StatelessWidget {
     this.productId,
     this.auctionId,
     this.initialFollowing = false,
+    this.buttonColor = themeBlack,
+    this.followingButtonColor = greyColor,
+    this.followingButtonTextColor = themeBlack,
+    this.buttonTextColor = lightWhite
   });
 
   @override
@@ -191,16 +200,16 @@ class FollowButton extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
         decoration: BoxDecoration(
-          color: isFollowing ? Colors.grey.shade300 : Colors.black,
+          color: isFollowing ? followingButtonColor : buttonColor,
           borderRadius: BorderRadius.circular(20),
           border: isFollowing
-              ? Border.all(color: Colors.black)
+              ? Border.all(color: buttonColor)
               : null,
         ),
         child: Text(
           isFollowing ? "Following" : "Follow",
           style: TextStyle(
-            color: isFollowing ? Colors.black : Colors.white,
+            color: isFollowing ? followingButtonTextColor : buttonTextColor,
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),

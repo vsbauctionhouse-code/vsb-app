@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -87,11 +88,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   int selectedIndex = 0;
 
   void openFilterBottomSheet(BuildContext context) {
-    openCommonBottomSheet(
+    openCommonBottomSheetSecond(
       context: context,
       initialSize: 0.75,
-      builder: (controller) =>
-          BidInstructionSheet(scrollController: controller),
+      item: BidInstructionSheet(),
     );
   }
 
@@ -312,7 +312,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontSize: 16,
-                                        fontWeight: FontWeight.w600,
+                                        fontWeight: FontWeight.w700,
+                                        fontFamily: AppFonts.timesNewRoman,
+                                        color: themeBlack
                                       ),
                                     ),
                                   ),
@@ -322,6 +324,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                       productId: widget.productId,
                                       auctionId: widget.auctionId,
                                       initialFollowing: widget.favouriteStatus,
+                                      buttonColor: primaryColor,
+                                      followingButtonColor: primaryColor.withValues(alpha: 0.2),
+                                      followingButtonTextColor: themeBlack2.withValues(alpha: 0.8),
+                                      buttonTextColor: themeBlack2.withValues(alpha: 0.8),
                                     ),
                                 ],
                               ),
@@ -370,21 +376,27 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                               ),
                               const HeightGap(gap: 0.010),
                               InfoRowContainer(
+                                backgroundColor: primaryColor,
                                 label: "What will the transport cost?",
+                                labelColor: themeBlack2,
                                 onTap: () {
                                   transportCostSheet(context);
                                 },
                               ),
                               const HeightGap(gap: 0.010),
                               InfoRowContainer(
+                                backgroundColor: primaryColor,
                                 label: "Purchasing info",
+                                labelColor: themeBlack2,
                                 onTap: () {
                                   purchaseInfoSheet(context);
                                 },
                               ),
                               const HeightGap(gap: 0.010),
                               InfoRowContainer(
+                                backgroundColor: primaryColor,
                                 label: "Contact Info",
+                                labelColor: themeBlack2,
                                 onTap: () {
                                   contactInfoSheet(context);
                                 },
@@ -392,13 +404,16 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                               const HeightGap(gap: 0.010),
                               if (!widget.isUpcomingAuction && !widget.others)
                                 InfoRowContainer(
+                                  backgroundColor: primaryColor,
+                                  labelColor: themeBlack2,
                                   label: "Check Bid History",
                                   onTap: () {
                                     openHistorySheet(context);
                                   },
                                 ),
+                              HeightGap(gap: 0.02),
                               if (!widget.isUpcomingAuction && widget.others)
-                                const HeightGap(gap: 0.020),
+                                const HeightGap(gap: 0.01),
                               InfoCard(
                                 sellerName: product.sellerInfo?.sellerName ??
                                     "Unknown Seller",

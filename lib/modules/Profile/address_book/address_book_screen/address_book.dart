@@ -213,19 +213,12 @@ class _AddressBookState extends State<AddressBook> {
   }
   Widget _bottomBar() {
     return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: appWhite,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
+      child:
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 10),
         child: AppButton(
+          textColor: themeBlack,
+          backgroundColor: primaryColor,
           text:  "Add Address",
           onTap: () {
             changeScreen(context, AddAddress());

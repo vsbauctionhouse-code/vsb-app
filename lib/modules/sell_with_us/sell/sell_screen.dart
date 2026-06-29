@@ -1,3 +1,4 @@
+import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/material.dart';
 import '../../../core/common/dimensions.dart';
 import '../../../core/common/navigation.dart';
@@ -31,11 +32,21 @@ class _SellScreenState extends State<SellScreen> {
             children: [
               const Text(
                 "How it works",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: themeBlack,
+                    fontFamily: AppFonts.helvetica,
+                ),
               ),
-              const Text(
+               Text(
                 "Just 3 steps and in less than 15 mins....",
-                style: TextStyle(fontSize: 14),
+                style: TextStyle(
+                    fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                  color: themeBlack.withValues(alpha: 0.8),
+                  fontFamily: AppFonts.helvetica,
+                ),
               ),
 
               const HeightGap(gap: 0.020),
@@ -43,21 +54,21 @@ class _SellScreenState extends State<SellScreen> {
               SellRow(
                   circleText: "1",
                   label: "Describe the item",
-                  circleColor: themeBlack,
+                  circleColor: primaryColor,
                 ),
               _dashedLine(),
 
               SellRow(
                   circleText: "2",
                   label: "Upload 3-5 Photos",
-                  circleColor: themeBlack,
+                  circleColor: primaryColor,
                 ),
               _dashedLine(),
 
               SellRow(
                 circleText: "3",
                 label: "Review and Submit",
-                circleColor: themeBlack,
+                circleColor: primaryColor,
               ),
 
               const HeightGap(gap: 0.020),
@@ -68,7 +79,8 @@ class _SellScreenState extends State<SellScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontStyle: FontStyle.italic,
-                    color: Colors.black,
+                    color: themeBlack,
+                    fontFamily: AppFonts.helvetica
 
                   ),
                   children: [
@@ -77,6 +89,7 @@ class _SellScreenState extends State<SellScreen> {
                       text: "checklist",
                       style: TextStyle(
                         decoration: TextDecoration.underline,
+                        color: themeBlack
                       ),
                     ),
                     TextSpan(text: " before you begin."),
@@ -97,24 +110,15 @@ class _SellScreenState extends State<SellScreen> {
 
   Widget _bottomPriceBar() {
     return SafeArea(
-      child: Container(
+      child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: appWhite,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
         child: SwipeToStartButton(
           onComplete: () {
             changeScreen(context, SubmissionForm());
           },
         ),
       ),
+
     );
   }
 

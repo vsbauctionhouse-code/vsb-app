@@ -11,5 +11,7 @@ const Color themeRed = Color(0xffFF0000);
 const Color themeYellow = Color(0xffFCDC2A);
 const Color cardBgColor = Color(0xffF8F5F1);
 const Color lightWhite = Color(0xffFFFFFF);
+const Color primaryColor = Color(0xffFFDDD7);
+const Color themeBlack2 = Color(0xff212121);
 
 const Color greenColor = Color(0xFF4CAF50);

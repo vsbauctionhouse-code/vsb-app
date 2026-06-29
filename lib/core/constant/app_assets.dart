@@ -30,6 +30,8 @@ class AppAssets {
   static const userColor = "$imagesBaseUrl/Profile Image.png";
   static const bellIcon = "$imagesBaseUrl/Notification Icon.png";
   static const fruitBasket = "$imagesBaseUrl/ProductBanner.png";
+  static const filterIcon = "$imagesBaseUrl/filter_icon.png";
+  static const notificationIcon = "$imagesBaseUrl/notification_icon.png";
 
   //todo: notification
   static const oldUser = "$imagesBaseUrl/user.png";

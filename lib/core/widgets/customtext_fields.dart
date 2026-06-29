@@ -244,13 +244,14 @@ class SearchFilterRow extends StatelessWidget {
                       height: 40,
                       width: 42,
                       decoration: BoxDecoration(
-                        color: Colors.black,
+                        color: primaryColor,
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Center(
                         child: Image.asset(
                           AppAssets.search,
                           height: 22,
+                          color: themeBlack2,
                         ),
                       ),
                     ),
@@ -288,12 +289,13 @@ class SearchFilterRow extends StatelessWidget {
                 height: 40,
                 width: 42,
                 decoration: BoxDecoration(
-                  color: Colors.black,
+                  color: primaryColor,
+
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Center(
                   child: Image.asset(
-                    'assets/images/filter.png',
+                    AppAssets.filterIcon,
                     height: 30,
                   ),
                 ),
@@ -400,15 +402,16 @@ class TitleActionRow extends StatelessWidget {
           Text(title,
             style: titleStyle ??
                 TextStyle(fontSize: 15, fontFamily: AppFonts.timesNewRoman,
-                    fontWeight: FontWeight.w400,color: Colors.black),
+                    fontWeight: FontWeight.w700,color: themeBlack,
+                ),
           ),
 
           InkWell(
             onTap: onActionTap,
             child: Text(actionText,
               style: actionStyle ??
-                  TextStyle(fontSize: 14, fontFamily: AppFonts.timesNewRoman,
-                      fontWeight: FontWeight.w500, color: Colors.grey),
+                  TextStyle(fontSize: 13, fontFamily: AppFonts.helvetica,
+                      fontWeight: FontWeight.w400, color: themeBlack.withValues(alpha: 0.6)),
             ),
           ),
         ],

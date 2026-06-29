@@ -1,5 +1,6 @@
 ﻿import 'package:Galleria/core/common/toaster.dart';
 import 'package:Galleria/core/constant/app_assets.dart';
+import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/modules/auctions/upcoming_auctions/upcoming_auction_screen/upcoming_auction_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -167,10 +168,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             RichText(
                               text: TextSpan(
-                                style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.black),
+                                style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: themeBlack,
+                                    fontFamily: AppFonts.helvetica
+                                ),
                                 children: [
                                   const TextSpan(
                                     text: "Hello ",
@@ -180,7 +183,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ? "Loading..."
                                         : "${profile?.fullName ?? "User"} 👋",
                                     style: const TextStyle(
+                                        fontSize: 15,
                                       fontStyle: FontStyle.italic,
+                                        fontWeight: FontWeight.w700,
+                                        color: themeBlack,
+                                        fontFamily: AppFonts.helvetica
                                     ),
                                   ),
                                 ],
@@ -190,10 +197,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             const Text(
                               'Let’s Make a Bid!',
                               style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: 13,
                                   fontStyle: FontStyle.italic,
                                   fontWeight: FontWeight.w400,
-                                  color: themeBlack),
+                                  color: themeBlack,
+                                  fontFamily: AppFonts.helvetica
+                              ),
                             ),
                           ],
                         ),
@@ -216,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       }
                     },
                     borderRadius: BorderRadius.circular(30),
-                    child: Image.asset(AppAssets.cart, height: 22, width: 22),
+                    child: Image.asset(AppAssets.cart, height: 24, width: 24),
                   ),
                   const SizedBox(width: 10),
                   InkWell(
@@ -228,8 +237,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       }
                     },
                     borderRadius: BorderRadius.circular(30),
-                    child:
-                        Image.asset(AppAssets.bellIcon, height: 28, width: 28),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color:primaryColor,
+                        shape: BoxShape.circle
+                      ),child: Center(child: Image.asset(AppAssets.notificationIcon, height: 24, width: 24)),
+                    )
+
                   ),
                 ],
               ),
@@ -609,6 +625,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8.0),
                     child: AppButton(
+                      backgroundColor: primaryColor,
+                      textColor: themeBlack,
                       text: "Sell item with us",
                       height: 40,
                       onTap: () {

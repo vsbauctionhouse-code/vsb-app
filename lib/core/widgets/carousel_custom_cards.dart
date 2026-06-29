@@ -104,22 +104,29 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600),
+                      fontSize: 16, fontWeight: FontWeight.w700,fontFamily: AppFonts.helvetica),
                 ),
               ),
               widget.showTime
-                  ? Row(
-                      children: [
-                        const Icon(Icons.access_time,
-                            size: 16, color: Colors.grey),
-                        const SizedBox(width: 4),
-                        Text(
-                          getTimeLeft(currentAuction.endDate),
-                          style:
-                              const TextStyle(fontSize: 13, color: Colors.grey),
-                        ),
-                      ],
-                    )
+                  ? Container(
+                     padding: EdgeInsets.symmetric(horizontal: 10,vertical: 4),
+                     decoration: BoxDecoration(
+                       color: cardBgColor,
+                       borderRadius: BorderRadius.circular(28),
+                     ),
+                    child: Row(
+                        children: [
+                          const Icon(Icons.access_time,
+                              size: 16, color: Colors.grey),
+                          const SizedBox(width: 4),
+                          Text(
+                            getTimeLeft(currentAuction.endDate),
+                            style:
+                                const TextStyle(fontSize: 13, color: Colors.grey),
+                          ),
+                        ],
+                      ),
+                  )
                   : const SizedBox(),
             ],
           ),
@@ -336,7 +343,7 @@ class CommonItemCard extends StatelessWidget {
                     child: image.startsWith('http')
                         ? CustomCachedImage(
                             imageUrl: image,
-                            height: 160,
+                            height: 158,
                             borderRadius: 8,
                             width: double.infinity,
                             fit: BoxFit
@@ -361,8 +368,8 @@ class CommonItemCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
                           padding: const EdgeInsets.all(6),
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
+                          decoration:  BoxDecoration(
+                            color: cardBgColor.withValues(alpha: 0.89),
                             shape: BoxShape.circle,
                           ),
                           child: AnimatedSwitcher(
@@ -389,8 +396,10 @@ class CommonItemCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                  fontFamily: AppFonts.helvetica,
+                  color: themeBlack
                 ),
               ),
             ),
@@ -410,31 +419,38 @@ class CommonItemCard extends StatelessWidget {
                       children: [
                         Text(
                           label,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            color: Colors.grey,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: themeBlack.withValues(alpha: 0.8),
+                            fontWeight: FontWeight.w400,
+                            fontFamily: AppFonts.helvetica
                           ),
                         ),
                         Text(
                           amount,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
+                          style: TextStyle(
+                              fontSize: 12,
+                              color: themeBlack.withValues(alpha: 0.8),
+                              fontWeight: FontWeight.w400,
+                              fontFamily: AppFonts.helvetica
                           ),
                         ),
                       ],
                     ),
-                    const HeightGap(gap: 0.0020),
+                    const HeightGap(gap: 0.01),
                     Divider(
                       height: 1,
-                      thickness: 1,
-                      color: Colors.grey.shade300,
+                      thickness: 0.5,
+                      color: themeBlack.withValues(alpha: 0.2),
                     ),
-                    const HeightGap(gap: 0.010),
+                    const HeightGap(gap: 0.01),
                     AppButton(
                       text: buttonText,
                       onTap: isDisabled ? null : onButtonTap,
-                      backgroundColor: isDisabled ? Colors.grey : themeBlack,
+                      backgroundColor: isDisabled ? Colors.grey : primaryColor,
+                      textColor: isDisabled? lightWhite: themeBlack2,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                     ),
                   ],
                 ),
@@ -469,7 +485,6 @@ class CommonCategoryCard extends StatelessWidget {
       child: Container(
         color: cardBgColor,
         width: 200,
-        padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -477,10 +492,11 @@ class CommonCategoryCard extends StatelessWidget {
               children: [
                 image.startsWith('http')
                     ? CustomCachedImage(
+                       borderRadius: 0,
                         imageUrl: image,
                         height: 160,
                         width: double.infinity,
-                        fit: BoxFit.cover,
+                        fit: BoxFit.fill,
                         // errorBuilder: (context, error, stackTrace) {
                         //   return Image.asset(
                         //     AppAssets.fruitBasket,
@@ -506,9 +522,11 @@ class CommonCategoryCard extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: AppFonts.helvetica,
+                      color: themeBlack.withValues(alpha: 0.8)
                     ),
                   ),
                 ),
@@ -517,9 +535,11 @@ class CommonCategoryCard extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      fontFamily: AppFonts.helvetica,
+                      color: themeBlack.withValues(alpha: 0.8)
                   ),
                 ),
               ],
@@ -609,9 +629,9 @@ class CommonFilterCard extends StatelessWidget {
                           left: 10,
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
+                                horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.7),
+                              color: cardBgColor.withValues(alpha: 0.89),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Row(
@@ -641,8 +661,10 @@ class CommonFilterCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                      fontFamily: AppFonts.helvetica,
+                      color: themeBlack
                   ),
                 ),
               ),
@@ -654,16 +676,20 @@ class CommonFilterCard extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey,
+                      style: TextStyle(
+                        fontSize: 11,
+                          fontWeight: FontWeight.w400,
+                          fontFamily: AppFonts.helvetica,
+                          color: themeBlack.withValues(alpha: 0.8)
                       ),
                     ),
                     Text(
                       amount,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w400,
+                          fontFamily: AppFonts.helvetica,
+                          color: themeBlack.withValues(alpha: 0.8)
                       ),
                     ),
                   ],
@@ -687,17 +713,20 @@ class CommonFilterCard extends StatelessWidget {
                     children: [
                       Text(
                         estimate,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.black54,
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w400,
+                            fontFamily: AppFonts.helvetica,
+                            color: themeBlack.withValues(alpha: 0.8)
                         ),
                       ),
                       Text(
                         bidAmount,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black,
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w400,
+                            fontFamily: AppFonts.helvetica,
+                            color: themeBlack.withValues(alpha: 0.8)
                         ),
                       ),
                     ],
@@ -837,9 +866,10 @@ class InfoCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 14,
-                fontFamily: 'TimesNewRoman',
-                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                fontFamily: AppFonts.helvetica,
+                fontWeight: FontWeight.w700,
+                color: themeBlack.withValues(alpha: 0.8)
               ),
             ),
 
@@ -856,7 +886,7 @@ class InfoCard extends StatelessWidget {
                         ? CustomCachedImage(
                             imageUrl: sellerImage!,
                             height: 80,
-                            width: 90,
+                            width: 80,
                             fit: BoxFit.cover,
                             // errorBuilder: (_, e, __) =>
                             //     Image.asset(AppAssets.phoneUser, height: 80, width: 90),
@@ -864,7 +894,7 @@ class InfoCard extends StatelessWidget {
                         : Image.asset(
                             AppAssets.phoneUser,
                             height: 80,
-                            width: 90,
+                            width: 80,
                           ),
                   ),
 
@@ -875,6 +905,7 @@ class InfoCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        HeightGap(gap: 0.005),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -882,8 +913,8 @@ class InfoCard extends StatelessWidget {
                               children: [
                                 Image.asset(
                                   AppAssets.profile,
-                                  height: 20,
-                                  width: 20,
+                                  height: 18,
+                                  width: 18,
                                   fit: BoxFit.cover,
                                 ),
                                 SizedBox(
@@ -892,8 +923,9 @@ class InfoCard extends StatelessWidget {
                                 Text(
                                   sellerName ?? "Lorem Ipsum Dollar",
                                   style: TextStyle(
-                                    fontSize: 15,
-                                    fontFamily: AppFonts.timesNewRoman,
+                                    fontSize: 12,
+                                    fontFamily: AppFonts.helvetica,
+                                    color: themeBlack.withValues(alpha: 0.8),
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -902,7 +934,7 @@ class InfoCard extends StatelessWidget {
                           ],
                         ),
                         SizedBox(
-                          height: 6,
+                          height: 8,
                         ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -911,8 +943,8 @@ class InfoCard extends StatelessWidget {
                               children: [
                                 Image.asset(
                                   AppAssets.call,
-                                  height: 20,
-                                  width: 20,
+                                  height: 18,
+                                  width: 18,
                                   fit: BoxFit.cover,
                                 ),
                                 SizedBox(
@@ -921,8 +953,9 @@ class InfoCard extends StatelessWidget {
                                 Text(
                                   sellerMobile ?? "+44 09876543210",
                                   style: TextStyle(
-                                    fontSize: 15,
-                                    fontFamily: AppFonts.timesNewRoman,
+                                    fontSize: 12,
+                                    fontFamily: AppFonts.helvetica,
+                                    color: themeBlack.withValues(alpha: 0.8),
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -931,7 +964,7 @@ class InfoCard extends StatelessWidget {
                           ],
                         ),
                         SizedBox(
-                          height: 6,
+                          height: 8,
                         ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -940,8 +973,8 @@ class InfoCard extends StatelessWidget {
                               children: [
                                 Image.asset(
                                   AppAssets.sms,
-                                  height: 20,
-                                  width: 20,
+                                  height: 18,
+                                  width: 18,
                                   fit: BoxFit.cover,
                                 ),
                                 SizedBox(
@@ -950,8 +983,9 @@ class InfoCard extends StatelessWidget {
                                 Text(
                                   sellerEmail ?? "example123@gmail.com",
                                   style: TextStyle(
-                                    fontSize: 15,
-                                    fontFamily: AppFonts.timesNewRoman,
+                                    fontSize: 12,
+                                    fontFamily: AppFonts.helvetica,
+                                    color: themeBlack.withValues(alpha: 0.8),
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),

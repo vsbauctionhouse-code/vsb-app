@@ -1,3 +1,5 @@
+import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/core/constant/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -58,7 +60,7 @@ class PlaceBidRow extends StatelessWidget {
                 : (depositPaid ? onPlaceBid : onLockedTap),
 
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.black,
+              backgroundColor: primaryColor,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               shape: RoundedRectangleBorder(
@@ -72,21 +74,22 @@ class PlaceBidRow extends StatelessWidget {
               width: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: Colors.white,
+                color: themeBlack2,
               ),
             )
                 : Row(
               children: [
                 if (!depositPaid) ...[
-                  const Icon(Icons.lock, color: Colors.white, size: 18),
+                  const Icon(Icons.lock, color: themeBlack2, size: 18),
                   const SizedBox(width: 4),
                 ],
                 Text(
                   depositPaid ? "Place Bid" : "Pay Deposit",
                   style: const TextStyle(
-                    fontFamily: 'regular',
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    fontFamily: AppFonts.helvetica,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    color: themeBlack2,
                   ),
                 ),
               ],
@@ -162,7 +165,7 @@ class PayNowRow extends StatelessWidget {
       builder: (context, provider, _) {
         return Container(
           padding: const EdgeInsets.all(4),
-          color: Colors.grey[50],
+          color: cardBgColor,
           child: Row(
             children: [
               Expanded(
@@ -172,18 +175,19 @@ class PayNowRow extends StatelessWidget {
                     Text(
                       "${amount.toStringAsFixed(2)} INR",
                       style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: themeBlack,
+                        fontFamily: AppFonts.timesNewRoman
                       ),
                     ),
-                    const Text(
+                     Text(
                       "Pay to start bidding",
                       style: TextStyle(
-                        fontFamily: 'poppins',
+                        fontFamily: AppFonts.timesNewRoman,
                         fontWeight: FontWeight.w400,
-                        color: Colors.black,
-                        fontSize: 15,
+                        color: themeBlack.withValues(alpha: 0.8),
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -202,38 +206,8 @@ class PayNowRow extends StatelessWidget {
                       Navigator.pop(context);
                     }
                   },
-                  // onPressed: provider.isPaymentLoading
-                  //     ? null
-                  //     : () async {
-                  //
-                  //   /// 🔥 Step 1: Create Order
-                  //   final orderId = await provider.createOrder(
-                  //     context,
-                  //     amount,
-                  //   );
-                  //
-                  //   if (orderId != null) {
-                  //
-                  //     /// 🔥 Step 2: Verify Payment (STATIC)
-                  //     final success =
-                  //     await provider.verifyPayment(
-                  //       context,
-                  //       orderId,
-                  //     );
-                  //
-                  //     if (success) {
-                  //
-                  //       /// 🔥 Step 3: Refresh Profile
-                  //       await context
-                  //           .read<ProfileProvider>()
-                  //           .fetchProfile(context);
-                  //
-                  //       Navigator.pop(context);
-                  //     }
-                  //   }
-                  // },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.black,
+                    backgroundColor: primaryColor,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     shape: RoundedRectangleBorder(
@@ -245,16 +219,17 @@ class PayNowRow extends StatelessWidget {
                     height: 18,
                     width: 18,
                     child: CircularProgressIndicator(
-                      color: Colors.white,
+                      color: themeBlack,
                       strokeWidth: 2,
                     ),
                   )
                       : const Text(
                     "Pay Now",
                     style: TextStyle(
-                      fontFamily: 'regular',
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      fontFamily: AppFonts.helvetica,
+                      fontWeight: FontWeight.w700,
+                      color: themeBlack2,
+                      fontSize: 15
                     ),
                   ),
                 ),

@@ -34,7 +34,7 @@ class PriceRowContainer extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: backgroundColor ?? cardBgColor,
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -43,16 +43,20 @@ class PriceRowContainer extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-                fontSize: 14,
-                color: labelColor ?? Colors.black54,
-                fontWeight: FontWeight.w500),
+                fontSize: 13,
+                color: themeBlack.withValues(alpha: 0.8),
+                fontWeight: FontWeight.w400,
+                fontFamily: AppFonts.helvetica
+            ),
           ),
           Text(
             amount,
             style: TextStyle(
-                fontSize: 14,
-                color: amountColor ?? Colors.black,
-                fontWeight: amountWeight ?? FontWeight.w600),
+                fontSize: 13,
+                color: themeBlack.withValues(alpha: 0.8),
+                fontWeight: FontWeight.w700,
+                fontFamily: AppFonts.helvetica
+            ),
           ),
         ],
       ),
@@ -218,7 +222,7 @@ class SellRow extends StatelessWidget {
                       child: Text(
                         circleText!,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: themeBlack,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -286,12 +290,12 @@ class InfoRowContainer extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 13,
-                fontFamily: AppFonts.timesNewRoman,
+                fontFamily: AppFonts.helvetica,
                 color: labelColor ?? appWhite,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            Icon(Icons.arrow_forward_ios, size: 13, color: appWhite),
+            Icon(Icons.arrow_forward_ios, size: 13, color: labelColor),
           ],
         ),
       ),
@@ -557,17 +561,22 @@ Widget bullet(
       children: [
         Text(
           "• ",
-          style: TextStyle(fontSize: 14, color: textColor ?? Colors.black),
+          style: TextStyle(fontSize: 12, color: themeBlack2.withValues(alpha: 0.8),
+            fontWeight: FontWeight.w400,
+            fontFamily: AppFonts.helvetica,),
         ),
         Expanded(
           child: Text(
             text,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 12,
               height: 1.4,
-              color: textColor ?? Colors.black, // optional color
+              fontWeight: FontWeight.w400,
+              fontFamily: AppFonts.helvetica,
+              color: themeBlack2.withValues(alpha: 0.8,
             ),
           ),
+          )
         ),
       ],
     ),
