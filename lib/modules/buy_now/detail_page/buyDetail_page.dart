@@ -1,4 +1,5 @@
-﻿import 'package:Galleria/modules/bag/your_bag/your_bag.dart';
+﻿import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/modules/bag/your_bag/your_bag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -156,7 +157,7 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
                                                     : 6,
                                                 decoration: BoxDecoration(
                                                   color: selectedIndex == index
-                                                      ? Colors.black
+                                                      ? primaryColor
                                                       : Colors.grey.shade400,
                                                   borderRadius:
                                                       BorderRadius.circular(10),
@@ -244,7 +245,9 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                           fontSize: 16,
-                                          fontWeight: FontWeight.w600),
+                                          fontWeight: FontWeight.w600,
+                                          fontFamily: AppFonts.timesNewRoman
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -319,47 +322,37 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
             box.values.any((item) => item.productId == widget.productId);
 
         return SafeArea(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: appWhite,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 8,
-                  offset: const Offset(0, -2),
-                ),
-              ],
-            ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 10),
             child: AppButton(
               text: !widget.isActive
                   ? "Unavailable"
                   : isAdded
-                      ? "Go to Bag"
-                      : "Buy Now",
+                  ? "Go to Bag"
+                  : "Buy Now",
               height: 40,
               backgroundColor: widget.isActive ? themeBlack : Colors.grey,
               onTap: (!widget.isActive)
                   ? null
                   : () {
-                      if (!isAdded) {
-                        box.add(
-                          CartItem(
-                            productId: widget.productId,
-                            name: product.productName,
-                            price: widget.price,
-                            photo: product.productPhotos.first,
-                            deliveryType: selectedDeliveryIndex == 0
-                                ? "pickup"
-                                : selectedDeliveryIndex == 1
-                                    ? "delivery"
-                                    : null,
-                          ),
-                        );
-                      } else {
-                        changeScreen(context, const YourBag());
-                      }
-                    },
+                if (!isAdded) {
+                  box.add(
+                    CartItem(
+                      productId: widget.productId,
+                      name: product.productName,
+                      price: widget.price,
+                      photo: product.productPhotos.first,
+                      deliveryType: selectedDeliveryIndex == 0
+                          ? "pickup"
+                          : selectedDeliveryIndex == 1
+                          ? "delivery"
+                          : null,
+                    ),
+                  );
+                } else {
+                  changeScreen(context, const YourBag());
+                }
+              },
             ),
           ),
         );

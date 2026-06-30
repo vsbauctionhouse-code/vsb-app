@@ -1,4 +1,6 @@
-﻿import 'package:Galleria/core/services/navigation_service.dart';
+﻿import 'package:Galleria/core/constant/colors.dart';
+import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/modules/dashboard/provider/bottom_tabs_provider.dart';
 import 'package:Galleria/socket/socket_service/socket_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -58,6 +60,7 @@ void main() async {
       child: MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => AuthProvider()),
+          ChangeNotifierProvider(create: (context) => BottomTabsProvider()),
           ChangeNotifierProvider(create: (context) => ProfileProvider()),
           ChangeNotifierProvider(create: (context) => AddressProvider()),
           ChangeNotifierProvider(create: (context) => AuctionProvider()),
@@ -81,6 +84,8 @@ void main() async {
           title: 'VSB Galleria',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
+            scaffoldBackgroundColor: lightWhite,
+
             fontFamily: AppFonts.timesNewRoman,
           ),
           home: AppLauncher(),

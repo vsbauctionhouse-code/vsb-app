@@ -481,6 +481,8 @@ String? getYoutubeVideoId(String url) {
   }
 }
 
+
+
 class _UpcomingBidCard extends StatefulWidget {
   final String auctionId;
   final String productId;

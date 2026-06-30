@@ -7,6 +7,8 @@ import '../../../core/common/dimensions.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
+import '../../../core/services/navigation_service.dart';
+import '../../../core/utils/provider_ref.dart';
 import '../../../core/widgets/carousel_custom_cards.dart';
 import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/customtext_fields.dart';
@@ -16,7 +18,8 @@ import '../../auctions/deposit/provider/current_bid_provider.dart';
 import '../../buy_now/detail_page/buyDetail_page.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key,this.isTab=false});
+  final bool isTab;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -31,8 +34,12 @@ class _SearchScreenState extends State<SearchScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ProductListProvider>().fetchProducts();
+
+
     });
   }
+
+
 
   String getTimeLeft(DateTime? endDate) {
     if (endDate == null) return "";
@@ -55,8 +62,19 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
-      appBar: const CustomAppBar(title: "Search"),
+      appBar: CustomAppBar(
+          title: "Search",
+          onBack: () {
+            if(widget.isTab){
+              bottomTabsProvider().currentIndex = 0;
+            }else{
+              NavigationService.pop();
+            }
+          }
+
+      ),
       backgroundColor: appWhite,
       body: Consumer<ProductListProvider>(
         builder: (context, provider, _) {
@@ -74,6 +92,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       });
                     },
                   ),
+
                   const HeightGap(gap: 0.015),
                   if (provider.isLoading)
                     buildCategoryGridShimmer()

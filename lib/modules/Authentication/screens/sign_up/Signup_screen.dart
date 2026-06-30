@@ -1,3 +1,4 @@
+import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -117,6 +118,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           CommonText(
                             text: "Welcome to Smart Auctions",
                             fontSize: 20,
+                            fontFamily: AppFonts.timesNewRoman,
                           ),
                           const HeightGap(gap: 0.0030),
                           CommonText(
@@ -124,6 +126,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                 "Sign in or create an account to explore live auctions, place bids, and win securely.",
                             fontSize: 16,
                             color: greyColor,
+                            fontFamily: AppFonts.helvetica,
                           ),
                           const HeightGap(gap: 0.030),
                           CustomTextField(
@@ -191,7 +194,7 @@ class _SignupScreenState extends State<SignupScreen> {
               RichText(
                 text: TextSpan(
                   text: 'Already have an account? ',
-                  style: const TextStyle(fontSize: 12, color: themeBlack),
+                  style: const TextStyle(fontSize: 12, color: themeBlack,fontFamily: AppFonts.helvetica),
                   children: [
                     TextSpan(
                       text: 'Login',

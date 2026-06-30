@@ -1,4 +1,5 @@
 ﻿import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:Galleria/modules/profile/about_us/about_us.dart';
 import 'package:Galleria/modules/profile/address_book/address_book_screen/address_book.dart';
 import 'package:Galleria/modules/profile/terms_condition/terms_condition.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
+import '../../../../core/utils/provider_ref.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../../authentication/provider/auth_provider.dart';
 import '../../bidding/bidding_screen.dart';
@@ -16,7 +18,8 @@ import '../../purchase_history/purchase_history.dart';
 import '../../privacy_policy/privacy_policy.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key,this.isTab=false});
+  final bool isTab;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -27,8 +30,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: appWhite,
-      appBar: const CustomAppBar(
+      appBar: CustomAppBar(
         title: "Profile",
+        onBack: (){
+          if(widget.isTab){
+            bottomTabsProvider().currentIndex = 0;
+          }else{
+            NavigationService.pop();
+          }
+        }
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
@@ -36,7 +46,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             const Text(
               "Personal Information",
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600,fontFamily: AppFonts.helvetica),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
             ),
             const SizedBox(height: 20),
             ProfileTile(title: 'Profile Information', icon: Icons.person,ontap: () {
@@ -52,7 +62,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             const SizedBox(height: 10),
             const Text("Policies",
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600,fontFamily: AppFonts.helvetica),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600,fontFamily: AppFonts.timesNewRoman),
             ),
             const SizedBox(height: 6),
 

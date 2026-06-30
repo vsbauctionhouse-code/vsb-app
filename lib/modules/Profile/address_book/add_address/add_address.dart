@@ -1,7 +1,7 @@
 ﻿import 'package:Galleria/modules/profile/address_book/add_fields/add_address_fields.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:location/location.dart';
+
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_appbar.dart';
@@ -24,7 +24,7 @@ class _AddAddressState extends State<AddAddress> {
   @override
   void initState() {
     super.initState();
-    _getCurrentLocation();
+ //   _getCurrentLocation();
   }
 
   @override
@@ -87,27 +87,27 @@ class _AddAddressState extends State<AddAddress> {
   }
 
   Future<void> _getCurrentLocation() async {
-    Location location = Location();
-
-    bool serviceEnabled = await location.serviceEnabled();
-    if (!serviceEnabled) {
-      serviceEnabled = await location.requestService();
-      if (!serviceEnabled) return;
-    }
-
-    PermissionStatus permissionGranted = await location.hasPermission();
-    if (permissionGranted == PermissionStatus.denied) {
-      permissionGranted = await location.requestPermission();
-      if (permissionGranted != PermissionStatus.granted) return;
-    }
-
-    final locationData = await location.getLocation();
-
-    setState(() {
-      latitude = locationData.latitude;
-      longitude = locationData.longitude;
-      isLoading = false;
-    });
+    // Location location = Location();
+    //
+    // bool serviceEnabled = await location.serviceEnabled();
+    // if (!serviceEnabled) {
+    //   serviceEnabled = await location.requestService();
+    //   if (!serviceEnabled) return;
+    // }
+    //
+    // PermissionStatus permissionGranted = await location.hasPermission();
+    // if (permissionGranted == PermissionStatus.denied) {
+    //   permissionGranted = await location.requestPermission();
+    //   if (permissionGranted != PermissionStatus.granted) return;
+    // }
+    //
+    // final locationData = await location.getLocation();
+    //
+    // setState(() {
+    //   latitude = locationData.latitude;
+    //   longitude = locationData.longitude;
+    //   isLoading = false;
+    // });
   }
 }
 class MapPreviewCard extends StatelessWidget {

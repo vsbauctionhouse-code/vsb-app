@@ -69,6 +69,7 @@ Future<void> sendJson({
     log('$method $url → ${streamed.statusCode}');
     log('Body: $body');
     log('Response: $responseBody');
+    developerPrint('token    $token');
 
     final jsonData = jsonDecode(responseBody) as Map<String, dynamic>;
 

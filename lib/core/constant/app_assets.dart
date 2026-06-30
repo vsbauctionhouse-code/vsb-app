@@ -1,6 +1,7 @@
 class AppAssets {
   static const imagesBaseUrl = 'assets/images';
   static const iconBaseUrl = 'assets/icons';
+  static const svgBaseUrl = 'assets/svg';
 
   //todo : lot detail screen
   static const call = "$iconBaseUrl/call.png";
@@ -48,4 +49,11 @@ class AppAssets {
   static const clock3 = "$imagesBaseUrl/clock3.png";
   static const lock = "$imagesBaseUrl/lock.png";
   static const search ="$imagesBaseUrl/search-status.png";
+
+  //todo: Dashboard
+  static const homeIcon = '$svgBaseUrl/home_icon.svg';
+  static const bidsIcon = '$svgBaseUrl/bids_icon.svg';
+  static const searchIcon = '$svgBaseUrl/search_icon.svg';
+  static const historyIcon = '$svgBaseUrl/history_icon.svg';
+  static const profileIcon = '$svgBaseUrl/profile_icon.svg';
 }

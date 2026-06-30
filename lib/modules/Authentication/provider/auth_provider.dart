@@ -1,3 +1,4 @@
+import 'package:Galleria/modules/dashboard/views/dashboard_tab_screen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -164,7 +165,7 @@ class AuthProvider extends ChangeNotifier {
         otpController.clear();
 
         if (context.mounted) {
-          clearAndNavigate(context, const HomeScreen());
+          clearAndNavigate(context, const DashboardTabScreen());
         }
       } else {
         showSnackBar(res['message'] ?? "OTP verification failed", context);

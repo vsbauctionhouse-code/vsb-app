@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constant/colors.dart';
+import '../../../core/services/navigation_service.dart';
+import '../../../core/utils/provider_ref.dart';
+import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/live_auction_itemcard.dart';
 import '../../profile/cms/provider/cms_provider.dart';
 
 class PurchaseHistory extends StatefulWidget {
-  const PurchaseHistory({super.key});
+  const PurchaseHistory({super.key,this.isTab = false});
+  final bool isTab;
 
   @override
   State<PurchaseHistory> createState() => _PurchaseHistoryState();
@@ -27,24 +31,15 @@ class _PurchaseHistoryState extends State<PurchaseHistory> {
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: appWhite,
-        appBar: AppBar(
-          backgroundColor: appWhite,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          leadingWidth: 44,
-          leading: Padding(
-            padding: const EdgeInsets.only(left: 8),
-            child: CustomBackButtons(),
-          ),
-          title: const Text(
-            "Purchase History",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: Colors.black,
-            ),
-          ),
-          centerTitle: true,
+        appBar:CustomAppBar(
+            title: "Purchase History",
+            onBack: () {
+              if(widget.isTab){
+                bottomTabsProvider().currentIndex = 0;
+              }else{
+                NavigationService.pop();
+              }
+            }
         ),
         body: Consumer<CMSProvider>(builder: (context, provider, _) {
           if (provider.isLoading) {

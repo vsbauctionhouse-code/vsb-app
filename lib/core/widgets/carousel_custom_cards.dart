@@ -143,7 +143,7 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
               width: _currentIndex == index ? 18 : 6,
               decoration: BoxDecoration(
                 color: _currentIndex == index
-                    ? Colors.black
+                    ? primaryColor
                     : Colors.grey.shade400,
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -1110,11 +1110,12 @@ class BuyNowCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4.0),
                 child: Text(
                   title,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
+                    fontFamily: AppFonts.helvetica
                   ),
                 ),
               ),
@@ -1135,14 +1136,14 @@ class BuyNowCard extends StatelessWidget {
                     Text(
                       estimate,
                       style:
-                          const TextStyle(fontSize: 12, color: Colors.black54),
+                          const TextStyle(fontSize: 12, color: Colors.black54,fontFamily: AppFonts.helvetica),
                     ),
                     Text(
                       estAmount,
                       style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.black),
+                          color: Colors.black,fontFamily: AppFonts.helvetica),
                     ),
                   ],
                 ),
@@ -1191,6 +1192,7 @@ class DeliveryOptionSection extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
+              fontFamily: AppFonts.timesNewRoman
             ),
           ),
           const HeightGap(gap: 0.0010),
@@ -1199,6 +1201,7 @@ class DeliveryOptionSection extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w400,
+                fontFamily: AppFonts.helvetica
             ),
           ),
           const HeightGap(gap: 0.010),
@@ -1218,10 +1221,10 @@ class DeliveryOptionSection extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: isSelected ? Colors.black : appWhite,
+                    color: isSelected ? primaryColor : appWhite,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: isSelected ? Colors.black : Colors.grey.shade300,
+                      color: isSelected ? primaryColor : Colors.grey.shade300,
                     ),
                   ),
                   child: Row(
@@ -1237,7 +1240,8 @@ class DeliveryOptionSection extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: isSelected ? appWhite : themeBlack,
+                                color: themeBlack,
+                                fontFamily: AppFonts.helvetica
                               ),
                             ),
                             const HeightGap(gap: 0.010),
@@ -1245,7 +1249,9 @@ class DeliveryOptionSection extends StatelessWidget {
                               options[index]["subtitle"]!,
                               style: TextStyle(
                                 fontSize: 12,
-                                color: isSelected ? appWhite : Colors.grey,
+                                color: Colors.grey,
+                                  fontFamily: AppFonts.helvetica
+
                               ),
                             ),
                           ],
@@ -1257,7 +1263,7 @@ class DeliveryOptionSection extends StatelessWidget {
                         isSelected
                             ? Icons.radio_button_checked
                             : Icons.radio_button_off,
-                        color: isSelected ? appWhite : Colors.grey.shade600,
+                        color: isSelected ? themeBlack : Colors.grey.shade600,
                       ),
                     ],
                   ),

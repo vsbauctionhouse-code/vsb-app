@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:Galleria/core/constant/app_assets.dart';
+import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -14,8 +15,6 @@ import '../../../../core/common/toaster.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../../provider/auth_provider.dart';
-import '../login/login_screen.dart';
-import '../sign_up/signup_screen.dart';
 
 class OtpScreen extends StatefulWidget {
   final bool isFromLogin;
@@ -95,6 +94,7 @@ class _OtpScreenState extends State<OtpScreen> {
                         CommonText(
                           text: "Verify Your Account",
                           fontSize: 20,
+                          fontFamily: AppFonts.timesNewRoman,
                         ),
                         const HeightGap(gap: 0.010),
                         CommonText(
@@ -102,6 +102,7 @@ class _OtpScreenState extends State<OtpScreen> {
                               "Enter the 6-digit verification code sent to your registered email to continue securely.",
                           fontSize: 16,
                           color: greyColor,
+                          fontFamily: AppFonts.helvetica,
                         ),
                         const HeightGap(gap: 0.020),
                         Container(
@@ -134,12 +135,13 @@ class _OtpScreenState extends State<OtpScreen> {
                                   fontSize: 14,
                                   color: themeBlack,
                                   decoration: TextDecoration.underline,
+                                  fontFamily: AppFonts.helvetica,
                                 ),
                               ],
                             ),
                           ),
                         ),
-                        const HeightGap(gap: 0.020),
+                        const HeightGap(gap: 0.02),
                         Pinput(
                           length: 6,
                           controller: auth.otpController,
@@ -159,6 +161,7 @@ class _OtpScreenState extends State<OtpScreen> {
                             ),
                           ),
                         ),
+                        HeightGap(gap: 0.02),
                         Container(
                           alignment: Alignment.center,
                           margin: const EdgeInsets.only(top: 10),
@@ -169,6 +172,7 @@ class _OtpScreenState extends State<OtpScreen> {
                                 fontSize: 14,
                                 color: themeBlack,
                                 fontWeight: FontWeight.w400,
+                                fontFamily: AppFonts.helvetica,
                               ),
                               children: [
                                 TextSpan(
@@ -179,6 +183,7 @@ class _OtpScreenState extends State<OtpScreen> {
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                     fontStyle: FontStyle.italic,
+                                    fontFamily: AppFonts.helvetica,
                                     color:
                                         _canResend ? Colors.blue : themeBlack,
                                     decoration: _canResend
@@ -189,7 +194,6 @@ class _OtpScreenState extends State<OtpScreen> {
                                     ..onTap = _canResend
                                         ? () {
                                             debugPrint("OTP Resent");
-
                                             _startResendTimer();
                                           }
                                         : null,
@@ -236,20 +240,24 @@ class _OtpScreenState extends State<OtpScreen> {
               RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(
-                  style: TextStyle(fontSize: 12, color: themeBlack),
+                  style: TextStyle(fontSize: 12, color: themeBlack,fontFamily: AppFonts.helvetica),
                   children: [
                     TextSpan(text: "By continuing, you agree to our "),
                     TextSpan(
                       text: "Terms & ",
                       style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          decoration: TextDecoration.underline),
+                          decoration: TextDecoration.underline,
+                          fontFamily: AppFonts.helvetica
+                      ),
                     ),
                     TextSpan(
                       text: "Privacy Policy.",
                       style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          decoration: TextDecoration.underline),
+                          decoration: TextDecoration.underline,
+                          fontFamily: AppFonts.helvetica
+                      ),
                     ),
                   ],
                 ),

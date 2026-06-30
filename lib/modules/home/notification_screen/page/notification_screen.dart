@@ -1,3 +1,4 @@
+import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/common/dimensions.dart';
@@ -96,7 +97,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     children: [
                       CircleAvatar(
                         radius: 24,
-                        backgroundColor: Colors.blue.shade100,
+                        backgroundColor: primaryColor,
                         child: Text(
                           (item.message != null && item.message!.isNotEmpty)
                               ? item.message![0].toUpperCase()
@@ -104,7 +105,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.black,
+                            color: themeBlack,
                           ),
                         ),
                       ),
@@ -117,12 +118,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           children: [
                             Text(
                               item.message ?? "",
-                              style: TextStyle(fontSize: 14,color: Colors.grey.shade600),
+                              style: TextStyle(fontSize: 14,color: Colors.grey.shade600,fontFamily: AppFonts.helvetica),
                             ),
                             const HeightGap(gap: 0.010),
                             Text(
                               _formatDate(item.addedDate),
-                              style: TextStyle(fontSize: 13,color: Colors.grey.shade500),
+                              style: TextStyle(fontSize: 13,color: Colors.grey.shade500,fontFamily: AppFonts.helvetica),
                             ),
                           ],
                         ),

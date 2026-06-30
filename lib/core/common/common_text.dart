@@ -1,3 +1,4 @@
+import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/constant/colors.dart';
 import 'package:flutter/material.dart';
 
@@ -18,7 +19,7 @@ class CommonText extends StatelessWidget {
     this.fontSize = 14,
     this.fontWeight = FontWeight.w400,
     this.color = themeBlack,
-    this.fontFamily = 'regular',
+    this.fontFamily = AppFonts.helvetica,
     this.textAlign = TextAlign.start,
     this.maxLines,
     this.overflow,

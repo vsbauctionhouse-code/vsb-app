@@ -1,4 +1,5 @@
 import 'package:Galleria/core/constant/app_assets.dart';
+import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -26,7 +27,6 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     final auth = Provider.of<AuthProvider>(context, listen: false);
     runAfterBuild(() async {
@@ -87,6 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         text: "Welcome to Smart Auctions",
                         fontSize: 20,
                         fontWeight: FontWeight.w400,
+                        fontFamily: AppFonts.timesNewRoman,
                       ),
                       const HeightGap(gap: 0.0030),
                       CommonText(
@@ -95,6 +96,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         fontSize: 16,
                         color: greyColor,
                         fontWeight: FontWeight.w400,
+                        fontFamily: AppFonts.helvetica,
                       ),
                       const HeightGap(gap: 0.030),
                       CustomTextField(
@@ -153,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
               RichText(
                 text: TextSpan(
                   text: 'Don’t have any account? ',
-                  style: const TextStyle(fontSize: 12, color: themeBlack),
+                  style: const TextStyle(fontSize: 12, color: themeBlack,fontFamily: AppFonts.helvetica),
                   children: [
                     TextSpan(
                       text: 'SignUp',

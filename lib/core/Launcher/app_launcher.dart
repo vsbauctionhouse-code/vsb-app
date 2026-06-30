@@ -1,3 +1,4 @@
+import 'package:Galleria/modules/dashboard/views/dashboard_tab_screen.dart';
 import 'package:Galleria/modules/home/home_screen/page/home_screen.dart';
 import 'package:Galleria/modules/splash/views/splash_screen.dart';
 import 'package:flutter/material.dart';
@@ -49,7 +50,7 @@ class _AppLauncherState extends State<AppLauncher> {
     if (!mounted) return;
 
     if (isGuestUser) {
-      _go(const HomeScreen());
+      _go(const DashboardTabScreen());
       return;
     }
 
@@ -69,7 +70,7 @@ class _AppLauncherState extends State<AppLauncher> {
       return;
     }
 
-    _go(const HomeScreen());
+    _go(const DashboardTabScreen());
   }
 
   void _go(Widget page) {

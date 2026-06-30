@@ -280,7 +280,7 @@ class InfoRowContainer extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: backgroundColor ?? Colors.black,
+          color: primaryColor,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -291,7 +291,7 @@ class InfoRowContainer extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontFamily: AppFonts.helvetica,
-                color: labelColor ?? appWhite,
+                color: themeBlack,
                 fontWeight: FontWeight.w700,
               ),
             ),
