@@ -2,19 +2,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
-
 import '../../../../../core/common/dimensions.dart';
 import '../../../../../core/common/toaster.dart';
 import '../../../../../core/constant/app_assets.dart';
 import '../../../../../core/constant/colors.dart';
-import '../../../../../core/launcher/app_launcher.dart';
+import '../../../../../core/utils/is_login.dart';
 import '../../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../../core/widgets/custom_appbar.dart';
 import '../../../../../core/widgets/custom_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
-import '../../../../../core/widgets/filter_bottom_sheet.dart';
+import '../../../../home/bottomsheet/filter_bottom_sheet.dart';
 import '../../../../../core/widgets/place_bid_row.dart';
 import '../../../../profile/profile_section/provider/profile_provider.dart';
 import '../../../deposit/provider/bid_payment_provider.dart';
@@ -49,7 +47,6 @@ class LotDetailScreen extends StatefulWidget {
 class _LotDetailScreenState extends State<LotDetailScreen> {
   void openFilterBottomSheet(BuildContext context) {
     openCommonBottomSheet(
-      context: context,
       initialSize: 0.90,
       builder: (controller) =>
           BidInstructionSheet(),
@@ -58,7 +55,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
 
   void transportCostSheet(BuildContext context) {
     openCommonBottomSheet(
-      context: context,
       initialSize: 0.55,
       builder: (controller) => TransportCostSheet(
         scrollController: controller,
@@ -68,7 +64,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
 
   void purchaseInfoSheet(BuildContext context) {
     openCommonBottomSheet(
-      context: context,
       initialSize: 0.65,
       builder: (controller) => PurchaseInfoSheet(
         scrollController: controller,
@@ -78,7 +73,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
 
   void contactInfoSheet(BuildContext context) {
     openCommonBottomSheet(
-      context: context,
       initialSize: 0.50,
       builder: (controller) => ContactInfoSheet(
         scrollController: controller,
@@ -88,7 +82,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
 
   void openHistorySheet(BuildContext context) {
     openCommonBottomSheet(
-      context: context,
       initialSize: 0.55,
       builder: (controller) => BidHistorySheet(
         scrollController: controller,
@@ -100,7 +93,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
     );
   }
 
-  bool isGuestUser = false;
 
   final TextEditingController bidController = TextEditingController();
 
@@ -108,12 +100,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final prefs = await SharedPreferences.getInstance();
-
-      setState(() {
-        isGuestUser = prefs.getBool(PrefKeys.isGuestUser) ?? false;
-      });
-
       final provider = context.read<AuctionProvider>();
       await provider.fetchLotDetails(widget.lotId);
 
@@ -283,6 +269,9 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                               InfoRowContainer(
                                 label: "Check Bid History",
                                 onTap: () {
+                                  if (requireLogin()) {
+                                    return;
+                                  }
                                   openHistorySheet(context);
                                 },
                               ),
@@ -334,16 +323,16 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                 depositPaid: depositPaid,
                 isLoading: provider.isLoading,
                 onLockedTap: () {
-                  if (isGuestUser) {
-                    showLoginRequiredDialog(context);
-                  } else {
-                    openFilterBottomSheet(context);
+                  if (requireLogin()) {
+                    return;
                   }
+                  openFilterBottomSheet(context);
+
                 },
                 onPlaceBid: () async {
-                  if (isGuestUser) {
-                    showLoginRequiredDialog(context);
-                  } else {
+                  if (requireLogin()) {
+                    return;
+                  }
                     if (provider.isLoading) return;
                     final enteredAmount =
                         int.tryParse(bidController.text.trim()) ?? 0;
@@ -369,7 +358,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                             lotId: widget.lotId,
                           );
                     }
-                  }
                 },
               );
             },

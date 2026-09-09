@@ -1,3 +1,23 @@
+class ProductData {
+  final int totalPage;
+  final List<ProductItem> auction;
+  final List<ProductItem> buyNow;
+
+  ProductData({
+    required this.totalPage,
+    required this.auction,
+    required this.buyNow,
+  });
+
+  factory ProductData.fromJson(Map<String, dynamic> json) {
+    return ProductData(
+      totalPage: json['totalPage'] ?? 1,
+      auction: (json['auction'] as List? ?? []).map((e) => ProductItem.fromJson(e)).toList(),
+      buyNow: (json['buyNow'] as List? ?? []).map((e) => ProductItem.fromJson(e)).toList(),
+    );
+  }
+}
+
 class ProductListResponse {
   final int code;
   final String message;
@@ -17,28 +37,6 @@ class ProductListResponse {
     );
   }
 }
-
-class ProductData {
-  final List<ProductItem> auction;
-  final List<ProductItem> buyNow;
-
-  ProductData({
-    required this.auction,
-    required this.buyNow,
-  });
-
-  factory ProductData.fromJson(Map<String, dynamic> json) {
-    return ProductData(
-      auction: (json['auction'] as List? ?? [])
-          .map((e) => ProductItem.fromJson(e))
-          .toList(),
-      buyNow: (json['buyNow'] as List? ?? [])
-          .map((e) => ProductItem.fromJson(e))
-          .toList(),
-    );
-  }
-}
-
 
 class ProductItem {
   final String productId;

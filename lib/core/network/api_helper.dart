@@ -10,7 +10,7 @@ import '../common/toaster.dart';
 /// GET — returns (responseBody, statusCode)
 Future<(dynamic, int)> callGetApi(String url) async {
   try {
-    final token = await StorageService().getString(StorageKeys.token);
+    final token =    StorageService.instance.getString(StorageKeys.token);
     final response = await http.get(
       Uri.parse(url),
       headers: {
@@ -24,8 +24,8 @@ Future<(dynamic, int)> callGetApi(String url) async {
     final body = jsonDecode(response.body);
 
     if (response.statusCode == 401) {
-      await StorageService().clear();
-      // Navigate to login — handled by AppLauncher on next launch
+    StorageService.instance.clear();
+      // Navigate to login — handled by on next launch
     }
 
     return (body, response.statusCode);
@@ -54,7 +54,7 @@ Future<void> sendJson({
   }
 
   try {
-    final token = await StorageService().getString(StorageKeys.token);
+    final token =   StorageService.instance.getString(StorageKeys.token);
 
     final request = http.Request(method, Uri.parse(url))
       ..headers.addAll({
@@ -68,13 +68,14 @@ Future<void> sendJson({
 
     log('$method $url → ${streamed.statusCode}');
     log('Body: $body');
-    log('Response: $responseBody');
+    log('Ree: $responseBody');
+    log('token      $token');
     developerPrint('token    $token');
 
     final jsonData = jsonDecode(responseBody) as Map<String, dynamic>;
 
     if (streamed.statusCode == 401) {
-      await StorageService().clear();
+   StorageService.instance.clear();
       return;
     }
 
@@ -110,7 +111,7 @@ Future<void> sendMultipart({
   Map<String, dynamic>? files,
 }) async {
   try {
-    final token = await StorageService().getString(StorageKeys.token);
+    final token =   StorageService.instance.getString(StorageKeys.token);
     final request = http.MultipartRequest(method, Uri.parse(url));
 
     if (token != null && token.isNotEmpty) {
@@ -169,9 +170,8 @@ Future<void> sendDelete({
 }
 
 void developerPrint(dynamic e) {
-  if (kDebugMode) {
     log('Exception: $e');
-  }
+
 }
 
 

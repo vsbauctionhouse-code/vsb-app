@@ -1,4 +1,4 @@
-import 'package:flutter/scheduler.dart';
+import 'package:flutter/material.dart';
 
 /// Call this in [initState] to run a callback after the first frame is built.
 /// Use instead of WidgetsBinding.instance.addPostFrameCallback directly.
@@ -12,5 +12,5 @@ import 'package:flutter/scheduler.dart';
 /// }
 /// ```
 void runAfterBuild(void Function() callback) {
-  SchedulerBinding.instance.addPostFrameCallback((_) => callback());
+  WidgetsBinding.instance.addPostFrameCallback((_) => callback());
 }

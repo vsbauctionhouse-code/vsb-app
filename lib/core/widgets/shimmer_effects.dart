@@ -210,7 +210,7 @@ Widget buildBuyNowShimmer() {
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
     padding: const EdgeInsets.symmetric(horizontal: 4),
-    itemCount: 6,
+    itemCount: 10,
     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
       crossAxisCount: 2,
       crossAxisSpacing: 8,

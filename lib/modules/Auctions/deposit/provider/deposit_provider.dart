@@ -1,13 +1,15 @@
-﻿import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+﻿import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:flutter/material.dart';
 import '../../../../core/api/api_service.dart';
 import '../../../../core/common/toaster.dart';
 import '../../../../core/constant/api_url.dart';
-import '../../../profile/profile_section/provider/profile_provider.dart';
+import '../../../../core/services/navigation_service.dart';
+import '../../../../core/services/razorpay_service.dart';
 import '../model/deposit_model.dart';
 import '../model/order_model.dart';
 
 class DepositProvider extends ChangeNotifier {
+  final RazorpayService _razorpayService = RazorpayService();
   DepositDetailsModel? depositDetails;
   bool isLoading = false;
   String? errorMessage;
@@ -20,14 +22,12 @@ class DepositProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------------- FETCH DEPOSIT DETAILS ----------------
-  Future<void> fetchDepositDetails(BuildContext context) async {
+  Future<void> fetchDepositDetails() async {
     _setLoading(true);
     errorMessage = null;
 
     try {
       final res = await ApiClient().get(ApiConstants.depositDetails);
-      // final res = await callGetApi(ApiConstants.depositDetails);
 
       if (res != null && res['code'] == 200) {
         final data = res['data'];
@@ -36,11 +36,11 @@ class DepositProvider extends ChangeNotifier {
         }
       } else {
         errorMessage = res?['message'] ?? "Failed to fetch deposit details";
-        showSnackBar(errorMessage!, context,isError: true);
+        ToastUtil.showErrorToast(errorMessage!);
       }
     } catch (e) {
       errorMessage = e.toString();
-      showSnackBar(errorMessage!, context);
+      ToastUtil.showErrorToast(errorMessage!);
     }
 
     _setLoading(false);
@@ -53,7 +53,10 @@ class DepositProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<String?> createOrder(BuildContext context, int amount) async {
+  Future<void> createOrder(BuildContext context, int amount) async {
+    isPaymentLoading = true;
+    notifyListeners();
+
     try {
       final res = await ApiClient().post(
         ApiConstants.orderDeposit,
@@ -63,132 +66,51 @@ class DepositProvider extends ChangeNotifier {
         },
       );
 
-      if (res['code'] == 201) {
-        final orderData = res['data']['order'];
-        final order = CreateOrderModel.fromJson(orderData);
-        return order.orderId;
-      } else {
-        paymentError = res['message'] ?? "Failed to create order";
-        if (context.mounted) {
-          showSnackBar(paymentError!, context);
+      if (res != null && res['code'] == 201) {
+        final orderModel = CreateOrderModel.fromJson(res);
+
+        if (orderModel.data != null) {
+          _initAndStartRazorpay(orderModel.data!);
+        } else {
+          _handleError("Invalid order data");
         }
-        return null;
+      } else {
+        _handleError(res?['message'] ?? "Failed to create order");
       }
     } catch (e) {
-      paymentError = "Something went wrong";
-      if (context.mounted) {
-        showSnackBar(paymentError!, context);
-      }
-      return null;
+      _handleError("Something went wrong creating order");
     }
   }
-  // Future<String?> createOrder(BuildContext context, int amount) async {
-  //   String? createdOrderId;
-  //
-  //   await callPostApi(
-  //     ApiConstants.orderDeposit,
-  //     context,
-  //     {
-  //       "amount": amount.toString(),
-  //       "paymentType": "DEPOSIT",
-  //     },
-  //     onSuccess: (res) {
-  //       if (res['code'] == 201) {
-  //         final orderData = res['data']['order'];
-  //         final order = CreateOrderModel.fromJson(orderData);
-  //         createdOrderId = order.orderId;
-  //       } else {
-  //         paymentError = res['message'] ?? "Failed to create order";
-  //         showSnackBar(paymentError!, context);
-  //       }
-  //     },
-  //   );
-  //
-  //   return createdOrderId;
-  // }
 
-  Future<bool> verifyPayment(
-      BuildContext context,
-      String orderId,
-      ) async {
-    try {
-      final res = await ApiClient().post(
-        ApiConstants.verifyDeposit,
-        {
-          "orderId": orderId,
-          "paymentId": "1234567890",
-          "signature": "dsdsdasda",
-        },
-      );
+  void _initAndStartRazorpay(OrderData data) {
+    _razorpayService.init(
+      onSuccess: () async {
+        isPaymentLoading = false;
+        notifyListeners();
+        profileProvider().fetchProfile();
+          NavigationService.pop();
 
-      if (res['code'] == 200) {
-        return true;
-      } else {
-        if (context.mounted) {
-          showSnackBar(
-            res['message'] ?? "Verification failed",
-            context,
-          );
-        }
-        return false;
-      }
-    } catch (e) {
-      if (context.mounted) {
-        showSnackBar("Something went wrong", context);
-      }
-      return false;
-    }
+      },
+      onFailure: () {
+        _handleError("Payment failed or cancelled");
+      },
+    );
+
+    _razorpayService.openCheckout(
+      key: data.key,
+      orderId: data.paymentOrderId,
+      amountInPaise: data.amount,
+      name: "VSB Galleria",
+      contact: data.mobileNo ?? '',
+      email: data.email,
+    );
   }
-  // Future<bool> verifyPayment(
-  //     BuildContext context,
-  //     String orderId,
-  //     ) async
-  // {
-  //   bool isSuccess = false;
-  //
-  //   final res = await ApiClient().post(
-  //   await callPostApi(
-  //     ApiConstants.verifyDeposit,
-  //     context,
-  //     {
-  //       "orderId": orderId,
-  //       "paymentId": "1234567890",
-  //       "signature": "dsdsdasda",
-  //     },
-  //     onSuccess: (res) {
-  //       if (res['code'] == 200) {
-  //         isSuccess = true;
-  //       } else {
-  //         showSnackBar(res['message'] ?? "Verification failed", context,);
-  //       }
-  //     },
-  //   );
-  //
-  //   return isSuccess;
-  // }
 
-  Future<void> payDeposit(BuildContext context, int amount) async {
-    isPaymentLoading = true;
-    notifyListeners();
-
-    try {
-      final orderId = await createOrder(context, amount);
-
-      if (orderId != null) {
-        final verified = await verifyPayment(context, orderId);
-
-        if (verified) {
-          // showSnackBar("Deposit Successful", context,isSuccess: true);
-
-          // Refresh profile to update depositPaid flag
-          await context.read<ProfileProvider>().fetchProfile(context);
-        }
-      }
-    } catch (e) {
-      showSnackBar("Something went wrong", context);
-    }
-
+  void _handleError(String message) {
     isPaymentLoading = false;
+    paymentError = message;
     notifyListeners();
+    ToastUtil.showErrorToast(paymentError!);
   }
+
 }

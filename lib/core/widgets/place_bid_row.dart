@@ -35,7 +35,7 @@ class PlaceBidRow extends StatelessWidget {
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
               ],
-              enabled: !isLoading, // 👈 disable while loading
+              enabled: !isLoading,
               decoration: InputDecoration(
                 hintText: "Enter amount (INR)",
                 prefixText: "INR ",
@@ -101,56 +101,6 @@ class PlaceBidRow extends StatelessWidget {
   }
 }
 
-// class PayNowRow extends StatelessWidget {
-//   final VoidCallback onPlaceBid;
-//
-//   const PayNowRow({super.key, required this.onPlaceBid,});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Container(
-//       padding: const EdgeInsets.all(4),
-//       color: Colors.grey[50],
-//       child: Row(
-//         children: [
-//           Expanded(
-//             child: Column(
-//               crossAxisAlignment: CrossAxisAlignment.start,
-//               children: [
-//                 Text("\$ 2,230.00",style: TextStyle(fontSize: 14,
-//                   fontFamily: 'regular', fontWeight: FontWeight.w600,color: Colors.black, ),
-//                 ),
-//                 Text("Pay to start bidding",style: TextStyle(
-//                 fontWeight: FontWeight.w400,color: Colors.black,fontSize: 15)),
-//               ],
-//             ),
-//           ),
-//           const SizedBox(width: 8),
-//           SizedBox(
-//             height: 40,
-//             child: ElevatedButton(
-//               onPressed: onPlaceBid,
-//               style: ElevatedButton.styleFrom(
-//                 backgroundColor: Colors.black,
-//                 elevation: 0,
-//                 padding: const EdgeInsets.symmetric(horizontal: 20),
-//                 shape: RoundedRectangleBorder(
-//                   borderRadius: BorderRadius.circular(4),
-//                 ),
-//               ),
-//               child: const Text("Pay Now",
-//                 style: TextStyle(
-//                     fontWeight: FontWeight.w600,color: Colors.white,
-//                     fontFamily: 'regular'),
-//               ),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
-
 class PayNowRow extends StatelessWidget {
   final int amount;
 
@@ -163,6 +113,7 @@ class PayNowRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<DepositProvider>(
       builder: (context, provider, _) {
+        final bool isButtonDisabled = provider.isLoading || provider.isPaymentLoading || amount <= 0;
         return Container(
           padding: const EdgeInsets.all(4),
           color: cardBgColor,
@@ -178,10 +129,10 @@ class PayNowRow extends StatelessWidget {
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: themeBlack,
-                        fontFamily: AppFonts.timesNewRoman
+                        fontFamily: AppFonts.timesNewRoman,
                       ),
                     ),
-                     Text(
+                    Text(
                       "Pay to start bidding",
                       style: TextStyle(
                         fontFamily: AppFonts.timesNewRoman,
@@ -197,17 +148,19 @@ class PayNowRow extends StatelessWidget {
               SizedBox(
                 height: 40,
                 child: ElevatedButton(
-                  onPressed: provider.isPaymentLoading
+                  onPressed: isButtonDisabled
                       ? null
-                      : () async {
-                    await provider.payDeposit(context, amount);
-
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                    }
+                      : () {
+                    provider.createOrder(context, amount);
                   },
+                  // onPressed: provider.isPaymentLoading
+                  //     ? null
+                  //     : () {
+                  //   provider.createOrder(context, amount);
+                  // },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryColor,
+                    disabledBackgroundColor: Colors.grey.shade300,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     shape: RoundedRectangleBorder(
@@ -223,13 +176,13 @@ class PayNowRow extends StatelessWidget {
                       strokeWidth: 2,
                     ),
                   )
-                      : const Text(
+                      : Text(
                     "Pay Now",
                     style: TextStyle(
                       fontFamily: AppFonts.helvetica,
                       fontWeight: FontWeight.w700,
-                      color: themeBlack2,
-                      fontSize: 15
+                      color: isButtonDisabled ? Colors.grey :themeBlack2,
+                      fontSize: 15,
                     ),
                   ),
                 ),

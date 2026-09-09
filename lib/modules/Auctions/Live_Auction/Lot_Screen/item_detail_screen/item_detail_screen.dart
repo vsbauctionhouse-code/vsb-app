@@ -2,19 +2,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
-
 import '../../../../../core/common/dimensions.dart';
 import '../../../../../core/common/toaster.dart';
 import '../../../../../core/constant/colors.dart';
-import '../../../../../core/launcher/app_launcher.dart';
+import '../../../../../core/utils/is_login.dart';
 import '../../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../../core/widgets/custom_appbar.dart';
 import '../../../../../core/widgets/custom_buttons.dart';
 import '../../../../../core/widgets/custom_cached_image.dart';
 import '../../../../../core/widgets/custom_rows.dart';
-import '../../../../../core/widgets/filter_bottom_sheet.dart';
+import '../../../../home/bottomsheet/filter_bottom_sheet.dart';
 import '../../../../../core/widgets/place_bid_row.dart';
 import '../../../../auctions/deposit/provider/bid_payment_provider.dart';
 import '../../../../auctions/deposit/provider/current_bid_provider.dart';
@@ -57,18 +55,11 @@ class ItemDetailScreen extends StatefulWidget {
 class _ItemDetailScreenState extends State<ItemDetailScreen> {
   final PageController _pageController = PageController();
 
-  bool isGuestUser = false;
-
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final prefs = await SharedPreferences.getInstance();
-
-      setState(() {
-        isGuestUser = prefs.getBool(PrefKeys.isGuestUser) ?? false;
-      });
 
       context.read<AuctionProvider>().fetchProductDetails(widget.productId);
 
@@ -79,11 +70,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     });
   }
 
-  @override
-  void dispose() {
-    //  context.read<CurrentBidProvider>().disposeSocket();
-    super.dispose();
-  }
 
   int selectedIndex = 0;
 
@@ -97,7 +83,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
   void transportCostSheet(BuildContext context) {
     openCommonBottomSheet(
-      context: context,
       initialSize: 0.55,
       builder: (controller) => TransportCostSheet(
         scrollController: controller,
@@ -107,7 +92,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
   void purchaseInfoSheet(BuildContext context) {
     openCommonBottomSheet(
-      context: context,
       initialSize: 0.65,
       builder: (controller) => PurchaseInfoSheet(
         scrollController: controller,
@@ -117,7 +101,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
   void contactInfoSheet(BuildContext context) {
     openCommonBottomSheet(
-      context: context,
       initialSize: 0.50,
       builder: (controller) => ContactInfoSheet(
         scrollController: controller,
@@ -127,7 +110,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
   void openHistorySheet(BuildContext context) {
     openCommonBottomSheet(
-      context: context,
       initialSize: 0.55,
       builder: (controller) => BidHistorySheet(
         scrollController: controller,
@@ -193,8 +175,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                                   borderRadius: 12,
                                                   fit: BoxFit.cover,
                                                   width: double.infinity,
-                                                  // errorBuilder: (_, __, ___) =>
-                                                  // const Icon(Icons.image),
                                                 );
                                               },
                                             ),
@@ -353,7 +333,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                               ),
                               const HeightGap(gap: 0.010),
                               if (!widget.isUpcomingAuction)
-                                if (widget.showcurrentbid)
+                                if (widget.showcurrentbid && !widget.others)
                                   PriceRowContainer(
                                     label: widget.isPastAuction
                                         ? "Last Bid"
@@ -402,17 +382,20 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                 },
                               ),
                               const HeightGap(gap: 0.010),
-                              if (!widget.isUpcomingAuction && !widget.others)
+                              if (!widget.isUpcomingAuction && widget.others)
                                 InfoRowContainer(
                                   backgroundColor: primaryColor,
                                   labelColor: themeBlack2,
                                   label: "Check Bid History",
                                   onTap: () {
+                                    if (requireLogin()) {
+                                      return;
+                                    }
                                     openHistorySheet(context);
                                   },
                                 ),
                               HeightGap(gap: 0.02),
-                              if (!widget.isUpcomingAuction && widget.others)
+                              if (!widget.isUpcomingAuction && !widget.others)
                                 const HeightGap(gap: 0.01),
                               InfoCard(
                                 sellerName: product.sellerInfo?.sellerName ??
@@ -439,9 +422,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   }
 
   Widget _bottomBar() {
-    // final profileProvider = context.watch<ProfileProvider>();
-    // final auctionProvider = context.watch<AuctionProvider>();
-
     return Consumer2<ProfileProvider, AuctionProvider>(
         builder: (context, profileProvider, auctionProvider, _) {
       final depositPaid = profileProvider.profile?.depositPaid ?? false;
@@ -449,8 +429,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
       final bottomInset = MediaQuery.of(context).viewInsets.bottom;
       return AnimatedPadding(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
+        duration: const Duration(milliseconds: 0),
+        curve: Curves.linear,
         padding: EdgeInsets.only(bottom: bottomInset),
         child: SafeArea(
           child: Container(
@@ -472,16 +452,15 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                     depositPaid: depositPaid,
                     isLoading: provider.isLoading,
                     onLockedTap: () {
-                      if (isGuestUser) {
-                        showLoginRequiredDialog(context);
-                      } else {
-                        openFilterBottomSheet(context);
+                      if (requireLogin()) {
+                        return;
                       }
+                      openFilterBottomSheet(context);
                     },
                     onPlaceBid: () async {
-                      if (isGuestUser) {
-                        showLoginRequiredDialog(context);
-                      } else {
+                      if (requireLogin()) {
+                        return;
+                      }
                         if (provider.isLoading) return;
 
                         final enteredAmount =
@@ -522,7 +501,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                           FocusScope.of(context).unfocus();
                           bidController.clear();
                         }
-                      }
+
                     },
                   );
                 },

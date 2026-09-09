@@ -8,12 +8,13 @@ import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/app_assets.dart';
 import '../../../../core/constant/colors.dart';
+import '../../../../core/utils/is_login.dart';
 import '../../../../core/widgets/bottom_action_buttons.dart';
 import '../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/custom_cached_image.dart';
 import '../../../../core/widgets/customtext_fields.dart';
-import '../../../../core/widgets/filter_bottom_sheet.dart';
+import '../../../home/bottomsheet/filter_bottom_sheet.dart';
 import '../../../../core/widgets/shimmer_effects.dart';
 import '../../deposit/provider/current_bid_provider.dart';
 import '../../live_auction/follow_auction_screen/follow_auction_screen.dart';
@@ -141,10 +142,8 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isPastAuction =
-        widget.appBarTitle.toLowerCase().contains("past auctions");
-    final isUpcomingAuction =
-        widget.appBarTitle.toLowerCase().contains("upcoming auctions");
+    final isPastAuction = widget.appBarTitle.toLowerCase().contains("past auctions");
+    final isUpcomingAuction = widget.appBarTitle.toLowerCase().contains("upcoming auctions");
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -172,17 +171,6 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                               fit: BoxFit.cover,
                               height: 189,
                               width: double.infinity,
-                              // errorBuilder: (context, error, stackTrace) {
-                              //   return const Center(
-                              //     child: Icon(Icons.image, size: 40, color: Colors.grey),
-                              //   );
-                              //   },
-                              // loadingBuilder: (context, child, loadingProgress) {
-                              //   if (loadingProgress == null) return child;
-                              //   return const Center(
-                              //     child: CircularProgressIndicator(strokeWidth: 2),
-                              //   );
-                              //   },
                             ),
                     ),
                     !isPastAuction
@@ -243,17 +231,12 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                         left: 8,
                         child: Consumer<FollowProvider>(
                           builder: (context, followProvider, _) {
-                            final isFollowing = widget.favouriteStatus ||
-                                followProvider
-                                    .isFollowingAuction(widget.auctionId);
+                            final isFollowing = widget.favouriteStatus || followProvider.isFollowingAuction(widget.auctionId);
 
                             return InkWell(
                               onTap: () {
-                                context
-                                    .read<FollowProvider>()
-                                    .toggleFollowAuction(
-                                      context: context,
-                                      auctionId: widget.auctionId,
+                                context.read<FollowProvider>().toggleFollowAuction(
+                                      context: context, auctionId: widget.auctionId,
                                     );
                               },
                               borderRadius: BorderRadius.circular(20),
@@ -296,9 +279,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                   openFilterBottomSheet(context);
                 },
               ),
-              SizedBox(
-                height: 12,
-              ),
+              SizedBox(height: 12,),
               Consumer<AuctionProvider>(builder: (context, provider, _) {
                 final isLoading = provider.isProductLoading(widget.auctionId);
                 final products = provider.getProducts(widget.auctionId);
@@ -417,8 +398,10 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                   child: BottomActionButton(
                     label: "Bid",
                     onTap: () {
-                      changeScreen(
-                          context,
+                      if (requireLogin()) {
+                        return;
+                      }
+                      changeScreen(context,
                           UpcomingBidScreen(
                             appBarTitle: widget.appBarTitle,
                             auctionId: widget.auctionId,

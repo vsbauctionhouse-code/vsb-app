@@ -561,6 +561,7 @@ class CommonFilterCard extends StatelessWidget {
   final String bidAmount;
   final VoidCallback? onTap;
   final bool showTime;
+  final bool others;
 
   const CommonFilterCard({
     super.key,
@@ -573,6 +574,7 @@ class CommonFilterCard extends StatelessWidget {
     required this.bidAmount,
     this.onTap,
     this.showTime = true,
+    this.others=false,
   });
 
   @override
@@ -604,14 +606,6 @@ class CommonFilterCard extends StatelessWidget {
                               height: 160,
                               width: double.infinity,
                               fit: BoxFit.cover,
-                              // errorBuilder: (context, error, stackTrace) {
-                              //   return Image.asset(
-                              //     AppAssets.imageNotFound,
-                              //     height: 160,
-                              //     width: double.infinity,
-                              //     fit: BoxFit.cover,
-                              //   );
-                              // },
                             )
                           : Image.asset(
                               image.isNotEmpty
@@ -695,6 +689,7 @@ class CommonFilterCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if(!others)...[
               const HeightGap(gap: 0.0040),
               Expanded(
                 child: Container(
@@ -711,28 +706,37 @@ class CommonFilterCard extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        estimate,
-                        style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w400,
-                            fontFamily: AppFonts.helvetica,
-                            color: themeBlack.withValues(alpha: 0.8)
+                      Flexible(
+                        child: Text(
+                          estimate,
+                          maxLines: 1,
+                          style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w400,
+                              fontFamily: AppFonts.helvetica,
+                              color: themeBlack.withValues(alpha: 0.8)
+                          ),
                         ),
                       ),
-                      Text(
-                        bidAmount,
-                        style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w400,
-                            fontFamily: AppFonts.helvetica,
-                            color: themeBlack.withValues(alpha: 0.8)
+                      Flexible(
+                        child: Text(
+                          bidAmount,
+                          maxLines: 1,
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+
+                              fontSize: 11,
+                              fontWeight: FontWeight.w400,
+                              fontFamily: AppFonts.helvetica,
+                              color: themeBlack.withValues(alpha: 0.8)
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
+             ]
             ],
           ),
         ),
@@ -1034,7 +1038,7 @@ class BuyNowCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: Container(
-        width: 220, // VERY IMPORTANT
+        width: 220,
         decoration: BoxDecoration(
           border: Border.all(color: Colors.grey.shade300),
           borderRadius: BorderRadius.circular(8),

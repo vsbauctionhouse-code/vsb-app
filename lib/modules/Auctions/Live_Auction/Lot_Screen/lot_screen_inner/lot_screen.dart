@@ -1,12 +1,13 @@
 ﻿import 'dart:async';
 
+import 'package:Galleria/core/widgets/custom_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../../../core/common/navigation.dart';
 import '../../../../../core/constant/colors.dart';
-import '../../../../../core/widgets/filter_bottom_sheet.dart';
+import '../../../../home/bottomsheet/filter_bottom_sheet.dart';
 import '../../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../../core/widgets/custom_appbar.dart';
 import '../../../../../core/widgets/customtext_fields.dart';
@@ -87,7 +88,7 @@ class _LotScreenState extends State<LotScreen> {
       if (endDate == null) return "";
 
       final now = DateTime.now();
-      final istEndDate = endDate.toLocal(); // ✅ convert to IST
+      final istEndDate = endDate.toLocal();
 
       final difference = istEndDate.difference(now);
 
@@ -176,7 +177,7 @@ class _LotScreenState extends State<LotScreen> {
                             if (isLoading)
                               const Padding(
                                 padding: EdgeInsets.all(8),
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CustomProgressIndicator()
                               ),
 
                             GridView.builder(

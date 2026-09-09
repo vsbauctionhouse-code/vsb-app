@@ -1,93 +1,212 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
-import 'package:provider/provider.dart';
-
 import '../../../core/api/api_service.dart';
-import '../../../core/common/navigation.dart';
 import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
-import '../../authentication/hive_local_storage/cart_item.dart';
-import '../../bag/provider/cart_provider.dart';
-import '../../home/home_screen/page/home_screen.dart';
+import '../../../core/services/navigation_service.dart';
+import '../../../core/services/razorpay_service.dart';
+import '../../Bag/model/purchase_buy_now_model.dart';
 import '../model/buy_now_model.dart';
 
 class BuyNowProvider extends ChangeNotifier {
-  List<BuyNowItem> buyNowList = [];
-  bool isLoading = false;
-
+  final RazorpayService _razorpayService = RazorpayService();
   bool _isPurchasing = false;
   bool get isPurchasing => _isPurchasing;
-
-  String? errorMessage;
-
-  int _buyNowRequestId = 0;
-
-  void _setLoading(bool value) {
-    isLoading = value;
-    notifyListeners();
-  }
 
   void setPurchasing(bool value) {
     _isPurchasing = value;
     notifyListeners();
   }
 
-  Future<void> fetchBuyNowList({String? search}) async {
-    final currentRequestId = ++_buyNowRequestId;
+  //todo: BuyNow List
+  final TextEditingController searchController = TextEditingController();
 
-    _setLoading(true);
-    errorMessage = null;
+  List<BuyNowItem> homeBuyNowList = [];
+  List<BuyNowItem> buyNowList = [];
+
+  bool _homeBuyNowLoading = false;
+  bool get homeBuyNowLoading => _homeBuyNowLoading;
+
+  bool _buyNowListLoading = false;
+  bool get buyNowListLoading => _buyNowListLoading;
+
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+
+  String? _errorMessage;
+
+  String? get errorMessage => _errorMessage;
+
+  int currentPage = 1;
+  int totalPage = 1;
+
+  bool get canLoadMore {
+    return currentPage < totalPage;
+  }
+
+  Future<void> fetchBuyNowList({
+    bool isHome = false,
+    bool isPagination = false,
+    bool fromInit = false,
+    int itemsPerPage = 10,
+  }) async {
+    if (isHome) {
+      if (_homeBuyNowLoading) return;
+      _homeBuyNowLoading = true;
+      notifyListeners();
+    }
+
+    if (!isHome && isPagination) {
+      if (_buyNowListLoading || !canLoadMore) return;
+    }
+
+    final previousPage = currentPage;
+
+    if (!isHome && !isPagination) {
+      currentPage = 1;
+      totalPage = 1;
+      buyNowList.clear();
+    } else if (!isHome && isPagination) {
+      currentPage++;
+    }
+
+    if (!isHome && isPagination) {
+      _buyNowListLoading = true;
+      notifyListeners();
+    }
+
+    if (fromInit) {
+      _isLoading = true;
+      notifyListeners();
+    }
+
+    _errorMessage = null;
 
     try {
-      final encodedSearch =
-          search != null ? Uri.encodeQueryComponent(search) : "";
+      final search = isHome ? '' : searchController.text.trim();
 
-      final url = "${ApiConstants.buyNow}"
-          "${encodedSearch.isNotEmpty ? "?searchData=$encodedSearch" : ""}";
+      final queryParams = <String, String>{
+        'page': isHome ? '1' : currentPage.toString(),
+        'limit': isHome ? '5' : itemsPerPage.toString(),
+        'pageSize': isHome ? '5' : itemsPerPage.toString(),
+      };
+
+      if (search.isNotEmpty) {
+        queryParams['searchData'] = search;
+      }
+
+      final url = Uri.parse(ApiConstants.buyNow)
+          .replace(queryParameters: queryParams)
+          .toString();
 
       final jsonData = await ApiClient().get(url);
 
-      if (currentRequestId != _buyNowRequestId) return;
-
       if (jsonData == null) {
-        errorMessage = "No products available";
-        buyNowList = [];
-        _setLoading(false);
+        currentPage = previousPage;
+        _errorMessage = 'No Buy Now items available.';
         return;
       }
 
-      if (jsonData['code'] == 200) {
-        final model = BuyNowResponse.fromJson(jsonData);
-        buyNowList = model.data;
-      } else {
-        errorMessage =
-            jsonData['message']?.toString() ?? "Failed to fetch buy now list";
-        buyNowList = [];
+      final parsedResponse = BuyNowResponse.fromJson(jsonData);
+
+      if (parsedResponse.code != 200) {
+        currentPage = previousPage;
+        _errorMessage = parsedResponse.message.isNotEmpty
+            ? parsedResponse.message
+            : 'Failed to fetch Buy Now list.';
+        return;
       }
+
+      final buyNowData = parsedResponse.data;
+
+      if (buyNowData == null || buyNowData.data.isEmpty) {
+        currentPage = previousPage;
+        if (isHome) {
+          homeBuyNowList.clear();
+        } else if (!isPagination) {
+          buyNowList.clear();
+        }
+        if (buyNowList.isEmpty) {
+          _errorMessage = 'No Buy Now items available.';
+        }
+        return;
+      }
+
+      if (isHome) {
+        homeBuyNowList = buyNowData.data.take(5).toList();
+      } else {
+        totalPage = buyNowData.totalPages;
+        if (isPagination) {
+          buyNowList.addAll(buyNowData.data);
+        } else {
+          buyNowList = List<BuyNowItem>.from(buyNowData.data);
+        }
+      }
+
+      _errorMessage = null;
     } catch (e) {
-      if (currentRequestId != _buyNowRequestId) return;
-
-      if (e.toString().contains('SocketException')) {
-        errorMessage =
-            "Unable to connect to server. Please check your internet.";
-      } else {
-        errorMessage = "Something went wrong. Please try again.";
-      }
-
-      buyNowList = [];
-      debugPrint("BuyNow Error: $e");
-    }
-
-    if (currentRequestId == _buyNowRequestId) {
-      _setLoading(false);
+      currentPage = previousPage;
+      _errorMessage = 'Something went wrong. Please try again.';
+    } finally {
+      _homeBuyNowLoading = false;
+      _buyNowListLoading = false;
+      _isLoading = false;
+      notifyListeners();
     }
   }
 
-  void clearList() {
-    buyNowList = [];
-    errorMessage = null;
+  Future<void> refreshBuyNowList() async {
+    currentPage = 1;
+    totalPage = 1;
+    buyNowList.clear();
+
+    await fetchBuyNowList(
+      isHome: false,
+      isPagination: false,
+      fromInit: true,
+      itemsPerPage: 10,
+    );
+  }
+
+
+  Future<void> fetchHomeBuyNow() async {
+    await fetchBuyNowList(
+      isHome: true,
+      isPagination: false,
+      fromInit: false,
+      itemsPerPage: 5,
+    );
+  }
+
+
+
+  Future<void> loadMoreBuyNow() async {
+    await fetchBuyNowList(
+      isHome: false,
+      isPagination: true,
+      fromInit: false,
+      itemsPerPage: 10,
+    );
+  }
+
+
+  Future<void> searchBuyNow() async {
+    await refreshBuyNowList();
+  }
+
+
+  void clearSearch() {
+    searchController.clear();
     notifyListeners();
   }
+
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    _razorpayService.dispose();
+    super.dispose();
+  }
+
 
   Future<void> purchaseBuyNow({
     required BuildContext context,
@@ -108,144 +227,47 @@ class BuyNowProvider extends ChangeNotifier {
         body,
       );
 
-      if (json["code"] == 200) {
-        String orderId = json["data"]["orderId"];
+      if (json != null && json["code"] == 200) {
+        final model = PurchaseBuyNowModelDart.fromJson(json);
 
-        await verifyOrder(
-          context: context,
-          orderId: orderId,
-        );
-      } else {
-        if (context.mounted) {
-          showSnackBar(json["message"], context);
+        if (model.data != null) {
+          _initAndStartRazorpay(model.data!);
+        } else {
+          setPurchasing(false);
+          ToastUtil.showToast('Invalid order details received');
         }
+      } else {
         setPurchasing(false);
+        ToastUtil.showErrorToast(json?["message"] ?? "Failed to create order");
       }
     } catch (e) {
       setPurchasing(false);
-
-      if (context.mounted) {
-        showSnackBar("Something went wrong", context);
-      }
+      ToastUtil.showErrorToast("Something went wrong");
     }
   }
-  // Future<void> purchaseBuyNow({
-  //   required BuildContext context,
-  //   required List<String> productIds,
-  //   required String addressId,
-  // }) async
-  // {
-  //
-  //   setPurchasing(true);
-  //
-  //   Map<String, dynamic> body = {
-  //     "productId": productIds,
-  //     "addressId": addressId,
-  //     "deliveryType": "delivery"
-  //   };
-  //
-  //   await callPostApi(
-  //     ApiConstants.purchaseBuyNow,
-  //     context, body,
-  //     onSuccess: (json) {
-  //
-  //       if (json["code"] == 200) {
-  //
-  //         String orderId = json["data"]["orderId"];
-  //
-  //         verifyOrder(
-  //           context: context,
-  //           orderId: orderId,
-  //         );
-  //
-  //       } else {
-  //         showSnackBar(json["message"], context);
-  //         setPurchasing(false);
-  //       }
-  //
-  //     },
-  //   );
-  // }
 
-  Future<void> verifyOrder({
-    required BuildContext context,
-    required String orderId,
-  }) async {
-    final body = {
-      "razorpay_order_id": orderId,
-      "razorpay_payment_id": "pay_test123456",
-      "razorpay_signature": "test_signature_123"
-    };
+  void _initAndStartRazorpay(Data data) {
+    _razorpayService.init(
+      onSuccess: () async {
+        setPurchasing(false);
 
-    try {
-      final json = await ApiClient().post(
-        ApiConstants.verifyOrder,
-        body,
-      );
+        ToastUtil.showToast('Purchase Successful!');
+        NavigationService.pop();
+      },
+      onFailure: () {
+        setPurchasing(false);
+        ToastUtil.showErrorToast('Payment failed or cancelled');
+      },
+    );
 
-      setPurchasing(false);
-
-      if (json["code"] == 200 || json["code"] == 201) {
-        Hive.box<CartItem>('cartBox').clear();
-
-        /// ✅ 2. CLEAR CART PROVIDER (IMPORTANT FIX)
-        context.read<CartProvider>().clearCart();
-
-        if (context.mounted) {
-          showSnackBar(
-            "Order placed successfully",
-            context,
-            isSuccess: true,
-          );
-          replaceScreen(context, const HomeScreen());
-        }
-      } else {
-        if (context.mounted) {
-          showSnackBar(json["message"], context);
-        }
-      }
-    } catch (e) {
-      setPurchasing(false);
-
-      if (context.mounted) {
-        showSnackBar("Verification failed", context);
-      }
-    }
+    _razorpayService.openCheckout(
+      key: data.key,
+      orderId: data.orderId,
+      amountInPaise: data.amount.toInt(),
+      name: "VSB Galleria",
+      contact: data.mobileNo?.toString() ?? '',
+      email: data.email,
+    );
   }
-  // Future<void> verifyOrder({
-  //   required BuildContext context,
-  //   required String orderId,
-  // }) async
-  // {
-  //
-  //   Map<String, String> body = {
-  //     "razorpay_order_id": orderId,
-  //     "razorpay_payment_id": "pay_test123456",
-  //     "razorpay_signature": "test_signature_123"
-  //   };
-  //
-  //   await callPostApi(
-  //     ApiConstants.verifyOrder,
-  //     context,
-  //     body,
-  //     onSuccess: (json) {
-  //
-  //       setPurchasing(false);
-  //
-  //       if (json["code"] == 200 || json["code"] == 201) {
-  //
-  //         Hive.box<CartItem>('cartBox').clear();
-  //
-  //         if (context.mounted) {
-  //           showSnackBar("Order placed successfully", context,isSuccess: true);
-  //           replaceScreen(context, const HomeScreen());
-  //         }
-  //
-  //       } else {
-  //         showSnackBar(json["message"], context);
-  //       }
-  //
-  //     },
-  //   );
-  // }
+
 }

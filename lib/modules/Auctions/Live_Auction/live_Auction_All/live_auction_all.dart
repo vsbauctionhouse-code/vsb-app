@@ -4,6 +4,7 @@ import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../core/widgets/custom_appbar.dart';
+import '../../../../core/widgets/custom_buttons.dart';
 import '../../provider/auction_provider.dart';
 import '../live_auction_screen/live_auction_screen.dart';
 
@@ -31,27 +32,14 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
       appBar: const CustomAppBar(
         title:  "Live Auctions",
       ),
-      // appBar: AppBar(
-      //   backgroundColor: appWhite,
-      //   elevation: 0,
-      //   scrolledUnderElevation: 0,
-      //   leadingWidth: 44,
-      //   leading: const Padding(
-      //     padding: EdgeInsets.only(left: 8),
-      //     child: CustomBackButtons(),
-      //   ),
-      //   title: const Text(
-      //     "Live Auctions",
-      //     style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-      //   ),
-      //   centerTitle: true,
-      // ),
       backgroundColor: appWhite,
       body: Consumer<AuctionProvider>(
         builder: (context, provider, _) {
+          final auctions = provider.liveAuctions;
+
           if (provider.isLoadingLive) {
             return const Center(
-              child: CircularProgressIndicator(),
+              child: CustomProgressIndicator(),
             );
           }
 
@@ -64,13 +52,14 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
             );
           }
 
-          final auctions = provider.liveAuctions;
+      // return   Text("No live auctions found ksjdahfbjsjnk ${auctions.length}",style: TextStyle(color: themeBlack),);
 
           if (auctions.isEmpty) {
             return const Center(
               child: Text("No live auctions found"),
             );
           }
+
 
           return ListView.builder(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

@@ -1,8 +1,8 @@
+import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../modules/authentication/screens/sign_up/signup_screen.dart';
-import '../launcher/app_launcher.dart';
-import '../common/navigation.dart';
+import '../services/storage_service.dart';
 import 'custom_back_buttons.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -51,12 +51,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-Future<void> showLoginRequiredDialog(BuildContext context) async {
+Future<void> showLoginRequiredDialog() async {
 
   final prefs = await SharedPreferences.getInstance();
 
   showDialog(
-    context: context,
+    context: NavigationService.context!,
     barrierDismissible: true,
     builder: (context) {
       return Dialog(
@@ -85,7 +85,6 @@ Future<void> showLoginRequiredDialog(BuildContext context) async {
 
               const SizedBox(height: 16),
 
-              /// Title
               const Text(
                 "Login Required",
                 style: TextStyle(
@@ -96,7 +95,7 @@ Future<void> showLoginRequiredDialog(BuildContext context) async {
 
               const SizedBox(height: 8),
 
-              /// Message
+
               const Text(
                 "Please login or create an account to place bids, save favorites, and participate in auctions.",
                 textAlign: TextAlign.center,
@@ -109,11 +108,9 @@ Future<void> showLoginRequiredDialog(BuildContext context) async {
 
               const SizedBox(height: 20),
 
-              /// Buttons
               Column(
                 children: [
 
-                  /// Login / Signup Button
                   SizedBox(
                     width: double.infinity,
                     height: 42,
@@ -125,11 +122,12 @@ Future<void> showLoginRequiredDialog(BuildContext context) async {
                         ),
                       ),
                       onPressed: () async {
-
-                        Navigator.pop(context);
-                        await prefs.remove(PrefKeys.isGuestUser);
-                        replaceScreen( context, const SignupScreen());
+                 StorageService.instance.clear();
+                        NavigationService.pushAndRemoveUntil(SignupScreen());
                       },
+
+
+
                       child: const Text(
                         "Login / Signup",
                         style: TextStyle(color: Colors.white,fontWeight: FontWeight.w600),

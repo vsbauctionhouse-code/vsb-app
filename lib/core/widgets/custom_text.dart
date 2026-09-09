@@ -69,6 +69,8 @@ class CustomSpanText extends StatelessWidget {
   final TextOverflow? overflow;
   final TextDecoration? decoration;
   final double? letterSpacing;
+  final VoidCallback? onBoldTap;
+  final TextDecoration? boldDecoration;
 
   const CustomSpanText(
       this.text, {
@@ -84,6 +86,8 @@ class CustomSpanText extends StatelessWidget {
         this.overflow,
         this.decoration,
         this.letterSpacing,
+        this.onBoldTap,
+        this.boldDecoration,
       });
 
   double _getResponsiveFontSize(BuildContext context) {
@@ -108,7 +112,14 @@ class CustomSpanText extends StatelessWidget {
       }
 
       final boldText = match.group(1);
-      spans.add(TextSpan(text: boldText, style: _boldStyle(context)));
+      spans.add(
+          TextSpan(
+              text: boldText,
+              style: _boldStyle(context),
+              recognizer: onBoldTap != null
+                ? (TapGestureRecognizer()..onTap = onBoldTap)
+                : null,
+          ));
 
       start = match.end;
     }
@@ -141,7 +152,7 @@ class CustomSpanText extends StatelessWidget {
       fontWeight: boldFontWeight,
       fontFamily: AppFonts.helvetica,
       height: height,
-      decoration: decoration,
+      decoration: boldDecoration,
       letterSpacing: letterSpacing,
     );
   }

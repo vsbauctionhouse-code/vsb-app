@@ -1,4 +1,6 @@
-﻿import '../../../auctions/provider/auction_provider.dart';
+﻿import 'package:Galleria/core/widgets/custom_buttons.dart';
+
+import '../../../auctions/provider/auction_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/common/navigation.dart';
@@ -34,27 +36,12 @@ class _PastAuctionAllState extends State<PastAuctionAll> {
       appBar: const CustomAppBar(
         title: "Past Auctions",
       ),
-      // appBar: AppBar(
-      //   backgroundColor: appWhite,
-      //   elevation: 0,
-      //   scrolledUnderElevation: 0,
-      //   leadingWidth: 44,
-      //   leading: const Padding(
-      //     padding: EdgeInsets.only(left: 8),
-      //     child: CustomBackButtons(),
-      //   ),
-      //   title: const Text(
-      //     "Past Auctions",
-      //     style: TextStyle(fontSize: 18,fontWeight: FontWeight.w400,color: Colors.black),
-      //   ),
-      //   centerTitle: true,
-      // ),
       backgroundColor: appWhite,
       body: Consumer<AuctionProvider>(
         builder: (context, provider, _) {
           if (provider.isLoadingPast) {
             return const Center(
-              child: CircularProgressIndicator(),
+              child: CustomProgressIndicator(),
             );
           }
           if (provider.errorMessage != null) {

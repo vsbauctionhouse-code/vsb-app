@@ -9,12 +9,13 @@ import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
+import '../../../../core/utils/is_login.dart';
 import '../../../../core/widgets/bottom_action_buttons.dart';
 import '../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/custom_cached_image.dart';
 import '../../../../core/widgets/customtext_fields.dart';
-import '../../../../core/widgets/filter_bottom_sheet.dart';
+import '../../../home/bottomsheet/filter_bottom_sheet.dart';
 import '../../../../core/widgets/shimmer_effects.dart';
 import '../../deposit/provider/current_bid_provider.dart';
 import '../../provider/auction_provider.dart';
@@ -145,15 +146,6 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                               imageUrl: widget.banner,
                               fit: BoxFit.cover,
                               width: double.infinity,
-                              // errorBuilder: (_, __, ___) => const Center(
-                              //   child: Icon(Icons.image, size: 40, color: Colors.grey),
-                              // ),
-                              // loadingBuilder: (_, child, progress) {
-                              //   if (progress == null) return child;
-                              //   return const Center(
-                              //     child: CircularProgressIndicator(strokeWidth: 2),
-                              //   );
-                              // },
                             ),
                     ),
                     Positioned(
@@ -211,12 +203,12 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                               followProvider
                                   .isFollowingAuction(widget.auctionId);
                           return InkWell(
-                            onTap: () => context
-                                .read<FollowProvider>()
-                                .toggleFollowAuction(
-                                  context: context,
-                                  auctionId: widget.auctionId,
-                                ),
+                            onTap: () {
+                              if (requireLogin()) {
+                                return;
+                              }
+                              context.read<FollowProvider>().toggleFollowAuction(context: context, auctionId: widget.auctionId,);
+                            },
                             borderRadius: BorderRadius.circular(20),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
@@ -247,8 +239,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   if (_debounce?.isActive ?? false) _debounce!.cancel();
                   _debounce = Timer(const Duration(milliseconds: 500), () {
                     context.read<AuctionProvider>().fetchProductsByAuction(
-                        widget.auctionId,
-                        search: value);
+                        widget.auctionId, search: value);
                   });
                 },
                 onFilterTap: () => openFilterBottomSheet(context),
@@ -264,8 +255,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     return buildProductGridShimmer();
 
                   if (error != null) {
-                    return Text(error,
-                        style: const TextStyle(color: Colors.red));
+                    return Text(error, style: const TextStyle(color: Colors.red));
                   }
 
                   if (products.isEmpty) {
@@ -280,8 +270,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     physics: const NeverScrollableScrollPhysics(),
                     padding: EdgeInsets.zero,
                     itemCount: products.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       crossAxisSpacing: 8,
                       mainAxisSpacing: 10,
@@ -348,10 +337,12 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   child: BottomActionButton(
                     borderRadius: 5,
                     label: "Bid",
-                    onTap: () => changeScreen(
-                      context,
-                      BidAuctionScreen(auctionId: widget.auctionId),
-                    ),
+                    onTap: () {
+                      if (requireLogin()) {
+                        return;
+                      }
+                      changeScreen(context, BidAuctionScreen(auctionId: widget.auctionId),);
+                    }
                   ),
                 ),
                 VerticalDivider(

@@ -1,21 +1,40 @@
 class BuyNowCategoryModel {
   final int code;
   final String message;
-  final List<BuyNowCategory> data;
+  final CategoryDataWrapper? data;
 
   BuyNowCategoryModel({
     required this.code,
     required this.message,
-    required this.data,
+    this.data,
   });
 
   factory BuyNowCategoryModel.fromJson(Map<String, dynamic> json) {
     return BuyNowCategoryModel(
       code: json['code'] ?? 0,
       message: json['message'] ?? '',
+      data: json['data'] != null
+          ? CategoryDataWrapper.fromJson(json['data'])
+          : null,
+    );
+  }
+}
+
+class CategoryDataWrapper {
+  final List<BuyNowCategory> data;
+  final int totalPages;
+
+  CategoryDataWrapper({
+    required this.data,
+    required this.totalPages,
+  });
+
+  factory CategoryDataWrapper.fromJson(Map<String, dynamic> json) {
+    return CategoryDataWrapper(
       data: (json['data'] as List? ?? [])
           .map((e) => BuyNowCategory.fromJson(e))
           .toList(),
+      totalPages: json['totalPages'] ?? 1,
     );
   }
 }

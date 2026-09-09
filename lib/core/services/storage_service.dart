@@ -8,49 +8,46 @@ class StorageKeys {
   static const String userEmail = 'user_email';
   static const String deliveryOption = 'delivery_option';
 }
-
 class StorageService {
-  static final StorageService _instance = StorageService._internal();
-  factory StorageService() => _instance;
-  StorageService._internal();
+  StorageService._();
 
-  Future<String?> getString(String key) async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(key);
+  static final StorageService instance = StorageService._();
+
+  late SharedPreferences _prefs;
+
+  Future<void> init() async {
+    _prefs = await SharedPreferences.getInstance();
   }
 
-  Future<void> setString(String key, String value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(key, value);
+  String? getString(String key) {
+    return _prefs.getString(key);
   }
 
-  Future<bool?> getBool(String key) async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(key);
+  void setString(String key, String value) {
+    _prefs.setString(key, value);
   }
 
-  Future<void> setBool(String key, bool value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(key, value);
+  bool? getBool(String key) {
+    return _prefs.getBool(key);
   }
 
-  Future<int?> getInt(String key) async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getInt(key);
+  void setBool(String key, bool value) {
+    _prefs.setBool(key, value);
   }
 
-  Future<void> setInt(String key, int value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(key, value);
+  int? getInt(String key) {
+    return _prefs.getInt(key);
   }
 
-  Future<void> remove(String key) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(key);
+  void setInt(String key, int value) {
+    _prefs.setInt(key, value);
   }
 
-  Future<void> clear() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
+  void remove(String key) {
+    _prefs.remove(key);
+  }
+
+  void clear() {
+    _prefs.clear();
   }
 }

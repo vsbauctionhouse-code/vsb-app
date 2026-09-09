@@ -1,0 +1,1012 @@
+﻿import 'package:Galleria/core/constant/app_assets.dart';
+import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/core/widgets/shimmer_effects.dart';
+import 'package:Galleria/modules/auctions/deposit/provider/deposit_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
+import 'package:provider/provider.dart';
+
+import '../../auctions/provider/auction_provider.dart';
+import '../../category/category_product.dart';
+import '../../category/provider/buy_now_category_provider.dart';
+import '../filter_result/page/filter_result.dart';
+import '../../profile/cms/provider/cms_provider.dart';
+import '../../sell_with_us/model/category_model.dart';
+import '../../sell_with_us/provider/sell_with_us_provider.dart';
+import '../../../core/common/dimensions.dart';
+import '../../../core/common/navigation.dart';
+import '../../../core/constant/colors.dart';
+import '../../../core/widgets/custom_buttons.dart';
+import '../../../core/widgets/custom_cached_image.dart';
+import '../../../core/widgets/custom_rows.dart';
+import '../../../core/widgets/place_bid_row.dart';
+
+class FilterBottomSheet extends StatefulWidget {
+  final ScrollController scrollController;
+  final bool isLiveAuction;
+  final bool isBuyNow;
+  final String? auctionId;
+
+  const FilterBottomSheet({
+    super.key,
+    required this.scrollController,
+    this.isLiveAuction = false,
+    this.auctionId,
+    this.isBuyNow = false,
+  });
+
+  @override
+  State<FilterBottomSheet> createState() => _FilterBottomSheetState();
+}
+
+class _FilterBottomSheetState extends State<FilterBottomSheet> {
+  String? selectedCategoryId;
+  String? selectedCategory;
+
+  String? selectedSubCategory;
+  String? selectedSubCategoryId;
+
+  String selectedPricing = "Low to High";
+  String selectedSort = "All";
+  // List<String> selectedStatus = [];
+  List<String> selectedType = [];
+  RangeValues priceRange = const RangeValues(1000, 20000);
+  DateTime? selectedDate;
+
+  final categories = ["Category A", "Category B", "Category C"];
+  final pricing = ["Low to High", "High to Low"];
+  final sort = [
+    "Ending Soonest",
+    "Newly Listed",
+  ];
+  final auctionType = ["Live", "Upcoming", "Past", "BuyNow"];
+
+  List<String> getSelectedTypes() {
+    return selectedType.map((type) {
+      switch (type) {
+        case "LIVE":
+          return "LIVE";
+        case "UPCOMING":
+          return "UPCOMING";
+        case "PAST":
+          return "PAST";
+        case "BUYNOW":
+          return "BUYNOW";
+        default:
+          return type.toUpperCase();
+      }
+    }).toList();
+  }
+
+  int getSortValue() {
+    return selectedPricing == "Low to High" ? 1 : -1;
+  }
+
+  String? getSortBy() {
+    switch (selectedSort) {
+      case "Ending Soonest":
+        return "END-SOON";
+      case "Newly Listed":
+        return "NEW-LISTED";
+      default:
+        return null;
+    }
+  }
+
+  String? getStartDate() {
+    if (selectedDate == null) return null;
+
+    return selectedDate!.toUtc().toIso8601String();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<SellWithUsProvider>(context, listen: false)
+          .fetchSellCategories();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        controller: widget.scrollController,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 12,
+            right: 12,
+            top: 12,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+
+              const Text(
+                "Filter",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+
+              const HeightGap(gap: 0.030),
+              sectionTitle("Sort By Category"),
+
+              Consumer<SellWithUsProvider>(builder: (context, provider, child) {
+                if (provider.isLoading) {
+                  return buildCategoryShimmer();
+                }
+
+                List<CategoryModel> categories = provider.categoryList;
+
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: categories.map((cat) {
+                    return customChoiceChip(
+                      label: cat.categoryName,
+                      isSelected: selectedCategoryId == cat.id,
+                      onTap: () {
+                        setState(() {
+                          selectedCategory = cat.categoryName;
+                          selectedCategoryId = cat.id;
+
+                          selectedSubCategory = null;
+                          selectedSubCategoryId = null;
+                        });
+
+                        final provider = context.read<SellWithUsProvider>();
+                        provider.clearSubCategories();
+                        provider.fetchSubCategories(cat.id);
+                      },
+                    );
+                  }).toList(),
+                );
+              }),
+
+              Consumer<SellWithUsProvider>(
+                builder: (context, provider, child) {
+                  if (selectedCategoryId == null) {
+                    return const SizedBox.shrink();
+                  }
+
+                  if (provider.isSubLoading) {
+                    return buildCategoryShimmer();
+                  }
+
+                  final subCategories = provider.subCategoryList;
+
+                  if (subCategories.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const HeightGap(gap: 0.030),
+                      sectionTitle("Sort By Sub Category"),
+                      const HeightGap(gap: 0.010),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: subCategories.map((subCat) {
+                          return customChoiceChip(
+                            label: subCat.name,
+                            isSelected: selectedSubCategoryId == subCat.id,
+                            onTap: () {
+                              setState(() {
+                                selectedSubCategory = subCat.name;
+                                selectedSubCategoryId = subCat.id;
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  );
+                },
+              ),
+              const HeightGap(gap: 0.030),
+
+              sectionTitle("By Pricing"),
+
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: pricing.map((pri) {
+                  return customChoiceChip(
+                    label: pri,
+                    isSelected: selectedPricing == pri,
+                    onTap: () => setState(() => selectedPricing = pri),
+                  );
+                }).toList(),
+              ),
+
+              const HeightGap(gap: 0.030),
+
+              if (!widget.isLiveAuction && !widget.isBuyNow) ...[
+                sectionTitle("Sort By"),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: sort.map((sort) {
+                    return customChoiceChip(
+                      label: sort,
+                      isSelected: selectedSort == sort,
+                      onTap: () => setState(() => selectedSort = sort),
+                    );
+                  }).toList(),
+                ),
+                const HeightGap(gap: 0.030),
+              ],
+
+              if (!widget.isLiveAuction && !widget.isBuyNow) ...[
+                sectionTitle("Auction Type"),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: auctionType.map((status) {
+                    final isSelected = selectedType.contains(status);
+                    return customChoiceChip(
+                      label: status,
+                      isSelected: isSelected,
+                      onTap: () {
+                        setState(() {
+                          isSelected
+                              ? selectedType.remove(status)
+                              : selectedType.add(status);
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+                const HeightGap(gap: 0.030),
+              ],
+              // sectionTitle("Auction Type"),
+              //
+              // Wrap(
+              //   spacing: 8,
+              //   runSpacing: 8,
+              //   children: auctionType.map((type) {
+              //     final isSelected = selectedType.contains(type);
+              //     return customChoiceChip(
+              //       label: type,
+              //       isSelected: isSelected,
+              //       onTap: () {
+              //         setState(() {
+              //           isSelected
+              //               ? selectedType.remove(type)
+              //               : selectedType.add(type);
+              //         });
+              //       },
+              //     );
+              //   }).toList(),
+              // ),
+              // const HeightGap(gap: 0.030),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  sectionTitle("Price Range"),
+                  Row(
+                    children: [
+                      Text("${priceRange.start.toInt()}INR - ",
+                          style: const TextStyle(fontSize: 12)),
+                      Text("${priceRange.end.toInt()}INR",
+                          style: const TextStyle(fontSize: 12)),
+                    ],
+                  ),
+                ],
+              ),
+
+              RangeSlider(
+                values: priceRange,
+                min: 1000,
+                max: 20000,
+                divisions: 100,
+                activeColor: primaryColor,
+                inactiveColor: Colors.grey.shade300,
+                labels: RangeLabels(
+                  "${priceRange.start.toInt()}INR",
+                  "${priceRange.end.toInt()}INR",
+                ),
+                onChanged: (values) {
+                  setState(() => priceRange = values);
+                },
+              ),
+
+              const HeightGap(gap: 0.010),
+
+              if (!widget.isLiveAuction && !widget.isBuyNow) ...[
+                sectionTitle("Date Filter"),
+                InkWell(
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2030),
+                    );
+                    if (picked != null) {
+                      setState(() => selectedDate = picked);
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey.shade300),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.calendar_today, size: 18),
+                        const SizedBox(width: 8),
+                        Text(
+                          selectedDate == null
+                              ? "Select Date"
+                              : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const HeightGap(gap: 0.020),
+              ],
+
+              Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      height: 40,
+                      backgroundColor: greyColor,
+                      text: "Clear All or close",
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      onTap: () {
+                        Navigator.pop(context);
+                        setState(() {
+                          selectedCategory = "Category A";
+                          selectedPricing = "Low to High";
+                          selectedSort = "All";
+                          selectedType.clear();
+                          priceRange = const RangeValues(100, 1000);
+                          selectedDate = null;
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AppButton(
+                        height: 40,
+                        backgroundColor: primaryColor,
+                        textColor: themeBlack,
+                        text: "Apply",
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        onTap: () {
+                          final filterData = {
+                            "categoryId": selectedCategoryId != null
+                                ? [selectedCategoryId]
+                                : [],
+                            "subCategoryId": selectedSubCategoryId != null
+                                ? [selectedSubCategoryId]
+                                : [],
+                            "minPrice": priceRange.start.toInt(),
+                            "maxPrice": priceRange.end.toInt(),
+                            "sort": getSortValue(),
+                            if (widget.isLiveAuction &&
+                                widget.auctionId != null)
+                              "auctionId": widget.auctionId,
+                            if (widget.isBuyNow) "type": ["BUYNOW"],
+                            if (!widget.isLiveAuction) ...{
+                              "type": getSelectedTypes(),
+                              if (getSortBy() != null) "sortBy": getSortBy(),
+                              if (getStartDate() != null)
+                                "startDate": getStartDate(),
+                            }
+                          };
+
+                          debugPrint("Final Filter Body Data $filterData");
+
+                          changeScreen(
+                            context,
+                            FilterResult(
+                              filters: filterData,
+                              isLiveAuction: widget.isLiveAuction,
+                            ),
+                          );
+                        }),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Widget sectionTitle(String title) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      title,
+      style: const TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
+        color: Colors.black,
+      ),
+    ),
+  );
+}
+
+Widget customChoiceChip({
+  required String label,
+  required bool isSelected,
+  required VoidCallback onTap,
+}) {
+  return InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(20),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: isSelected ? primaryColor : themegrey,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: isSelected ? themeBlack : Colors.black),
+      ),
+    ),
+  );
+}
+
+class BidInstructionSheet extends StatefulWidget {
+
+
+  const BidInstructionSheet({super.key});
+
+  @override
+  State<BidInstructionSheet> createState() => _BidInstructionSheet();
+}
+
+class _BidInstructionSheet extends State<BidInstructionSheet> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<DepositProvider>().fetchDepositDetails();
+
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<DepositProvider>(builder: (context, provider, _) {
+      final amount = provider.depositAmount;
+      return SafeArea(
+        child: Padding(
+          padding: EdgeInsets.only(left: 10, right: 10, top: 2, bottom: 0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              HeightGap(gap: 0.01),
+              Center(
+                  child: Image.asset(AppAssets.lock, height: 70, width: 70)),
+              const HeightGap(gap: 0.01),
+              Center(
+                child: Text(
+                  "Security Deposit Required",
+                  style: TextStyle(
+                      fontSize: 18,
+                      color: themeBlack,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: AppFonts.timesNewRoman),
+                ),
+              ),
+              const HeightGap(gap: 0.01),
+              sectionTitle(
+                  "To start bidding, a refundable security deposit is required. This helps maintain a safe and trusted bidding environment."),
+              Container(
+                color: primaryColor,
+                width: double.infinity,
+                child: Padding(
+                  padding: const EdgeInsets.all(4.0),
+                  child: Column(
+                    children: [
+                      Center(
+                        child: provider.isLoading
+                            ? const CircularProgressIndicator(
+                                color: themeBlack)
+                            : Text(
+                                "INR ${amount.toDouble().toStringAsFixed(2)} (Refundable)",
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: themeBlack2,
+                                  fontFamily: AppFonts.timesNewRoman
+                                ),
+                              ),
+                      ),
+                      bullet("This amount will be locked as a safety deposit"),
+                      bullet("You can bid freely after payment"),
+                      bullet("No charges will be deducted unless policy is violated",),
+                    ],
+                  ),
+                ),
+              ),
+              const HeightGap(gap: 0.015),
+               Text(
+                "Refund Assurance",
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700,fontFamily: AppFonts.helvetica,color: themeBlack.withValues(alpha: 0.8)),
+              ),
+              HeightGap(gap: 0.005),
+              bullet("This amount will be locked as a safety deposit"),
+              bullet("You can bid freely after payment"),
+              bullet("No charges will be deducted unless policy is violated"),
+              const HeightGap(gap: 0.010),
+               Text(
+                "Refunds are processed within 5–10 business days after account closure.",
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                  fontStyle: FontStyle.italic,
+                  fontFamily: AppFonts.helvetica,
+                  color: themeBlack.withValues(alpha: 0.8)
+                ),
+              ),
+              const HeightGap(gap: 0.015),
+               Text(
+                "Why This Deposit?",
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700,fontFamily: AppFonts.helvetica,color: themeBlack.withValues(alpha: 0.8)),
+              ),
+              const HeightGap(gap: 0.005),
+              bullet("This amount will be locked as a safety deposit"),
+              bullet("You can bid freely after payment"),
+              bullet("No charges will be deducted unless policy is violated"),
+              const HeightGap(gap: 0.015),
+              Center(
+                child: const Text(
+                  "By continuing, you agree to our Security Deposit Policy \nand Terms & Conditions",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      fontStyle: FontStyle.italic,
+                    fontFamily: AppFonts.helvetica
+                  ),
+                ),
+              ),
+              const HeightGap(gap: 0.040),
+              PayNowRow(
+                amount: amount,
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
+  Widget sectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        title,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+            fontSize: 13,
+            fontFamily: AppFonts.helvetica,
+            fontWeight: FontWeight.w400,
+            color: themeBlack),
+      ),
+    );
+  }
+}
+
+class BidHistorySheet extends StatefulWidget {
+  final String auctionId;
+  final String? productId;
+  final String? lotId;
+  final ScrollController scrollController;
+  final String auctionTime;
+  final bool? isPastAuction;
+  final bool? isUpcomingAuction;
+
+  const BidHistorySheet({
+    super.key,
+    required this.scrollController,
+    required this.auctionId,
+    this.productId,
+    this.isUpcomingAuction,
+    this.lotId,
+    required this.auctionTime,
+    this.isPastAuction,
+  });
+
+  @override
+  State<BidHistorySheet> createState() => _BidHistorySheet();
+}
+
+class _BidHistorySheet extends State<BidHistorySheet> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AuctionProvider>().fetchBidHistory(
+            auctionId: widget.auctionId,
+            productId: widget.productId,
+            lotId: widget.lotId,
+          );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Consumer<AuctionProvider>(
+        builder: (context, provider, _) {
+          return SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            controller: widget.scrollController,
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 12,
+                right: 12,
+                top: 2,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade400,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    "Bid History (${provider.history.length})",
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: AppFonts.timesNewRoman),
+                  ),
+                  const SizedBox(height: 10),
+                  if (provider.isLoading) buildBidHistoryShimmer(),
+                  if (provider.error != null)
+                    Center(child: Text(provider.error!)),
+                  if (!provider.isLoading && provider.history.isEmpty)
+                    Center(
+                      child: Text(
+                        (widget.isPastAuction ?? false)
+                            ? "No bidding activity found for this auction."
+                            : (widget.isUpcomingAuction ?? false)
+                                ? "Bidding will begin in ${widget.auctionTime}.\nPlease check back once the bid goes live."
+                                : "No bids were placed.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ),
+                  if (provider.history.isNotEmpty)
+                    ...provider.history.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final bid = entry.value;
+
+                      final date = DateTime.tryParse(bid.addedDate)?.toLocal();
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: HistoryRowContainer(
+                          circleText: "${index + 1}",
+                          label: "Bid by ${bid.userName}",
+                          amount: "${bid.bidAmount} INR",
+                          bottomRightText: date != null
+                              ? "${date.day}-${date.month}-${date.year} "
+                                  "${date.hour.toString().padLeft(2, '0')}:"
+                                  "${date.minute.toString().padLeft(2, '0')}"
+                              : "",
+                          circleColor: themeBlack,
+                        ),
+                      );
+                    }),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class ContactInfoSheet extends StatefulWidget {
+  final ScrollController scrollController;
+
+  const ContactInfoSheet({super.key, required this.scrollController});
+
+  @override
+  State<ContactInfoSheet> createState() => _ContactInfoSheet();
+}
+
+class _ContactInfoSheet extends State<ContactInfoSheet> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CMSProvider>().fetchListingDetail();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        controller: widget.scrollController,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 12,
+            right: 12,
+            top: 2,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              Consumer<CMSProvider>(
+                builder: (context, provider, _) {
+                  if (provider.isLoading) {
+                    return buildContactInfoShimmer();
+                  }
+
+                  return Html(
+                    data: provider.listingDetail?.contactInfo ?? "",
+                  );
+                },
+              ),
+              const HeightGap(gap: 0.030),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class TransportCostSheet extends StatefulWidget {
+  final ScrollController scrollController;
+
+  const TransportCostSheet({super.key, required this.scrollController});
+
+  @override
+  State<TransportCostSheet> createState() => _TransportCostSheet();
+}
+
+class _TransportCostSheet extends State<TransportCostSheet> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CMSProvider>().fetchListingDetail();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        controller: widget.scrollController,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 12,
+            right: 12,
+            top: 2,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+
+              Consumer<CMSProvider>(
+                builder: (context, provider, _) {
+                  return Html(
+                    data: provider.listingDetail?.transportCost ?? "",
+                  );
+                },
+              ),
+
+              const HeightGap(gap: 0.020),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class PurchaseInfoSheet extends StatefulWidget {
+  final ScrollController scrollController;
+
+  const PurchaseInfoSheet({super.key, required this.scrollController});
+
+  @override
+  State<PurchaseInfoSheet> createState() => _PurchaseInfoSheet();
+}
+
+class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CMSProvider>().fetchListingDetail();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        controller: widget.scrollController,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 12,
+            right: 12,
+            top: 2,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              Consumer<CMSProvider>(
+                builder: (context, provider, _) {
+                  return Html(
+                    data: provider.listingDetail?.purchaseInfo ?? "",
+                  );
+                },
+              ),
+              const HeightGap(gap: 0.020),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+
+void openCommonBottomSheet({
+  required Widget Function(ScrollController controller) builder,
+  double initialSize = 0.6,
+  double minSize = 0.5,
+  double maxSize = 0.9,
+}) {
+  showModalBottomSheet(
+    context: NavigationService.context!,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) {
+      return DraggableScrollableSheet(
+        initialChildSize: initialSize,
+        minChildSize: minSize,
+        maxChildSize: maxSize,
+        expand: false,
+        builder: (context, scrollController) {
+          return Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: builder(scrollController),
+          );
+        },
+      );
+    },
+  );
+}
+
+
+
+
+void openCommonBottomSheetSecond({
+  required BuildContext context,
+  required Widget item,
+  double initialSize = 0.6,
+  double minSize = 0.5,
+  double maxSize = 0.9,
+}) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    builder: (_) {
+      return item;
+    },
+  );
+}

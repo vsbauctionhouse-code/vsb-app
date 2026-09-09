@@ -4,6 +4,11 @@ import 'package:Galleria/core/constant/colors.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_typeahead/flutter_typeahead.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:provider/provider.dart';
+import '../../modules/profile/address_book/model/place_suggestion_model.dart';
+import '../../modules/profile/address_book/provider/location_provider.dart';
 
 class CustomTextField extends StatelessWidget {
   final String label;
@@ -312,63 +317,169 @@ class SearchFilterRow extends StatelessWidget {
 
 
 class MapFilterRow extends StatelessWidget {
-  final TextEditingController? controller;
-  final VoidCallback? onFilterTap;
-  final ValueChanged<String>? onChanged;
+  final Function(LatLng latLng) onLocationSelected;
+  final VoidCallback onMyLocationTap;
 
   const MapFilterRow({
     super.key,
-    this.controller,
-    this.onFilterTap,
-    this.onChanged,
+    required this.onLocationSelected,
+    required this.onMyLocationTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            height: 40,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade100,
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: controller,
-                    onChanged: onChanged,
-                    decoration: const InputDecoration(
-                      hintText: "Map Pin Address....",
-                      hintStyle: TextStyle(color: Colors.grey,fontSize: 14),
-                      border: InputBorder.none,
-                      isDense: true,
-                    ),
-                  ),
+    return Consumer<LocationProvider>(
+      builder: (context, provider, _) {
+        return Row(
+          children: [
+            Expanded(
+              child: Container(
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: Colors.grey.shade300),
                 ),
-                const SizedBox(width: 8),
-                InkWell(
-                  onTap: () {},
-                  borderRadius: BorderRadius.circular(4),
-                  child: Container(
-                    height: 40,width: 42,
-                    decoration: BoxDecoration(
-                      color: Colors.black,
-                      borderRadius: BorderRadius.circular(4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TypeAheadField<PlaceSuggestionsModel>(
+                        hideOnUnfocus: true,
+                        controller: provider.controller,
+                        suggestionsCallback: (pattern) async {
+                          if (pattern.trim().isEmpty) return [];
+                          return await provider.fetchPlaceSuggestions(pattern);
+                        },
+                        loadingBuilder: (context) => Container(
+                          height: 50,
+                          color: Colors.white,
+                          child: const Center(
+                            child: SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        ),
+                        emptyBuilder: (context) => Container(
+                          height: 50,
+                          color: Colors.white,
+                          child: const Center(
+                            child: Text(
+                              "No Place Found",
+                              style: TextStyle(fontSize: 13, color: Colors.grey),
+                            ),
+                          ),
+                        ),
+                        itemBuilder: (context, suggestion) {
+                          return Container(
+                            color: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.location_on, color: primaryColor, size: 20),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        suggestion.structuredFormatting.mainText,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                          color: themeBlack,
+                                        ),
+                                      ),
+                                      Text(
+                                        suggestion.description,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                        onSelected: (suggestion) async {
+                          FocusScope.of(context).unfocus();
+                          provider.controller.text = suggestion.description;
+
+                          final latLng = await provider.fetchPlaceCoordinates(
+                            suggestion.placeId,
+                          );
+
+                          if (latLng != null) {
+                            onLocationSelected(latLng);
+                          }
+                        },
+                        builder: (context, textController, focusNode) {
+                          return TextField(
+                            controller: textController,
+                            focusNode: focusNode,
+                            style: const TextStyle(fontSize: 14, color: themeBlack),
+                            decoration: InputDecoration(
+                              hintText: "Map pin address....",
+                              hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 12,
+                              ),
+                              suffixIcon: provider.controller.text.isNotEmpty
+                                  ? GestureDetector(
+                                onTap: () => provider.clearSuggested(),
+                                child: const Icon(
+                                  Icons.cancel,
+                                  color: Colors.grey,
+                                  size: 18,
+                                ),
+                              )
+                                  : null,
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                    child: Center(
-                      child: Icon(Icons.my_location,color: appWhite,size: 22),
+                    InkWell(
+                      onTap: () {
+                        provider.clearSuggested();
+                        onMyLocationTap();
+                      },
+                      child: Container(
+                        height: 44,
+                        width: 44,
+                        decoration: BoxDecoration(
+                          color: themeBlack,
+                          borderRadius: const BorderRadius.only(
+                            topRight: Radius.circular(5),
+                            bottomRight: Radius.circular(5),
+                          ),
+                        ),
+                        child: const Center(
+                          child: Icon(Icons.my_location, color: appWhite, size: 20),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 }

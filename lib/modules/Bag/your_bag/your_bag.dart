@@ -1,9 +1,11 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../../core/common/dimensions.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/common/toaster.dart';
@@ -36,9 +38,10 @@ class _YourBagState extends State<YourBag> {
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      context.read<AddressProvider>().fetchUserAddresses();
+    final cartProviders = cartProvider();
 
+    runAfterBuild(()async {
+      addressProvider().fetchUserAddresses();
       final prefs = await SharedPreferences.getInstance();
       deliveryIndex = prefs.getInt("delivery_option");
 
@@ -48,10 +51,16 @@ class _YourBagState extends State<YourBag> {
       final productIds = items.map((e) => e.productId).toList();
 
       if (productIds.isNotEmpty) {
-        context
-            .read<CartProvider>()
-            .updateCart(productIds: productIds, bagBox: bagBox);
+        cartProviders.updateCart(productIds: productIds, bagBox: bagBox);
       }
+
+      if(cartProviders.lastRemovedMessage != null){
+        ToastUtil.showToast(cartProviders.lastRemovedMessage!);
+        cartProviders.clearMessage();
+      }
+
+      cmsProvider().fetchListingDetail();
+
     });
   }
 
@@ -60,6 +69,7 @@ class _YourBagState extends State<YourBag> {
   @override
   Widget build(BuildContext context) {
     final box = Hive.box<CartItem>('cartBox');
+
 
     if (box.values.isEmpty) {
       return Scaffold(
@@ -84,12 +94,6 @@ class _YourBagState extends State<YourBag> {
                 style: TextStyle(color: Colors.grey),
               ),
               const SizedBox(height: 20),
-              // ElevatedButton(
-              //   onPressed: () {
-              //     replaceScreen(context, BuyNow());
-              //   },
-              //   child: const Text("Start Shopping"),
-              // )
             ],
           ),
         ),
@@ -100,16 +104,7 @@ class _YourBagState extends State<YourBag> {
 
     final addressProvider = context.watch<AddressProvider>();
     final selectedAddressId = addressProvider.selectedAddress?.id;
-
     final cartProvider = context.watch<CartProvider>();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (cartProvider.lastRemovedMessage != null) {
-        showSnackBar(cartProvider.lastRemovedMessage!, context);
-        cartProvider.clearMessage();
-      }
-      context.read<CMSProvider>().fetchListingDetail();
-    });
 
     return Scaffold(
       backgroundColor: appWhite,
@@ -185,246 +180,6 @@ class _YourBagState extends State<YourBag> {
     );
   }
 
-  // @override
-  // Widget build(BuildContext context) {
-  //
-  //   final totalPrice = context.watch<CartProvider>().cart?.data.totalPrice ?? 0;
-  //   // double totalPrice = bagBox.values.fold(
-  //   //   0,
-  //   //       (sum, item) => sum + double.parse(item.price),
-  //   // );
-  //   final addressProvider = context.watch<AddressProvider>();
-  //   final selectedAddressId = addressProvider.selectedAddress?.id;
-  //
-  //   final cartProvider = context.watch<CartProvider>();
-  //
-  //   WidgetsBinding.instance.addPostFrameCallback((_) {
-  //     if (cartProvider.lastRemovedMessage != null) {
-  //       showSnackBar(cartProvider.lastRemovedMessage!, context);
-  //       cartProvider.clearMessage();
-  //     }
-  //     context.read<CMSProvider>().fetchListingDetail();
-  //   });
-  //
-  //   return Scaffold(
-  //     backgroundColor: appWhite,
-  //     appBar: const CustomAppBar(
-  //       title: "Your Bag",
-  //     ),
-  //     body: SingleChildScrollView(
-  //       physics: NeverScrollableScrollPhysics(),
-  //       child: Padding(
-  //         padding: const EdgeInsets.symmetric(vertical: 12.0,horizontal: 12),
-  //         child: Column(
-  //           crossAxisAlignment: CrossAxisAlignment.start,
-  //           children: [
-  //             if (deliveryIndex == 1) ...[
-  //               const HeightGap(gap: 0.010),
-  //               ShippingAddSection(),
-  //             ],
-  //             const HeightGap(gap: 0.010),
-  //             TitleActionRow(
-  //               title: "",
-  //               actionText: "Add",
-  //               onActionTap: () {
-  //                 replaceScreen(context, BuyNow());
-  //               },
-  //             ),
-  //             ValueListenableBuilder(
-  //               valueListenable: Hive.box<CartItem>('cartBox').listenable(),
-  //               builder: (context, Box<CartItem> box, _) {
-  //                 if(box.values.isEmpty){
-  //                   return const Center(child: Text("Your bag is empty"));
-  //                 }
-  //
-  //                 final items = box.values.toList();
-  //
-  //                 final cartProvider = context.watch<CartProvider>();
-  //
-  //                 if (cartProvider.isLoading) {
-  //                   return const Center(child: CircularProgressIndicator());
-  //                 }
-  //                 if (kDebugMode) {
-  //                   print("OUT OF STOCK IDS: ${cartProvider.outOfStockIds}");
-  //                 }
-  //
-  //                 return ListView.builder(
-  //                   shrinkWrap: true,
-  //                   physics: const NeverScrollableScrollPhysics(),
-  //                   itemCount: items.length,
-  //                   itemBuilder: (context, index) {
-  //                     final item = items[index];
-  //
-  //                     return ImageRowSection(item: item);
-  //                   },
-  //                 );
-  //                 // return ListView.builder(
-  //                 //   shrinkWrap: true,
-  //                 //   physics: const NeverScrollableScrollPhysics(),
-  //                 //   itemCount: items.length,
-  //                 //   itemBuilder: (context, index) {
-  //                 //     final item = items[index];
-  //                 //
-  //                 //     final isOutOfStock =
-  //                 //     cartProvider.outOfStockIds.contains(item.productId);
-  //                 //
-  //                 //
-  //                 //     print("Hive ID: ${item.productId}");
-  //                 //     print("API IDS: ${cartProvider.outOfStockIds}");
-  //                 //
-  //                 //     return Stack(
-  //                 //       children: [
-  //                 //         Opacity(
-  //                 //           opacity: isOutOfStock ? 0.4 : 1,
-  //                 //           child: ImageRowSection(item: item),
-  //                 //         ),
-  //                 //
-  //                 //         if (isOutOfStock)
-  //                 //           Positioned.fill(
-  //                 //             child: Container(
-  //                 //               color: Colors.white.withOpacity(0.6),
-  //                 //               child: Column(
-  //                 //                 mainAxisAlignment: MainAxisAlignment.center,
-  //                 //                 children: [
-  //                 //                   const Text(
-  //                 //                     "Out of Stock",
-  //                 //                     style: TextStyle(
-  //                 //                       color: Colors.red,
-  //                 //                       fontWeight: FontWeight.bold,
-  //                 //                     ),
-  //                 //                   ),
-  //                 //                   const SizedBox(height: 6),
-  //                 //
-  //                 //                   GestureDetector(
-  //                 //                     onTap: () {
-  //                 //                       final keyToRemove = bagBox.keys.firstWhere(
-  //                 //                             (key) =>
-  //                 //                         bagBox.get(key)?.productId == item.productId,
-  //                 //                         orElse: () => null,
-  //                 //                       );
-  //                 //
-  //                 //                       if (keyToRemove != null) {
-  //                 //                         bagBox.delete(keyToRemove);
-  //                 //                       }
-  //                 //                     },
-  //                 //                     child: const Text(
-  //                 //                       "Remove",
-  //                 //                       style: TextStyle(
-  //                 //                         decoration: TextDecoration.underline,
-  //                 //                         color: Colors.black,
-  //                 //                       ),
-  //                 //                     ),
-  //                 //                   )
-  //                 //                 ],
-  //                 //               ),
-  //                 //             ),
-  //                 //           ),
-  //                 //       ],
-  //                 //     );
-  //                 //   },
-  //                 // );
-  //               },
-  //             ),
-  //             const HeightGap(gap: 0.020),
-  //
-  //             ValueListenableBuilder(
-  //               valueListenable: Hive.box<CartItem>('cartBox').listenable(),
-  //               builder: (context, Box<CartItem> box, _) {
-  //                 final items = box.values.toList();
-  //
-  //                 final cartProvider = context.watch<CartProvider>();
-  //
-  //                 final filteredItems = items.where((item) {
-  //                   return !cartProvider.outOfStockIds.contains(item.productId);
-  //                 }).toList();
-  //
-  //                 return BillingContainer(
-  //                   items: filteredItems,
-  //                 );
-  //               },
-  //             ),
-  //             const HeightGap(gap: 0.020),
-  //             Consumer<CMSProvider>(
-  //               builder: (context, provider, _) {
-  //
-  //                 if (provider.isLoading) {
-  //                   return const Center(child: CircularProgressIndicator());
-  //                 }
-  //
-  //                 return Html(
-  //                   data: provider.listingDetail?.contactInfo ?? "",
-  //                 );
-  //               },
-  //             ),
-  //             // Text(
-  //             //   "Have any questions?",
-  //             //   style: TextStyle(
-  //             //     fontSize: 16,
-  //             //     color: Colors.black,
-  //             //     fontWeight: FontWeight.w600,
-  //             //   ),
-  //             // ),
-  //             // const HeightGap(gap: 0.0030),
-  //             // Text(
-  //             //   "It has survived not  only five centuries, but also the leap into electronic typesetting,  remaining essentially unchanged. ",
-  //             //   style: TextStyle(fontSize: 13,color: Colors.black,fontWeight: FontWeight.w400),
-  //             // ),
-  //             // const HeightGap(gap: 0.010),
-  //             // Row(
-  //             //   children: [
-  //             //     Image.asset(
-  //             //       AppAssets.call,
-  //             //       height: 20,width: 20,
-  //             //     ),
-  //             //     SizedBox(width: 10),
-  //             //     Text(
-  //             //       "+44 09876543210",
-  //             //       style: TextStyle(
-  //             //         fontSize: 14,
-  //             //         color: Colors.black,
-  //             //         fontWeight: FontWeight.w400,
-  //             //       ),
-  //             //     ),
-  //             //   ],
-  //             // ),
-  //             // const HeightGap(gap: 0.010),
-  //             // Row(
-  //             //   children: [
-  //             //     Image.asset(
-  //             //       AppAssets.call,
-  //             //       height: 20,width: 20,
-  //             //     ),
-  //             //     SizedBox(width: 10),
-  //             //     Text(
-  //             //       "+44 09876543210",
-  //             //       style: TextStyle(
-  //             //         fontSize: 14,color: Colors.black,fontWeight: FontWeight.w400),
-  //             //     ),
-  //             //   ],
-  //             // ),
-  //             // const HeightGap(gap: 0.010),
-  //             // Row(
-  //             //   children: [
-  //             //     Image.asset(
-  //             //       AppAssets.sms,
-  //             //       height: 20,width: 20,
-  //             //     ),
-  //             //     SizedBox(width: 10),
-  //             //     Text(
-  //             //       "example123@gmail.com",
-  //             //       style: TextStyle(
-  //             //         fontSize: 14,color: Colors.black,fontWeight: FontWeight.w400),
-  //             //     ),
-  //             //   ],
-  //             // ),
-  //             // const HeightGap(gap: 0.30),
-  //           ],
-  //         ),
-  //       ),
-  //     ),
-  //     bottomNavigationBar: _bottomPriceBar(selectedAddressId, totalPrice),
-  //   );
-  // }
   Widget _bottomPriceBar(String? addressId, int totalPrice) {
     return SafeArea(
       child: Container(
@@ -442,32 +197,13 @@ class _YourBagState extends State<YourBag> {
         child: Row(
           children: [
             Text(
-              "$totalPrice INR", // "${widget.price} INR",
+              "$totalPrice INR",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Consumer<BuyNowProvider>(
                 builder: (context, provider, _) {
-                  if (provider.isPurchasing) {
-                    return Container(
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Colors.black,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: const SizedBox(
-                        height: 18,
-                        width: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      ),
-                    );
-                  }
-
                   return AppButton(
                       height: 40,
                       isLoading: provider.isPurchasing,
@@ -476,16 +212,15 @@ class _YourBagState extends State<YourBag> {
                       onTap: () async {
                         if (provider.isPurchasing) return;
                         if (addressId == null) {
-                          showSnackBar("Please select address", context);
+                          ToastUtil.showToast('Please select address');
                           return;
                         }
 
                         final items = bagBox.values.toList();
-                        final productIds =
-                            items.map((e) => e.productId).toList();
+                        final productIds = items.map((e) => e.productId).toList();
 
                         if (productIds.isEmpty) {
-                          showSnackBar("Your bag is empty", context);
+                          ToastUtil.showToast('Your bag is empty');
                           return;
                         }
                         try {
@@ -500,60 +235,31 @@ class _YourBagState extends State<YourBag> {
                           final cart = cartProvider.cart;
 
                           if (cart == null) {
-                            showSnackBar("Something went wrong", context);
+                            ToastUtil.showErrorToast('Something went wrong');
                             return;
                           }
 
                           if (cart.data.outOfStock.isNotEmpty) {
-                            final names = cart.data.outOfStock
-                                .map((e) => e.productName)
-                                .join(", ");
-
-                            showSnackBar("Out of stock: $names", context);
+                            final names = cart.data.outOfStock.map((e) => e.productName).join(", ");
+                            ToastUtil.showToast("Out of stock: $names");
                             return;
                           }
 
-                          final validProductIds =
-                              cart.data.inStock.map((e) => e.id).toList();
+                          final validProductIds = cart.data.inStock.map((e) => e.id).toList();
 
-                          await context.read<BuyNowProvider>().purchaseBuyNow(
-                                context: context,
+                     await buyNowProvider().purchaseBuyNow(
+                                context: NavigationService.context!,
                                 productIds: validProductIds,
                                 addressId: addressId,
                               );
+
+
                         } catch (e) {
                           developerPrint(e);
                         } finally {
                           provider.setPurchasing(false);
                         }
                       }
-                      // onTap: () {
-                      //   if (addressId == null) {
-                      //     showSnackBar("Please select address", context);
-                      //     return;
-                      //   }
-                      //
-                      //   final items = bagBox.values.toList();
-                      //
-                      //   print("ITEM COUNT: ${items.length}");
-                      //   print("RAW ITEMS: $items");
-                      //
-                      //   final productIds = items.map((e) => e.productId).toList();
-                      //
-                      //   print("PRODUCT IDS: $productIds");
-                      //
-                      //
-                      //   if (productIds.isEmpty) {
-                      //     showSnackBar("Your bag is empty", context);
-                      //     return;
-                      //   }
-                      //
-                      //   context.read<BuyNowProvider>().purchaseBuyNow(
-                      //     context: context,
-                      //     productIds: productIds,
-                      //     addressId: addressId,
-                      //   );
-                      // }
                       );
                 },
               ),

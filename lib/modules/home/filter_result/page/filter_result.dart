@@ -4,7 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/app_assets.dart';
-import '../../../../core/widgets/filter_bottom_sheet.dart';
+import '../../../../core/widgets/custom_buttons.dart';
+import '../../bottomsheet/filter_bottom_sheet.dart';
 import '../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/custom_appbar.dart';
@@ -92,7 +93,7 @@ class _FilterResultState extends State<FilterResult> {
               Consumer<FilterProvider>(
                 builder: (context, provider, _) {
                   if (provider.isLoading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(child: CustomProgressIndicator());
                   }
                   if (provider.error != null) {
                     return Center(child: Text(provider.error!));

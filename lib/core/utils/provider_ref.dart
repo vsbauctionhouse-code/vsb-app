@@ -1,4 +1,5 @@
-﻿import 'package:Galleria/modules/dashboard/provider/bottom_tabs_provider.dart';
+﻿import 'package:Galleria/modules/profile/address_book/provider/location_provider.dart';
+import 'package:Galleria/modules/dashboard/provider/bottom_tabs_provider.dart';
 import 'package:provider/provider.dart';
 import '../services/navigation_service.dart';
 import '../../modules/authentication/provider/auth_provider.dart';
@@ -8,7 +9,7 @@ import '../../modules/auctions/deposit/provider/deposit_provider.dart';
 import '../../modules/auctions/deposit/provider/bid_payment_provider.dart';
 import '../../modules/auctions/live_auction/bid_auction/provider/user_bid_provider.dart';
 import '../../modules/buy_now/provider/buy_now_provider.dart';
-import '../../modules/category/provider/category_provider.dart';
+import '../../modules/category/provider/buy_now_category_provider.dart';
 import '../../modules/profile/address_book/provider/address_provider.dart';
 import '../../modules/profile/cms/provider/cms_provider.dart';
 import '../../modules/profile/favourites/provider/favourite_provider.dart';
@@ -75,3 +76,6 @@ ProductListProvider productListProvider() =>
 
 BottomTabsProvider bottomTabsProvider() =>
     Provider.of<BottomTabsProvider>(NavigationService.context!, listen: false);
+
+LocationProvider locationProvider() =>
+    Provider.of<LocationProvider>(NavigationService.context!, listen: false);

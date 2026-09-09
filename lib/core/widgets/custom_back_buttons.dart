@@ -1,3 +1,4 @@
+import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:flutter/material.dart';
 import '../constant/colors.dart';
 
@@ -9,7 +10,7 @@ class CustomBackButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap ?? () => Navigator.pop(context),
+      onTap: onTap ?? () => NavigationService.pop(),
       child: Container(
         width: 30,
         height: 30,

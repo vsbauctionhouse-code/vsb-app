@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../modules/auctions/provider/follow_provider.dart';
+import '../constant/app_assets.dart';
 import '../constant/colors.dart';
+import '../utils/is_login.dart';
 
 class AppButton extends StatelessWidget {
   final String text;
@@ -189,6 +193,9 @@ class FollowButton extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
+        if (requireLogin()) {
+          return;
+        }
         provider.toggleFollow(
           context: context,
           productId: productId,
@@ -215,6 +222,64 @@ class FollowButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class CustomProgressIndicator extends StatefulWidget {
+  const CustomProgressIndicator({
+    super.key,
+    this.color = primaryColor,
+    this.height = 40,
+    this.progressColor = Colors.white,
+  });
+  final Color? color;
+  final Color? progressColor;
+  final double height;
+  @override
+  State<CustomProgressIndicator> createState() => _CustomProgressIndicatorState();
+}
+
+class _CustomProgressIndicatorState extends State<CustomProgressIndicator>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late CurvedAnimation _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+
+    _animation = CurvedAnimation(parent: _controller, curve: Curves.linear);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) {
+        return Transform.rotate(
+          angle: _animation.value * 2 * math.pi,
+          child: Center(
+            child: Image.asset(
+              height: widget.height * 0.9,
+              AppAssets.loaderImage,
+              color: widget.color,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
+          ),
+        );
+      },
     );
   }
 }

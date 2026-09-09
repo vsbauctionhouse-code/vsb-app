@@ -1,20 +1,15 @@
+import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:Galleria/modules/dashboard/views/dashboard_tab_screen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../../core/api/api_service.dart';
-import '../../../core/common/navigation.dart';
 import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
-import '../../../core/launcher/app_launcher.dart';
-import '../../home/home_screen/page/home_screen.dart';
+import '../../../core/services/storage_service.dart';
 import '../screens/otp/otp_screen.dart';
 
 class AuthProvider extends ChangeNotifier {
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController otpController = TextEditingController();
+  final  _storageService  = StorageService.instance;
 
   bool signupLoader = false;
   bool loginLoader = false;
@@ -28,114 +23,95 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setSignupLoader(bool value) {
-    signupLoader = value;
+  bool _isLoginLoading = false;
+  bool get isLoginLoading => _isLoginLoading;
+
+  set isLoginLoading(bool value){
+    _isLoginLoading = value;
     notifyListeners();
   }
 
-  void setLoginLoader(bool value) {
-    loginLoader = value;
+  bool _isSignUpLoading = false;
+  bool get isSignUpLoading => _isSignUpLoading;
+
+  set isSignUpLoading(bool value){
+    _isSignUpLoading = value;
     notifyListeners();
   }
 
-  void setOtpLoader(bool value) {
-    otpLoader = value;
+
+  bool _isOtpLoading = false;
+  bool get isOtpLoading => _isOtpLoading;
+
+  set isOtpLoading(bool value){
+    _isOtpLoading = value;
     notifyListeners();
   }
 
-  Future<void> signupApi(BuildContext context) async {
-    setSignupLoader(true);
+
+  Future<void> signupApi(String email, String fullName) async {
+    isSignUpLoading = true;
 
     try {
       final res = await ApiClient().postJson(
         ApiConstants.signup,
         {
-          "email": emailController.text.trim(),
-          "fullName": nameController.text.trim(),
+          "email": email,
+          "fullName": fullName,
         },
       );
 
       if (res['code'] == 201) {
-        final prefs = await SharedPreferences.getInstance();
-
-        await prefs.setBool(PrefKeys.isSignedUp, true);
-        await prefs.remove(PrefKeys.isGuestUser);
-        await prefs.setString("user_email", emailController.text.trim());
-
-        // nameController.clear();
-        // emailController.clear();
-
-        if (context.mounted) {
-          changeScreen(context, const OtpScreen(isFromLogin: false));
-        }
+         _storageService.setBool(StorageKeys.isSignedUp, true);
+         _storageService.remove(StorageKeys.isGuestUser);
+         _storageService.setString(StorageKeys.userEmail,email);
+        NavigationService.push(OtpScreen(email: email));
       } else {
-        showSnackBar(res['message'] ?? "Signup failed", context);
+        ToastUtil.showErrorToast(res['message'] ?? "Signup failed");
       }
     } catch (e) {
-      showSnackBar(e.toString(), context);
+      ToastUtil.showErrorToast(e.toString());
     }
 
-    setSignupLoader(false);
+    isSignUpLoading = false;
   }
 
-  Future<void> clearControllers() async {
-    otpController.clear();
-    emailController.clear();
-    nameController.clear();
-    notifyListeners();
-  }
-
-  Future<void> loginApi(BuildContext context) async {
-    setLoginLoader(true);
+  Future<void> loginApi(String email) async {
+    isLoginLoading = true;
 
     try {
       final res = await ApiClient().postJson(
         ApiConstants.login,
         {
-          "email": emailController.text.trim(),
+          "email": email,
         },
       );
 
       if (res['code'] == 200 || res['code'] == 201) {
-        final prefs = await SharedPreferences.getInstance();
+         _storageService.setBool(StorageKeys.isSignedUp, true);
+         _storageService.remove(StorageKeys.isGuestUser);
 
-        await prefs.setBool(PrefKeys.isSignedUp, true);
-        await prefs.remove(PrefKeys.isGuestUser);
-        await prefs.setString("user_email", emailController.text.trim());
+        NavigationService.push(OtpScreen(email: email));
 
-        // emailController.clear();
-
-        if (context.mounted) {
-          changeScreen(context, const OtpScreen(isFromLogin: true));
-        }
       } else {
-        showSnackBar(res['message'] ?? "Login failed", context);
+        ToastUtil.showErrorToast(res['message'] ?? "Login failed");
       }
     } catch (e) {
-      showSnackBar(e.toString(), context);
+      ToastUtil.showErrorToast(e.toString());
     }
 
-    setLoginLoader(false);
+    isLoginLoading = false;
   }
 
-  Future<void> otpVerifyApi(BuildContext context) async {
-    setOtpLoader(true);
-
-    final prefs = await SharedPreferences.getInstance();
-    final email = prefs.getString("user_email");
-
-    if (email == null) {
-      showSnackBar("Session expired. Please login again.", context);
-      setOtpLoader(false);
-      return;
-    }
+  Future<void> otpVerifyApi(String email,String otp) async {
+    isOtpLoading = true;
 
     try {
       final res = await ApiClient().postJson(
         ApiConstants.otpVerify,
         {
           "email": email,
-          "otp": otpController.text.trim(),
+          "otp": otp,
           "fcmToken": _fcmToken,
         },
       );
@@ -144,13 +120,12 @@ class AuthProvider extends ChangeNotifier {
         final token = res['data']?['token'];
 
         if (token == null || token.toString().isEmpty) {
-          showSnackBar("Token not received from server", context);
-          return;
+          ToastUtil.showToast("Token not received from server");
         }
 
-        await prefs.setString(PrefKeys.token, token);
-        await prefs.setBool(PrefKeys.isOtpVerified, true);
-        await prefs.remove("user_email");
+         _storageService.setString(StorageKeys.token, token);
+         _storageService.setBool(StorageKeys.isOtpVerified, true);
+         _storageService.remove( StorageKeys.userEmail);
 
         try {
           String? fcmToken = await FirebaseMessaging.instance.getToken();
@@ -162,36 +137,19 @@ class AuthProvider extends ChangeNotifier {
           debugPrint("FCM Error: $e");
         }
 
-        otpController.clear();
+        NavigationService.pushAndRemoveUntil(DashboardTabScreen());
 
-        if (context.mounted) {
-          clearAndNavigate(context, const DashboardTabScreen());
-        }
       } else {
-        showSnackBar(res['message'] ?? "OTP verification failed", context);
+        ToastUtil.showErrorToast(res['message'] ?? "OTP verification failed");
       }
+
     } catch (e) {
-      showSnackBar(e.toString(), context);
+      ToastUtil.showErrorToast(e.toString());
     }
 
-    setOtpLoader(false);
+    isOtpLoading = false;
   }
 
-  Future<void> logout(BuildContext context) async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.remove(PrefKeys.token);
-    await prefs.remove(PrefKeys.isOtpVerified);
-    await prefs.remove(PrefKeys.isSignedUp);
-    await prefs.remove(PrefKeys.isGuestUser);
-
-    if (context.mounted) {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const AppLauncher()),
-        (route) => false,
-      );
-    }
-  }
 
   Future<void> sendFcmTokenToServer(String token) async {
     try {
@@ -208,11 +166,4 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  @override
-  void dispose() {
-    nameController.dispose();
-    emailController.dispose();
-    otpController.dispose();
-    super.dispose();
-  }
 }

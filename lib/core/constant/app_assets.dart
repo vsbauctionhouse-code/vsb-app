@@ -12,6 +12,9 @@ class AppAssets {
   static const cart ="$iconBaseUrl/cart.png";
   static const phoneUser = '$imagesBaseUrl/phoneuser.png';
 
+  //todo: loader
+  static const loaderImage = '$imagesBaseUrl/loader_image.png';
+
   //todo: splash
   static const splashLogo = "$imagesBaseUrl/galleryImage.png";
   static const logoText = "$imagesBaseUrl/Galleria.png";

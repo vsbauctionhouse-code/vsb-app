@@ -15,7 +15,7 @@ import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_cached_image.dart';
 import '../../../core/widgets/custom_rows.dart';
-import '../../../core/widgets/filter_bottom_sheet.dart';
+import '../../home/bottomsheet/filter_bottom_sheet.dart';
 import '../../auctions/provider/auction_provider.dart';
 import '../../authentication/hive_local_storage/cart_item.dart';
 
@@ -66,7 +66,6 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
 
   void contactInfoSheet(BuildContext context) {
     openCommonBottomSheet(
-      context: context,
       initialSize: 0.50,
       builder: (controller) => ContactInfoSheet(
         scrollController: controller,
@@ -76,7 +75,6 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
 
   void transportCostSheet(BuildContext context) {
     openCommonBottomSheet(
-      context: context,
       initialSize: 0.55,
       builder: (controller) => TransportCostSheet(
         scrollController: controller,
@@ -86,7 +84,6 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
 
   void purchaseInfoSheet(BuildContext context) {
     openCommonBottomSheet(
-      context: context,
       initialSize: 0.65,
       builder: (controller) => PurchaseInfoSheet(
         scrollController: controller,
@@ -331,7 +328,7 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
                   ? "Go to Bag"
                   : "Buy Now",
               height: 40,
-              backgroundColor: widget.isActive ? themeBlack : Colors.grey,
+              backgroundColor: widget.isActive ? primaryColor : Colors.grey,
               onTap: (!widget.isActive)
                   ? null
                   : () {

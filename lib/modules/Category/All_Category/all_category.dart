@@ -1,15 +1,17 @@
 ﻿import 'dart:async';
+import 'package:Galleria/core/utils/provider_ref.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../core/common/navigation.dart';
 import '../../../core/constant/colors.dart';
-import '../../../core/widgets/filter_bottom_sheet.dart';
+import '../../../core/utils/run_after_build.dart';
 import '../../../core/widgets/carousel_custom_cards.dart';
 import '../../../core/widgets/custom_appbar.dart';
+import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/customtext_fields.dart';
 import '../../../core/widgets/shimmer_effects.dart';
-import '../category_product.dart';
-import '../provider/category_provider.dart';
+import '../../home/bottomsheet/filter_bottom_sheet.dart';
+import '../../home/bottomsheet/sub_category_sheet.dart';
+import 'package:Galleria/modules/category/provider/buy_now_category_provider.dart';
 
 class AllCategory extends StatefulWidget {
   const AllCategory({super.key});
@@ -19,67 +21,38 @@ class AllCategory extends StatefulWidget {
 }
 
 class _AllCategoryState extends State<AllCategory> {
-  void openFilterBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.75,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: FilterBottomSheet(scrollController: scrollController),
-            );
-          },
-        );
-      },
-    );
-  }
-  void subCategorySheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.50,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: SubCategorySheet(scrollController: scrollController),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  final TextEditingController _searchController = TextEditingController();
-
+  final ScrollController _scrollController = ScrollController();
   Timer? _debounce;
-
-  bool _isNavigating = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<BuyNowCategoryProvider>().fetchCategories();
+    _scrollController.addListener(_onScroll);
+
+    runAfterBuild(() {
+      buyNowCategoryProvider().refreshCategories();
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final currentScroll = _scrollController.position.pixels;
+
+    if (maxScroll - currentScroll <= 200) {
+      final provider = context.read<BuyNowCategoryProvider>();
+      if (provider.canLoadMore && !provider.isCategoryListLoading && !provider.isLoading && !provider.categoryLoading) {
+        provider.loadMoreCategories();
+      }
+    }
   }
 
   @override
@@ -89,87 +62,97 @@ class _AllCategoryState extends State<AllCategory> {
         title: "Categories",
       ),
       backgroundColor: appWhite,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+        child: Column(
+          children: [
+            Consumer<BuyNowCategoryProvider>(
+              builder: (context, provider, _) {
+                return SearchFilterRow(
+                  controller: provider.searchController,
+                  onChanged: (value) {
+                    if (_debounce?.isActive ?? false) _debounce!.cancel();
+                    _debounce = Timer(const Duration(milliseconds: 500), () {
+                      provider.searchCategories();
+                    });
+                  },
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: Consumer<BuyNowCategoryProvider>(
+                builder: (context, provider, _) {
+                  if (provider.isLoading || provider.categoryLoading) {
+                    return buildCategoryGridShimmer();
+                  }
 
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10.0,horizontal: 10),
-          child: Column(
-            children: [
-              SearchFilterRow(
-                controller: _searchController,
-                onChanged: (value) {
-                  if (_debounce?.isActive ?? false) _debounce!.cancel();
-                  _debounce = Timer(const Duration(milliseconds: 500), () {
-                    context.read<BuyNowCategoryProvider>().fetchCategories(search:value);
-                  });
-                },
-                // onFilterTap: () {
-                //   openFilterBottomSheet(context);
-                // },
-              ),
+                  if (provider.errorMessage != null && provider.categories.isEmpty) {
+                    return Center(child: Text(provider.errorMessage!));
+                  }
 
-              SizedBox(height: 10,),
-              Consumer<BuyNowCategoryProvider>(
-                  builder: (context, provider, _) {
-
-                    if (provider.categoryLoading) {
-                      return buildCategoryGridShimmer();
-                    }
-
-                    if (provider.categories.isEmpty) {
-                      return const Center(child: Text("No categories found"));
-                    }
-
-                    return GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.zero,
-                      itemCount: provider.categories.length,
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 10,
-                          mainAxisExtent: 215
+                  if (provider.categories.isEmpty) {
+                    return const Center(
+                      child: Text("No categories found", style: TextStyle(fontSize: 16, color: Colors.grey),
                       ),
-                      itemBuilder: (context, index) {
-                        final category = provider.categories[index];
-
-                        return CommonCategoryCard(
-                          image: category.categoryLogo,
-                          title: category.categoryName,
-                          label: "${category.totalItems} items",
-                            onTap: () async {
-
-                              if (_isNavigating) return;
-                              _isNavigating = true;
-
-                              final provider = context.read<BuyNowCategoryProvider>();
-
-                              await provider.fetchSubCategories(category.categoryId);
-
-                              if (provider.subCategories.isNotEmpty) {
-
-                                subCategorySheet(context);
-
-                              } else {
-
-                                changeScreen(
-                                  context,
-                                  CategoryProduct(
-                                    subCategoryName: category.categoryName,
-                                    subCategoryId: "",
-                                    categoryId: category.categoryId,
-                                  ),
-                                );
-                              }
-                              _isNavigating = false;
-                            }
-                        );
-                        },
                     );
-                  }),
-            ],
-          ),
+                  }
+
+                  return SingleChildScrollView(
+                    controller: _scrollController,
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            padding: EdgeInsets.zero,
+                            itemCount: provider.categories.length,
+                            gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 8,
+                              mainAxisSpacing: 10,
+                              mainAxisExtent: 215,
+                            ),
+                            itemBuilder: (context, index) {
+                              final category = provider.categories[index];
+
+                              return CommonCategoryCard(
+                                image: category.categoryLogo,
+                                title: category.categoryName,
+                                label: "${category.totalItems} items",
+                                onTap: () {
+                                  openCommonBottomSheet(
+                                    initialSize: 0.50,
+                                    builder: (controller) {
+                                      return SubCategorySheet(
+                                        scrollController: controller,
+                                        categoryId: category.categoryId,
+                                        provider: provider,
+                                      );
+                                    },
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                        if (provider.isCategoryListLoading)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16.0),
+                            child: Center(
+                              child: CustomProgressIndicator(),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );

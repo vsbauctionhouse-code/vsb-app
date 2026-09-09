@@ -1,13 +1,17 @@
 ﻿import 'dart:async';
 import 'package:Galleria/core/common/dimensions.dart';
-import 'package:Galleria/modules/category/provider/category_provider.dart';
+import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/core/widgets/custom_text.dart';
+import 'package:Galleria/modules/category/provider/buy_now_category_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../core/common/navigation.dart';
 import '../../core/constant/app_assets.dart';
 import '../../core/constant/colors.dart';
-import '../../core/widgets/filter_bottom_sheet.dart';
+import '../../core/utils/is_login.dart';
+import '../../core/utils/run_after_build.dart';
+import '../home/bottomsheet/filter_bottom_sheet.dart';
 import '../../core/widgets/carousel_custom_cards.dart';
 import '../../core/widgets/custom_appbar.dart';
 import '../../core/widgets/customtext_fields.dart';
@@ -53,12 +57,12 @@ class _CategoryProductState extends State<CategoryProduct> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<BuyNowCategoryProvider>().fetchProducts(
-            subCategoryId:
-                widget.subCategoryId?.isNotEmpty == true ? widget.subCategoryId : null,
-            categoryId: widget.categoryId,
-          );
+
+    runAfterBuild(() async {
+      buyNowCategoryProvider().fetchProducts(
+        subCategoryId: widget.subCategoryId?.isNotEmpty == true ? widget.subCategoryId : null,
+        categoryId: widget.categoryId,
+      );
     });
   }
 
@@ -83,7 +87,7 @@ class _CategoryProductState extends State<CategoryProduct> {
           builder: (context, scrollController) {
             return Container(
               decoration: const BoxDecoration(
-                color: Colors.white,
+                color: appWhite,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
               child: FilterBottomSheet(scrollController: scrollController),
@@ -124,59 +128,89 @@ class _CategoryProductState extends State<CategoryProduct> {
               Consumer<BuyNowCategoryProvider>(
                 builder: (context, provider, _) {
                   if (provider.productLoading) return buildCategoryGridShimmer();
-
                   final favProvider = context.watch<FavouriteProvider>();
+                  final hasBuyNow = provider.productData.buyNow.isNotEmpty;
+                  final hasAuction = provider.productData.auction.isNotEmpty;
+                  final hasOthers = provider.productData.others.isNotEmpty;
+
+                  if (!hasBuyNow && !hasAuction && !hasOthers) {
+                    return SizedBox(
+                      height: MediaQuery.of(context).size.height * 0.7,
+                      child:
+                      const Center(
+                        child: Text(
+                          "No Products Available",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
 
                   return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Buy Now products
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        padding: EdgeInsets.zero,
-                        itemCount: provider.productData.buyNow.length,
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 10,
-                          mainAxisExtent: 214,
-                        ),
-                        itemBuilder: (context, index) {
-                          final item = provider.productData.buyNow[index];
-                          final isFav = favProvider.favouriteModel?.data
-                                  .any((e) => e.product.id == item.id) ??
-                              false;
-                          return BuyNowCard(
-                            image: item.productPhotos.isNotEmpty
-                                ? item.productPhotos.first
-                                : AppAssets.imageNotFound,
-                            timerText: "",
-                            isFavourite: isFav,
-                            onFavouriteTap: () {
-                              if (isGuestUser) {
-                                showLoginRequiredDialog(context);
-                              } else {
+
+                      if(hasBuyNow)...[
+                        HeightGap(gap: 0.005),
+                        CustomText(text: 'By Now Products',fontSize: 13.5,color: themeBlack,fontWeight: FontWeight.w600,),
+
+                        // Buy Now products
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: EdgeInsets.zero,
+                          itemCount: provider.productData.buyNow.length,
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 8,
+                            mainAxisSpacing: 10,
+                            mainAxisExtent: 214,
+                          ),
+                          itemBuilder: (context, index) {
+                            final item = provider.productData.buyNow[index];
+                            final isFav = favProvider.favouriteModel?.data
+                                .any((e) => e.product.id == item.id) ??
+                                false;
+                            return BuyNowCard(
+                              image: item.productPhotos.isNotEmpty
+                                  ? item.productPhotos.first
+                                  : AppAssets.imageNotFound,
+                              timerText: "",
+                              isFavourite: isFav,
+                              onFavouriteTap: () {
+                                if (requireLogin()) {
+                                  return;
+                                }
                                 favProvider.toggleFavourite(
                                   context: context,
                                   productId: item.id,
                                   isFav: isFav,
                                 );
-                              }
-                            },
-                            title: item.productName,
-                            estimate: "Price",
-                            estAmount: "${item.sellPrice} INR",
-                            onTap: () => changeScreen(
-                              context,
-                              BuyDetailPage(
-                                productId: item.id,
-                                price: "${item.sellPrice}",
-                                isActive: item.isActive,
+                              },
+                              title: item.productName,
+                              estimate: "Price",
+                              estAmount: "${item.sellPrice} INR",
+                              onTap: () => changeScreen(
+                                context,
+                                BuyDetailPage(
+                                  productId: item.id,
+                                  price: "${item.sellPrice}",
+                                  isActive: item.isActive,
+                                ),
                               ),
-                            ),
-                          );
-                        },
-                      ),
+                            );
+                          },
+                        ),
+                      ],
+
+                     if(hasAuction)...[
+
+                      HeightGap(gap: 0.02),
+
+                      CustomText(text: 'Auction Products',fontSize: 13.5,color: themeBlack,fontWeight: FontWeight.w600,),
 
                       HeightGap(gap: 0.01),
 
@@ -215,6 +249,13 @@ class _CategoryProductState extends State<CategoryProduct> {
                           );
                         },
                       ),
+                      ],
+
+                      if(hasOthers)...[
+
+                      HeightGap(gap: 0.02),
+
+                      CustomText(text: 'Others Products',fontSize: 13.5,color: themeBlack,fontWeight: FontWeight.w600,),
 
                       HeightGap(gap: 0.01),
 
@@ -227,7 +268,7 @@ class _CategoryProductState extends State<CategoryProduct> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 8,
                           mainAxisSpacing: 10,
-                          mainAxisExtent: 255,
+                          mainAxisExtent: 226,
                         ),
                         itemBuilder: (context, index) {
                           final product = provider.productData.others[index];
@@ -241,19 +282,23 @@ class _CategoryProductState extends State<CategoryProduct> {
                             timerText: getTimeLeft(product.addedDate),
                             title: product.productName,
                             amount: "${product.estimatePrice} INR",
-                            onTap: () => changeScreen(
-                              context,
+                            others: true,
+                            onTap: () => changeScreen(context,
                               ItemDetailScreen(
                                 productId: product.id,
                                 auctionId: product.auctionId,
                                 auctionTime: formatDate(product.addedDate),
                                 activeStatus: false,
-                                others: false,
+                                others: true,
                               ),
                             ),
                           );
                         },
                       ),
+                      ],
+
+                      HeightGap(gap: 0.01),
+
                     ],
                   );
                 },
@@ -273,6 +318,7 @@ class _CategoryBidCard extends StatefulWidget {
   final String timerText;
   final String title;
   final String amount;
+  final bool others;
   final VoidCallback onTap;
 
   const _CategoryBidCard({
@@ -284,6 +330,7 @@ class _CategoryBidCard extends StatefulWidget {
     required this.title,
     required this.amount,
     required this.onTap,
+    this.others=false
   });
 
   @override
@@ -329,6 +376,7 @@ class _CategoryBidCardState extends State<_CategoryBidCard> {
             estimate: 'Current Bid',
             amount: widget.amount,
             bidAmount: bidText,
+            others: widget.others
           );
         },
       ),
