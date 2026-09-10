@@ -44,12 +44,14 @@ class BuyNowCategory {
   final String categoryName;
   final String categoryLogo;
   final int totalItems;
+  final bool isSubCategory;
 
   BuyNowCategory({
     required this.categoryId,
     required this.categoryName,
     required this.categoryLogo,
     required this.totalItems,
+    required this.isSubCategory,
   });
 
   factory BuyNowCategory.fromJson(Map<String, dynamic> json) {
@@ -58,6 +60,7 @@ class BuyNowCategory {
       categoryName: json['categoryName'] ?? '',
       categoryLogo: json['categoryLogo'] ?? '',
       totalItems: json['totalItems'] ?? 0,
+      isSubCategory: json['isSubCategory'] ?? false,
     );
   }
 }

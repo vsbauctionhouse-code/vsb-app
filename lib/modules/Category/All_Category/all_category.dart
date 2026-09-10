@@ -3,12 +3,14 @@ import 'package:Galleria/core/utils/provider_ref.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constant/colors.dart';
+import '../../../core/services/navigation_service.dart';
 import '../../../core/utils/run_after_build.dart';
 import '../../../core/widgets/carousel_custom_cards.dart';
 import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/customtext_fields.dart';
 import '../../../core/widgets/shimmer_effects.dart';
+import '../../category/category_product.dart';
 import '../../home/bottomsheet/filter_bottom_sheet.dart';
 import '../../home/bottomsheet/sub_category_sheet.dart';
 import 'package:Galleria/modules/category/provider/buy_now_category_provider.dart';
@@ -124,16 +126,23 @@ class _AllCategoryState extends State<AllCategory> {
                                 title: category.categoryName,
                                 label: "${category.totalItems} items",
                                 onTap: () {
-                                  openCommonBottomSheet(
-                                    initialSize: 0.50,
-                                    builder: (controller) {
-                                      return SubCategorySheet(
-                                        scrollController: controller,
-                                        categoryId: category.categoryId,
-                                        provider: provider,
-                                      );
-                                    },
-                                  );
+                                  if(!category.isSubCategory){
+                                    NavigationService.push(CategoryProduct(
+                                      subCategoryName: category.categoryName,
+                                      categoryId: category.categoryId,)
+                                    );
+                                  }else{
+                                    openCommonBottomSheet(
+                                      initialSize: 0.50,
+                                      builder: (controller) {
+                                        return SubCategorySheet(
+                                          scrollController: controller,
+                                          categoryId: category.categoryId,
+                                          provider: provider,
+                                        );
+                                      },
+                                    );
+                                  }
                                 },
                               );
                             },
