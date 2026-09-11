@@ -14,27 +14,54 @@ class AddressProvider extends ChangeNotifier {
   Address? _selectedAddress; //! Selected Address
   Address? get selectedAddress => _selectedAddress;
 
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+
   void selectAddress(Address address) {
     _selectedAddress = address;
     notifyListeners();
   }
 
   Future<void> fetchUserAddresses() async {
-    final jsonData = await ApiClient().get(ApiConstants.userAddress);
-    // final jsonData = await callGetApi(ApiConstants.userAddress);
+    _isLoading = true;
+    notifyListeners();
 
-    if (jsonData != null) {
-      _userAddressResponse = AddressResponse.fromJson(jsonData);
+    try {
+      final jsonData = await ApiClient().get(ApiConstants.userAddress);
 
-      if (_selectedAddress == null &&  // Auto-select first address if nothing selected
-          _userAddressResponse.data != null &&
-          _userAddressResponse.data!.isNotEmpty) {
-        _selectedAddress = _userAddressResponse.data!.first;
+      if (jsonData != null) {
+        _userAddressResponse = AddressResponse.fromJson(jsonData);
+
+        if (_selectedAddress == null &&
+            _userAddressResponse.data != null &&
+            _userAddressResponse.data!.isNotEmpty) {
+          _selectedAddress = _userAddressResponse.data!.first;
+        }
       }
-
+    } catch (e) {
+      debugPrint('fetchUserAddresses Error: $e');
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }
+
+  // Future<void> fetchUserAddresses() async {
+  //   final jsonData = await ApiClient().get(ApiConstants.userAddress);
+  //   // final jsonData = await callGetApi(ApiConstants.userAddress);
+  //
+  //   if (jsonData != null) {
+  //     _userAddressResponse = AddressResponse.fromJson(jsonData);
+  //
+  //     if (_selectedAddress == null &&  // Auto-select first address if nothing selected
+  //         _userAddressResponse.data != null &&
+  //         _userAddressResponse.data!.isNotEmpty) {
+  //       _selectedAddress = _userAddressResponse.data!.first;
+  //     }
+  //
+  //     notifyListeners();
+  //   }
+  // }
 
   bool _isAddingAddress = false;
   bool get isAddingAddress => _isAddingAddress;

@@ -1,6 +1,9 @@
 ﻿import 'dart:io';
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -27,8 +30,8 @@ class _SubmissionFormState extends State<SubmissionForm> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<SellWithUsProvider>(context, listen: false).fetchSellCategories();
+    runAfterBuild(()async{
+      await sellWithUsProvider().fetchSellCategories();
     });
   }
 
@@ -60,7 +63,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
                 leading: const Icon(Icons.photo_library),
                 title: const Text("Gallery"),
                 onTap: () {
-                  Navigator.pop(context);
+                  NavigationService.pop();
                   _pickFromSource(ImageSource.gallery);
                 },
               ),
@@ -68,7 +71,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
                 leading: const Icon(Icons.camera_alt),
                 title: const Text("Camera"),
                 onTap: () {
-                  Navigator.pop(context);
+                  NavigationService.pop();
                   _pickFromSource(ImageSource.camera);
                 },
               ),

@@ -43,8 +43,6 @@ Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-
-
   FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
 
   await Future.wait([Firebase.initializeApp() ,Hive.initFlutter()  , StorageService.instance.init()]);
@@ -55,6 +53,8 @@ void main() async {
 
   final socketService = SocketService();
   socketService.connect();
+
+
 
   runApp(
     MultiProvider(
@@ -96,176 +96,3 @@ void main() async {
     ),
   );
 }
-//
-// class MyApp extends StatelessWidget {
-//   const MyApp({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     const cacheSize200Mb = 300 * 1024 * 1024;
-//     PaintingBinding.instance.imageCache.maximumSizeBytes = cacheSize200Mb;
-//     return SafeArea(
-//       top: false,
-//       child: MaterialApp(
-//         debugShowCheckedModeBanner: false,
-//         theme: ThemeData(
-//           fontFamily: AppFonts.timesNewRoman,
-//         ),
-//         home: const SplashScreen(),
-//       ),
-//     );
-//   }
-// }
-//
-// class AppLifecycleHandler extends StatefulWidget {
-//   final Widget child;
-//   const AppLifecycleHandler({required this.child, super.key});
-//
-//   @override
-//   State<AppLifecycleHandler> createState() => _AppLifecycleHandlerState();
-// }
-//
-// class _AppLifecycleHandlerState extends State<AppLifecycleHandler>
-//     with WidgetsBindingObserver {
-//   @override
-//   void initState() {
-//     super.initState();
-//     WidgetsBinding.instance.addObserver(this);
-//   }
-//
-//   @override
-//   void dispose() {
-//     WidgetsBinding.instance.removeObserver(this);
-//     super.dispose();
-//   }
-//
-//   @override
-//   void didChangeAppLifecycleState(AppLifecycleState state) {
-//     final socket = SocketService();
-//
-//     if (state == AppLifecycleState.resumed) {
-//       if (kDebugMode) {
-//         debugPrint("App resumed → reconnect socket");
-//       }
-//       socket.connect();
-//     }
-//
-//     if (state == AppLifecycleState.paused) {
-//       if (kDebugMode) {
-//         debugPrint("App paused");
-//       }
-//     }
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return widget.child;
-//   }
-// }
-//
-// // void main() async {
-// //
-// //   WidgetsFlutterBinding.ensureInitialized();
-// //
-// //   await Hive.initFlutter();
-// //
-// //   Hive.registerAdapter(CartItemAdapter());
-// //
-// //   await Hive.openBox<CartItem>('cartBox');
-// //
-// //   final socketService = SocketService();
-// //   socketService.connect();
-// //
-// //   runApp(
-// //     AppLifecycleHandler(
-// //       child: MultiProvider(
-// //         providers: [
-// //           ChangeNotifierProvider(create: (_) => AuthProvider()),
-// //           ChangeNotifierProvider(create: (context) => ProfileProvider()),
-// //           ChangeNotifierProvider(create: (context) => AddressProvider()),
-// //           ChangeNotifierProvider(create: (context) => AuctionProvider()),
-// //           ChangeNotifierProvider(create: (context) => DepositProvider()),
-// //           ChangeNotifierProvider(create: (context) => BidPaymentProvider()),
-// //           ChangeNotifierProvider(create: (context) => CurrentBidProvider()),
-// //           ChangeNotifierProvider(create: (context) => BuyNowProvider()),
-// //           ChangeNotifierProvider(create: (context) => UserBidsProvider()),
-// //           ChangeNotifierProvider(create: (context) => CMSProvider()),
-// //           ChangeNotifierProvider(create: (context) => SellWithUsProvider()),
-// //           ChangeNotifierProvider(create: (context) => FavouriteProvider()),
-// //           ChangeNotifierProvider(create: (context) => BuyNowCategoryProvider()),
-// //           ChangeNotifierProvider(create: (context) => FollowProvider()),
-// //           ChangeNotifierProvider(create: (context) => FilterProvider()),
-// //           ChangeNotifierProvider(create: (context) => CartProvider()),
-// //         ],
-// //         child: SafeArea(
-// //           top: false,
-// //           bottom: true,
-// //           child: MaterialApp(
-// //             title: 'Galleria',
-// //             debugShowCheckedModeBanner: false,
-// //             theme: ThemeData(
-// //               fontFamily: AppFonts.timesNewRoman,),
-// //             // home: const SplashScreen(),
-// //           ),
-// //         ),
-// //       ),
-// //     ),
-// //   );
-// // }
-// //
-// // class MyApp extends StatelessWidget {
-// //   const MyApp({super.key});
-// //
-// //   @override
-// //   Widget build(BuildContext context) {
-// //     return MaterialApp(
-// //       debugShowCheckedModeBanner: false,
-// //       theme: ThemeData(
-// //         fontFamily: AppFonts.timesNewRoman,),
-// //       home: const SplashScreen(),
-// //     );
-// //   }
-// // }
-// //
-// // class AppLifecycleHandler extends StatefulWidget {
-// //   final Widget child;
-// //   const AppLifecycleHandler({required this.child, super.key});
-// //
-// //   @override
-// //   State<AppLifecycleHandler> createState() => _AppLifecycleHandlerState();
-// // }
-// //
-// // class _AppLifecycleHandlerState extends State<AppLifecycleHandler>
-// //     with WidgetsBindingObserver {
-// //
-// //   @override
-// //   void initState() {
-// //     super.initState();
-// //     WidgetsBinding.instance.addObserver(this);
-// //   }
-// //
-// //   @override
-// //   void dispose() {
-// //     WidgetsBinding.instance.removeObserver(this);
-// //     super.dispose();
-// //   }
-// //
-// //   @override
-// //   void didChangeAppLifecycleState(AppLifecycleState state) {
-// //     final socket = SocketService();
-// //
-// //     if (state == AppLifecycleState.resumed) {
-// //       print("🔄 App resumed → reconnect socket");
-// //       socket.connect();
-// //     }
-// //
-// //     if (state == AppLifecycleState.paused) {
-// //       print("⏸ App paused");
-// //     }
-// //   }
-// //
-// //   @override
-// //   Widget build(BuildContext context) {
-// //     return widget.child;
-// //   }
-// // }

@@ -51,7 +51,8 @@ class _AddAddressFieldsState extends State<AddAddressFields> {
     }
 
     final body = {
-      if (widget.address != null) "id": widget.address!.id!,
+      if (widget.address != null)
+        "id": widget.address!.id!,
       "addressLine1": address1.text.trim(),
       "addressLine2": address2.text.trim(),
       "locality": locality.text.trim(),

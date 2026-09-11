@@ -1,4 +1,7 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
+import 'package:Galleria/core/widgets/custom_buttons.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/common/custom_tab_bar.dart';
 import '../../../../core/common/dimensions.dart';
@@ -15,15 +18,22 @@ class UpcomingBidScreen extends StatefulWidget {
   final String appBarTitle;
   final String auctionId;
   final String auctionTime;
-  const UpcomingBidScreen({super.key,
-  required this.appBarTitle,required this.auctionId,required this.auctionTime});
+  final String startTime;
+  final bool isPastAuction;
+  const UpcomingBidScreen(
+      {super.key,
+      required this.appBarTitle,
+      required this.auctionId,
+      required this.auctionTime,
+      required this.startTime,
+      this.isPastAuction = false});
 
   @override
   State<UpcomingBidScreen> createState() => _UpcomingBidScreenState();
 }
 
-class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTickerProviderStateMixin {
-
+class _UpcomingBidScreenState extends State<UpcomingBidScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -32,19 +42,18 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
 
     _tabController = TabController(length: 3, vsync: this);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<UserBidsProvider>().fetchUserBids(
-        auctionId: widget.auctionId,
-        type: typeByIndex(_tabController.index),
-      );
+
+    runAfterBuild(()async{
+      await userBidsProvider().fetchUserBids(auctionId: widget.auctionId, type: typeByIndex(_tabController.index));
     });
+
 
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
-
         final provider = context.read<UserBidsProvider>();
 
         String type = "All";
+
         if (_tabController.index == 1) {
           type = "WIN";
         } else if (_tabController.index == 2) {
@@ -61,7 +70,7 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
 
   String typeByIndex(int index) {
     switch (index) {
-      case 1:
+      case 0:
         return "All";
       case 2:
         return "LOSE";
@@ -81,9 +90,9 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
     return Scaffold(
         backgroundColor: appWhite,
         appBar: CustomAppBar(
-          title:"${widget.appBarTitle} - Bid",
+          title: "${widget.appBarTitle} - Bid",
         ),
-        body:Column(
+        body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const HeightGap(gap: 0.01),
@@ -97,9 +106,8 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
             Expanded(
               child: Consumer<UserBidsProvider>(
                 builder: (context, provider, _) {
-
                   if (provider.isLoading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(child: CustomProgressIndicator());
                   }
 
                   if (provider.errorMessage != null) {
@@ -109,24 +117,26 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
                   List<UserBid> list;
 
                   list = provider.bids;
-
-                  if (list.isEmpty) {
-                    return  Center(child: Text("Bidding will be in ${widget.auctionTime}.\nPlease check back once the bid goes live",));
+                  if (list.isEmpty || widget.appBarTitle=='Upcoming Auctions') {
+                    return Center(
+                        child: Text(
+                      textAlign: TextAlign.center,
+                      widget.isPastAuction?'No past data auction found':"Bidding will be in ${widget.startTime}.\nPlease check back once the bid goes live",
+                    ));
                   }
 
                   return ListView.builder(
                     itemCount: list.length,
                     padding: const EdgeInsets.only(top: 15, bottom: 15),
                     itemBuilder: (_, i) {
-
                       final bid = list[i];
-
                       if ((bid.highestBid) == 0 && (bid.yourBid) == 0) {
                         return const SizedBox();
                       }
 
                       return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 2),
                         child: BidItemCard(
                           image: bid.image,
                           title: bid.name,
@@ -137,18 +147,18 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
                           buttonText: "Bid Now",
                           status: bid.status,
                           onButtonTap: () {
-
                             if (bid.isProduct && bid.productId != null) {
-                              changeScreen(context,
+                              changeScreen(
+                                context,
                                 ItemDetailScreen(
                                   productId: bid.productId!,
                                   auctionId: widget.auctionId,
                                   auctionTime: "",
                                 ),
                               );
-                            }
-                            else if (bid.isLot && bid.lotId != null) {
-                              changeScreen(context,
+                            } else if (bid.isLot && bid.lotId != null) {
+                              changeScreen(
+                                context,
                                 LotDetailScreen(
                                   lotId: bid.lotId!,
                                   auctionId: widget.auctionId,
@@ -156,7 +166,6 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
                                 ),
                               );
                             }
-
                           },
                           onFavouriteTap: () {},
                         ),
@@ -167,8 +176,6 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>   with SingleTick
               ),
             ),
           ],
-        )
-    );
+        ));
   }
 }
-

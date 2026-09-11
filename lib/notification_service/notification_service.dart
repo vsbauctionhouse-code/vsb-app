@@ -1,195 +1,221 @@
-import 'dart:convert';
-import 'dart:developer';
-import 'package:Galleria/core/common/navigation.dart';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import '../modules/auctions/live_auction/lot_screen/item_detail_screen/item_detail_screen.dart';
-import '../modules/authentication/provider/auth_provider.dart';
 
-class NotificationService {
-  final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+import '../core/network/api_helper.dart';
 
-  final FlutterLocalNotificationsPlugin _localNotifications =
+class NotificationServices {
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+  FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
   FlutterLocalNotificationsPlugin();
 
-  Future<void> init(AuthProvider authProvider) async {
-    await _messaging.requestPermission();
+  // Future<void> requestNotificationPermission() async {
+  //   await messaging.requestPermission(
+  //     alert: true,
+  //     announcement: false,
+  //     badge: true,
+  //     carPlay: false,
+  //     criticalAlert: false,
+  //     provisional: false,
+  //     sound: true,
+  //   );
+  // }
 
-    const InitializationSettings initSettings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      iOS: DarwinInitializationSettings(),
+  Future<void> requestNotificationPermission() async {
+    await messaging.requestPermission(
+      alert: true,
+      announcement: false,
+      badge: true,
+      carPlay: false,
+      criticalAlert: false,
+      provisional: false,
+      sound: true,
+    );
+    await FirebaseMessaging.instance
+        .setForegroundNotificationPresentationOptions(
+      alert: true,
+      badge: true,
+      sound: true,
     );
 
-    await _localNotifications.initialize(
-      settings: initSettings,
-      onDidReceiveNotificationResponse: (response) {
-        final payload = response.payload;
+    NotificationSettings settings = await FirebaseMessaging.instance
+        .getNotificationSettings();
 
-        if (payload != null) {
-          final data = jsonDecode(payload);
-          _handleNavigation(RemoteMessage(data: data));
-        }
+    developerPrint(
+      "settings.authorizationStatus ${settings.authorizationStatus}",
+    );
+    developerPrint("settings.sound ${settings.sound}");
+  }
+
+  void initLocalNotification(
+      BuildContext context,
+      RemoteMessage message,
+      ) async {
+    var androidInitializationSettings = const AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
+    var iosInitializationSettings = const DarwinInitializationSettings();
+
+    var initializationSettings = InitializationSettings(
+      android: androidInitializationSettings,
+      iOS: iosInitializationSettings,
+    );
+
+    await flutterLocalNotificationsPlugin.initialize(
+   settings:    initializationSettings,
+      onDidReceiveNotificationResponse: (payLoad) {
+        handleMessage(context, message);
       },
     );
+  }
 
-    const AndroidNotificationChannel channel = AndroidNotificationChannel(
-      'channel_id',
-      'channel_name',
-      description: 'This channel is used for important notifications.',
+  Future showNotification(RemoteMessage message) async {
+    AndroidNotificationChannel channel = AndroidNotificationChannel(
+      Random.secure().nextInt(100000).toString(),
+      'High Importance Notification',
       importance: Importance.max,
     );
 
-    await _localNotifications
-        .resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>()
-        ?.createNotificationChannel(channel);
+    AndroidNotificationDetails androidNotificationDetails =
+    AndroidNotificationDetails(
+      channel.id.toString(),
+      channel.name.toString(),
+      channelDescription: 'Your channel description',
+      importance: Importance.high,
+      priority: Priority.high,
+      icon: '@mipmap/ic_launcher',
+      ticker: 'ticker',
+    );
 
+    DarwinNotificationDetails darwinNotificationDetails =
+    const DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    );
 
-    try {
-      /// ✅ Get Token
-      String? token = await _messaging.getToken();
+    NotificationDetails notificationDetails = NotificationDetails(
+      android: androidNotificationDetails,
+      iOS: darwinNotificationDetails,
+    );
 
-      if (kDebugMode) {
-        debugPrint("FCM TOKEN: $token");
-      }
-
-      authProvider.fcmToken = token;
-
-      /// ✅ Token refresh
-      FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
-        authProvider.fcmToken = newToken;
-
-        /// 👉 Send to backend here if needed
-      });
-
-    } catch (e) {
-      log(e.toString());
-    }
-
-    /// 🔥 FOREGROUND NOTIFICATION (IMPORTANT)
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      if (message.notification != null) {
-        _showLocalNotification(message);
-      }
-    });
-
-    /// 🔥 CLICK WHEN APP IN BACKGROUND
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      _handleNavigation(message);
-    });
-
-    /// 🔥 CLICK WHEN APP TERMINATED
-    RemoteMessage? initialMessage =
-    await FirebaseMessaging.instance.getInitialMessage();
-
-    if (initialMessage != null) {
-      _handleNavigation(initialMessage);
-    }
-  }
-
-  /// ✅ SHOW LOCAL NOTIFICATION
-  void _showLocalNotification(RemoteMessage message) {
-    _localNotifications.show(
-      id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-      title: message.notification?.title ?? "",
-      body: message.notification?.body ?? "",
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'channel_id',
-          'channel_name',
-          importance: Importance.max,
-          priority: Priority.high,
-        ),
-      ),
-      payload: jsonEncode(message.data),
+    flutterLocalNotificationsPlugin.show(
+   id:    0,
+   title:    message.notification?.title ?? 'No Title',
+   body:    message.notification?.body ?? 'No Body',
+   notificationDetails:    notificationDetails,
     );
   }
 
-  /// ✅ HANDLE NAVIGATION
-  void _handleNavigation(RemoteMessage message) {
-    final data = message.data;
+  Future<String> getDeviceToken() async {
+    if (Platform.isIOS) {
+      String? apnsToken;
 
-    final type = data['type'];
+      int retry = 0;
 
-    if (type == "bid") {
-      Navigation.navigatorKey.currentState?.push(
-        MaterialPageRoute(
-          builder: (_) => ItemDetailScreen(
-            auctionTime: "",
-            auctionId: data['auctionId'],
-            productId: data['productId'],
-          ),
-        ),
-      );
+      while (apnsToken == null && retry < 5) {
+        await Future.delayed(const Duration(seconds: 2));
+        apnsToken = await messaging.getAPNSToken();
+        retry++;
+      }
+
+      print('APNS token: $apnsToken');
     }
 
-    /// Add more types:
-    /// order → OrderScreen
-    /// chat → ChatScreen
+    String? deviceToken = await messaging.getToken();
+
+    print('FCM token: $deviceToken');
+
+    return deviceToken ?? '';
+  }
+
+  Future<void> firebaseNotificationInit() async {
+    FirebaseMessaging.onMessage.listen((message) async {
+      String type = message.data['type'] ?? "";
+      String id = message.data['id'] ?? "";
+
+      if (kDebugMode) {
+        print(message.notification?.title ?? "No Title");
+        print(message.notification?.body ?? "No Body");
+        print(message.data.toString());
+        print(message.data['type']);
+        print(message.data['id']);
+      }
+
+
+        initLocalNotification(NavigationService.context!, message);
+
+      if (Platform.isAndroid) {
+        await showNotification(message);
+      }
+
+      // If type and id are present, navigate to the correct screen
+      // if (type.isNotEmpty && id.isNotEmpty && type == 'c') {
+      //   if (context.mounted) {
+      //     changeScreen(context, NotificationScreen());
+      //   }
+      // }
+    });
+
+    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      if (kDebugMode) {
+        print(message.notification?.title ?? "No Title");
+        print(message.notification?.body ?? "No Body");
+        print(message.data.toString());
+        print(message.data['type']);
+        print(message.data['id']);
+      }
+
+      // if (type.isNotEmpty && id.isNotEmpty && type == 'user') {
+      //   removePreviousRoutes(
+      //       context,
+      //       BottomNavigation(
+      //         type: type,
+      //       ));
+      // }
+    });
+
+    RemoteMessage? initialMessage = await FirebaseMessaging.instance
+        .getInitialMessage();
+    if (initialMessage != null) {
+      String type = initialMessage.data['type'] ?? "";
+      String id = initialMessage.data['id'] ?? "";
+      String desc = initialMessage.data['desc'] ?? "";
+      String date = initialMessage.data['date'] ?? "";
+
+      // if (type.isNotEmpty && id.isNotEmpty) {
+      //   removePreviousRoutes(
+      //       context,
+      //       BottomNavigation(
+      //         type: type,
+      //         id: id,
+      //         date: date,
+      //         desc: desc,
+      //       ));
+      // }
+    }
+  }
+
+  void handleMessage(BuildContext context, RemoteMessage message) async {
+    String type = message.data['type'] ?? "";
+    String id = message.data['id'] ?? "";
+    String desc = message.data['desc'] ?? "";
+    String date = message.data['date'] ?? "";
+
+    if (type.isNotEmpty && id.isNotEmpty) {
+      // changeScreen(
+      //     context,
+      //     BottomNavigation(
+      //       type: type,
+      //       desc: desc,
+      //       date: date,
+      //       id: id,
+      //     ));
+    }
   }
 }
-
-
-// class NotificationService {
-//   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
-//
-//   Future<void> init() async {
-//     log(_messaging.toString());
-//     await _messaging.requestPermission();
-//     try {
-//       String? token = await _messaging.getToken();
-//       if (kDebugMode) {
-//         print("🔥 FCM TOKEN: $token");
-//       }
-//
-//       final context = Navigation.navigatorKey.currentContext!;
-//
-//       context.read<AuthProvider>().fcmToken = token;
-//       log("fcm toke  ${context.read<AuthProvider>().fcmToken }");
-//
-//       FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
-//         if (kDebugMode) {
-//           print("🔄 NEW FCM TOKEN: $newToken");
-//         }
-//       });
-//     }catch(e){
-//       log(" e.toString() ${e.toString()}");
-//     }
-//     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-//       if (kDebugMode) {
-//         print("📩 Foreground: ${message.notification?.title}");
-//         print("📦 DATA: ${message.data}");
-//       }
-//
-//     });
-//
-//     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-//       if (kDebugMode) {
-//         print("📲 Notification clicked");
-//       }
-//       _handleNavigation(message);
-//     });
-//
-//     RemoteMessage? initialMessage =
-//     await FirebaseMessaging.instance.getInitialMessage();
-//
-//     if (initialMessage != null) {
-//       if (kDebugMode) {
-//         print("🚀 App opened from terminated");
-//       }
-//       _handleNavigation(initialMessage);
-//     }
-//   }
-//
-//   void _handleNavigation(RemoteMessage message) {
-//     // final context = navigatorKey.currentContext;
-//     // if (context == null) return;
-//     //
-//     // final type = message.data['type'] ?? "unknown";
-//     //
-//     // print("Type: $type");
-//     // print("Full Data: ${message.data}");
-//   }
-// }

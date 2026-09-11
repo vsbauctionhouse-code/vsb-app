@@ -1,10 +1,10 @@
 import 'dart:io';
+import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/modules/dashboard/views/dashboard_tab_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../core/api/api_service.dart';
-import '../../../core/common/navigation.dart';
 import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
-import '../../home/home_screen/page/Home_screen.dart';
 import '../model/category_model.dart';
 import '../model/subcategory_model.dart';
 
@@ -113,7 +113,7 @@ class SellWithUsProvider extends ChangeNotifier {
               isSuccess: true,
             );
 
-            replaceScreen(context, const HomeScreen());
+            NavigationService.pushAndRemoveUntil(DashboardTabScreen());
           }
         },
       );

@@ -195,30 +195,31 @@ class BidItemCard extends StatelessWidget {
                   const SizedBox(height: 8),
 
                   if (normalizedStatus == "YOU LOSS") ...[
-                    const SizedBox(height: 4),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 36,
-                      child: ElevatedButton(
-                        onPressed: onButtonTap,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.black,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        child: Text(
-                          buttonText,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontFamily: 'regular',
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
+                    // const SizedBox(height: 4),
+                    // SizedBox(
+                    //   width: double.infinity,
+                    //   height: 36,
+                    //   child:
+                    //   ElevatedButton(
+                    //     onPressed: onButtonTap,
+                    //     style: ElevatedButton.styleFrom(
+                    //       backgroundColor: Colors.black,
+                    //       elevation: 0,
+                    //       shape: RoundedRectangleBorder(
+                    //         borderRadius: BorderRadius.circular(8),
+                    //       ),
+                    //     ),
+                    //     child: Text(
+                    //       buttonText,
+                    //       style: const TextStyle(
+                    //         fontSize: 14,
+                    //         fontFamily: 'regular',
+                    //         color: Colors.white,
+                    //         fontWeight: FontWeight.w600,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
                   ]
                 ],
               ),

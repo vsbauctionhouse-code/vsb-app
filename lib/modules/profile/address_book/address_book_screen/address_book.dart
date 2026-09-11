@@ -45,6 +45,10 @@ class _AddressBookState extends State<AddressBook> {
                 builder: (context, provider, child) {
                   final addressList = provider.userAddressResponse.data ?? [];
 
+                  if (provider.isLoading) {
+                    return const Center(child: CustomProgressIndicator(),);
+                  }
+
                   if (addressList.isEmpty) {
                     return const Center(child: Text("No Address Found"));
                   }
@@ -85,7 +89,6 @@ class _AddressBookState extends State<AddressBook> {
 
                               const SizedBox(width: 12),
 
-                              /// Address Text
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,

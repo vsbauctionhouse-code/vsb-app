@@ -167,7 +167,7 @@ class _CategoryProductState extends State<CategoryProduct> {
                             crossAxisCount: 2,
                             crossAxisSpacing: 8,
                             mainAxisSpacing: 10,
-                            mainAxisExtent: 214,
+                            mainAxisExtent: 215,
                           ),
                           itemBuilder: (context, index) {
                             final item = provider.productData.buyNow[index];

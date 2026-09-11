@@ -155,7 +155,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Row(
                   children: [
 
-                    /// NO BUTTON
                     Expanded(
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(

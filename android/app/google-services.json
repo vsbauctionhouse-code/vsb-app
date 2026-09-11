@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "1092674566403",
-    "project_id": "vsb-galleria",
-    "storage_bucket": "vsb-galleria.firebasestorage.app"
+    "project_number": "584022070686",
+    "project_id": "vsb-auction-house",
+    "storage_bucket": "vsb-auction-house.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1092674566403:android:dd70c93f759a48d259d136",
+        "mobilesdk_app_id": "1:584022070686:android:9e97a7a6407ce64694328f",
         "android_client_info": {
           "package_name": "com.app.galleria"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBbwEUTGKmYttnX3Yyp1GbJdV-j_HV5jrE"
+          "current_key": "AIzaSyAo3BtjJUzXQSw6ha3EmfBJP31w83ukIig"
         }
       ],
       "services": {

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../modules/authentication/screens/sign_up/signup_screen.dart';
 import '../services/storage_service.dart';
+import '../utils/provider_ref.dart';
 import 'custom_back_buttons.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -52,9 +53,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 Future<void> showLoginRequiredDialog() async {
-
-  final prefs = await SharedPreferences.getInstance();
-
   showDialog(
     context: NavigationService.context!,
     barrierDismissible: true,
@@ -123,11 +121,8 @@ Future<void> showLoginRequiredDialog() async {
                       ),
                       onPressed: () async {
                  StorageService.instance.clear();
-                        NavigationService.pushAndRemoveUntil(SignupScreen());
-                      },
-
-
-
+                 bottomTabsProvider().currentIndex = 0;
+                 NavigationService.pushAndRemoveUntil(SignupScreen());},
                       child: const Text(
                         "Login / Signup",
                         style: TextStyle(color: Colors.white,fontWeight: FontWeight.w600),

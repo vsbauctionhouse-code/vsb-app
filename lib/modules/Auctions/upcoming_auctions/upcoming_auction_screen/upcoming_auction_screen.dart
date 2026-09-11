@@ -1,5 +1,6 @@
 ﻿import 'dart:async';
 
+import 'package:Galleria/core/widgets/custom_text.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -279,6 +280,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                   openFilterBottomSheet(context);
                 },
               ),
+
               SizedBox(height: 12,),
               Consumer<AuctionProvider>(builder: (context, provider, _) {
                 final isLoading = provider.isProductLoading(widget.auctionId);
@@ -405,9 +407,10 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                           UpcomingBidScreen(
                             appBarTitle: widget.appBarTitle,
                             auctionId: widget.auctionId,
-                            auctionTime: isPastAuction
-                                ? formatDate(widget.endDate)
-                                : getTimeLeft(widget.endDate),
+                            auctionTime: getTimeLeft(widget.endDate),
+                            startTime: getTimeLeft(widget.startDate),
+                            isPastAuction: isPastAuction
+
                           ));
                     },
                   ),

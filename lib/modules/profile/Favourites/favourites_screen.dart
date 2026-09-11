@@ -72,7 +72,7 @@ class _FavouritesState extends State<Favourites> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 8,
                           mainAxisSpacing: 10,
-                          mainAxisExtent: 214,
+                          mainAxisExtent: 215,
                         ),
                         itemBuilder: (context, index) {
                           final item = favourites[index].product;

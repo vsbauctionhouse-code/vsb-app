@@ -1,4 +1,5 @@
 ﻿import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
@@ -160,21 +161,52 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                     Expanded(
                                       child: Column(
                                         children: [
+                                          // SizedBox(
+                                          //   height: 180,
+                                          //   child: PageView.builder(
+                                          //     controller: _pageController,
+                                          //     itemCount: images.length,
+                                          //     onPageChanged: (index) {
+                                          //       setState(() =>
+                                          //           selectedIndex = index);
+                                          //     },
+                                          //     itemBuilder: (context, index) {
+                                          //       return CustomCachedImage(
+                                          //         imageUrl: images[index],
+                                          //         borderRadius: 12,
+                                          //         fit: BoxFit.cover,
+                                          //         width: double.infinity,
+                                          //       );
+                                          //     },
+                                          //   ),
+                                          // ),
                                           SizedBox(
                                             height: 180,
                                             child: PageView.builder(
                                               controller: _pageController,
                                               itemCount: images.length,
+
                                               onPageChanged: (index) {
-                                                setState(() =>
-                                                    selectedIndex = index);
+                                                setState(() {
+                                                  selectedIndex = index;
+                                                });
                                               },
+
                                               itemBuilder: (context, index) {
-                                                return CustomCachedImage(
-                                                  imageUrl: images[index],
-                                                  borderRadius: 12,
-                                                  fit: BoxFit.cover,
-                                                  width: double.infinity,
+                                                return GestureDetector(
+                                                  onTap: () {
+                                                    _showImagePreview(
+                                                      context,
+                                                      images,
+                                                      index,
+                                                    );
+                                                  },
+                                                  child: CustomCachedImage(
+                                                    imageUrl: images[index],
+                                                    borderRadius: 12,
+                                                    fit: BoxFit.cover,
+                                                    width: double.infinity,
+                                                  ),
                                                 );
                                               },
                                             ),
@@ -195,7 +227,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                                     : 6,
                                                 decoration: BoxDecoration(
                                                   color: selectedIndex == index
-                                                      ? Colors.black
+                                                      ? primaryColor
                                                       : Colors.grey.shade400,
                                                   borderRadius:
                                                       BorderRadius.circular(10),
@@ -382,7 +414,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                 },
                               ),
                               const HeightGap(gap: 0.010),
-                              if (!widget.isUpcomingAuction && widget.others)
+                              if (!widget.isUpcomingAuction && !widget.others)
                                 InfoRowContainer(
                                   backgroundColor: primaryColor,
                                   labelColor: themeBlack2,
@@ -541,6 +573,239 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
             highlightColor: Colors.grey.shade100,
             child: Container(height: 18, width: 120, color: Colors.white),
           ),
+        ],
+      ),
+    );
+  }
+
+  void _showImagePreview(
+      BuildContext context,
+      List<String> images,
+      int initialIndex,
+      ) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black.withValues(
+        alpha: 0.65,
+      ),
+      builder: (context) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 80,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: _ImageZoomViewer(
+            images: images,
+            initialIndex: initialIndex,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ImageZoomViewer extends StatefulWidget {
+  final List<String> images;
+  final int initialIndex;
+
+  const _ImageZoomViewer({
+    required this.images,
+    required this.initialIndex,
+  });
+
+  @override
+  State<_ImageZoomViewer> createState() =>
+      _ImageZoomViewerState();
+}
+
+class _ImageZoomViewerState
+    extends State<_ImageZoomViewer> {
+
+  late final PageController _pageController;
+
+  int _currentIndex = 0;
+
+  final Map<int, TransformationController>
+  _controllers = {};
+
+  @override
+  void initState() {
+    super.initState();
+
+    _currentIndex = widget.initialIndex;
+
+    _pageController = PageController(
+      initialPage: widget.initialIndex,
+    );
+  }
+
+  TransformationController _getController(
+      int index,
+      ) {
+    return _controllers.putIfAbsent(
+      index,
+          () => TransformationController(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+
+    for (final controller
+    in _controllers.values) {
+      controller.dispose();
+    }
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height:
+      MediaQuery.of(context).size.height * 0.65,
+      width: double.infinity,
+      child: Stack(
+        children: [
+
+          PageView.builder(
+            controller: _pageController,
+            itemCount: widget.images.length,
+
+            onPageChanged: (index) {
+              setState(() {
+                _currentIndex = index;
+              });
+            },
+
+            itemBuilder: (context, index) {
+              final transformationController =
+              _getController(index);
+
+              return InteractiveViewer(
+                transformationController:
+                transformationController,
+
+                minScale: 1.0,
+                maxScale: 4.0,
+
+                panEnabled: true,
+                scaleEnabled: true,
+
+                //boundaryMargin: const EdgeInsets.all(50),
+
+                clipBehavior: Clip.none,
+
+                child: CustomCachedImage(
+                  imageUrl:
+                  widget.images[index],
+                  width: double.infinity,
+                  height: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+              );
+            },
+          ),
+
+          Positioned(
+            top: 12,
+            right: 12,
+            child: GestureDetector(
+              onTap: () {
+                NavigationService.pop();
+              },
+              child: Container(
+                height: 30,
+                width: 30,
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(
+                    alpha: 0.55,
+                  ),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.close,
+                  color: Colors.white,
+                  size: 22,
+                ),
+              ),
+            ),
+          ),
+
+          if (widget.images.length > 1)
+            Positioned(
+              top: 15,
+              left: 15,
+              child: Container(
+                padding:
+                const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(
+                    alpha: 0.55,
+                  ),
+                  borderRadius:
+                  BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${_currentIndex + 1}/${widget.images.length}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+
+          if (widget.images.length > 1)
+            Positioned(
+              bottom: 15,
+              left: 0,
+              right: 0,
+              child: Row(
+                mainAxisAlignment:
+                MainAxisAlignment.center,
+                children: List.generate(
+                  widget.images.length,
+                      (index) {
+                    return AnimatedContainer(
+                      duration:
+                      const Duration(
+                        milliseconds: 250,
+                      ),
+                      margin:
+                      const EdgeInsets.symmetric(
+                        horizontal: 3,
+                      ),
+                      height: 6,
+                      width:
+                      _currentIndex == index
+                          ? 18
+                          : 6,
+                      decoration: BoxDecoration(
+                        color:
+                        _currentIndex == index
+                            ? primaryColor
+                            : Colors.grey.shade400,
+                        borderRadius:
+                        BorderRadius.circular(10),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
         ],
       ),
     );

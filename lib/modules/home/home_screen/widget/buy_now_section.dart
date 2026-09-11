@@ -154,12 +154,11 @@ class _BuyNowSectionState
                       if (_requireLogin()) {
                         return;
                       }
-
                       favouriteProvider.toggleFavourite(context: context, productId: item.id, isFav: isFavourite,);
                     },
 
                     onTap: () {
-                      NavigationService.push( BuyDetailPage(productId: item.id, price: '${item.sellPrice}', isActive: item.isActive,),);
+                      NavigationService.push(BuyDetailPage(productId: item.id, price: '${item.sellPrice}', isActive: item.isActive,),);
                     },
 
                     onButtonTap: () {

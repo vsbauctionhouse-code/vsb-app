@@ -2,7 +2,8 @@
 
 import '../../../../../core/api/api_service.dart';
 import '../../../../../core/constant/api_url.dart';
-import '../model/user_bid_model.dart';
+import '../../../../auctions/live_auction/bid_auction/model/user_bid_model.dart';
+
 
 class UserBidsProvider extends ChangeNotifier {
 
@@ -37,7 +38,7 @@ class UserBidsProvider extends ChangeNotifier {
       }
       else if (jsonData['code'] == 200) {
 
-        final response = UserBidResponse.fromJson(jsonData);
+        final response = UserBidsData.fromJson(jsonData['data']);
 
         bids = response.data;
 
@@ -54,7 +55,7 @@ class UserBidsProvider extends ChangeNotifier {
     _setLoading(false);
   }
 
-  /// FETCH AUCTION IDS
+
   Future<void> fetchAuctionIds() async {
 
     _setLoading(true);
@@ -100,16 +101,12 @@ class UserBidsProvider extends ChangeNotifier {
 
       for (String auctionId in auctionIds) {
 
-        final url =
-            "${ApiConstants.userBids}?auctionId=$auctionId&type=$type";
-
+        final url = "${ApiConstants.userBids}?auctionId=$auctionId&type=$type";
         final jsonData = await ApiClient().get(url);
         // final jsonData = await callGetApi(url);
 
         if (jsonData != null && jsonData['code'] == 200) {
-
-          final response = UserBidResponse.fromJson(jsonData);
-
+          final response = UserBidsData.fromJson(jsonData['data']);
           allBids.addAll(response.data);
         }
       }

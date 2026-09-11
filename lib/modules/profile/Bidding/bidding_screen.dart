@@ -1,4 +1,5 @@
-﻿import 'package:Galleria/core/widgets/custom_appbar.dart';
+﻿import 'package:Galleria/core/utils/run_after_build.dart';
+import 'package:Galleria/core/widgets/custom_appbar.dart';
 import 'package:Galleria/core/widgets/custom_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -8,7 +9,6 @@ import '../../../core/common/navigation.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/services/navigation_service.dart';
 import '../../../core/utils/provider_ref.dart';
-import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/live_auction_itemcard.dart';
 import '../../auctions/live_auction/bid_auction/model/user_bid_model.dart';
 import '../../auctions/live_auction/bid_auction/provider/user_bid_provider.dart';
@@ -24,7 +24,6 @@ class BiddingScreen extends StatefulWidget {
 }
 
 class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProviderStateMixin {
-
   late TabController _tabController;
 
   @override
@@ -33,17 +32,29 @@ class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProvider
 
     _tabController = TabController(length: 3, vsync: this);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final provider = context.read<UserBidsProvider>();
+    runAfterBuild(()async{
+      final provider = userBidsProvider();
+
       await provider.fetchAuctionIds();
 
       if (provider.auctionIds.isNotEmpty) {
-
         await provider.fetchUserBidsForAllAuctions(
           auctionIds: provider.auctionIds,type: typeByIndex(_tabController.index),
         );
       }
     });
+
+    // WidgetsBinding.instance.addPostFrameCallback((_) async {
+    //   final provider = context.read<UserBidsProvider>();
+    //   await provider.fetchAuctionIds();
+    //
+    //   if (provider.auctionIds.isNotEmpty) {
+    //
+    //     await provider.fetchUserBidsForAllAuctions(
+    //       auctionIds: provider.auctionIds,type: typeByIndex(_tabController.index),
+    //     );
+    //   }
+    // });
 
     _tabController.addListener(() {
 
