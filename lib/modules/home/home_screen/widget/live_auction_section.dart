@@ -41,7 +41,6 @@ class LiveAuctionSection extends StatelessWidget {
               auctions: auctions,
 
               onAuctionTap: (auction) {
-                context.read<AuctionProvider>().fetchProductsByAuction(auction.id,);
                 NavigationService.push(
                   LiveAuctions(
                   auctionId: auction.id,

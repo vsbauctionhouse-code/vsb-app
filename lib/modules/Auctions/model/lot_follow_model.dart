@@ -25,6 +25,7 @@ class FollowLot {
   final String lotName;
   final String lotImage;
   final int estimatePrice;
+  final int currentBid;
   final String reservePrice;
 
   FollowLot({
@@ -32,6 +33,7 @@ class FollowLot {
     required this.lotName,
     required this.lotImage,
     required this.estimatePrice,
+    required this.currentBid,
     required this.reservePrice,
   });
 
@@ -41,6 +43,7 @@ class FollowLot {
       lotName: json['lotName'] ?? '',
       lotImage: json['lotImage'] ?? '',
       estimatePrice: json['estimatePrice'] ?? 0,
+      currentBid: json['currentBid'] ?? 0,
       reservePrice: json['reservePrice']?.toString() ?? '', // ✅ FIXED
     );
   }

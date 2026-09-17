@@ -1,5 +1,7 @@
 ﻿import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
@@ -60,15 +62,17 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    runAfterBuild(()async{ await auctionProvider().fetchProductDetails(widget.productId);});
 
-      context.read<AuctionProvider>().fetchProductDetails(widget.productId);
-
-      await context.read<CurrentBidProvider>().fetchCurrentBid(
-            auctionId: widget.auctionId,
-            productId: widget.productId,
-          );
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) async {
+    //
+    //   context.read<AuctionProvider>().fetchProductDetails(widget.productId);
+    //
+    //   await context.read<CurrentBidProvider>().fetchCurrentBid(
+    //         auctionId: widget.auctionId,
+    //         productId: widget.productId,
+    //       );
+    // });
   }
 
 
@@ -109,7 +113,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     );
   }
 
-  void openHistorySheet(BuildContext context) {
+  void openHistorySheet() {
     openCommonBottomSheet(
       initialSize: 0.55,
       builder: (controller) => BidHistorySheet(
@@ -161,25 +165,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                     Expanded(
                                       child: Column(
                                         children: [
-                                          // SizedBox(
-                                          //   height: 180,
-                                          //   child: PageView.builder(
-                                          //     controller: _pageController,
-                                          //     itemCount: images.length,
-                                          //     onPageChanged: (index) {
-                                          //       setState(() =>
-                                          //           selectedIndex = index);
-                                          //     },
-                                          //     itemBuilder: (context, index) {
-                                          //       return CustomCachedImage(
-                                          //         imageUrl: images[index],
-                                          //         borderRadius: 12,
-                                          //         fit: BoxFit.cover,
-                                          //         width: double.infinity,
-                                          //       );
-                                          //     },
-                                          //   ),
-                                          // ),
                                           SizedBox(
                                             height: 180,
                                             child: PageView.builder(
@@ -423,7 +408,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                     if (requireLogin()) {
                                       return;
                                     }
-                                    openHistorySheet(context);
+                                    openHistorySheet();
                                   },
                                 ),
                               HeightGap(gap: 0.02),

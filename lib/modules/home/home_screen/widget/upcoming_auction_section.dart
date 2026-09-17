@@ -41,10 +41,7 @@ class UpcomingAuctionSection extends StatelessWidget {
               sectionTitle: 'Upcoming Auctions',
               isLoading: isLoading,
               auctions: auctions,
-
               onAuctionTap: (auction) {
-                context.read<AuctionProvider>().fetchProductsByAuction(auction.id,);
-
                 NavigationService.push(UpcomingAuctionScreen(appBarTitle:
                 'Upcoming Auctions',
                   auctionId: auction.id,

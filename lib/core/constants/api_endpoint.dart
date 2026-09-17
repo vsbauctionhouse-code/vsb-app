@@ -1,6 +1,6 @@
 class ApiEndpoint {
- // static const String baseUrl = 'https://vsb.youdoyou.cloud';
-   static const String baseUrl = 'https://api.vsbauctionhouse.online';
+ //  static const String baseUrl = 'https://api.vsbauctionhouse.online';
+   static const String baseUrl = 'https://192.168.1.15:5006';
   //static const String baseUrl = '  https://meningococcic-nonperpetually-tabetha.ngrok-free.dev';
   //static const String baseUrl = 'https://sharpener-figment-mastiff.ngrok-free.dev';
   static const String imageUrl = '$baseUrl/uploads/';

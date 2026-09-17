@@ -1,6 +1,11 @@
 ﻿import 'dart:async';
 
+import 'package:Galleria/core/common/toaster.dart';
 import 'package:Galleria/core/constant/app_assets.dart';
+import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
+import 'package:Galleria/core/widgets/custom_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/common/navigation.dart';
@@ -16,9 +21,11 @@ import '../lot_screen/item_detail_screen/item_detail_screen.dart';
 class FollowAuctionScreen extends StatefulWidget {
   final String appBarTitle;
   final String auctionTime;
+  final String? startDate;
   final bool isPastAuction;
   final bool isUpcomingAuction;
   final String auctionId;
+  final String? startDateFormat;
 
   const FollowAuctionScreen({
     super.key,
@@ -27,6 +34,8 @@ class FollowAuctionScreen extends StatefulWidget {
     this.isUpcomingAuction = false,
     this.isPastAuction = false,
     required this.auctionId,
+    this.startDate,
+    this.startDateFormat,
   });
 
   @override
@@ -87,12 +96,16 @@ class _FollowAuctionScreenState extends State<FollowAuctionScreen> {
               appBarTitle: widget.appBarTitle,
               auctionTime: widget.auctionTime,
               auctionId: widget.auctionId,
+              startDate: widget.startDate??"",
+                startDateFormat: widget.startDateFormat??""
             ),
             FollowSku(
               type: "lot",
               appBarTitle: widget.appBarTitle,
               auctionTime: widget.auctionTime,
               auctionId: widget.auctionId,
+                startDate: widget.startDate??"",
+                startDateFormat: widget.startDateFormat??""
             ),
           ],
         ),
@@ -106,6 +119,8 @@ class FollowSku extends StatefulWidget {
   final String appBarTitle;
   final String auctionTime;
   final String auctionId;
+  final String startDate;
+  final String? startDateFormat;
 
   const FollowSku({
     super.key,
@@ -113,6 +128,8 @@ class FollowSku extends StatefulWidget {
     required this.appBarTitle,
     required this.auctionTime,
     required this.auctionId,
+    required this.startDate,
+    this.startDateFormat,
   });
 
   @override
@@ -126,9 +143,7 @@ class _FollowSkuState extends State<FollowSku> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<FollowProvider>().fetchFollowList(widget.auctionId, widget.type);
-    });
+    runAfterBuild(()async{await followProvider().fetchFollowList(widget.auctionId, widget.type);});
   }
 
   @override
@@ -152,6 +167,7 @@ class _FollowSkuState extends State<FollowSku> {
             onChanged: (value) {
               if (_debounce?.isActive ?? false) _debounce!.cancel();
               _debounce = Timer(const Duration(milliseconds: 500), () {
+
                 context.read<FollowProvider>().fetchFollowList(
                   widget.auctionId,
                   widget.type,
@@ -165,7 +181,7 @@ class _FollowSkuState extends State<FollowSku> {
             child: Consumer<FollowProvider>(
               builder: (context, provider, _) {
                 if (provider.isLoading && provider.followedProducts.isEmpty) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const Center(child: CustomProgressIndicator());
                 }
 
                 if (widget.type == "product") {
@@ -175,91 +191,145 @@ class _FollowSkuState extends State<FollowSku> {
                   }
                   return GridView.builder(
                     itemCount: products.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       crossAxisSpacing: 8,
                       mainAxisSpacing: 10,
-                      mainAxisExtent: 255,
+                      mainAxisExtent: isPastAuction ? 240 : 256,
                     ),
                     itemBuilder: (context, index) {
                       final item = products[index];
-                      return _BidCard(
-                        key: ValueKey(item.id),
-                        auctionId: widget.auctionId,
-                        productId: item.id,
-                        image: item.productPhotos.isNotEmpty
-                            ? item.productPhotos.first
-                            : AppAssets.imageNotFound,
-                        timerText: widget.auctionTime,
-                        showTime: !isPastAuction,
-                        title: item.productName,
-                        label: isPastAuction ? "" : "Estimate Price",
-                        estimate: isPastAuction
-                            ? "Last bid amount"
-                            : isUpcomingAuction
-                                ? "Reserve Price"
-                                : "Current Bid",
-                        amount: isPastAuction ? "" : "${item.estimatePrice} INR",
-                        reservePrice: isUpcomingAuction ? "${item.reservePrice} INR" : null,
-                        onTap: () => changeScreen(
-                          context,
-                          ItemDetailScreen(
-                            auctionTime: widget.auctionTime,
-                            auctionId: widget.auctionId,
-                            showcurrentbid: true,
-                            showBottomBar: false,
-                            isPastAuction: isPastAuction,
-                            isUpcomingAuction: isUpcomingAuction,
-                            productId: item.id,
-                          ),
-                        ),
+                      return CommonFilterCard(
+                          image: item.productPhotos.isNotEmpty ? item.productPhotos.first : AppAssets.imageNotFound,
+                          timerText: widget.startDateFormat??"",
+                          showTime: !isPastAuction,
+                          title: item.productName,
+                          label: isPastAuction ? "" : "Estimate Price",
+                          estimate: isPastAuction ? "Last bid amount" : isUpcomingAuction ? "Reserve Price" : "Current Bid",
+                          amount: isPastAuction ? "" : "${item.estimatePrice} INR",
+                          isPastAuction: isPastAuction ? false : true,
+                          bidAmount: "${item.currentBid} INR",
+                          onTap: (){
+                            NavigationService.push(
+                                  ItemDetailScreen(
+                                    auctionTime: widget.auctionTime,
+                                    auctionId: widget.auctionId,
+                                    showcurrentbid: true,
+                                    showBottomBar: false,
+                                    startDate: widget.startDate,
+                                    isPastAuction: isPastAuction,
+                                    isUpcomingAuction: isUpcomingAuction,
+                                    productId: item.id,
+                                  ),
+                            );
+                          }
+
                       );
+                      // return _BidCard(
+                      //   key: ValueKey(item.id),
+                      //   auctionId: widget.auctionId,
+                      //   productId: item.id,
+                      //   image: item.productPhotos.isNotEmpty
+                      //       ? item.productPhotos.first
+                      //       : AppAssets.imageNotFound,
+                      //   timerText: widget.startDateFormat??"",
+                      //   startDateFormat: widget.startDateFormat,
+                      //   showTime: !isPastAuction,
+                      //   title: item.productName,
+                      //   label: isPastAuction ? "" : "Estimate Price",
+                      //   estimate: isPastAuction
+                      //       ? "Last bid amount"
+                      //       : isUpcomingAuction
+                      //           ? "Reserve Price"
+                      //           : "Current Bid",
+                      //   amount: isPastAuction ? "" : "${item.estimatePrice} INR",
+                      //   reservePrice: isUpcomingAuction ? "${item.reservePrice} INR" : null,
+                      //   onTap: () => changeScreen(
+                      //     context,
+                      //     ItemDetailScreen(
+                      //       auctionTime: widget.auctionTime,
+                      //       auctionId: widget.auctionId,
+                      //       showcurrentbid: true,
+                      //       showBottomBar: false,
+                      //       startDate: widget.startDate,
+                      //       isPastAuction: isPastAuction,
+                      //       isUpcomingAuction: isUpcomingAuction,
+                      //       productId: item.id,
+                      //     ),
+                      //   ),
+                      // );
                     },
                   );
-                } else {
+                }
+                else {
                   final lots = provider.followedLots;
                   if (lots.isEmpty) {
                     return const Center(child: Text("No followed lots"));
                   }
                   return GridView.builder(
                     itemCount: lots.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       crossAxisSpacing: 8,
                       mainAxisSpacing: 10,
-                      mainAxisExtent: 255,
+                      mainAxisExtent: isPastAuction ? 240 : 256,
                     ),
                     itemBuilder: (context, index) {
                       final item = lots[index];
-                      return _BidCard(
-                        key: ValueKey(item.id),
-                        auctionId: widget.auctionId,
-                        lotId: item.id,
+                      return CommonFilterCard(
                         image: item.lotImage,
-                        timerText: widget.auctionTime,
+                        timerText: widget.startDateFormat??"",
                         showTime: !isPastAuction,
                         title: item.lotName,
                         label: isPastAuction ? "" : "Estimate Bid",
-                        estimate: isPastAuction
-                            ? "Last bid amount"
-                            : isUpcomingAuction
-                                ? "Reserve Price"
-                                : "Current Bid",
+                        estimate: isPastAuction ? "Last bid amount" : isUpcomingAuction ? "Reserve Price" : "Current Bid",
                         amount: isPastAuction ? "" : "${item.estimatePrice} INR",
-                        reservePrice: isUpcomingAuction ? "${item.reservePrice} INR" : null,
-                        onTap: () => changeScreen(
-                          context,
-                          LotDetailScreen(
-                            lotId: item.id,
-                            auctionId: widget.auctionId,
-                            isPastAuction: isPastAuction,
-                            isUpcomingAuction: isUpcomingAuction,
-                            showBottomBar:
-                                widget.appBarTitle.trim().toLowerCase() == "live auctions",
-                            auctionTime: widget.auctionTime,
-                          ),
-                        ),
+                          isPastAuction: isPastAuction ? false : true,
+                        bidAmount: "${item.currentBid} INR",
+                        onTap: (){
+                          NavigationService.push(
+                              LotDetailScreen(
+                                lotId: item.id,
+                                auctionId: widget.auctionId,
+                                isPastAuction: isPastAuction,
+                                isUpcomingAuction: isUpcomingAuction,
+                                showBottomBar: widget.appBarTitle.trim().toLowerCase() == "live auctions",
+                                auctionTime: widget.auctionTime,
+                              )
+                          );
+                        }
+
                       );
+
+                      //   _BidCard(
+                      //   key: ValueKey(item.id),
+                      //   auctionId: widget.auctionId,
+                      //   lotId: item.id,
+                      //   image: item.lotImage,
+                      //   timerText: widget.startDateFormat??"",
+                      //   showTime: !isPastAuction,
+                      //   title: item.lotName,
+                      //   label: isPastAuction ? "" : "Estimate Bid",
+                      //   estimate: isPastAuction
+                      //       ? "Last bid amount"
+                      //       : isUpcomingAuction
+                      //           ? "Reserve Price"
+                      //           : "Current Bid",
+                      //   amount: isPastAuction ? "" : "${item.estimatePrice} INR",
+                      //   reservePrice: isUpcomingAuction ? "${item.reservePrice} INR" : null,
+                      //   onTap: () => changeScreen(
+                      //     context,
+                      //     LotDetailScreen(
+                      //       lotId: item.id,
+                      //       auctionId: widget.auctionId,
+                      //       isPastAuction: isPastAuction,
+                      //       isUpcomingAuction: isUpcomingAuction,
+                      //       showBottomBar:
+                      //           widget.appBarTitle.trim().toLowerCase() == "live auctions",
+                      //       auctionTime: widget.auctionTime,
+                      //     ),
+                      //   ),
+                      // );
                     },
                   );
                 }
@@ -272,9 +342,7 @@ class _FollowSkuState extends State<FollowSku> {
   }
 }
 
-// Stable per-item widget that owns its own CurrentBidProvider instance.
-// Using ChangeNotifierProvider.value so the provider is not disposed when
-// the widget rebuilds (the State owns the lifecycle).
+
 class _BidCard extends StatefulWidget {
   final String auctionId;
   final String? productId;
@@ -287,6 +355,7 @@ class _BidCard extends StatefulWidget {
   final String estimate;
   final String amount;
   final String? reservePrice;
+  final String? startDateFormat;
   final VoidCallback onTap;
 
   const _BidCard({
@@ -302,6 +371,7 @@ class _BidCard extends StatefulWidget {
     required this.estimate,
     required this.amount,
     this.reservePrice,
+    this.startDateFormat,
     required this.onTap,
   });
 

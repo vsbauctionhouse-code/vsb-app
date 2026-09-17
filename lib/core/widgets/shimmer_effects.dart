@@ -1,24 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
+// Widget buildCategoryShimmer() {
+//   return Wrap(
+//     spacing: 8,
+//     runSpacing: 8,
+//     children: List.generate(40, (index) {
+//       return Shimmer.fromColors(
+//         baseColor: Colors.grey[300]!,
+//         highlightColor: Colors.grey[100]!,
+//         child: Container(
+//           height: 36,
+//           width: 80,
+//           decoration: BoxDecoration(
+//             color: Colors.grey,
+//             borderRadius: BorderRadius.circular(20),
+//           ),
+//         ),
+//       );
+//     }),
+//   );
+// }
+
 Widget buildCategoryShimmer() {
-  return Wrap(
-    spacing: 8,
-    runSpacing: 8,
-    children: List.generate(6, (index) {
-      return Shimmer.fromColors(
-        baseColor: Colors.grey[300]!,
-        highlightColor: Colors.grey[100]!,
-        child: Container(
-          height: 36,
-          width: 90,
-          decoration: BoxDecoration(
-            color: Colors.grey,
-            borderRadius: BorderRadius.circular(20),
-          ),
-        ),
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      const spacing = 8.0;
+
+      return Wrap(
+        spacing: spacing,
+        runSpacing: spacing,
+        children: List.generate(60, (index) {
+          final isFourItemsRow = (index ~/ 4).isEven;
+
+          final itemCount = isFourItemsRow ? 4 : 3;
+
+          final itemWidth =
+              (constraints.maxWidth - (spacing * (itemCount - 1))) /
+                  itemCount;
+
+          return Shimmer.fromColors(
+            baseColor: Colors.grey[300]!,
+            highlightColor: Colors.grey[100]!,
+            child: Container(
+              height: 36,
+              width: itemWidth,
+              decoration: BoxDecoration(
+                color: Colors.grey,
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+          );
+        }),
       );
-    }),
+    },
   );
 }
 
@@ -39,6 +74,7 @@ Widget buildProfileShimmer() {
 
           _shimmerField(),
           const SizedBox(height: 16),
+
 
           _shimmerField(),
         ],

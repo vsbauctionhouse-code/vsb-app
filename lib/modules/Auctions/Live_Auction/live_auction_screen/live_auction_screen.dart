@@ -1,23 +1,25 @@
 ﻿import 'dart:async';
-
 import 'package:Galleria/core/common/dimensions.dart';
 import 'package:Galleria/core/constant/app_assets.dart';
+import 'package:Galleria/core/network/api_helper.dart';
+import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
-
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
+import '../../../../core/utils/get_youtube_video_id.dart';
 import '../../../../core/utils/is_login.dart';
+import '../../../../core/utils/time_date_format.dart';
 import '../../../../core/widgets/bottom_action_buttons.dart';
 import '../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/custom_cached_image.dart';
 import '../../../../core/widgets/customtext_fields.dart';
-import '../../../home/bottomsheet/filter_bottom_sheet.dart';
 import '../../../../core/widgets/shimmer_effects.dart';
-import '../../deposit/provider/current_bid_provider.dart';
+import '../../../home/bottomsheet/open_filter_bottom_sheet.dart';
 import '../../provider/auction_provider.dart';
 import '../../provider/follow_provider.dart';
 import '../bid_auction/bid_auction_screen/bid_auction_screen.dart';
@@ -46,70 +48,26 @@ class LiveAuctions extends StatefulWidget {
 }
 
 class _LiveAuctionsState extends State<LiveAuctions> {
+  bool _isFollowing = false;
   bool showVideo = false;
   YoutubePlayerController? _controller;
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounce;
 
-  void openFilterBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.55,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: FilterBottomSheet(
-                scrollController: scrollController,
-                isLiveAuction: true,
-                auctionId: widget.auctionId,
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
 
-  String getTimeLeft(DateTime? endDate) {
-    if (endDate == null) return "";
-    final difference = endDate.toLocal().difference(DateTime.now());
-    if (difference.isNegative) return "Ended";
-    return "${difference.inDays}d ${difference.inHours % 24}h";
-  }
-
-  String formatDate(DateTime? date) {
-    if (date == null) return "";
-    return DateFormat('MMM dd, hh:mm a').format(date.toLocal());
-  }
 
   @override
   void initState() {
     super.initState();
+    _isFollowing = widget.favouriteStatus;
     final videoId = getYoutubeVideoId(widget.youtubeUrl ?? "");
     if (videoId != null) {
       _controller = YoutubePlayerController(
         initialVideoId: videoId,
-        flags: const YoutubePlayerFlags(
-          autoPlay: false,
-          showLiveFullscreenButton: true,
-          isLive: true,
-          mute: false,
-        ),
+        flags: const YoutubePlayerFlags(autoPlay: false, showLiveFullscreenButton: true, isLive: true, mute: false,),
       );
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<AuctionProvider>().fetchProductsByAuction(widget.auctionId);
-    });
+    runAfterBuild(()async{await auctionProvider().fetchProductsByAuction(widget.auctionId);});
   }
 
   @override
@@ -152,21 +110,19 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                       top: 8,
                       left: 8,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: appWhite,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.access_time,
-                                size: 12, color: Colors.black),
+                            const Icon(Icons.access_time, size: 12, color: themeBlack),
                             const SizedBox(width: 4),
                             Text(
                               getTimeLeft(widget.endDate),
                               style: const TextStyle(
-                                  color: Colors.black, fontSize: 10),
+                                  color: themeBlack, fontSize: 10),
                             ),
                           ],
                         ),
@@ -199,20 +155,32 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                       left: 8,
                       child: Consumer<FollowProvider>(
                         builder: (context, followProvider, _) {
-                          final isFollowing = widget.favouriteStatus ||
-                              followProvider
-                                  .isFollowingAuction(widget.auctionId);
+                          final providerFollowing = followProvider.isFollowingAuction(widget.auctionId);
+                          final isFollowing = _isFollowing;
+                         // final isFollowing = widget.favouriteStatus || providerFollowing;
+
+                          developerPrint(
+                            "UI => auctionId: ${widget.auctionId}, "
+                                "favouriteStatus: ${widget.favouriteStatus}, "
+                                "providerFollowing: $providerFollowing, "
+                                "isFollowing: $isFollowing",
+                          );
+
                           return InkWell(
                             onTap: () {
                               if (requireLogin()) {
                                 return;
                               }
-                              context.read<FollowProvider>().toggleFollowAuction(context: context, auctionId: widget.auctionId,);
+                              followProvider.toggleFollowAuction(context: context, auctionId: widget.auctionId,);
+                              if (mounted) {
+                                setState(() {
+                                  _isFollowing = !_isFollowing;
+                                });
+                              }
                             },
                             borderRadius: BorderRadius.circular(20),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 6),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
                                 color: isFollowing
                                     ? Colors.grey[800]
@@ -222,7 +190,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                               child: Text(
                                 isFollowing ? "Following" : "Follow Auction",
                                 style: const TextStyle(
-                                    color: Colors.white, fontSize: 12),
+                                    color: appWhite, fontSize: 12),
                               ),
                             ),
                           );
@@ -242,7 +210,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                         widget.auctionId, search: value);
                   });
                 },
-                onFilterTap: () => openFilterBottomSheet(context),
+                onFilterTap: () => openFilterBottomSheet(auctionId: widget.auctionId,isLiveAuction: true),
               ),
               const HeightGap(gap: 0.010),
               Consumer<AuctionProvider>(
@@ -251,8 +219,9 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   final products = provider.getProducts(widget.auctionId);
                   final error = provider.getProductError(widget.auctionId);
 
-                  if (isLoading && products.isEmpty)
+                  if (isLoading && products.isEmpty) {
                     return buildProductGridShimmer();
+                  }
 
                   if (error != null) {
                     return Text(error, style: const TextStyle(color: Colors.red));
@@ -278,29 +247,27 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                     ),
                     itemBuilder: (context, index) {
                       final product = products[index];
-                      return _ProductBidCard(
-                        key: ValueKey(product.id),
-                        auctionId: widget.auctionId,
-                        productId: product.id,
-                        image: product.productPhotos.isNotEmpty
-                            ? product.productPhotos.first
-                            : AppAssets.fruitBasket,
+                      return CommonFilterCard(
+                        image: product.productPhotos.isNotEmpty ? product.productPhotos.first : AppAssets.fruitBasket,
                         timerText: getTimeLeft(widget.endDate),
                         title: product.productName,
                         label: "Estimate Price",
+                        estimate: "Current Bid",
                         amount: "${product.estimatePrice} INR",
-                        onTap: () => changeScreen(
-                          context,
-                          ItemDetailScreen(
-                            productId: product.id,
-                            auctionId: widget.auctionId,
-                            auctionTime: formatDate(widget.endDate),
-                            activeStatus: product.isActive,
-                            favouriteStatus: product.isFavourite,
-                          ),
-                        ),
+                        bidAmount: "${product.currentBid} INR",
+                        onTap: (){
+                          NavigationService.push(
+                            ItemDetailScreen(
+                              productId: product.id,
+                              auctionId: widget.auctionId,
+                              auctionTime: formatDate(widget.endDate),
+                              activeStatus: product.isActive,
+                              favouriteStatus: product.isFavourite,
+                            ),
+                          );
+                        },
                       );
-                    },
+                     },
                   );
                 },
               ),
@@ -321,14 +288,11 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   child: BottomActionButton(
                     borderRadius: 5,
                     label: "Lot",
-                    onTap: () => changeScreen(
-                      context,
-                      LotScreen(
-                        auctionId: widget.auctionId,
-                        appBarTitle: "Live Auctions",
-                        endDate: widget.endDate,
-                      ),
-                    ),
+                    onTap: () => NavigationService.push(LotScreen(
+                      auctionId: widget.auctionId,
+                      appBarTitle: "Live Auctions",
+                      endDate: widget.endDate,
+                    ),)
                   ),
                 ),
                 VerticalDivider(
@@ -370,96 +334,3 @@ class _LiveAuctionsState extends State<LiveAuctions> {
   }
 }
 
-// Stable per-item widget owning its own CurrentBidProvider instance.
-class _ProductBidCard extends StatefulWidget {
-  final String auctionId;
-  final String productId;
-  final String image;
-  final String timerText;
-  final String title;
-  final String label;
-  final String amount;
-  final VoidCallback onTap;
-
-  const _ProductBidCard({
-    super.key,
-    required this.auctionId,
-    required this.productId,
-    required this.image,
-    required this.timerText,
-    required this.title,
-    required this.label,
-    required this.amount,
-    required this.onTap,
-  });
-
-  @override
-  State<_ProductBidCard> createState() => _ProductBidCardState();
-}
-
-class _ProductBidCardState extends State<_ProductBidCard> {
-  late final CurrentBidProvider _bidProvider;
-
-  @override
-  void initState() {
-    super.initState();
-    _bidProvider = CurrentBidProvider()
-      ..fetchCurrentBid(
-        auctionId: widget.auctionId,
-        productId: widget.productId,
-      );
-  }
-
-  @override
-  void dispose() {
-    _bidProvider.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider.value(
-      value: _bidProvider,
-      child: Consumer<CurrentBidProvider>(
-        builder: (context, bidProvider, _) {
-          final bidText = bidProvider.errorMessage != null
-              ? "0 INR"
-              : "${bidProvider.currentBid} INR";
-          return CommonFilterCard(
-            image: widget.image,
-            timerText: widget.timerText,
-            title: widget.title,
-            label: widget.label,
-            estimate: "Current Bid",
-            amount: widget.amount,
-            bidAmount: bidText,
-            onTap: widget.onTap,
-          );
-        },
-      ),
-    );
-  }
-}
-
-String? getYoutubeVideoId(String url) {
-  try {
-    final uri = Uri.parse(url);
-    if (uri.queryParameters.containsKey('v')) return uri.queryParameters['v'];
-    if (uri.host.contains('youtu.be')) {
-      return uri.pathSegments.isNotEmpty ? uri.pathSegments.first : null;
-    }
-    if (uri.pathSegments.contains('live')) {
-      final index = uri.pathSegments.indexOf('live');
-      if (uri.pathSegments.length > index + 1)
-        return uri.pathSegments[index + 1];
-    }
-    if (uri.pathSegments.contains('embed')) {
-      final index = uri.pathSegments.indexOf('embed');
-      if (uri.pathSegments.length > index + 1)
-        return uri.pathSegments[index + 1];
-    }
-    return null;
-  } catch (e) {
-    return null;
-  }
-}

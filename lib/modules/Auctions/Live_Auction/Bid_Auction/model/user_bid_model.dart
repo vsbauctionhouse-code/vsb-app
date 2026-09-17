@@ -169,6 +169,7 @@ class UserBid {
     required this.status,
   });
 
+
   factory UserBid.fromJson(Map<String, dynamic> json) {
     return UserBid(
       type: _mapType(json['type']),

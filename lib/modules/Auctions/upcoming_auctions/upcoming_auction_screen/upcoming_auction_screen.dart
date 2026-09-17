@@ -1,23 +1,24 @@
 ﻿import 'dart:async';
-
-import 'package:Galleria/core/widgets/custom_text.dart';
+import 'package:Galleria/core/network/api_helper.dart';
+import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
-
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/app_assets.dart';
 import '../../../../core/constant/colors.dart';
+import '../../../../core/utils/get_youtube_video_id.dart';
 import '../../../../core/utils/is_login.dart';
+import '../../../../core/utils/time_date_format.dart';
 import '../../../../core/widgets/bottom_action_buttons.dart';
 import '../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/custom_cached_image.dart';
 import '../../../../core/widgets/customtext_fields.dart';
-import '../../../home/bottomsheet/filter_bottom_sheet.dart';
 import '../../../../core/widgets/shimmer_effects.dart';
-import '../../deposit/provider/current_bid_provider.dart';
+import '../../../home/bottomsheet/open_filter_bottom_sheet.dart';
 import '../../live_auction/follow_auction_screen/follow_auction_screen.dart';
 import '../../live_auction/lot_screen/item_detail_screen/item_detail_screen.dart';
 import '../../live_auction/lot_screen/lot_screen_inner/lot_screen.dart';
@@ -49,64 +50,9 @@ class UpcomingAuctionScreen extends StatefulWidget {
 }
 
 class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
-  void openFilterBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.55,
-          minChildSize: 0.5,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: FilterBottomSheet(
-                scrollController: scrollController,
-                isLiveAuction: true,
-                auctionId: widget.auctionId,
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  String getTimeLeft(DateTime? endDate) {
-    if (endDate == null) return "";
-
-    final now = DateTime.now();
-    final istEndDate = endDate.toLocal();
-
-    final difference = istEndDate.difference(now);
-
-    if (difference.isNegative) return "Ended";
-
-    final days = difference.inDays;
-    final hours = difference.inHours % 24;
-
-    return "${days}d ${hours}h";
-  }
-
-  String formatDate(DateTime? date) {
-    if (date == null) return "";
-
-    final istDate = date.toLocal();
-
-    return DateFormat('MMM dd, hh:mm a').format(istDate);
-  }
-
   bool showVideo = false;
   YoutubePlayerController? _controller;
-
   final TextEditingController _searchController = TextEditingController();
-
   Timer? _debounce;
 
   @override
@@ -114,7 +60,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
     super.initState();
 
     final data = getYoutubeVideoId(widget.youtubeUrl ?? "");
-    print(data);
+    developerPrint(data);
     if (data != null) {
       _controller = YoutubePlayerController(
         initialVideoId: data,
@@ -127,11 +73,12 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
       );
     }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<AuctionProvider>().fetchProductsByAuction(widget.auctionId);
+    runAfterBuild(()async {
+      await auctionProvider().fetchProductsByAuction(widget.auctionId);
       if (widget.youtubeUrl == null || widget.youtubeUrl!.isEmpty) return;
-      print("videoId ${widget.youtubeUrl}");
+      developerPrint("videoId ${widget.youtubeUrl}");
     });
+
   }
 
   @override
@@ -236,9 +183,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
 
                             return InkWell(
                               onTap: () {
-                                context.read<FollowProvider>().toggleFollowAuction(
-                                      context: context, auctionId: widget.auctionId,
-                                    );
+                                followProvider.toggleFollowAuction(context: context, auctionId: widget.auctionId,);
                               },
                               borderRadius: BorderRadius.circular(20),
                               child: Container(
@@ -277,7 +222,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                   });
                 },
                 onFilterTap: () {
-                  openFilterBottomSheet(context);
+                  openFilterBottomSheet(auctionId: widget.auctionId,isLiveAuction: true);
                 },
               ),
 
@@ -309,49 +254,38 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       itemCount: products.length,
                       gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
+                          SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,
                               crossAxisSpacing: 8,
                               mainAxisSpacing: 10,
-                              mainAxisExtent: 256),
+                              mainAxisExtent: isPastAuction ? 240 : 256),
                       itemBuilder: (context, index) {
                         final product = products[index];
 
-                        return _UpcomingBidCard(
-                          key: ValueKey(product.id),
-                          auctionId: widget.auctionId,
-                          productId: product.id,
-                          image: product.productPhotos.isNotEmpty
-                              ? product.productPhotos.first
-                              : AppAssets.fruitBasket,
-                          showTime: !isPastAuction,
+                        return CommonFilterCard(
+                          image: product.productPhotos.isNotEmpty ? product.productPhotos.first : AppAssets.fruitBasket,
                           timerText: getTimeLeft(widget.startDate),
+                          showTime: !isPastAuction,
                           title: product.productName,
                           label: isPastAuction ? "" : "Estimate Price",
-                          estimate: isPastAuction
-                              ? "Last bid amount"
-                              : isUpcomingAuction
-                                  ? "Reserve Price"
-                                  : "Current Bid",
-                          amount: isPastAuction
-                              ? ""
-                              : "${product.estimatePrice} INR",
-                          reservePrice: isUpcomingAuction
-                              ? "${product.reservePrice} INR"
-                              : null,
-                          onTap: () => changeScreen(
-                            context,
-                            ItemDetailScreen(
-                              productId: product.id,
-                              auctionId: widget.auctionId,
-                              startDate: formatDate(widget.startDate),
-                              auctionTime: formatDate(widget.endDate),
-                              isPastAuction: isPastAuction,
-                              isUpcomingAuction: isUpcomingAuction,
-                              showBottomBar: false,
-                              favouriteStatus: product.isFavourite,
-                            ),
-                          ),
+                          estimate: isPastAuction ? "Last bid amount" : isUpcomingAuction ? "Reserve Price" : "Current Bid",
+                          amount: isPastAuction ? "" : "${product.estimatePrice} INR",
+                          bidAmount: isPastAuction ? "${product.currentBid} INR" : "${product.reservePrice} INR",
+                          isPastAuction: isPastAuction ? false : true,
+                          onTap: (){
+                            NavigationService.push(
+                                  ItemDetailScreen(
+                                    productId: product.id,
+                                    auctionId: widget.auctionId,
+                                    startDate: formatDate(widget.startDate),
+                                    auctionTime: formatDate(widget.endDate),
+                                    isPastAuction: isPastAuction,
+                                    isUpcomingAuction: isUpcomingAuction,
+                                    showBottomBar: false,
+                                    favouriteStatus: product.isFavourite,
+                                  ),
+                            );
+                          },
                         );
                       },
                     ),
@@ -382,15 +316,14 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                   child: BottomActionButton(
                     label: "Lot",
                     onTap: () {
-                      changeScreen(
-                          context,
-                          LotScreen(
-                            auctionId: widget.auctionId,
-                            appBarTitle: widget.appBarTitle,
-                            endDate: widget.endDate,
-                            isPastAuction: isPastAuction,
-                            isUpcomingAuction: isUpcomingAuction,
-                          ));
+                      NavigationService.push(LotScreen(
+                        auctionId: widget.auctionId,
+                        appBarTitle: widget.appBarTitle,
+                        endDate: widget.endDate,
+                        startDate: widget.startDate,
+                        isPastAuction: isPastAuction,
+                        isUpcomingAuction: isUpcomingAuction,
+                      ));
                     },
                   ),
                 ),
@@ -426,9 +359,10 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                           FollowAuctionScreen(
                             appBarTitle: "${widget.appBarTitle} - Followed",
                             auctionId: widget.auctionId,
-                            auctionTime: isPastAuction
-                                ? formatDate(widget.endDate)
-                                : getTimeLeft(widget.endDate),
+                            startDate: formatDate(widget.startDate),
+                            auctionTime: formatDate(widget.endDate),
+                            startDateFormat: getTimeLeft(widget.startDate),
+                           // auctionTime: isPastAuction ? formatDate(widget.endDate) : getTimeLeft(widget.endDate),
                             isPastAuction: isPastAuction,
                             isUpcomingAuction: isUpcomingAuction,
                           ));
@@ -444,108 +378,4 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
   }
 }
 
-String? getYoutubeVideoId(String url) {
-  try {
-    Uri uri = Uri.parse(url);
-    if (uri.queryParameters.containsKey('v')) return uri.queryParameters['v'];
-    if (uri.host.contains('youtu.be')) {
-      return uri.pathSegments.isNotEmpty ? uri.pathSegments.first : null;
-    }
-    if (uri.pathSegments.contains('live')) {
-      int index = uri.pathSegments.indexOf('live');
-      if (uri.pathSegments.length > index + 1)
-        return uri.pathSegments[index + 1];
-    }
-    if (uri.pathSegments.contains('embed')) {
-      int index = uri.pathSegments.indexOf('embed');
-      if (uri.pathSegments.length > index + 1)
-        return uri.pathSegments[index + 1];
-    }
-    return null;
-  } catch (e) {
-    return null;
-  }
-}
 
-
-
-class _UpcomingBidCard extends StatefulWidget {
-  final String auctionId;
-  final String productId;
-  final String image;
-  final String timerText;
-  final bool showTime;
-  final String title;
-  final String label;
-  final String estimate;
-  final String amount;
-  final String? reservePrice;
-  final VoidCallback onTap;
-
-  const _UpcomingBidCard({
-    super.key,
-    required this.auctionId,
-    required this.productId,
-    required this.image,
-    required this.timerText,
-    required this.showTime,
-    required this.title,
-    required this.label,
-    required this.estimate,
-    required this.amount,
-    this.reservePrice,
-    required this.onTap,
-  });
-
-  @override
-  State<_UpcomingBidCard> createState() => _UpcomingBidCardState();
-}
-
-class _UpcomingBidCardState extends State<_UpcomingBidCard> {
-  late final CurrentBidProvider _bidProvider;
-
-  @override
-  void initState() {
-    super.initState();
-    _bidProvider = CurrentBidProvider()
-      ..fetchCurrentBid(
-        auctionId: widget.auctionId,
-        productId: widget.productId,
-      );
-  }
-
-  @override
-  void dispose() {
-    _bidProvider.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider.value(
-      value: _bidProvider,
-      child: Consumer<CurrentBidProvider>(
-        builder: (context, bidProvider, _) {
-          final bidAmount = widget.reservePrice ??
-              (bidProvider.isLoading
-                  ? ''
-                  : bidProvider.errorMessage != null
-                      ? bidProvider.errorMessage!
-                      : '${bidProvider.currentBid} INR');
-
-          return CommonFilterCard(
-            onTap: widget.onTap,
-            image: widget.image,
-            timerText: widget.timerText,
-            showTime: widget.showTime,
-            title: widget.title,
-            label: widget.label,
-            estimate: widget.estimate,
-            amount: widget.amount,
-            bidAmount: bidAmount,
-          );
-        },
-      ),
-    );
-  }
-}

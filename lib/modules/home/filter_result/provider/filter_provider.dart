@@ -16,7 +16,6 @@ class FilterProvider extends ChangeNotifier {
   }
 
   Future<void> fetchFilteredProducts({
-    required BuildContext context,
     required Map<String, dynamic> filters,
     bool isLiveAuction = false,
   }) async {
@@ -44,38 +43,4 @@ class FilterProvider extends ChangeNotifier {
       _setLoading(false);
     }
   }
-
-  // Future<void> fetchFilteredProducts({
-  //   required BuildContext context,
-  //   required Map<String, dynamic> filters,
-  // }) async
-  // {
-  //   _setLoading(true);
-  //   error = null;
-  //
-  //   try {
-  //     debugPrint("Filter Body -> $filters");
-  //     await callJsonPostApi(
-  //       ApiConstants.filter,
-  //       context,
-  //       filters,
-  //       onSuccess: (jsonData) {
-  //         if (jsonData["code"] == 200) {
-  //           final response = FilterProductResponse.fromJson(jsonData);
-  //           products = response.data;
-  //         } else {
-  //           error = jsonData["message"];
-  //         }
-  //
-  //         _setLoading(false);
-  //       },
-  //     );
-  //
-  //   } catch (e) {
-  //
-  //     error = e.toString();
-  //     _setLoading(false);
-  //
-  //   }
-  // }
 }

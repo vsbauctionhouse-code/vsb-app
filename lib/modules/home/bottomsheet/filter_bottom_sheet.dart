@@ -1,15 +1,14 @@
 ﻿import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:Galleria/core/widgets/shimmer_effects.dart';
 import 'package:Galleria/modules/auctions/deposit/provider/deposit_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
-
 import '../../auctions/provider/auction_provider.dart';
-import '../../category/category_product.dart';
-import '../../category/provider/buy_now_category_provider.dart';
 import '../filter_result/page/filter_result.dart';
 import '../../profile/cms/provider/cms_provider.dart';
 import '../../sell_with_us/model/category_model.dart';
@@ -18,7 +17,6 @@ import '../../../core/common/dimensions.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_buttons.dart';
-import '../../../core/widgets/custom_cached_image.dart';
 import '../../../core/widgets/custom_rows.dart';
 import '../../../core/widgets/place_bid_row.dart';
 
@@ -103,10 +101,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<SellWithUsProvider>(context, listen: false)
-          .fetchSellCategories();
-    });
+    runAfterBuild(()async{await sellWithUsProvider().fetchSellCategories();});
   }
 
   @override
@@ -377,7 +372,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       onTap: () {
-                        Navigator.pop(context);
+                       NavigationService.pop();
                         setState(() {
                           selectedCategory = "Category A";
                           selectedPricing = "Low to High";
@@ -400,17 +395,12 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         fontWeight: FontWeight.w700,
                         onTap: () {
                           final filterData = {
-                            "categoryId": selectedCategoryId != null
-                                ? [selectedCategoryId]
-                                : [],
-                            "subCategoryId": selectedSubCategoryId != null
-                                ? [selectedSubCategoryId]
-                                : [],
+                            "categoryId": selectedCategoryId != null ? [selectedCategoryId] : [],
+                            "subCategoryId": selectedSubCategoryId != null ? [selectedSubCategoryId] : [],
                             "minPrice": priceRange.start.toInt(),
                             "maxPrice": priceRange.end.toInt(),
                             "sort": getSortValue(),
-                            if (widget.isLiveAuction &&
-                                widget.auctionId != null)
+                            if (widget.isLiveAuction && widget.auctionId != null)
                               "auctionId": widget.auctionId,
                             if (widget.isBuyNow) "type": ["BUYNOW"],
                             if (!widget.isLiveAuction) ...{
@@ -423,12 +413,10 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
                           debugPrint("Final Filter Body Data $filterData");
 
-                          changeScreen(
-                            context,
-                            FilterResult(
-                              filters: filterData,
-                              isLiveAuction: widget.isLiveAuction,
-                            ),
+                          NavigationService.push(FilterResult(
+                            filters: filterData,
+                            isLiveAuction: widget.isLiveAuction,
+                          )
                           );
                         }),
                   ),

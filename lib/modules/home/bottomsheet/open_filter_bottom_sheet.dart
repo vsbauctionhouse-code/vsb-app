@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constant/colors.dart';
 import 'filter_bottom_sheet.dart';
 
-void openFilterBottomSheet() {
+void openFilterBottomSheet({String? auctionId,bool isLiveAuction = false}) {
   showModalBottomSheet(
     context: NavigationService.context!,
     isScrollControlled: true,
@@ -21,7 +21,11 @@ void openFilterBottomSheet() {
               color: appWhite,
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
-            child: FilterBottomSheet(scrollController: scrollController),
+            child: FilterBottomSheet(
+                scrollController: scrollController,
+                isLiveAuction: isLiveAuction,
+                auctionId: auctionId,
+            ),
           );
         },
       );

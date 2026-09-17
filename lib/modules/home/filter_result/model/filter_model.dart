@@ -25,6 +25,7 @@ class FilterProduct {
   final String productName;
   final List<String> productPhotos;
   final int estimatePrice;
+  final int currentBid;
   final int sellPrice;
   final bool isActive;
   final String auctionId;
@@ -36,6 +37,7 @@ class FilterProduct {
     required this.productName,
     required this.productPhotos,
     required this.estimatePrice,
+    required this.currentBid,
     required this.sellPrice,
     required this.isActive,
     required this.auctionId,
@@ -50,6 +52,7 @@ class FilterProduct {
       productPhotos:
       (json['productPhotos'] as List? ?? []).map((e) => e.toString()).toList(),
       estimatePrice: json['estimatePrice'] ?? 0,
+      currentBid: json['currentBid'] ?? 0,
       sellPrice: json['sellPrice'] ?? 0,
       source: json['source'] ?? '',
       isActive: json['isActive'] ?? false,

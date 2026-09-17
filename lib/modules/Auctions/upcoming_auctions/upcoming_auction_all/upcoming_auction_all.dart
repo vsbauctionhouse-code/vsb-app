@@ -1,7 +1,9 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
+import 'package:Galleria/core/widgets/custom_buttons.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../core/widgets/custom_appbar.dart';
@@ -20,9 +22,8 @@ class _UpcomingAuctionAllState extends State<UpcomingAuctionAll> {
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final auctionProvider = context.read<AuctionProvider>();
-      auctionProvider.fetchAuctions("upcoming");
+    runAfterBuild(()async{
+      await auctionProvider().fetchAuctions("upcoming");
     });
   }
 
@@ -36,7 +37,7 @@ class _UpcomingAuctionAllState extends State<UpcomingAuctionAll> {
       body: Consumer<AuctionProvider>(builder: (context, provider, _) {
         if (provider.isLoadingUpcoming) {
           return const Center(
-            child: CircularProgressIndicator(),
+            child: CustomProgressIndicator(),
           );
         }
         if (provider.errorMessage != null) {
@@ -61,11 +62,7 @@ class _UpcomingAuctionAllState extends State<UpcomingAuctionAll> {
             return AuctionCard(
               auction: auction,
               onAuctionTap: () {
-                context
-                    .read<AuctionProvider>()
-                    .fetchProductsByAuction(auction.id);
-                changeScreen(
-                  context,
+                NavigationService.push(
                   UpcomingAuctionScreen(
                     appBarTitle: "Upcoming Auctions",
                     auctionId: auction.id,

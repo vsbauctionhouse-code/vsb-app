@@ -64,7 +64,6 @@ class UserBidsProvider extends ChangeNotifier {
     try {
 
       final jsonData = await ApiClient().get(ApiConstants.userAuctionIds);
-      // final jsonData = await callGetApi(ApiConstants.userAuctionIds);
 
       if (jsonData == null) {
         errorMessage = "No response from server";

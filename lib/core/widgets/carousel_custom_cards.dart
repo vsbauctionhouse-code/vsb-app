@@ -1,4 +1,5 @@
-﻿import 'package:Galleria/core/constant/app_fonts.dart';
+﻿import 'package:Galleria/core/common/toaster.dart';
+import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/constant/colors.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import '../../modules/profile/address_book/provider/address_provider.dart';
 import '../common/dimensions.dart';
 import '../common/navigation.dart';
 import '../constant/app_assets.dart';
+import '../utils/time_date_format.dart';
 import 'custom_buttons.dart';
 import 'custom_cached_image.dart';
 
@@ -45,8 +47,9 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
 
     final days = difference.inDays;
     final hours = difference.inHours % 24;
+    final minutes = difference.inMinutes % 60;
 
-    return "${days}d ${hours}h";
+    return "${days}d ${hours}h ${minutes}m";
   }
 
   @override
@@ -119,10 +122,8 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
                           const Icon(Icons.access_time,
                               size: 16, color: Colors.grey),
                           const SizedBox(width: 4),
-                          Text(
-                            getTimeLeft(currentAuction.endDate),
-                            style:
-                                const TextStyle(fontSize: 13, color: Colors.grey),
+                          Text(getTimeLeft(currentAuction.startDate),
+                            style: const TextStyle(fontSize: 13, color: Colors.grey),
                           ),
                         ],
                       ),
@@ -167,16 +168,6 @@ class AuctionCard extends StatelessWidget {
     this.showTime = true,
   });
 
-  String getTimeLeft(DateTime? endDate) {
-    if (endDate == null) return "";
-    final difference = endDate.difference(DateTime.now());
-    if (difference.isNegative) return "Ended";
-
-    final days = difference.inDays;
-    final hours = difference.inHours % 24;
-    return "${days}d ${hours}h";
-  }
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -192,9 +183,6 @@ class AuctionCard extends StatelessWidget {
               borderRadius: 16,
               height: 170,
               fit: BoxFit.cover,
-              // errorBuilder: (_, e, __) =>
-              //     Image.asset(AppAssets.imageNotFound,
-              //         width: double.infinity, height: 170,fit: BoxFit.cover),
             ),
             const HeightGap(gap: 0.010),
             Row(
@@ -216,7 +204,7 @@ class AuctionCard extends StatelessWidget {
                               size: 14, color: Colors.grey),
                           const SizedBox(width: 4),
                           Text(
-                            getTimeLeft(auction.endDate),
+                            getTimeLeft(auction.startDate),
                             style: const TextStyle(
                                 fontSize: 12, color: Colors.grey),
                           ),
@@ -562,6 +550,7 @@ class CommonFilterCard extends StatelessWidget {
   final VoidCallback? onTap;
   final bool showTime;
   final bool others;
+  final bool isPastAuction;
 
   const CommonFilterCard({
     super.key,
@@ -575,6 +564,7 @@ class CommonFilterCard extends StatelessWidget {
     this.onTap,
     this.showTime = true,
     this.others=false,
+    this.isPastAuction = true
   });
 
   @override
@@ -663,6 +653,7 @@ class CommonFilterCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
+              if(isPastAuction)...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4.0),
                 child: Row(
@@ -689,6 +680,7 @@ class CommonFilterCard extends StatelessWidget {
                   ],
                 ),
               ),
+              ],
               if(!others)...[
               const HeightGap(gap: 0.0040),
               Expanded(
@@ -1061,14 +1053,7 @@ class BuyNowCard extends StatelessWidget {
                               height: 137,
                               width: double.infinity,
                               fit: BoxFit.cover,
-                              // errorBuilder: (context, error, stackTrace) {
-                              //   return Image.asset(
-                              //     AppAssets.imageNotFound,
-                              //     height: 137,
-                              //     width: double.infinity,
-                              //     fit: BoxFit.cover,
-                              //   );
-                              // },
+
                             )
                           : Image.asset(
                               image.isNotEmpty

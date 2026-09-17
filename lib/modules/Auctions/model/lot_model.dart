@@ -35,6 +35,7 @@ class AuctionLot {
   String lotName;
   String lotImage;
   int estimatePrice;
+  int currentBid;
   final String reservePrice;
   final bool isFavourite;
 
@@ -43,6 +44,7 @@ class AuctionLot {
     required this.lotName,
     required this.lotImage,
     required this.estimatePrice,
+    required this.currentBid,
     required this.reservePrice,
     required this.isFavourite
   });
@@ -53,6 +55,7 @@ class AuctionLot {
       lotName: json['lotName'],
       lotImage: json['lotImage'],
       estimatePrice: json['estimatePrice'],
+      currentBid: json['currentBid'],
       reservePrice: json['reservePrice']?.toString() ?? '',
       isFavourite: json['isFavourite'] ?? false,
     );

@@ -20,6 +20,8 @@ class AppButton extends StatelessWidget {
   final double fontSize;
   final bool isDisabled;
   final bool isLoading;
+  final int maxLines;
+  final TextOverflow overflow;
 
   const AppButton({
     super.key,
@@ -33,6 +35,8 @@ class AppButton extends StatelessWidget {
     this.fontSize = 14,
     this.isDisabled = false,
     this.isLoading = false,
+    this.maxLines = 1,
+    this.overflow = TextOverflow.ellipsis,
   });
 
   @override
@@ -60,6 +64,8 @@ class AppButton extends StatelessWidget {
         )
             : Text(
           text,
+          maxLines: maxLines,
+          overflow: overflow,
           style: TextStyle(
             fontSize: fontSize,
             color: textColor,

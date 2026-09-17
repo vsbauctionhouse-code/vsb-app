@@ -295,7 +295,6 @@ class SearchFilterRow extends StatelessWidget {
                 width: 42,
                 decoration: BoxDecoration(
                   color: primaryColor,
-
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Center(

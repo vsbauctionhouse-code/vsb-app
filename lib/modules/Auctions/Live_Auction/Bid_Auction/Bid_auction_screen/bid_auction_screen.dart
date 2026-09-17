@@ -1,4 +1,7 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
+import 'package:Galleria/core/widgets/custom_buttons.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../../core/common/custom_tab_bar.dart';
 import '../../../../../core/common/dimensions.dart';
@@ -13,7 +16,7 @@ import '../provider/user_bid_provider.dart';
 
 class BidAuctionScreen extends StatefulWidget {
   final String auctionId;
-  const BidAuctionScreen({super.key,required this.auctionId});
+  const BidAuctionScreen({super.key, required this.auctionId});
 
   @override
   State<BidAuctionScreen> createState() => _BidAuctionScreenState();
@@ -21,7 +24,6 @@ class BidAuctionScreen extends StatefulWidget {
 
 class _BidAuctionScreenState extends State<BidAuctionScreen>
     with SingleTickerProviderStateMixin {
-
   late TabController _tabController;
 
   @override
@@ -30,14 +32,14 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
 
     _tabController = TabController(length: 3, vsync: this);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<UserBidsProvider>().fetchUserBids(
+    runAfterBuild(() async {
+      await userBidsProvider().fetchUserBids(
           auctionId: widget.auctionId, type: typeByIndex(_tabController.index));
     });
 
+
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
-
         final provider = context.read<UserBidsProvider>();
 
         String type = "All";
@@ -47,9 +49,7 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
           type = "LOSS";
         }
 
-        provider.fetchUserBids(
-          auctionId: widget.auctionId,
-          type: type);
+        provider.fetchUserBids(auctionId: widget.auctionId, type: type);
       }
     });
   }
@@ -76,9 +76,9 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
     return Scaffold(
         backgroundColor: appWhite,
         appBar: const CustomAppBar(
-          title:  "Live Auctions - Bid",
+          title: "Live Auctions - Bid",
         ),
-        body:Column(
+        body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const HeightGap(gap: 0.01),
@@ -92,9 +92,8 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
             Expanded(
               child: Consumer<UserBidsProvider>(
                 builder: (context, provider, _) {
-
                   if (provider.isLoading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(child: CustomProgressIndicator());
                   }
 
                   if (provider.errorMessage != null) {
@@ -113,7 +112,6 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
                     itemCount: list.length,
                     padding: const EdgeInsets.only(top: 15, bottom: 15),
                     itemBuilder: (_, i) {
-
                       final bid = list[i];
 
                       if ((bid.highestBid) == 0 && (bid.yourBid) == 0) {
@@ -135,18 +133,18 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
                           buttonText: "Bid Now",
                           status: bid.status,
                           onButtonTap: () {
-
                             if (bid.isProduct && bid.productId != null) {
-                              changeScreen(context,
+                              changeScreen(
+                                context,
                                 ItemDetailScreen(
                                   productId: bid.productId!,
                                   auctionId: widget.auctionId,
                                   auctionTime: "",
                                 ),
                               );
-                            }
-                            else if (bid.isLot && bid.lotId != null) {
-                              changeScreen(context,
+                            } else if (bid.isLot && bid.lotId != null) {
+                              changeScreen(
+                                context,
                                 LotDetailScreen(
                                   lotId: bid.lotId!,
                                   auctionId: widget.auctionId,
@@ -164,10 +162,6 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
               ),
             ),
           ],
-        )
-      );
+        ));
   }
 }
-
-
-

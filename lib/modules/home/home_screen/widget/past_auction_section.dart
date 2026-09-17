@@ -42,8 +42,6 @@ class PastAuctionSection extends StatelessWidget {
               showTime: false,
 
               onAuctionTap: (auction) {
-                context.read<AuctionProvider>().fetchProductsByAuction(auction.id,);
-
                 NavigationService.push(
                   UpcomingAuctionScreen(
                     appBarTitle:

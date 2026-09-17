@@ -25,6 +25,7 @@ class FollowProduct {
   final String productName;
   final List<String> productPhotos;
   final int estimatePrice;
+  final int currentBid;
   final String reservePrice;
 
   FollowProduct({
@@ -32,6 +33,7 @@ class FollowProduct {
     required this.productName,
     required this.productPhotos,
     required this.estimatePrice,
+    required this.currentBid,
     required this.reservePrice,
   });
 
@@ -42,6 +44,7 @@ class FollowProduct {
       productPhotos:
       (json['productPhotos'] as List? ?? []).map((e) => e.toString()).toList(),
       estimatePrice: json['estimatePrice'] ?? 0,
+      currentBid: json['currentBid'] ?? 0,
       reservePrice: json['reservePrice']?.toString() ?? '', // ✅ FIXED
     );
   }

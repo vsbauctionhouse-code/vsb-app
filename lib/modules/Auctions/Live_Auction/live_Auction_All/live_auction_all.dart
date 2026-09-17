@@ -1,6 +1,8 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../core/widgets/custom_appbar.dart';
@@ -20,10 +22,7 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final auctionProvider = context.read<AuctionProvider>();
-      auctionProvider.fetchAuctions("live");
-    });
+    runAfterBuild(()async{await auctionProvider().fetchAuctions('live');});
   }
 
   @override
@@ -52,7 +51,6 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
             );
           }
 
-      // return   Text("No live auctions found ksjdahfbjsjnk ${auctions.length}",style: TextStyle(color: themeBlack),);
 
           if (auctions.isEmpty) {
             return const Center(
@@ -70,9 +68,7 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
               return AuctionCard(
                 auction: auction,
                 onAuctionTap: () {
-                  context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
-                  changeScreen(
-                    context,
+                  NavigationService.push(
                     LiveAuctions(
                       auctionId: auction.id,
                       banner: auction.auctionImage,

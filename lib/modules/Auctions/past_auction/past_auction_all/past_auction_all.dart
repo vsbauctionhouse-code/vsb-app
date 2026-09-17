@@ -1,4 +1,5 @@
-﻿import 'package:Galleria/core/widgets/custom_buttons.dart';
+﻿import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/core/widgets/custom_buttons.dart';
 
 import '../../../auctions/provider/auction_provider.dart';
 import 'package:flutter/material.dart';
@@ -67,8 +68,7 @@ class _PastAuctionAllState extends State<PastAuctionAll> {
                 auction: auction,
                 showTime: false,
                 onAuctionTap: () {
-                  context.read<AuctionProvider>().fetchProductsByAuction(auction.id);
-                  changeScreen(context,
+                  NavigationService.push(
                     UpcomingAuctionScreen(
                       appBarTitle: "Past Auctions",
                       auctionId: auction.id,
