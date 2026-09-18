@@ -35,6 +35,7 @@ class ItemDetailScreen extends StatefulWidget {
   final bool isUpcomingAuction;
   final bool others;
   final bool showFollowButton;
+  final String? bidAmount;
 
   const ItemDetailScreen(
       {super.key,
@@ -49,7 +50,9 @@ class ItemDetailScreen extends StatefulWidget {
       this.others = false,
       this.isPastAuction = false,
       this.showFollowButton = true,
-      this.showBottomBar = true});
+      this.showBottomBar = true,
+       this.bidAmount
+      });
 
   @override
   State<ItemDetailScreen> createState() => _ItemDetailScreenState();
@@ -64,15 +67,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
     runAfterBuild(()async{ await auctionProvider().fetchProductDetails(widget.productId);});
 
-    // WidgetsBinding.instance.addPostFrameCallback((_) async {
-    //
-    //   context.read<AuctionProvider>().fetchProductDetails(widget.productId);
-    //
-    //   await context.read<CurrentBidProvider>().fetchCurrentBid(
-    //         auctionId: widget.auctionId,
-    //         productId: widget.productId,
-    //       );
-    // });
   }
 
 
@@ -355,11 +349,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                     label: widget.isPastAuction
                                         ? "Last Bid"
                                         : "Current Bid",
-                                    amount: bidProvider.isLoading
-                                        ? ""
-                                        : bidProvider.errorMessage != null
-                                            ? bidProvider.errorMessage!
-                                            : "${bidProvider.currentBid} INR",
+                                    amount: widget.bidAmount??"",
                                   ),
                               if (!widget.isUpcomingAuction)
                                 const HeightGap(gap: 0.010),

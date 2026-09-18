@@ -47,12 +47,9 @@ class PastAuctionSection extends StatelessWidget {
                     appBarTitle:
                     'Past Auctions',
                     auctionId: auction.id,
-                    banner:
-                    auction.auctionImage,
-                    endDate:
-                    auction.endDate,
-                    youtubeUrl:
-                    auction.streamURL,
+                    banner: auction.auctionImage,
+                    endDate: auction.endDate,
+                    youtubeUrl: auction.streamURL,
                   ),
                 );
               },

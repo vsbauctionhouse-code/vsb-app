@@ -283,6 +283,8 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                                     isUpcomingAuction: isUpcomingAuction,
                                     showBottomBar: false,
                                     favouriteStatus: product.isFavourite,
+                                      bidAmount: isPastAuction ? "${product.currentBid} INR" : "${product.reservePrice} INR"
+
                                   ),
                             );
                           },

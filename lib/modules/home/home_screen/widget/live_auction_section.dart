@@ -39,7 +39,7 @@ class LiveAuctionSection extends StatelessWidget {
               sectionTitle: 'Live Auctions',
               isLoading: isLoading,
               auctions: auctions,
-
+              isLive: true,
               onAuctionTap: (auction) {
                 NavigationService.push(
                   LiveAuctions(

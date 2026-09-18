@@ -22,6 +22,7 @@ class CommonCarouselSection extends StatefulWidget {
   final bool isLoading;
   final Function(Auction auction) onAuctionTap;
   final bool showTime;
+  final bool isLive;
 
   const CommonCarouselSection({
     super.key,
@@ -30,6 +31,7 @@ class CommonCarouselSection extends StatefulWidget {
     required this.isLoading,
     required this.onAuctionTap,
     this.showTime = true,
+    this.isLive = false,
   });
 
   @override
@@ -122,7 +124,7 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
                           const Icon(Icons.access_time,
                               size: 16, color: Colors.grey),
                           const SizedBox(width: 4),
-                          Text(getTimeLeft(currentAuction.startDate),
+                          Text(getTimeLeft(widget.isLive?currentAuction.endDate:currentAuction.startDate),
                             style: const TextStyle(fontSize: 13, color: Colors.grey),
                           ),
                         ],

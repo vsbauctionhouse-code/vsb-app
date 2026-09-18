@@ -263,6 +263,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                               auctionTime: formatDate(widget.endDate),
                               activeStatus: product.isActive,
                               favouriteStatus: product.isFavourite,
+                              bidAmount: "${product.currentBid} INR"
                             ),
                           );
                         },
