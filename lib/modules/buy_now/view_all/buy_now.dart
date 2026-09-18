@@ -1,5 +1,4 @@
 ﻿import 'dart:async';
-
 import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:Galleria/core/widgets/custom_buttons.dart';
 import 'package:Galleria/core/widgets/custom_statusbar_screen.dart';

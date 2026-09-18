@@ -1,7 +1,7 @@
 class FilterProductResponse {
   final int code;
   final String message;
-  final List<FilterProduct> data;
+  final FilterProductData data;
 
   FilterProductResponse({
     required this.code,
@@ -13,9 +13,28 @@ class FilterProductResponse {
     return FilterProductResponse(
       code: json['code'] ?? 0,
       message: json['message'] ?? '',
+      data: FilterProductData.fromJson(
+        json['data'] ?? {},
+      ),
+    );
+  }
+}
+
+class FilterProductData {
+  final List<FilterProduct> data;
+  final int totalPages;
+
+  FilterProductData({
+    required this.data,
+    required this.totalPages,
+  });
+
+  factory FilterProductData.fromJson(Map<String, dynamic> json) {
+    return FilterProductData(
       data: (json['data'] as List? ?? [])
           .map((e) => FilterProduct.fromJson(e))
           .toList(),
+      totalPages: json['totalPages'] ?? 0,
     );
   }
 }
@@ -42,15 +61,16 @@ class FilterProduct {
     required this.isActive,
     required this.auctionId,
     required this.source,
-    this.endDate
+    this.endDate,
   });
 
   factory FilterProduct.fromJson(Map<String, dynamic> json) {
     return FilterProduct(
       id: json['_id'] ?? '',
       productName: json['productName'] ?? '',
-      productPhotos:
-      (json['productPhotos'] as List? ?? []).map((e) => e.toString()).toList(),
+      productPhotos: (json['productPhotos'] as List? ?? [])
+          .map((e) => e.toString())
+          .toList(),
       estimatePrice: json['estimatePrice'] ?? 0,
       currentBid: json['currentBid'] ?? 0,
       sellPrice: json['sellPrice'] ?? 0,
@@ -58,7 +78,7 @@ class FilterProduct {
       isActive: json['isActive'] ?? false,
       auctionId: json['auctionId'] ?? '',
       endDate: json['endDate'] != null
-          ? DateTime.tryParse(json['endDate'])
+          ? DateTime.tryParse(json['endDate'].toString())
           : null,
     );
   }

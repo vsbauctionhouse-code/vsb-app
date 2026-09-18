@@ -14,7 +14,6 @@ import '../../profile/cms/provider/cms_provider.dart';
 import '../../sell_with_us/model/category_model.dart';
 import '../../sell_with_us/provider/sell_with_us_provider.dart';
 import '../../../core/common/dimensions.dart';
-import '../../../core/common/navigation.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
@@ -49,7 +48,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   String selectedSort = "All";
   // List<String> selectedStatus = [];
   List<String> selectedType = [];
-  RangeValues priceRange = const RangeValues(1000, 20000);
+  RangeValues priceRange = const RangeValues(1000, 500000);
   DateTime? selectedDate;
 
   final categories = ["Category A", "Category B", "Category C"];
@@ -101,7 +100,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   @override
   void initState() {
     super.initState();
-    runAfterBuild(()async{await sellWithUsProvider().fetchSellCategories();});
+    runAfterBuild(() async {
+      await sellWithUsProvider().fetchSellCategories();
+    });
   }
 
   @override
@@ -271,27 +272,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 ),
                 const HeightGap(gap: 0.030),
               ],
-              // sectionTitle("Auction Type"),
-              //
-              // Wrap(
-              //   spacing: 8,
-              //   runSpacing: 8,
-              //   children: auctionType.map((type) {
-              //     final isSelected = selectedType.contains(type);
-              //     return customChoiceChip(
-              //       label: type,
-              //       isSelected: isSelected,
-              //       onTap: () {
-              //         setState(() {
-              //           isSelected
-              //               ? selectedType.remove(type)
-              //               : selectedType.add(type);
-              //         });
-              //       },
-              //     );
-              //   }).toList(),
-              // ),
-              // const HeightGap(gap: 0.030),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -311,7 +291,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               RangeSlider(
                 values: priceRange,
                 min: 1000,
-                max: 20000,
+                max: 500000,
                 divisions: 100,
                 activeColor: primaryColor,
                 inactiveColor: Colors.grey.shade300,
@@ -372,13 +352,14 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       onTap: () {
-                       NavigationService.pop();
+                        NavigationService.pop();
                         setState(() {
                           selectedCategory = "Category A";
                           selectedPricing = "Low to High";
                           selectedSort = "All";
                           selectedType.clear();
-                          priceRange = const RangeValues(100, 1000);
+
+                          priceRange =const RangeValues(1000, 500000);
                           selectedDate = null;
                         });
                       },
@@ -394,31 +375,64 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         onTap: () {
-                          final filterData = {
-                            "categoryId": selectedCategoryId != null ? [selectedCategoryId] : [],
-                            "subCategoryId": selectedSubCategoryId != null ? [selectedSubCategoryId] : [],
+                          final typesList = getSelectedTypes();
+
+                          final Map<String, dynamic> filterData = {
+                            if (selectedCategoryId != null && selectedCategoryId!.isNotEmpty)
+                              "categoryId": [selectedCategoryId],
+                            if (selectedSubCategoryId != null && selectedSubCategoryId!.isNotEmpty)
+                              "subCategoryId": [selectedSubCategoryId],
                             "minPrice": priceRange.start.toInt(),
                             "maxPrice": priceRange.end.toInt(),
                             "sort": getSortValue(),
                             if (widget.isLiveAuction && widget.auctionId != null)
                               "auctionId": widget.auctionId,
-                            if (widget.isBuyNow) "type": ["BUYNOW"],
-                            if (!widget.isLiveAuction) ...{
-                              "type": getSelectedTypes(),
+                            if (widget.isBuyNow)
+                              "type": ["BUYNOW"]
+                            else if (typesList.isNotEmpty)
+                              "type": typesList,
+                            if (!widget.isLiveAuction && !widget.isBuyNow) ...{
                               if (getSortBy() != null) "sortBy": getSortBy(),
-                              if (getStartDate() != null)
-                                "startDate": getStartDate(),
+                              if (getStartDate() != null) "startDate": getStartDate(),
                             }
                           };
 
                           debugPrint("Final Filter Body Data $filterData");
 
-                          NavigationService.push(FilterResult(
-                            filters: filterData,
-                            isLiveAuction: widget.isLiveAuction,
-                          )
+                          NavigationService.push(
+                            FilterResult(
+                              filters: filterData,
+                              isLiveAuction: widget.isLiveAuction,
+                            ),
                           );
-                        }),
+                        }
+                        // onTap: () {
+                        //   final filterData = {
+                        //     "categoryId": selectedCategoryId != null ? [selectedCategoryId] : [],
+                        //     "subCategoryId": selectedSubCategoryId != null ? [selectedSubCategoryId] : [],
+                        //     "minPrice": priceRange.start.toInt(),
+                        //     "maxPrice": priceRange.end.toInt(),
+                        //     "sort": getSortValue(),
+                        //     if (widget.isLiveAuction && widget.auctionId != null)
+                        //       "auctionId": widget.auctionId,
+                        //     if (widget.isBuyNow) "type": ["BUYNOW"],
+                        //     if (!widget.isLiveAuction) ...{
+                        //       "type": getSelectedTypes(),
+                        //       if (getSortBy() != null) "sortBy": getSortBy(),
+                        //       if (getStartDate() != null)
+                        //         "startDate": getStartDate(),
+                        //     }
+                        //   };
+                        //
+                        //   debugPrint("Final Filter Body Data $filterData");
+                        //
+                        //   NavigationService.push(FilterResult(
+                        //     filters: filterData,
+                        //     isLiveAuction: widget.isLiveAuction,
+                        //   )
+                        //   );
+                        //   }
+                        ),
                   ),
                 ],
               ),
@@ -470,8 +484,6 @@ Widget customChoiceChip({
 }
 
 class BidInstructionSheet extends StatefulWidget {
-
-
   const BidInstructionSheet({super.key});
 
   @override
@@ -485,7 +497,6 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<DepositProvider>().fetchDepositDetails();
-
     });
   }
 
@@ -512,8 +523,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                 ),
               ),
               HeightGap(gap: 0.01),
-              Center(
-                  child: Image.asset(AppAssets.lock, height: 70, width: 70)),
+              Center(child: Image.asset(AppAssets.lock, height: 70, width: 70)),
               const HeightGap(gap: 0.01),
               Center(
                 child: Text(
@@ -537,49 +547,56 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                     children: [
                       Center(
                         child: provider.isLoading
-                            ? const CircularProgressIndicator(
-                                color: themeBlack)
+                            ? const CircularProgressIndicator(color: themeBlack)
                             : Text(
                                 "INR ${amount.toDouble().toStringAsFixed(2)} (Refundable)",
                                 style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  color: themeBlack2,
-                                  fontFamily: AppFonts.timesNewRoman
-                                ),
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    color: themeBlack2,
+                                    fontFamily: AppFonts.timesNewRoman),
                               ),
                       ),
                       bullet("This amount will be locked as a safety deposit"),
                       bullet("You can bid freely after payment"),
-                      bullet("No charges will be deducted unless policy is violated",),
+                      bullet(
+                        "No charges will be deducted unless policy is violated",
+                      ),
                     ],
                   ),
                 ),
               ),
               const HeightGap(gap: 0.015),
-               Text(
+              Text(
                 "Refund Assurance",
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700,fontFamily: AppFonts.helvetica,color: themeBlack.withValues(alpha: 0.8)),
+                style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: AppFonts.helvetica,
+                    color: themeBlack.withValues(alpha: 0.8)),
               ),
               HeightGap(gap: 0.005),
               bullet("This amount will be locked as a safety deposit"),
               bullet("You can bid freely after payment"),
               bullet("No charges will be deducted unless policy is violated"),
               const HeightGap(gap: 0.010),
-               Text(
+              Text(
                 "Refunds are processed within 5–10 business days after account closure.",
                 style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                  fontStyle: FontStyle.italic,
-                  fontFamily: AppFonts.helvetica,
-                  color: themeBlack.withValues(alpha: 0.8)
-                ),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    fontStyle: FontStyle.italic,
+                    fontFamily: AppFonts.helvetica,
+                    color: themeBlack.withValues(alpha: 0.8)),
               ),
               const HeightGap(gap: 0.015),
-               Text(
+              Text(
                 "Why This Deposit?",
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700,fontFamily: AppFonts.helvetica,color: themeBlack.withValues(alpha: 0.8)),
+                style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: AppFonts.helvetica,
+                    color: themeBlack.withValues(alpha: 0.8)),
               ),
               const HeightGap(gap: 0.005),
               bullet("This amount will be locked as a safety deposit"),
@@ -594,8 +611,7 @@ class _BidInstructionSheet extends State<BidInstructionSheet> {
                       fontSize: 12,
                       fontWeight: FontWeight.w400,
                       fontStyle: FontStyle.italic,
-                    fontFamily: AppFonts.helvetica
-                  ),
+                      fontFamily: AppFonts.helvetica),
                 ),
               ),
               const HeightGap(gap: 0.040),
@@ -866,7 +882,6 @@ class _TransportCostSheet extends State<TransportCostSheet> {
                   ),
                 ),
               ),
-
               Consumer<CMSProvider>(
                 builder: (context, provider, _) {
                   return Html(
@@ -874,7 +889,6 @@ class _TransportCostSheet extends State<TransportCostSheet> {
                   );
                 },
               ),
-
               const HeightGap(gap: 0.020),
             ],
           ),
@@ -947,8 +961,6 @@ class _PurchaseInfoSheet extends State<PurchaseInfoSheet> {
   }
 }
 
-
-
 void openCommonBottomSheet({
   required Widget Function(ScrollController controller) builder,
   double initialSize = 0.6,
@@ -978,9 +990,6 @@ void openCommonBottomSheet({
     },
   );
 }
-
-
-
 
 void openCommonBottomSheetSecond({
   required BuildContext context,
