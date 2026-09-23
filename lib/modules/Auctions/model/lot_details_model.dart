@@ -26,6 +26,7 @@ class LotDetails {
   final int? stepBid;
   final String? status;
   final bool? isActive;
+  final bool isFollow;
 
   LotDetails({
     this.id,
@@ -37,6 +38,7 @@ class LotDetails {
     this.status,
     this.stepBid,
     this.isActive,
+    required this.isFollow,
   });
 
   factory LotDetails.fromJson(Map<String, dynamic> json) {
@@ -52,6 +54,7 @@ class LotDetails {
       status: json['status'],
       stepBid: json['stepBid'],
       isActive: json['isActive'],
+      isFollow: json['isFollow'] ?? false,
     );
   }
 }

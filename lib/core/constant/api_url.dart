@@ -1,7 +1,7 @@
 class ApiConstants {
   static const String baseUrl = 'https://api.vsbauctionhouse.online';
   //static const String baseUrl = 'https://action-acre-coherence.ngrok-free.dev';
- // static const String baseUrl = 'https://meningococcic-nonperpetually-tabetha.ngrok-free.dev';
+ // static const String baseUrl = 'https://action-acre-coherence.ngrok-free.dev';
   static const String imageUrl = '$baseUrl/uploads/';
   static const String apiBaseUrl = '$baseUrl/api/user';
 

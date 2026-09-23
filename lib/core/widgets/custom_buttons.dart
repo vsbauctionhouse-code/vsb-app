@@ -1,13 +1,13 @@
 import 'dart:math' as math;
-
 import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../modules/auctions/provider/follow_provider.dart';
 import '../constant/app_assets.dart';
 import '../constant/colors.dart';
 import '../utils/is_login.dart';
+import 'custom_shimmer.dart';
 
 class AppButton extends StatelessWidget {
   final String text;
@@ -158,71 +158,106 @@ class _SwipeToStartButtonState extends State<SwipeToStartButton> {
   }
 }
 
-
-class FollowButton extends StatelessWidget {
-
+class FollowButton extends StatefulWidget {
   final String? lotId;
   final String? productId;
   final String? auctionId;
+
   final Color buttonColor;
   final Color followingButtonColor;
   final Color buttonTextColor;
   final Color followingButtonTextColor;
-  final bool initialFollowing;
+  final bool isFollow;
+  final bool isLoading;
 
   const FollowButton({
     super.key,
     this.lotId,
     this.productId,
     this.auctionId,
-    this.initialFollowing = false,
+    this.isFollow = false,
+    this.isLoading = false,
     this.buttonColor = themeBlack,
     this.followingButtonColor = greyColor,
     this.followingButtonTextColor = themeBlack,
-    this.buttonTextColor = lightWhite
+    this.buttonTextColor = lightWhite,
   });
 
   @override
+  State<FollowButton> createState() => _FollowButtonState();
+}
+
+class _FollowButtonState extends State<FollowButton> {
+  late bool isFollow;
+
+  @override
+  void initState() {
+    super.initState();
+    isFollow = widget.isFollow;
+  }
+
+  @override
+  void didUpdateWidget(covariant FollowButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.isFollow != widget.isFollow) {
+      setState(() {
+        isFollow = widget.isFollow;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-
-    final provider = context.watch<FollowProvider>();
-
-    bool isFollowing = initialFollowing;
-
-    if (productId != null) {
-      isFollowing = provider.isFollowingProduct(productId!);
+    if (widget.isLoading) {
+      return const CustomBoxShimmer(
+        height: 30,
+        width: 75,
+        borderRadius: 20,
+        verticalPadding: 0,
+      );
     }
 
-    if (lotId != null) {
-      isFollowing = provider.isFollowingLot(lotId!);
-    }
+    final provider = context.read<FollowProvider>();
 
     return GestureDetector(
-      onTap: () {
+      onTap: () async {
         if (requireLogin()) {
           return;
         }
-        provider.toggleFollow(
+
+        setState(() {
+          isFollow = !isFollow;
+        });
+
+        await provider.toggleFollow(
           context: context,
-          productId: productId,
-          lotId: lotId,
-          auctionId: auctionId,
+          productId: widget.productId,
+          lotId: widget.lotId,
+          auctionId: widget.auctionId,
         );
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 9,
+          vertical: 3,
+        ),
         decoration: BoxDecoration(
-          color: isFollowing ? followingButtonColor : buttonColor,
+          color: isFollow
+              ? widget.followingButtonColor
+              : widget.buttonColor,
           borderRadius: BorderRadius.circular(20),
-          border: isFollowing
-              ? Border.all(color: buttonColor)
+          border: isFollow
+              ? Border.all(color: widget.buttonColor)
               : null,
         ),
         child: Text(
-          isFollowing ? "Following" : "Follow",
+          isFollow ? "Following" : "Follow",
           style: TextStyle(
-            color: isFollowing ? followingButtonTextColor : buttonTextColor,
+            color: isFollow
+                ? widget.followingButtonTextColor
+                : widget.buttonTextColor,
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -231,6 +266,86 @@ class FollowButton extends StatelessWidget {
     );
   }
 }
+
+// class FollowButton extends StatefulWidget {
+//
+//   final String? lotId;
+//   final String? productId;
+//   final String? auctionId;
+//   final Color buttonColor;
+//   final Color followingButtonColor;
+//   final Color buttonTextColor;
+//   final Color followingButtonTextColor;
+//   final bool isFollow;
+//
+//   const FollowButton({
+//     super.key,
+//     this.lotId,
+//     this.productId,
+//     this.auctionId,
+//     this.isFollow = false,
+//     this.buttonColor = themeBlack,
+//     this.followingButtonColor = greyColor,
+//     this.followingButtonTextColor = themeBlack,
+//     this.buttonTextColor = lightWhite
+//   });
+//
+//   @override
+//   State<FollowButton> createState() => _FollowButtonState();
+// }
+//
+// class _FollowButtonState extends State<FollowButton> {
+//
+//   bool? isFollow = null;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     runAfterBuild((){
+//       isFollow = widget.isFollow;
+//       setState(() {
+//
+//       });
+//     });
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//      final provider = context.watch<FollowProvider>();
+//
+//     return GestureDetector(
+//       onTap: () {
+//         if (requireLogin()) {
+//           return;
+//         }
+//         setState(() {
+//           isFollow = !isFollow!;
+//         });
+//         provider.toggleFollow(context: context, productId: widget.productId, lotId: widget.lotId, auctionId: widget.auctionId,
+//         );
+//       },
+//       child: AnimatedContainer(
+//         duration: const Duration(milliseconds: 200),
+//         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+//         decoration: BoxDecoration(
+//           color: (isFollow??widget.isFollow )? widget.followingButtonColor : widget.buttonColor,
+//           borderRadius: BorderRadius.circular(20),
+//           border: (isFollow??widget.isFollow )
+//               ? Border.all(color: widget.buttonColor)
+//               : null,
+//         ),
+//         child: Text(
+//           (isFollow??widget.isFollow ) ? "Following" : "Follow",
+//           style: TextStyle(
+//             color: (isFollow??widget.isFollow ) ? widget.followingButtonTextColor : widget.buttonTextColor,
+//             fontSize: 14,
+//             fontWeight: FontWeight.w500,
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }
 
 class CustomProgressIndicator extends StatefulWidget {
   const CustomProgressIndicator({

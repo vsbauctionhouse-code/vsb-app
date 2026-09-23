@@ -1,6 +1,7 @@
 ﻿import 'package:Galleria/core/common/toaster.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/constant/colors.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +13,7 @@ import '../../modules/profile/address_book/provider/address_provider.dart';
 import '../common/dimensions.dart';
 import '../common/navigation.dart';
 import '../constant/app_assets.dart';
+import '../utils/provider_ref.dart';
 import '../utils/time_date_format.dart';
 import 'custom_buttons.dart';
 import 'custom_cached_image.dart';
@@ -23,6 +25,7 @@ class CommonCarouselSection extends StatefulWidget {
   final Function(Auction auction) onAuctionTap;
   final bool showTime;
   final bool isLive;
+  final bool isUpcoming;
 
   const CommonCarouselSection({
     super.key,
@@ -32,6 +35,7 @@ class CommonCarouselSection extends StatefulWidget {
     required this.onAuctionTap,
     this.showTime = true,
     this.isLive = false,
+    this.isUpcoming = false
   });
 
   @override
@@ -45,7 +49,22 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
     if (endDate == null) return "";
     final difference = endDate.difference(DateTime.now());
 
-    if (difference.isNegative) return "Ended";
+    if (difference.isNegative) {
+      if (widget.isUpcoming) {
+        runAfterBuild(()async{
+          final auctionProviders = auctionProvider();
+          await auctionProviders.fetchAuctions('upcoming');
+          await auctionProviders.fetchAuctions('live');
+        });
+
+        return "";
+      }
+
+      return "Ended";
+    }
+
+
+    // if (difference.isNegative) return "Ended";
 
     final days = difference.inDays;
     final hours = difference.inHours % 24;

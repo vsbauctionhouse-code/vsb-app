@@ -1,4 +1,6 @@
 ﻿import 'package:Galleria/core/services/navigation_service.dart';
+import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
@@ -14,9 +16,7 @@ import '../../../../../core/widgets/custom_buttons.dart';
 import '../../../../../core/widgets/custom_rows.dart';
 import '../../../../home/bottomsheet/filter_bottom_sheet.dart';
 import '../../../../../core/widgets/place_bid_row.dart';
-import '../../../../profile/profile_section/provider/profile_provider.dart';
 import '../../../deposit/provider/bid_payment_provider.dart';
-import '../../../deposit/provider/current_bid_provider.dart';
 import '../../../provider/auction_provider.dart';
 import '../item_detail_screen/item_detail_screen.dart';
 
@@ -25,6 +25,7 @@ class LotDetailScreen extends StatefulWidget {
   final String auctionTime;
   final bool showBottomBar;
   final String auctionId;
+  final String? bidAmount;
   final bool isPastAuction;
   final bool isUpcomingAuction;
   final bool favouriteStatus;
@@ -38,6 +39,7 @@ class LotDetailScreen extends StatefulWidget {
     required this.auctionId,
     this.isPastAuction = false,
     this.favouriteStatus = false,
+    this.bidAmount
   });
 
   @override
@@ -99,26 +101,17 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final provider = context.read<AuctionProvider>();
-      await provider.fetchLotDetails(widget.lotId);
+    runAfterBuild(()async{
+      final provider = auctionProvider();
+      await provider.fetchLotDetails(widget.lotId,widget.auctionId);
 
       final lot = provider.getLotDetails(widget.lotId);
       if (lot != null) {
         provider.fetchProductsByIds(lot.productIds ?? []);
       }
-      await context.read<CurrentBidProvider>().fetchCurrentBid(
-            auctionId: widget.auctionId,
-            lotId: widget.lotId,
-          );
     });
   }
 
-  @override
-  void dispose() {
-    context.read<CurrentBidProvider>().disposeSocket();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -127,8 +120,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
       final error = provider.getLotDetailsError(widget.lotId);
       final lot = provider.getLotDetails(widget.lotId);
       final products = provider.getProductsByIds(lot?.productIds ?? []);
-
-      final bidProvider = context.watch<CurrentBidProvider>();
 
       return Scaffold(
         resizeToAvoidBottomInset: true,
@@ -163,7 +154,8 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                                   FollowButton(
                                     lotId: widget.lotId,
                                     auctionId: widget.auctionId,
-                                    initialFollowing: widget.favouriteStatus,
+                                    isLoading: isLoading,
+                                    isFollow: lot.isFollow,
                                   ),
                                 ],
                               ),
@@ -225,11 +217,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                                   label: widget.isPastAuction
                                       ? "Last Bid"
                                       : "Current Bid",
-                                  amount: bidProvider.isLoading
-                                      ? ""
-                                      : bidProvider.errorMessage != null
-                                          ? bidProvider.errorMessage!
-                                          : "${bidProvider.currentBid} INR",
+                                  amount: widget.bidAmount??"",
                                 ),
                               const HeightGap(gap: 0.010),
                               PriceRowContainer(
@@ -295,8 +283,8 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
   }
 
   Widget _bottomPriceBar() {
-    final profileProvider = context.watch<ProfileProvider>();
-    final depositPaid = profileProvider.profile?.depositPaid ?? false;
+    final profileProviders = profileProvider();
+    final depositPaid = profileProviders.profile?.depositPaid ?? false;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return AnimatedPadding(
@@ -351,12 +339,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                     );
                     if (success) {
                       FocusScope.of(context).unfocus();
-                      bidController.clear();
-
-                      context.read<CurrentBidProvider>().fetchCurrentBid(
-                            auctionId: widget.auctionId,
-                            lotId: widget.lotId,
-                          );
                     }
                 },
               );
@@ -408,135 +390,6 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  Future<bool?> showVerifyPaymentDialog(
-    BuildContext context, {
-    required int amount,
-    required String auctionId,
-    required String lotId,
-    required String sellerId,
-  }) {
-    return showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              gradient: const LinearGradient(
-                colors: [
-                  Color(0xFF1E1E2C),
-                  Color(0xFF2D2D44),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: const Icon(
-                      Icons.close,
-                      color: Colors.white70,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                /// Title
-                const Text(
-                  "Verify Your Payment",
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white24),
-                  ),
-                  child: Column(
-                    children: [
-                      const Text(
-                        "Bid Amount",
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        "$amount INR",
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.greenAccent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () async {},
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      backgroundColor: Colors.greenAccent,
-                      elevation: 8,
-                      shadowColor: Colors.greenAccent.withValues(alpha: 0.6),
-                    ),
-                    child: const Text(
-                      "Pay Now",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                /// Small Note
-                const Text(
-                  "Secure payment gateway enabled",
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white54,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 }

@@ -38,6 +38,7 @@ class AuctionLot {
   int currentBid;
   final String reservePrice;
   final bool isFavourite;
+  final bool isFollow;
 
   AuctionLot({
     required this.id,
@@ -46,7 +47,8 @@ class AuctionLot {
     required this.estimatePrice,
     required this.currentBid,
     required this.reservePrice,
-    required this.isFavourite
+    required this.isFavourite,
+    required this.isFollow
   });
 
   factory AuctionLot.fromJson(Map<String, dynamic> json) {
@@ -58,6 +60,7 @@ class AuctionLot {
       currentBid: json['currentBid'],
       reservePrice: json['reservePrice']?.toString() ?? '',
       isFavourite: json['isFavourite'] ?? false,
+      isFollow: json['isFollow'] ?? false,
     );
   }
 }

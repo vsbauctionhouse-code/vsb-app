@@ -136,7 +136,8 @@ class FollowProvider extends ChangeNotifier {
             estimatePrice: 0,
               currentBid: 0,
             productPhotos: [],
-            reservePrice: ""
+            reservePrice: "",
+              isFollow: false
           ),
         );
       }
@@ -187,7 +188,7 @@ class FollowProvider extends ChangeNotifier {
                 estimatePrice: 0,
                   currentBid: 0,
                 productPhotos: [],
-                reservePrice: ""
+                reservePrice: "", isFollow: false
               ),
             );
           } else {
@@ -219,7 +220,6 @@ class FollowProvider extends ChangeNotifier {
         }
       }
     } catch (e) {
-      /// ❌ ALSO REVERT IF API FAILS
       if (productId != null) {
         if (wasFollowing) {
           followedProducts.add(
@@ -228,7 +228,8 @@ class FollowProvider extends ChangeNotifier {
               productName: '',
               estimatePrice: 0,
                 currentBid: 0,
-              productPhotos: [],reservePrice: ""
+              productPhotos: [],reservePrice: "",
+                isFollow: false
             ),
           );
         } else {

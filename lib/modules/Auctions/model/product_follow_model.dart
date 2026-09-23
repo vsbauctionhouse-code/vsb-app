@@ -27,6 +27,7 @@ class FollowProduct {
   final int estimatePrice;
   final int currentBid;
   final String reservePrice;
+  final bool isFollow;
 
   FollowProduct({
     required this.id,
@@ -35,6 +36,7 @@ class FollowProduct {
     required this.estimatePrice,
     required this.currentBid,
     required this.reservePrice,
+    required this.isFollow,
   });
 
   factory FollowProduct.fromJson(Map<String, dynamic> json) {
@@ -45,7 +47,8 @@ class FollowProduct {
       (json['productPhotos'] as List? ?? []).map((e) => e.toString()).toList(),
       estimatePrice: json['estimatePrice'] ?? 0,
       currentBid: json['currentBid'] ?? 0,
-      reservePrice: json['reservePrice']?.toString() ?? '', // ✅ FIXED
+      reservePrice: json['reservePrice']?.toString() ?? '',
+      isFollow: json['isFollow'] ?? false,
     );
   }
 }

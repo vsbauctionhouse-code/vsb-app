@@ -29,6 +29,7 @@ class ProductDetails {
   final int stepBid;
   final String status;
   final bool isActive;
+  final bool isFollow;
   final SellerInfo? sellerInfo;
 
   ProductDetails({
@@ -42,6 +43,7 @@ class ProductDetails {
     required this.status,
     required this.stepBid,
     required this.isActive,
+    required this.isFollow,
     this.sellerInfo,
   });
 
@@ -57,6 +59,7 @@ class ProductDetails {
       status: json['status'],
       stepBid: json['stepBid'],
       isActive: json['isActive'],
+      isFollow: json['isFollow'] ?? false,
       sellerInfo: json['sellerInfo'] != null
           ? SellerInfo.fromJson(json['sellerInfo'])
           : null,

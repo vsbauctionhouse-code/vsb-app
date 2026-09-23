@@ -28,6 +28,7 @@ class AuctionProduct {
   final int currentBid;
   final bool isActive;
   final bool isFavourite;
+  final bool isFollow;
   final String reservePrice;
 
 
@@ -39,6 +40,7 @@ class AuctionProduct {
     required this.currentBid,
     required this.isActive,
     required this.isFavourite,
+    required this.isFollow,
     required this.reservePrice,
   });
 
@@ -54,6 +56,7 @@ class AuctionProduct {
       isActive: json['isActive'] ?? false,
       reservePrice: json['reservePrice']?.toString() ?? '',
       isFavourite: json['isFavourite'] ?? false,
+      isFollow: json['isFollow'] ?? false,
     );
   }
 }

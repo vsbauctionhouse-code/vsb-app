@@ -149,6 +149,8 @@ class _LotScreenState extends State<LotScreen> {
                                               auctionId: widget.auctionId,
                                               showBottomBar: widget.appBarTitle.trim().toLowerCase() == "live auctions",
                                               auctionTime: formatDate(widget.endDate),
+                                              bidAmount: "${lot.currentBid} INR",
+
                                     )
                                     );
                                   },

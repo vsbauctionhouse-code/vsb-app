@@ -64,11 +64,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   @override
   void initState() {
     super.initState();
-
-    runAfterBuild(()async{ await auctionProvider().fetchProductDetails(widget.productId);});
-
+    runAfterBuild(()async{await auctionProvider().fetchProductDetails(widget.productId);});
   }
-
 
   int selectedIndex = 0;
 
@@ -129,7 +126,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
       final isLoading = provider.isProductDetailsLoading(widget.productId);
       final error = provider.getProductDetailsError(widget.productId);
       final product = provider.getProductDetails(widget.productId);
-
       final images = product?.productPhotos ?? [];
       return Scaffold(
         resizeToAvoidBottomInset: true,
@@ -314,7 +310,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                     FollowButton(
                                       productId: widget.productId,
                                       auctionId: widget.auctionId,
-                                      initialFollowing: widget.favouriteStatus,
+                                      isFollow: product.isFollow,
+                                      isLoading: isLoading,
                                       buttonColor: primaryColor,
                                       followingButtonColor: primaryColor.withValues(alpha: 0.2),
                                       followingButtonTextColor: themeBlack2.withValues(alpha: 0.8),
@@ -361,6 +358,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                               Html(
                                 data: product.productDescription,
                               ),
+                              if (widget.showFollowButton)...[
                               const HeightGap(gap: 0.010),
                               InfoRowContainer(
                                 backgroundColor: primaryColor,
@@ -402,6 +400,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                   },
                                 ),
                               HeightGap(gap: 0.02),
+                              ],
                               if (!widget.isUpcomingAuction && !widget.others)
                                 const HeightGap(gap: 0.01),
                               InfoCard(
@@ -470,8 +469,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                       }
                         if (provider.isLoading) return;
 
-                        final enteredAmount =
-                            int.tryParse(bidController.text.trim()) ?? 0;
+                        final enteredAmount = int.tryParse(bidController.text.trim()) ?? 0;
 
                         if (enteredAmount <= 0) {
                           showSnackBar("Enter valid bid amount", context);

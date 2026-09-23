@@ -283,7 +283,7 @@ class AuctionProvider extends ChangeNotifier {
 
   LotDetails? getLotDetails(String lotId) => lotDetailsMap[lotId];
 
-  Future<void> fetchLotDetails(String lotId) async {
+  Future<void> fetchLotDetails(String lotId, String auctionId) async {
     if (lotDetailsLoading[lotId] == true) return;
 
     lotDetailsLoading[lotId] = true;
@@ -293,7 +293,7 @@ class AuctionProvider extends ChangeNotifier {
     try {
       final jsonData = await ApiClient().get(
       // final jsonData = await callGetApi(
-        "${ApiConstants.lotDetails}?id=$lotId",
+        "${ApiConstants.lotDetails}?id=$lotId&auctionId=$auctionId",
       );
 
       if (jsonData != null && jsonData['code'] == 200) {
