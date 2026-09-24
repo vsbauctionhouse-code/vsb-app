@@ -48,7 +48,7 @@ class ApiConstants {
   static const auctionFilter ='$apiBaseUrl/auction-filter';
   static const bidHistory ='$apiBaseUrl/history';
   static const updateCart ='$apiBaseUrl/update-cart';
-  static const String saveFcmToken = '$apiBaseUrl/save-fcm-token';
+ // static const String saveFcmToken = '$apiBaseUrl/save-fcm-token';
   static const userNotifications = '$apiBaseUrl/notification';
   static const privacyPolicy ='$apiBaseUrl/privacy-and-policy';
 

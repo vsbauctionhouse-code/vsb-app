@@ -15,12 +15,42 @@ class AuthProvider extends ChangeNotifier {
   bool loginLoader = false;
   bool otpLoader = false;
 
+  // String _fcmToken = "";
+  // String get fcmToken => _fcmToken;
+  //
+  // set fcmToken(value) {
+  //   _fcmToken = value;
+  //   notifyListeners();
+  // }
+
+
   String _fcmToken = "";
+
   String get fcmToken => _fcmToken;
 
-  set fcmToken(value) {
+  set fcmToken(String value) {
     _fcmToken = value;
     notifyListeners();
+  }
+
+  AuthProvider() {
+    _initializeFcmToken();
+  }
+
+  Future<void> _initializeFcmToken() async {
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+
+      if (token != null && token.isNotEmpty) {
+        _fcmToken = token;
+
+        debugPrint("FCM Token: $_fcmToken");
+
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint("FCM Token Error: $e");
+    }
   }
 
   bool _isLoginLoading = false;
@@ -107,6 +137,17 @@ class AuthProvider extends ChangeNotifier {
     isOtpLoading = true;
 
     try {
+
+      if (_fcmToken.isEmpty) {
+        final token = await FirebaseMessaging.instance.getToken();
+
+        if (token != null && token.isNotEmpty) {
+          _fcmToken = token;
+        }
+      }
+
+      debugPrint("OTP Verify FCM Token: $_fcmToken");
+
       final res = await ApiClient().postJson(
         ApiConstants.otpVerify,
         {
@@ -127,15 +168,15 @@ class AuthProvider extends ChangeNotifier {
          _storageService.setBool(StorageKeys.isOtpVerified, true);
          _storageService.remove( StorageKeys.userEmail);
 
-        try {
-          String? fcmToken = await FirebaseMessaging.instance.getToken();
-
-          if (fcmToken != null) {
-            await sendFcmTokenToServer(fcmToken);
-          }
-        } catch (e) {
-          debugPrint("FCM Error: $e");
-        }
+        // try {
+        //   String? fcmToken = await FirebaseMessaging.instance.getToken();
+        //
+        //   if (fcmToken != null) {
+        //     await sendFcmTokenToServer(fcmToken);
+        //   }
+        // } catch (e) {
+        //   debugPrint("FCM Error: $e");
+        // }
 
         NavigationService.pushAndRemoveUntil(DashboardTabScreen());
 
@@ -151,19 +192,19 @@ class AuthProvider extends ChangeNotifier {
   }
 
 
-  Future<void> sendFcmTokenToServer(String token) async {
-    try {
-      await ApiClient().postJson(
-        ApiConstants.saveFcmToken,
-        {
-          "fcmToken": token,
-        },
-      );
-
-      debugPrint("FCM token saved");
-    } catch (e) {
-      debugPrint(" Failed to save FCM token: $e");
-    }
-  }
+  // Future<void> sendFcmTokenToServer(String token) async {
+  //   try {
+  //     await ApiClient().postJson(
+  //       ApiConstants.saveFcmToken,
+  //       {
+  //         "fcmToken": token,
+  //       },
+  //     );
+  //
+  //     debugPrint("FCM token saved");
+  //   } catch (e) {
+  //     debugPrint(" Failed to save FCM token: $e");
+  //   }
+  // }
 
 }
