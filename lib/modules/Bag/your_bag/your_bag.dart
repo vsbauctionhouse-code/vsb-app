@@ -34,6 +34,11 @@ class YourBag extends StatefulWidget {
 class _YourBagState extends State<YourBag> {
   final Box<CartItem> bagBox = Hive.box<CartItem>('cartBox');
 
+  bool _hasDeliveryItem() {
+    return bagBox.values.any((item) => item.deliveryType == 'delivery',
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -42,9 +47,6 @@ class _YourBagState extends State<YourBag> {
 
     runAfterBuild(()async {
       addressProvider().fetchUserAddresses();
-      final prefs = await SharedPreferences.getInstance();
-      deliveryIndex = prefs.getInt("delivery_option");
-
       setState(() {});
 
       final items = bagBox.values.toList();
@@ -64,12 +66,9 @@ class _YourBagState extends State<YourBag> {
     });
   }
 
-  int? deliveryIndex;
-
   @override
   Widget build(BuildContext context) {
     final box = Hive.box<CartItem>('cartBox');
-
 
     if (box.values.isEmpty) {
       return Scaffold(
@@ -116,7 +115,7 @@ class _YourBagState extends State<YourBag> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (deliveryIndex == 1) ...[
+              if (_hasDeliveryItem()) ...[
                 const HeightGap(gap: 0.010),
                 ShippingAddSection(),
               ],

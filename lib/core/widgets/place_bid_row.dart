@@ -1,5 +1,6 @@
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/constant/colors.dart';
+import 'package:Galleria/core/network/api_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -23,6 +24,7 @@ class PlaceBidRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    developerPrint('depositPaiddd    $depositPaid');
     return Row(
       children: [
         Expanded(

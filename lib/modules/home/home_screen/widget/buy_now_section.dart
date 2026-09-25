@@ -68,57 +68,95 @@ class _BuyNowSectionState
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        TitleActionRow(
-          title: 'Buy Now',
-          actionText: 'View All',
-          onActionTap: () {
-           NavigationService.push(const BuyNow());
-          },
-        ),
+    return Consumer<BuyNowProvider>(
+      builder: (context, provider, _) {
+        if (provider.homeBuyNowLoading) {
+          return const SizedBox.shrink();
+        }
 
-        const SizedBox(height: 10),
+        if (provider.homeBuyNowList.isEmpty) {
+          return const SizedBox.shrink();
+        }
 
-        Consumer<BuyNowProvider>(
-          builder: ( context, provider, _,) {
-            if (provider.homeBuyNowLoading) {
-              return const SizedBox(
-                height: 285,
-                child: Center(
-                  child: CustomProgressIndicator(),
-                ),
-              );
-            }
+        if (provider.errorMessage != null) {
+          return const SizedBox.shrink();
+        }
 
-            if (provider.errorMessage != null) {
-              return SizedBox(
-                height: 285,
-                child: Center(
-                  child: Text(
-                    provider.errorMessage!,
-                  ),
-                ),
-              );
-            }
+        return Column(
+          children: [
+            TitleActionRow(
+              title: 'Buy Now',
+              actionText: 'View All',
+              onActionTap: () {
+                NavigationService.push(
+                  const BuyNow(),
+                );
+              },
+            ),
 
-            if (provider.homeBuyNowList.isEmpty) {
-              return const SizedBox(
-                height: 285,
-                child: Center(
-                  child: Text(
-                    'No Buy Now items available',
-                  ),
-                ),
-              );
-            }
+            const SizedBox(height: 10),
 
-            return _buildProducts(provider);
-          },
-        ),
-      ],
+            _buildProducts(provider),
+          ],
+        );
+      },
     );
   }
+
+
+  // @override
+  // Widget build(BuildContext context) {
+  //   return Column(
+  //     children: [
+  //       TitleActionRow(
+  //         title: 'Buy Now',
+  //         actionText: 'View All',
+  //         onActionTap: () {
+  //          NavigationService.push(const BuyNow());
+  //         },
+  //       ),
+  //
+  //       const SizedBox(height: 10),
+  //
+  //       Consumer<BuyNowProvider>(
+  //         builder: ( context, provider, _,) {
+  //           if (provider.homeBuyNowLoading) {
+  //             return const SizedBox(
+  //               height: 285,
+  //               child: Center(
+  //                 child: CustomProgressIndicator(),
+  //               ),
+  //             );
+  //           }
+  //
+  //           if (provider.errorMessage != null) {
+  //             return SizedBox(
+  //               height: 285,
+  //               child: Center(
+  //                 child: Text(
+  //                   provider.errorMessage!,
+  //                 ),
+  //               ),
+  //             );
+  //           }
+  //
+  //           if (provider.homeBuyNowList.isEmpty) {
+  //             return const SizedBox(
+  //               height: 285,
+  //               child: Center(
+  //                 child: Text(
+  //                   'No Buy Now items available',
+  //                 ),
+  //               ),
+  //             );
+  //           }
+  //
+  //           return _buildProducts(provider);
+  //         },
+  //       ),
+  //     ],
+  //   );
+  // }
 
   Widget _buildProducts( BuyNowProvider provider,) {
     return Consumer<FavouriteProvider>(
@@ -194,14 +232,9 @@ class _BuyNowSectionState
     _openDeliverySheet(item);
   }
 
-  Future<void> _openDeliverySheet(
-      dynamic item,
-      ) async {
-    var selectedIndex =
-        _storage.getInt(
-          _deliveryOptionKey,
-        ) ??
-            -1;
+  Future<void> _openDeliverySheet(dynamic item,) async {
+
+    var selectedIndex = _storage.getInt(_deliveryOptionKey,) ?? -1;
 
     if (!mounted) return;
 
@@ -242,14 +275,12 @@ class _BuyNowSectionState
 
                   AppButton(
                     text: 'Continue', onTap:
-                    selectedIndex == -1
-                        ? null : () {
+                    selectedIndex == -1 ? null : () {
                       final deliveryType = selectedIndex == 0 ? 'pickup' : 'delivery';
 
                       _addToCart(
                         item: item,
-                        deliveryType:
-                        deliveryType,
+                        deliveryType: deliveryType,
                       );
 
                       Navigator.of(sheetContext,).pop();

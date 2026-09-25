@@ -1,4 +1,5 @@
 ﻿import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/core/network/api_helper.dart';
 import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:Galleria/core/utils/provider_ref.dart';
 import 'package:Galleria/core/utils/run_after_build.dart';
@@ -432,6 +433,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         builder: (context, profileProvider, auctionProvider, _) {
       final depositPaid = profileProvider.profile?.depositPaid ?? false;
       final product = auctionProvider.getProductDetails(widget.productId);
+
+      developerPrint("ffffffff   $depositPaid");
 
       final bottomInset = MediaQuery.of(context).viewInsets.bottom;
       return AnimatedPadding(
