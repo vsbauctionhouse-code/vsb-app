@@ -1,7 +1,7 @@
 ﻿import 'package:Galleria/core/constant/colors.dart';
 import 'package:Galleria/core/services/navigation_service.dart';
-import 'package:Galleria/modules/profile/address_book/provider/location_provider.dart';
 import 'package:Galleria/modules/dashboard/provider/bottom_tabs_provider.dart';
+import 'package:Galleria/modules/profile/address_book/provider/location_provider.dart';
 import 'package:Galleria/socket/socket_service/socket_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
+
 import 'core/constant/app_fonts.dart';
 import 'core/services/storage_service.dart';
 import 'modules/Authentication/provider/auth_provider.dart';
@@ -32,7 +33,6 @@ import 'modules/profile/profile_section/provider/profile_provider.dart';
 import 'modules/sell_with_us/provider/sell_with_us_provider.dart';
 import 'modules/splash/views/splash_screen.dart';
 
-
 Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
   if (kDebugMode) {
@@ -45,7 +45,11 @@ void main() async {
 
   FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
 
-  await Future.wait([Firebase.initializeApp() ,Hive.initFlutter()  , StorageService.instance.init()]);
+  await Future.wait([
+    Firebase.initializeApp(),
+    Hive.initFlutter(),
+    StorageService.instance.init(),
+  ]);
 
   Hive.registerAdapter(CartItemAdapter());
 
@@ -53,8 +57,6 @@ void main() async {
 
   final socketService = SocketService();
   socketService.connect();
-
-
 
   runApp(
     MultiProvider(
@@ -84,13 +86,13 @@ void main() async {
         top: false,
         child: MaterialApp(
           navigatorKey: NavigationService.navigatorKey,
-          title: 'VSB Galleria',
+          title: 'VSB Auction House',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
             scaffoldBackgroundColor: lightWhite,
             fontFamily: AppFonts.timesNewRoman,
           ),
-           home: const SplashScreen(),
+          home: const SplashScreen(),
         ),
       ),
     ),
