@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../../core/common/navigation.dart';
 import '../../core/constant/app_assets.dart';
 import '../../core/constant/colors.dart';
+import '../../core/services/navigation_service.dart';
 import '../../core/utils/is_login.dart';
 import '../../core/utils/run_after_build.dart';
 import '../home/bottomsheet/filter_bottom_sheet.dart';
@@ -193,8 +194,7 @@ class _CategoryProductState extends State<CategoryProduct> {
                               title: item.productName,
                               estimate: "Price",
                               estAmount: "${item.sellPrice} INR",
-                              onTap: () => changeScreen(
-                                context,
+                              onTap: () =>  NavigationService.push(
                                 BuyDetailPage(
                                   productId: item.id,
                                   price: "${item.sellPrice}",
@@ -237,8 +237,7 @@ class _CategoryProductState extends State<CategoryProduct> {
                             timerText: getTimeLeft(product.endDate),
                             title: product.productName,
                             amount: "${product.estimatePrice} INR",
-                            onTap: () => changeScreen(
-                              context,
+                            onTap: () =>  NavigationService.push(
                               ItemDetailScreen(
                                 productId: product.id,
                                 auctionId: product.auctionId,
@@ -283,7 +282,7 @@ class _CategoryProductState extends State<CategoryProduct> {
                             title: product.productName,
                             amount: "${product.estimatePrice} INR",
                             others: true,
-                            onTap: () => changeScreen(context,
+                            onTap: () => NavigationService.push(
                               ItemDetailScreen(
                                 productId: product.id,
                                 auctionId: product.auctionId,
@@ -300,6 +299,7 @@ class _CategoryProductState extends State<CategoryProduct> {
                       HeightGap(gap: 0.01),
 
                     ],
+
                   );
                 },
               ),

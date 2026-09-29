@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../core/common/navigation.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
+import '../../../core/services/navigation_service.dart';
 import '../../../core/services/storage_service.dart';
 import '../../home/bottomsheet/filter_bottom_sheet.dart';
 import '../../../core/widgets/carousel_custom_cards.dart';
@@ -205,8 +206,7 @@ class _BuyNowState extends State<BuyNow> {
                                     estAmount: "${item.sellPrice} INR",
 
                                     onTap: () {
-                                      changeScreen(
-                                        context,
+                                      NavigationService.push(
                                         BuyDetailPage(
                                           productId: item.id,
                                           price: "${item.sellPrice}",

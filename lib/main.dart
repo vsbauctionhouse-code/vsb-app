@@ -1,4 +1,6 @@
-﻿import 'package:Galleria/core/constant/colors.dart';
+import 'dart:io';
+
+import 'package:Galleria/core/constant/colors.dart';
 import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:Galleria/modules/dashboard/provider/bottom_tabs_provider.dart';
 import 'package:Galleria/modules/profile/address_book/provider/location_provider.dart';
@@ -12,7 +14,8 @@ import 'package:provider/provider.dart';
 
 import 'core/constant/app_fonts.dart';
 import 'core/services/storage_service.dart';
-import 'modules/Authentication/provider/auth_provider.dart';
+import 'firebase_options.dart';
+import 'package:Galleria/modules/Authentication/provider/auth_provider.dart';
 import 'modules/auctions/deposit/provider/bid_payment_provider.dart';
 import 'modules/auctions/deposit/provider/current_bid_provider.dart';
 import 'modules/auctions/deposit/provider/deposit_provider.dart';
@@ -46,11 +49,15 @@ void main() async {
   FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
 
   await Future.wait([
-    Firebase.initializeApp(),
+   Firebase.initializeApp(
+  options: DefaultFirebaseOptions.currentPlatform,
+  ),
     Hive.initFlutter(),
     StorageService.instance.init(),
   ]);
 
+
+  
   Hive.registerAdapter(CartItemAdapter());
 
   await Hive.openBox<CartItem>('cartBox');
@@ -84,6 +91,7 @@ void main() async {
       ],
       child: SafeArea(
         top: false,
+        bottom: Platform.isIOS?false:true,
         child: MaterialApp(
           navigatorKey: NavigationService.navigatorKey,
           title: 'VSB Auction House',

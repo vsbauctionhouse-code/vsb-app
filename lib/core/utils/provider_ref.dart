@@ -1,8 +1,8 @@
-﻿import 'package:Galleria/modules/profile/address_book/provider/location_provider.dart';
+import 'package:Galleria/modules/profile/address_book/provider/location_provider.dart';
 import 'package:Galleria/modules/dashboard/provider/bottom_tabs_provider.dart';
 import 'package:provider/provider.dart';
 import '../services/navigation_service.dart';
-import '../../modules/authentication/provider/auth_provider.dart';
+import 'package:Galleria/modules/Authentication/provider/auth_provider.dart';
 import '../../modules/auctions/provider/auction_provider.dart';
 import '../../modules/auctions/provider/follow_provider.dart';
 import '../../modules/auctions/deposit/provider/deposit_provider.dart';
@@ -22,6 +22,16 @@ import '../../modules/bag/provider/cart_provider.dart';
 
 AuthProvider authProvider() =>
     Provider.of<AuthProvider>(NavigationService.context!, listen: false);
+
+AuthProvider? authProviderOrNull() {
+  final ctx = NavigationService.context;
+  if (ctx == null) return null;
+  try {
+    return Provider.of<AuthProvider>(ctx, listen: false);
+  } catch (_) {
+    return null;
+  }
+}
 
 ProfileProvider profileProvider() =>
     Provider.of<ProfileProvider>(NavigationService.context!, listen: false);

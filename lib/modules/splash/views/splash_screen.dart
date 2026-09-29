@@ -12,6 +12,7 @@ import '../../../core/network/api_helper.dart';
 import '../../../core/services/navigation_service.dart';
 import '../../../core/widgets/custom_statusbar_screen.dart';
 import '../../../notification_service/notification_service.dart';
+import '../../../core/utils/provider_ref.dart';
 import '../../dashboard/views/dashboard_tab_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -27,25 +28,35 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    
+
+
+    _initNotifications();
 
     Timer(
       const Duration(seconds: 3),
-          () async {
+      () async {
         await _checkLoginStatus();
-        
-        runAfterBuild(()async{
-         await notificationsService.requestNotificationPermission();
-         await notificationsService.firebaseNotificationInit();
-          final token = await notificationsService.getDeviceToken();
-          debugPrint("FCM Token: $token");
-          developerPrint('FcmToken $token');
-
-        });
-
       },
     );
   }
+
+  Future<void> _initNotifications() async {
+    try {
+      await notificationsService.requestNotificationPermission();
+      await notificationsService.firebaseNotificationInit();
+      final token = await notificationsService.getDeviceToken();
+      developerPrint("FCM Token: $token");
+      developerPrint('FcmToken $token');
+      if (token.isNotEmpty) {
+        _storageService.setString(StorageKeys.fcmToken, token);
+        authProviderOrNull()?.fcmToken = token;
+      }
+    } catch (e) {
+      developerPrint("Notification init error: $e");
+    }
+  }
+
+
 
 
   Future<void> _checkLoginStatus() async {
@@ -95,7 +106,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   fit: BoxFit.cover,
                 ),
               ),
-      
+
               SafeArea(
                 child: Center(
                   child: Column(
@@ -105,9 +116,9 @@ class _SplashScreenState extends State<SplashScreen> {
                         AppAssets.splashLogo,
                         width: 160,
                       ),
-      
+
                       const HeightGap(gap: 0.010),
-      
+
                       Image.asset(
                         AppAssets.logoText,
                         width: 180,

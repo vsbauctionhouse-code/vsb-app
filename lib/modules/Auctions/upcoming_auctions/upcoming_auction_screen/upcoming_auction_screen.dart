@@ -338,7 +338,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                       if (requireLogin()) {
                         return;
                       }
-                      changeScreen(context,
+                      NavigationService.push(
                           UpcomingBidScreen(
                             appBarTitle: widget.appBarTitle,
                             auctionId: widget.auctionId,
@@ -356,8 +356,7 @@ class _UpcomingAuctionScreenState extends State<UpcomingAuctionScreen> {
                   child: BottomActionButton(
                     label: "Follow",
                     onTap: () {
-                      changeScreen(
-                          context,
+                      NavigationService.push(
                           FollowAuctionScreen(
                             appBarTitle: "${widget.appBarTitle} - Followed",
                             auctionId: widget.auctionId,

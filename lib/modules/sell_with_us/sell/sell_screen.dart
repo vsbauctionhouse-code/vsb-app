@@ -1,4 +1,5 @@
 import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:flutter/material.dart';
 import '../../../core/common/dimensions.dart';
 import '../../../core/common/navigation.dart';
@@ -110,13 +111,15 @@ class _SellScreenState extends State<SellScreen> {
 
   Widget _bottomPriceBar() {
     return SafeArea(
+
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: SwipeToStartButton(
           onComplete: () {
-            changeScreen(context, SubmissionForm());
+            NavigationService.push( SubmissionForm());
           },
         ),
+
       ),
 
     );

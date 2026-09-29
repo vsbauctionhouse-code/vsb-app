@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../core/network/api_helper.dart';
+import '../core/services/storage_service.dart';
+
 
 class NotificationServices {
   FirebaseMessaging messaging = FirebaseMessaging.instance;
@@ -36,6 +38,7 @@ class NotificationServices {
       provisional: false,
       sound: true,
     );
+
     await FirebaseMessaging.instance
         .setForegroundNotificationPresentationOptions(
       alert: true,
@@ -67,7 +70,7 @@ class NotificationServices {
     );
 
     await flutterLocalNotificationsPlugin.initialize(
-   settings:    initializationSettings,
+      settings: initializationSettings,
       onDidReceiveNotificationResponse: (payLoad) {
         handleMessage(context, message);
       },
@@ -105,36 +108,56 @@ class NotificationServices {
     );
 
     flutterLocalNotificationsPlugin.show(
-   id:    0,
-   title:    message.notification?.title ?? 'No Title',
-   body:    message.notification?.body ?? 'No Body',
-   notificationDetails:    notificationDetails,
+      id: 0,
+      title: message.notification?.title ?? 'No Title',
+      body: message.notification?.body ?? 'No Body',
+      notificationDetails: notificationDetails,
     );
   }
 
   Future<String> getDeviceToken() async {
-    if (Platform.isIOS) {
-      String? apnsToken;
+    String? deviceToken;
+    try {
+      if (Platform.isIOS) {
+        String? apnsToken = await messaging.getAPNSToken();
 
-      int retry = 0;
+        int retry = 0;
+        while (apnsToken == null && retry < 5) {
+          await Future.delayed(const Duration(seconds: 1));
+          apnsToken = await messaging.getAPNSToken();
+          retry++;
+        }
 
-      while (apnsToken == null && retry < 5) {
-        await Future.delayed(const Duration(seconds: 2));
-        apnsToken = await messaging.getAPNSToken();
-        retry++;
+        developerPrint('APNS token: $apnsToken');
+        if (apnsToken == null) {
+          developerPrint('APNS token is not available yet. Note: Push notifications require a physical iOS device and Push Notifications capability in Xcode.');
+          return '';
+        }
       }
 
-      print('APNS token: $apnsToken');
+      deviceToken = await messaging.getToken();
+      developerPrint('FCM token: $deviceToken');
+      if (deviceToken != null && deviceToken.isNotEmpty) {
+        StorageService.instance.setString(StorageKeys.fcmToken, deviceToken);
+      }
+    } catch (e) {
+      developerPrint('FCM Token Error: $e');
     }
-
-    String? deviceToken = await messaging.getToken();
-
-    print('FCM token: $deviceToken');
 
     return deviceToken ?? '';
   }
 
+
   Future<void> firebaseNotificationInit() async {
+    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+      if (newToken.isNotEmpty) {
+        StorageService.instance.setString(StorageKeys.fcmToken, newToken);
+      }
+    });
+
+
+
+
     FirebaseMessaging.onMessage.listen((message) async {
       String type = message.data['type'] ?? "";
       String id = message.data['id'] ?? "";

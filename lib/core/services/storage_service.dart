@@ -7,6 +7,7 @@ class StorageKeys {
   static const String isGuestUser = 'is_guest_user';
   static const String userEmail = 'user_email';
   static const String deliveryOption = 'delivery_option';
+  static const String fcmToken = 'fcm_token';
 }
 class StorageService {
   StorageService._();

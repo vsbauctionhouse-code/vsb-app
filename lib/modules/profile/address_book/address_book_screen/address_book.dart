@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constant/colors.dart';
+import '../../../../core/services/navigation_service.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 import '../add_fields/add_address_fields.dart';
@@ -125,8 +126,7 @@ class _AddressBookState extends State<AddressBook> {
                                 padding: EdgeInsets.zero,
                                 onSelected: (value) async {
                                   if (value == 'Edit') {
-                                    changeScreen(
-                                      context,
+                                    NavigationService.push(
                                       AddAddressFields(
                                         lat: address.coordinates != null && address.coordinates!.isNotEmpty
                                             ? address.coordinates![0]
@@ -141,6 +141,7 @@ class _AddressBookState extends State<AddressBook> {
                                   else if (value == 'Delete') {
                                     final confirm = await showDialog<bool>(
                                       context: context,
+
                                       builder: (context) {
                                         return AlertDialog(
                                           backgroundColor: Colors.white,
@@ -222,7 +223,7 @@ class _AddressBookState extends State<AddressBook> {
           backgroundColor: primaryColor,
           text:  "Add Address",
           onTap: () {
-            changeScreen(context, AddAddress());
+            NavigationService.push( AddAddress());
           },
         ),
       ),

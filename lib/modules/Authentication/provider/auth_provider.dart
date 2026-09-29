@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:Galleria/modules/dashboard/views/dashboard_tab_screen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -26,23 +27,52 @@ class AuthProvider extends ChangeNotifier {
 
   String _fcmToken = "";
 
-  String get fcmToken => _fcmToken;
+  String get fcmToken {
+    if (_fcmToken.isEmpty) {
+      return _storageService.getString(StorageKeys.fcmToken) ?? "";
+    }
+    return _fcmToken;
+  }
 
   set fcmToken(String value) {
     _fcmToken = value;
+    if (value.isNotEmpty) {
+      _storageService.setString(StorageKeys.fcmToken, value);
+    }
     notifyListeners();
   }
 
   AuthProvider() {
     _initializeFcmToken();
+    _listenToTokenRefresh();
+  }
+
+  void _listenToTokenRefresh() {
+    FirebaseMessaging.instance.onTokenRefresh.listen((token) {
+      if (token.isNotEmpty) {
+        _fcmToken = token;
+        _storageService.setString(StorageKeys.fcmToken, token);
+        debugPrint("FCM Token Refreshed: $_fcmToken");
+        notifyListeners();
+      }
+    });
   }
 
   Future<void> _initializeFcmToken() async {
     try {
+      if (Platform.isIOS) {
+        final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+        if (apnsToken == null) {
+          debugPrint("APNS token not available yet, postponing FCM token fetch.");
+          return;
+        }
+      }
+
       final token = await FirebaseMessaging.instance.getToken();
 
       if (token != null && token.isNotEmpty) {
         _fcmToken = token;
+        _storageService.setString(StorageKeys.fcmToken, token);
 
         debugPrint("FCM Token: $_fcmToken");
 
@@ -138,13 +168,13 @@ class AuthProvider extends ChangeNotifier {
 
     try {
 
-      if (_fcmToken.isEmpty) {
-        final token = await FirebaseMessaging.instance.getToken();
-
-        if (token != null && token.isNotEmpty) {
-          _fcmToken = token;
-        }
-      }
+      // if (_fcmToken.isEmpty) {
+      //   final token = await FirebaseMessaging.instance.getToken();
+      //
+      //   if (token != null && token.isNotEmpty) {
+      //     _fcmToken = token;
+      //   }
+      // }
 
       debugPrint("OTP Verify FCM Token: $_fcmToken");
 

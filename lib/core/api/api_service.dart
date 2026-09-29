@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-import 'package:connectivity_plus/connectivity_plus.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -119,18 +119,18 @@ class ApiClient {
         bool shouldSendToken = true,
       }) async
   {
-    final connectivityResults = await Connectivity().checkConnectivity();
-
-    if (connectivityResults.contains(ConnectivityResult.none)) {
-      if (context.mounted) {
-        showSnackBar(
-          'No internet connection. Please check your network.',
-          context,
-          isError: true,
-        );
-      }
-      return;
-    }
+    // final connectivityResults = await Connectivity().checkConnectivity();
+    //
+    // if (connectivityResults.contains(ConnectivityResult.none)) {
+    //   if (context.mounted) {
+    //     showSnackBar(
+    //       'No internet connection. Please check your network.',
+    //       context,
+    //       isError: true,
+    //     );
+    //   }
+    //   return;
+    // }
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     var authToken = prefs.getString("token");
@@ -327,16 +327,16 @@ class ApiClient {
         void Function()? onBadRequest,
       }) async
   {
-    final List<ConnectivityResult> connectivityResults =
-    await Connectivity().checkConnectivity();
-
-    if (connectivityResults.contains(ConnectivityResult.none)) {
-      if (context.mounted) {
-        showSnackBar(
-            'No internet connection. Please check your network.', context);
-      }
-      return;
-    }
+    // final List<ConnectivityResult> connectivityResults =
+    // await Connectivity().checkConnectivity();
+    //
+    // if (connectivityResults.contains(ConnectivityResult.none)) {
+    //   if (context.mounted) {
+    //     showSnackBar(
+    //         'No internet connection. Please check your network.', context);
+    //   }
+    //   return;
+    // }
     SharedPreferences prefs = await SharedPreferences.getInstance();
     var authToken = prefs.getString("token");
 
@@ -392,16 +392,16 @@ class ApiClient {
         Map<String, List<File>>? filesWithKeys,
       }) async
   {
-    final List<ConnectivityResult> connectivityResults =
-    await Connectivity().checkConnectivity();
-
-    if (connectivityResults.contains(ConnectivityResult.none)) {
-      if (context.mounted) {
-        showSnackBar(
-            'No internet connection. Please check your network.', context);
-      }
-      return;
-    }
+    // final List<ConnectivityResult> connectivityResults =
+    // await Connectivity().checkConnectivity();
+    //
+    // if (connectivityResults.contains(ConnectivityResult.none)) {
+    //   if (context.mounted) {
+    //     showSnackBar(
+    //         'No internet connection. Please check your network.', context);
+    //   }
+    //   return;
+    // }
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     var authToken = prefs.getString("token");
@@ -554,18 +554,18 @@ class ApiClient {
         bool shouldSendToken = true,
       }) async
   {
-    final connectivityResults = await Connectivity().checkConnectivity();
-
-    if (connectivityResults.contains(ConnectivityResult.none)) {
-      if (context.mounted) {
-        showSnackBar(
-          'No internet connection. Please check your network.',
-          context,
-          isError: true,
-        );
-      }
-      return null;
-    }
+    // final connectivityResults = await Connectivity().checkConnectivity();
+    //
+    // if (connectivityResults.contains(ConnectivityResult.none)) {
+    //   if (context.mounted) {
+    //     showSnackBar(
+    //       'No internet connection. Please check your network.',
+    //       context,
+    //       isError: true,
+    //     );
+    //   }
+    //   return null;
+    // }
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     var authToken = prefs.getString("token");

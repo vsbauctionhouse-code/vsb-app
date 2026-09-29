@@ -162,6 +162,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                               const HeightGap(gap: 0.010),
                               Padding(
                                 padding:
+
                                     const EdgeInsets.symmetric(horizontal: 2.0),
                                 child: GridView.builder(
                                   shrinkWrap: true,
@@ -180,6 +181,7 @@ class _LotDetailScreenState extends State<LotDetailScreen> {
                                     return LotDetailCard(
                                       image: product.productPhotos.isNotEmpty
                                           ? product.productPhotos.first
+
                                           : AppAssets.fruitBasket,
                                       title: product.productName,
                                       // title: "A 27-piece coffee service,The Seagull, Bing & Grøndahl, Denmark.",

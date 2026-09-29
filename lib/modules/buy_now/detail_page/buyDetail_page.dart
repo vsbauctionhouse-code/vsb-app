@@ -526,7 +526,8 @@ class _BuyDetailPageState extends State<BuyDetailPage> {
                     ),
                   );
                 } else {
-                  changeScreen(context, const YourBag());
+
+                  NavigationService.push(const YourBag());
                 }
               },
             ),

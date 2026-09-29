@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:developer';
-import 'package:connectivity_plus/connectivity_plus.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../services/storage_service.dart';
@@ -44,14 +44,14 @@ Future<void> sendJson({
   void Function(Map<String, dynamic> json)? onBadRequest,
   bool shouldEncode = true,
 }) async {
-  final connectivityResults = await Connectivity().checkConnectivity();
-  if (connectivityResults.contains(ConnectivityResult.none)) {
-    final ctx = NavigationService.context;
-    if (ctx != null && ctx.mounted) {
-      showSnackBar('No internet connection. Please check your network.', ctx, isError: true);
-    }
-    return;
-  }
+  // final connectivityResults = await Connectivity().checkConnectivity();
+  // if (connectivityResults.contains(ConnectivityResult.none)) {
+  //   final ctx = NavigationService.context;
+  //   if (ctx != null && ctx.mounted) {
+  //     showSnackBar('No internet connection. Please check your network.', ctx, isError: true);
+  //   }
+  //   return;
+  // }
 
   try {
     final token =   StorageService.instance.getString(StorageKeys.token);

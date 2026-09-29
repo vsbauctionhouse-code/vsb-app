@@ -144,6 +144,7 @@ class _LotScreenState extends State<LotScreen> {
                                         LotDetailScreen(
                                               isPastAuction: isPastAuction,
                                               isUpcomingAuction: isUpcomingAuction,
+
                                               lotId: lot.id,
                                               favouriteStatus: lot.isFavourite,
                                               auctionId: widget.auctionId,

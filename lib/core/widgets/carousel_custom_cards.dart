@@ -13,6 +13,7 @@ import '../../modules/profile/address_book/provider/address_provider.dart';
 import '../common/dimensions.dart';
 import '../common/navigation.dart';
 import '../constant/app_assets.dart';
+import '../services/navigation_service.dart';
 import '../utils/provider_ref.dart';
 import '../utils/time_date_format.dart';
 import 'custom_buttons.dart';
@@ -1325,7 +1326,7 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
                 ),
                 GestureDetector(
                     onTap: () {
-                      changeScreen(context, AddressBook());
+                      NavigationService.push( AddressBook());
                     },
                     child: Icon(Icons.edit, size: 18)),
               ],
@@ -1334,6 +1335,7 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
             if (address != null)
               Text(
                 "${address.addressLine1 ?? ''}, "
+
                 "${address.addressLine2 ?? ''}, "
                 "${address.locality ?? ''} - "
                 "${address.pincode ?? ''}",

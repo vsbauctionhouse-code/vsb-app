@@ -35,7 +35,8 @@ class _YourBagState extends State<YourBag> {
   final Box<CartItem> bagBox = Hive.box<CartItem>('cartBox');
 
   bool _hasDeliveryItem() {
-    return bagBox.values.any((item) => item.deliveryType == 'delivery',
+    return bagBox.values.any(
+      (item) => item.deliveryType == 'delivery',
     );
   }
 
@@ -45,7 +46,7 @@ class _YourBagState extends State<YourBag> {
 
     final cartProviders = cartProvider();
 
-    runAfterBuild(()async {
+    runAfterBuild(() async {
       addressProvider().fetchUserAddresses();
       setState(() {});
 
@@ -56,13 +57,12 @@ class _YourBagState extends State<YourBag> {
         cartProviders.updateCart(productIds: productIds, bagBox: bagBox);
       }
 
-      if(cartProviders.lastRemovedMessage != null){
+      if (cartProviders.lastRemovedMessage != null) {
         ToastUtil.showToast(cartProviders.lastRemovedMessage!);
         cartProviders.clearMessage();
       }
 
       cmsProvider().fetchListingDetail();
-
     });
   }
 
@@ -124,7 +124,7 @@ class _YourBagState extends State<YourBag> {
                 title: "",
                 actionText: "Add",
                 onActionTap: () {
-                  replaceScreen(context, BuyNow());
+                  NavigationService.push(BuyNow());
                 },
               ),
               ValueListenableBuilder(
@@ -216,7 +216,8 @@ class _YourBagState extends State<YourBag> {
                         }
 
                         final items = bagBox.values.toList();
-                        final productIds = items.map((e) => e.productId).toList();
+                        final productIds =
+                            items.map((e) => e.productId).toList();
 
                         if (productIds.isEmpty) {
                           ToastUtil.showToast('Your bag is empty');
@@ -239,27 +240,27 @@ class _YourBagState extends State<YourBag> {
                           }
 
                           if (cart.data.outOfStock.isNotEmpty) {
-                            final names = cart.data.outOfStock.map((e) => e.productName).join(", ");
+                            final names = cart.data.outOfStock
+                                .map((e) => e.productName)
+                                .join(", ");
                             ToastUtil.showToast("Out of stock: $names");
                             return;
                           }
 
-                          final validProductIds = cart.data.inStock.map((e) => e.id).toList();
+                          final validProductIds =
+                              cart.data.inStock.map((e) => e.id).toList();
 
-                     await buyNowProvider().purchaseBuyNow(
-                                context: NavigationService.context!,
-                                productIds: validProductIds,
-                                addressId: addressId,
-                              );
-
-
+                          await buyNowProvider().purchaseBuyNow(
+                            context: NavigationService.context!,
+                            productIds: validProductIds,
+                            addressId: addressId,
+                          );
                         } catch (e) {
                           developerPrint(e);
                         } finally {
                           provider.setPurchasing(false);
                         }
-                      }
-                      );
+                      });
                 },
               ),
             )

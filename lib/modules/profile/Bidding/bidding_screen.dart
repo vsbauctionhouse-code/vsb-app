@@ -162,18 +162,17 @@ class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProvider
                           onButtonTap: () {
 
                             if (bid.isProduct && bid.productId != null) {
-                              changeScreen(
-                                context,
+                              NavigationService.push(
                                 ItemDetailScreen(
                                   productId: bid.productId!,
                                   auctionId: provider.auctionIds.first,
                                   auctionTime: "",
                                 ),
+
                               );
                             }
                             else if (bid.isLot && bid.lotId != null) {
-                              changeScreen(
-                                context,
+                              NavigationService.push(
                                 LotDetailScreen(
                                   lotId: bid.lotId!,
                                   auctionId: provider.auctionIds.first,

@@ -7,6 +7,7 @@ import '../../../../core/common/custom_tab_bar.dart';
 import '../../../../core/common/dimensions.dart';
 import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
+import '../../../../core/services/navigation_service.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/live_auction_itemcard.dart';
 import '../../live_auction/bid_auction/model/user_bid_model.dart';
@@ -148,17 +149,17 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>
                           status: bid.status,
                           onButtonTap: () {
                             if (bid.isProduct && bid.productId != null) {
-                              changeScreen(
-                                context,
+                              NavigationService.push(
                                 ItemDetailScreen(
                                   productId: bid.productId!,
                                   auctionId: widget.auctionId,
                                   auctionTime: "",
+
+
                                 ),
                               );
                             } else if (bid.isLot && bid.lotId != null) {
-                              changeScreen(
-                                context,
+                              NavigationService.push(
                                 LotDetailScreen(
                                   lotId: bid.lotId!,
                                   auctionId: widget.auctionId,

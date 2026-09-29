@@ -307,7 +307,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                       if (requireLogin()) {
                         return;
                       }
-                      changeScreen(context, BidAuctionScreen(auctionId: widget.auctionId),);
+                      NavigationService.push(BidAuctionScreen(auctionId: widget.auctionId),);
                     }
                   ),
                 ),
@@ -317,8 +317,7 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   child: BottomActionButton(
                     borderRadius: 5,
                     label: "Follow",
-                    onTap: () => changeScreen(
-                      context,
+                    onTap: () =>  NavigationService.push(
                       FollowAuctionScreen(
                         appBarTitle: "Live Auctions - Followed",
                         auctionId: widget.auctionId,
@@ -335,4 +334,5 @@ class _LiveAuctionsState extends State<LiveAuctions> {
     );
   }
 }
+
 

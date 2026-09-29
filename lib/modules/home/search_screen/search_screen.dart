@@ -105,6 +105,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     if (_debounce?.isActive ?? false) _debounce!.cancel();
                     _debounce = Timer(const Duration(milliseconds: 500), () {
                       provider.refreshProducts(search: value);
+
                     });
                   },
                 ),
@@ -161,8 +162,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     title: product.productName,
                                     estimate: "Price",
                                     estAmount: "${product.sellPrice ?? 0} INR",
-                                    onTap: () => changeScreen(
-                                      context,
+                                    onTap: () =>  NavigationService.push(
                                       BuyDetailPage(
                                         productId: product.productId,
                                         price: "${product.sellPrice}",
@@ -200,8 +200,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     title: product.productName,
                                     amount:
                                     "${product.estimatePrice ?? 0} INR",
-                                    onTap: () => changeScreen(
-                                      context,
+                                    onTap: () =>  NavigationService.push(
                                       ItemDetailScreen(
                                         productId: product.productId,
                                         auctionId: product.auctionId ?? "",

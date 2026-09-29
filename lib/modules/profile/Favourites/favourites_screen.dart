@@ -99,10 +99,11 @@ class _FavouritesState extends State<Favourites> {
                             estimate: "Price",
                             estAmount: "${item.sellPrice} INR",
                             onTap: () {
-                              changeScreen(
-                                context,
+                              NavigationService.push(
                                 BuyDetailPage(
                                   productId: item.id,
+
+
                                   price: item.sellPrice.toString(),
                                   isActive: item.isActive,
                                 ),
