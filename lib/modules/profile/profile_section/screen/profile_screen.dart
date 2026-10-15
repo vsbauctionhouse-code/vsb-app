@@ -49,7 +49,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: ListView(
           children: [
             const Text(
-              "Personal Information",
+              "My Account",
               style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -92,16 +92,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   NavigationService.push(const AddressBook());
                 },
                 icon: Icons.location_on_outlined),
-            ProfileTile(
-                title: 'Favourites',
-                ontap: () {
-                  if (requireLogin()) {
-                    return;
-                  }
-                  NavigationService.push(const Favourites());
-                },
-                icon: Icons.favorite_border),
+            // ProfileTile(
+            //     title: 'Favourites',
+            //     ontap: () {
+            //       if (requireLogin()) {
+            //         return;
+            //       }
+            //       NavigationService.push(const Favourites());
+            //     },
+            //     icon: Icons.favorite_border),
             const SizedBox(height: 10),
+
+
             const Text(
               "Policies",
               style: TextStyle(
@@ -134,6 +136,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   NavigationService.push(const PrivacyPolicy());
                 },
                 icon: Icons.privacy_tip_outlined),
+
+            ProfileTile(
+              title: 'Logout',
+              icon: Icons.logout,
+              ontap: () {
+                showLogoutDialog(context);
+              },
+            ),
+
             if (Platform.isIOS && !AuthService.instance.isGuestUser)
               ProfileTile(
                 title: 'Delete Account',
@@ -148,7 +159,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           padding: EdgeInsets.only(top: 12.0),
                           child: CustomText(
                             text:
-                                'We have received a deletion request for your account.\n\n'
+                            'We have received a deletion request for your account.\n\n'
                                 'Please give us at least 3 months to delete your account completely.',
                           ),
                         ),
@@ -167,13 +178,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   // showLogoutDialog(context);
                 },
               ),
-            ProfileTile(
-              title: 'Logout',
-              icon: Icons.logout,
-              ontap: () {
-                showLogoutDialog(context);
-              },
-            ),
           ],
         ),
       ),

@@ -19,7 +19,7 @@ class SocketService {
 
     socket = IO.io(
       // "http://192.168.1.28:5000",
-       "https://vsb.youdoyou.cloud",
+       "https://api.vsbauctionhouse.online",
       IO.OptionBuilder()
           .setTransports(['websocket']).disableAutoConnect().build(),
     );

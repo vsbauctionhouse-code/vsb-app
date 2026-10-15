@@ -45,10 +45,10 @@ class _DashboardTabScreenState extends State<DashboardTabScreen> {
       screen: const HomeScreen(),
     ),
     BottomTab(
-      label: "My Bids",
-      icon: AppAssets.bidsIcon,
-      activeIcon: AppAssets.bidsIcon,
-      screen: const BiddingScreen(isTab: true),
+      label: "History",
+      icon: AppAssets.historyIcon,
+      activeIcon: AppAssets.historyIcon,
+      screen: const PurchaseHistory(isTab: true),
     ),
     BottomTab(
       label: "Search",
@@ -56,11 +56,12 @@ class _DashboardTabScreenState extends State<DashboardTabScreen> {
       activeIcon: AppAssets.searchIcon,
       screen: const SearchScreen(isTab: true),
     ),
+
     BottomTab(
-      label: "History",
-      icon: AppAssets.historyIcon,
-      activeIcon: AppAssets.historyIcon,
-      screen: const PurchaseHistory(isTab: true),
+      label: "My Bids",
+      icon: AppAssets.bidsIcon,
+      activeIcon: AppAssets.bidsIcon,
+      screen: const BiddingScreen(isTab: true),
     ),
     BottomTab(
       label: "Profile",

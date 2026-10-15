@@ -113,16 +113,16 @@ class _SplashScreenState extends State<SplashScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Image.asset(
-                        AppAssets.splashLogo,
-                        width: 160,
+                        AppAssets.newSplashImage,
+                        // width: 160,
                       ),
 
-                      const HeightGap(gap: 0.010),
-
-                      Image.asset(
-                        AppAssets.logoText,
-                        width: 180,
-                      ),
+                      // const HeightGap(gap: 0.010),
+                      //
+                      // Image.asset(
+                      //   AppAssets.logoText,
+                      //   width: 180,
+                      // ),
                     ],
                   ),
                 ),
