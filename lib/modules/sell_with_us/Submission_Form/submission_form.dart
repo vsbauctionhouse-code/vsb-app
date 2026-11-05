@@ -1,6 +1,7 @@
 ﻿import 'dart:io';
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/app_fonts.dart';
+import 'package:Galleria/core/network/api_helper.dart';
 import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:Galleria/core/utils/provider_ref.dart';
 import 'package:Galleria/core/utils/run_after_build.dart';
@@ -15,11 +16,14 @@ import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
 import '../../../core/widgets/customtext_fields.dart';
 import '../../../core/widgets/shimmer_effects.dart';
+import '../dialog/sell_type_dialog.dart';
 import '../model/category_model.dart';
 import '../provider/sell_with_us_provider.dart';
 
 class SubmissionForm extends StatefulWidget {
-  const SubmissionForm({super.key});
+  const SubmissionForm({super.key, required this.sellType});
+
+  final SellType sellType;
 
   @override
   State<SubmissionForm> createState() => _SubmissionFormState();
@@ -124,6 +128,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
 
   @override
   Widget build(BuildContext context) {
+    developerPrint('sellTypess    ${widget.sellType}');
     return Scaffold(
       resizeToAvoidBottomInset: true,
       backgroundColor: appWhite,
@@ -197,6 +202,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
                       listingPeriod: antiqueListingController.text,
                       description: descriptionController.text,
                       photos: imageFiles,
+                      endPoint: widget.sellType== SellType.sellWithUs ? 'add-user-product' : 'private-selling',
                     );
                   }
                 },

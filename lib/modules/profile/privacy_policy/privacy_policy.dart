@@ -4,6 +4,8 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constant/colors.dart';
+import '../../../core/utils/provider_ref.dart';
+import '../../../core/utils/run_after_build.dart';
 import '../../../core/widgets/custom_appbar.dart';
 import '../../profile/cms/provider/cms_provider.dart';
 
@@ -18,10 +20,7 @@ class _PrivacyPolicyState extends State<PrivacyPolicy> {
   @override
   void initState() {
     super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<CMSProvider>().fetchPrivacyPolicy();
-    });
+    runAfterBuild(()async {await cmsProvider().fetchPrivacyPolicy();});
   }
 
   @override

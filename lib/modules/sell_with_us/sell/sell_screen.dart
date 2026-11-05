@@ -8,6 +8,7 @@ import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_rows.dart';
 import '../Submission_Form/submission_form.dart';
+import '../dialog/sell_type_dialog.dart';
 
 class SellScreen extends StatefulWidget {
   const SellScreen({super.key});
@@ -17,6 +18,26 @@ class SellScreen extends StatefulWidget {
 }
 
 class _SellScreenState extends State<SellScreen> {
+  SellType? _sellType;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _askSellType());
+  }
+
+  Future<void> _askSellType() async {
+    final type = await SellTypeDialog.show(context);
+    if (!mounted) return;
+
+    if (type == null) {
+      NavigationService.pop();
+      return;
+    }
+    setState(() => _sellType = type);
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -116,9 +137,16 @@ class _SellScreenState extends State<SellScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: SwipeToStartButton(
           onComplete: () {
-            NavigationService.push( SubmissionForm());
+            final type = _sellType;
+            if (type == null) return;
+            NavigationService.push(SubmissionForm(sellType: type));
           },
         ),
+        // child: SwipeToStartButton(
+        //   onComplete: () {
+        //     NavigationService.push( SubmissionForm(sellType: _sellType));
+        //   },
+        // ),
 
       ),
 

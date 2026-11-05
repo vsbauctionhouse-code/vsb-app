@@ -74,6 +74,7 @@ class ApiEndpoint {
   static const String privacyPolicy = '$apiBaseUrl/privacy-and-policy';
   static const String purchaseHistory = '$apiBaseUrl/purchase-history';
 
+
   //! Search & Filter
   static const String filter = '$apiBaseUrl/filter';
 

@@ -1,7 +1,7 @@
 class AddressResponse {
   int? code;
   String? message;
-  List<Address>? data;
+  AddressData? data;
 
   AddressResponse({
     this.code,
@@ -13,17 +13,44 @@ class AddressResponse {
     code = json['code'];
     message = json['message'];
     data = json['data'] != null
-        ? List<Address>.from(
-      json['data'].map((x) => Address.fromJson(x)),
-    )
-        : [];
+        ? AddressData.fromJson(json['data'])
+        : null;
   }
 
   Map<String, dynamic> toJson() {
     return {
       'code': code,
       'message': message,
-      'data': data?.map((e) => e.toJson()).toList(),
+      'data': data?.toJson(),
+    };
+  }
+}
+
+class AddressData {
+  Address? billingAddress;
+  List<Address>? addresses;
+
+  AddressData({
+    this.billingAddress,
+    this.addresses,
+  });
+
+  AddressData.fromJson(Map<String, dynamic> json) {
+    billingAddress = json['billingAddress'] != null
+        ? Address.fromJson(json['billingAddress'])
+        : null;
+
+    addresses = json['addresses'] != null
+        ? List<Address>.from(
+      json['addresses'].map((x) => Address.fromJson(x)),
+    )
+        : [];
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'billingAddress': billingAddress?.toJson(),
+      'addresses': addresses?.map((e) => e.toJson()).toList(),
     };
   }
 }
@@ -35,9 +62,9 @@ class Address {
   String? locality;
   String? pincode;
   String? addressType;
+  String? addressFor;
   bool? isPrimary;
   bool? isActive;
-
   List<double>? coordinates;
 
   Address({
@@ -47,6 +74,7 @@ class Address {
     this.locality,
     this.pincode,
     this.addressType,
+    this.addressFor,
     this.isPrimary,
     this.isActive,
     this.coordinates,
@@ -59,13 +87,16 @@ class Address {
     locality = json['locality'];
     pincode = json['pincode'];
     addressType = json['addressType'];
+    addressFor = json['addressFor'];
     isPrimary = json['isPrimary'];
     isActive = json['isActive'];
+
     coordinates = json['coordinates'] != null
-        ? List<double>.from(json['coordinates'])
+        ? List<double>.from(
+      json['coordinates'].map((x) => (x as num).toDouble()),
+    )
         : null;
   }
-
 
   Map<String, dynamic> toJson() {
     return {
@@ -75,6 +106,7 @@ class Address {
       'locality': locality,
       'pincode': pincode,
       'addressType': addressType,
+      'addressFor': addressFor,
       'isPrimary': isPrimary,
       'isActive': isActive,
       'coordinates': coordinates,

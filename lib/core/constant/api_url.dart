@@ -1,5 +1,6 @@
 class ApiConstants {
   static const String baseUrl = 'https://api.vsbauctionhouse.online';
+ // static const String baseUrl = 'http://192.168.1.11:5006';
   //static const String baseUrl = 'https://action-acre-coherence.ngrok-free.dev';
  // static const String baseUrl = 'https://action-acre-coherence.ngrok-free.dev';
   static const String imageUrl = '$baseUrl/uploads/';
@@ -32,7 +33,8 @@ class ApiConstants {
   static const purchaseHistory ='$apiBaseUrl/purchase-history';
   static const category ='$apiBaseUrl/category';
   static const subCategory = '$apiBaseUrl/sub-category';
-  static const addUserProduct ='$apiBaseUrl/add-user-product';
+  //static const addUserProduct ='$apiBaseUrl/add-user-product';
+  static String sellUs({required String endPoint}) => '$apiBaseUrl/$endPoint';
   static const favouriteProducts = '$apiBaseUrl/favourite-products';
   static const purchaseBuyNow = '$apiBaseUrl/purchase-buy-now';
   static const verifyOrder ='$apiBaseUrl/verify-order';
@@ -57,4 +59,5 @@ class ApiConstants {
   static const editAddress = '$apiBaseUrl/edit-address';
   static const productList = '$apiBaseUrl/product-list';
   static const followAuction ='$apiBaseUrl/follow-auction';
+  static const String getAcknowlege = '$apiBaseUrl/get-acknowledge';
 }

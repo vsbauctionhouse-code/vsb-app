@@ -12,9 +12,9 @@ import '../model/product_detail_model.dart';
 import '../model/product_model.dart';
 
 class AuctionProvider extends ChangeNotifier {
-  bool isLoadingLive = false;
-  bool isLoadingUpcoming = false;
-  bool isLoadingPast = false;
+  bool isLoadingLive = true;
+  bool isLoadingUpcoming = true;
+  bool isLoadingPast = true;
 
   List<Auction> liveAuctions = [];
   List<Auction> upcomingAuctions = [];

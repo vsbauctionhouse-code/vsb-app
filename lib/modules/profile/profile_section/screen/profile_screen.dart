@@ -5,16 +5,20 @@ import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:Galleria/core/services/storage_service.dart';
 import 'package:Galleria/modules/Authentication/screens/login/login_screen.dart';
 import 'package:Galleria/modules/profile/about_us/about_us.dart';
+import 'package:Galleria/modules/profile/acknowledgment/acknowledgment_screen.dart';
 import 'package:Galleria/modules/profile/address_book/address_book_screen/address_book.dart';
 import 'package:Galleria/modules/profile/terms_condition/terms_condition.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../../core/common/toaster.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/services/auth_service.dart';
 import '../../../../core/utils/is_login.dart';
 import '../../../../core/utils/provider_ref.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/custom_text.dart';
+import '../../../sell_with_us/sell/sell_screen.dart';
 import '../../bidding/bidding_screen.dart';
 import '../../favourites/favourites_screen.dart';
 import '../../help_and_support/help_and_support.dart';
@@ -75,7 +79,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 },
                 icon: Icons.gavel),
             ProfileTile(
-                title: 'Purchase History',
+                title: 'History',
                 ontap: () {
                   if (requireLogin()) {
                     return;
@@ -105,13 +109,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
 
             const Text(
-              "Policies",
+              "Support",
               style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   fontFamily: AppFonts.timesNewRoman),
             ),
+
             const SizedBox(height: 6),
+
+            ProfileTile(
+                title: 'Sell With Us',
+                ontap: () {
+                  if (AuthService.instance.isGuestUser) {
+                    requireLogin;
+                    return;
+                  }
+                  NavigationService.push(const SellScreen(),);
+                },
+                icon: Icons.sell_outlined),
+
             ProfileTile(
                 title: 'Help & Support',
                 ontap: () {
@@ -124,12 +141,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   NavigationService.push(const AboutUs());
                 },
                 icon: Icons.info_outline),
-            ProfileTile(
-                title: 'Terms & Conditions',
-                ontap: () {
-                  NavigationService.push(const TermsCondition());
-                },
-                icon: Icons.description_outlined),
+
+            const SizedBox(height: 10),
+
+
+            const Text(
+              "Policies",
+              style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: AppFonts.timesNewRoman),
+            ),
+            const SizedBox(height: 6),
+
             ProfileTile(
                 title: 'Privacy Policy',
                 ontap: () {
@@ -138,12 +162,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.privacy_tip_outlined),
 
             ProfileTile(
+                title: 'Terms & Conditions',
+                ontap: () {
+                  NavigationService.push(const TermsCondition());
+                },
+                icon: Icons.description_outlined),
+
+
+            ProfileTile(
+                title: 'Acknowledgment',
+                ontap: () {
+                  NavigationService.push(const AcknowledgmentScreen());
+                },
+                icon: Icons.analytics_outlined),
+
+            ProfileTile(
               title: 'Logout',
               icon: Icons.logout,
               ontap: () {
                 showLogoutDialog(context);
               },
             ),
+
+            if (!AuthService.instance.isGuestUser)
+              ProfileTile(
+                title: 'Delete Account',
+                icon: Icons.delete_outline,
+                ontap: () => showDeleteAccountDialog(context),
+              ),
+
 
             if (Platform.isIOS && !AuthService.instance.isGuestUser)
               ProfileTile(
@@ -281,6 +328,117 @@ class _ProfileScreenState extends State<ProfileScreen> {
       },
     );
   }
+
+  static const String _supportEmail = 'support@vsbstudio.com';
+  static const String _deleteSubject = 'Account Deletion Request';
+  static const String _deleteBody =
+      'Hello VSB Studio Team,\n\n'
+      'I would like to request the deletion of my account.\n\n'
+      'Please confirm once the process is complete.\n';
+
+  Future<void> _openDeleteMail() async {
+    final uri = Uri.parse(
+      'mailto:$_supportEmail'
+          '?subject=${Uri.encodeComponent(_deleteSubject)}'
+          '&body=${Uri.encodeComponent(_deleteBody)}',
+    );
+
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened) {
+        ToastUtil.showToast('No email app found. Please write to $_supportEmail');
+      }
+    } catch (_) {
+      ToastUtil.showToast('No email app found. Please write to $_supportEmail');
+    }
+  }
+
+  void showDeleteAccountDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.delete_outline_rounded,
+                  size: 40,
+                  color: Colors.black,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  "Delete Account",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  "Are you sure you want to delete your account? "
+                      "You will be taken to your email app to send a deletion request to our support team.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14, color: Colors.black54),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: () => Navigator.pop(dialogContext),
+                        child: const Text(
+                          "No",
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.black54,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(dialogContext);
+                          _openDeleteMail();
+                        },
+                        child: const Text(
+                          "Yes, Delete",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 class ProfileTile extends StatelessWidget {
@@ -312,6 +470,7 @@ class ProfileTile extends StatelessWidget {
           child: Icon(
             icon,
             color: themeBlack2,
+            size: 22,
           ),
         ),
         title: Text(

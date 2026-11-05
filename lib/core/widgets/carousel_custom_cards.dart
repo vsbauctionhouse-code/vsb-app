@@ -27,6 +27,7 @@ class CommonCarouselSection extends StatefulWidget {
   final bool showTime;
   final bool isLive;
   final bool isUpcoming;
+  final bool isVertical;
 
   const CommonCarouselSection({
     super.key,
@@ -36,7 +37,8 @@ class CommonCarouselSection extends StatefulWidget {
     required this.onAuctionTap,
     this.showTime = true,
     this.isLive = false,
-    this.isUpcoming = false
+    this.isUpcoming = false,
+    this.isVertical = false,
   });
 
   @override
@@ -86,10 +88,25 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
 
     final currentAuction = widget.auctions[_currentIndex];
 
+    if (widget.isVertical) {
+      return ListView.separated(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: widget.auctions.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 15),
+        itemBuilder: (context, index) {
+          final auction = widget.auctions[index];
+
+          return _buildAuctionItem(auction);
+        },
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const HeightGap(gap: 0.015),
+
         GestureDetector(
           onTap: () => widget.onAuctionTap(currentAuction),
           child: CarouselSlider.builder(
@@ -176,7 +193,92 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
       ],
     );
   }
+
+  Widget _buildAuctionItem(Auction auction) {
+    return GestureDetector(
+      onTap: () => widget.onAuctionTap(auction),
+      child: Container(
+        decoration: BoxDecoration(
+          color: appWhite,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: Colors.grey.shade200,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CustomCachedImage(
+              imageUrl: auction.auctionImage,
+              width: double.infinity,
+              height: 180,
+              borderRadius: 8,
+              fit: BoxFit.cover,
+            ),
+
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      auction.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: AppFonts.helvetica,
+                      ),
+                    ),
+                  ),
+
+                  if (widget.showTime) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: cardBgColor,
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.access_time,
+                            size: 15,
+                            color: Colors.grey,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            getTimeLeft(
+                              widget.isLive
+                                  ? auction.endDate
+                                  : auction.startDate,
+                            ),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
+
+
 
 class AuctionCard extends StatelessWidget {
   final Auction auction;

@@ -76,6 +76,7 @@ class SellWithUsProvider extends ChangeNotifier {
     required String city,
     required String listingPeriod,
     required String description,
+    required String endPoint,
     required List<File> photos,
   }) async
   {
@@ -98,7 +99,7 @@ class SellWithUsProvider extends ChangeNotifier {
     try {
 
       await callMultiplePostApi(
-        ApiConstants.addUserProduct,
+        ApiConstants.sellUs(endPoint: endPoint),
         context,
         body,
         filesWithKeys: files,

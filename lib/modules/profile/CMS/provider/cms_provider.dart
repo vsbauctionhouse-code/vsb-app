@@ -3,7 +3,9 @@
 import '../../../../core/api/api_service.dart';
 import '../../../../core/constant/api_url.dart';
 import '../model/about_us_model.dart';
+import '../model/accknowlegement_details_model.dart';
 import '../model/faq_model.dart';
+import '../model/invoice_history_model.dart';
 import '../model/listing_detail.dart';
 import '../model/privacy_policy_model.dart';
 import '../model/purchase_history_model.dart';
@@ -19,8 +21,11 @@ class CMSProvider extends ChangeNotifier {
   String termsConditionDescription = "";
   String privacyPolicyDescription = "";
   ListingDetailData? listingDetail;
+  AccknowlegementDetailsModel? acknowledgementDetail;
+
 
   List<PurchaseHistoryItem> purchaseHistory = [];
+  List<InvoiceHistoryData> invoiceHistory = [];
 
   void _setLoading(bool value) {
     isLoading = value;
@@ -115,33 +120,89 @@ class CMSProvider extends ChangeNotifier {
     _setLoading(false);
   }
 
-  Future<void> fetchPurchaseHistory() async {
-    _setLoading(true);
-    errorMessage = null;
+  final Set<String> _loadedTypes = {};
+  final Set<String> _loadingTypes = {};
+  final Map<String, String?> _historyErrors = {};
+
+  bool isHistoryLoading(String type) => _loadingTypes.contains(type);
+  bool isHistoryLoaded(String type) => _loadedTypes.contains(type);
+  String? historyError(String type) => _historyErrors[type];
+
+  Future<void> fetchPurchaseHistory({
+    required String type,
+    bool force = false,
+  }) async {
+    if (_loadingTypes.contains(type)) return;
+    if (!force && _loadedTypes.contains(type)) return;
+
+    _loadingTypes.add(type);
+    _historyErrors[type] = null;
+    notifyListeners();
 
     try {
-      final jsonData = await ApiClient().get(ApiConstants.purchaseHistory);
-      // final jsonData = await callGetApi(ApiConstants.purchaseHistory);
+      final jsonData =
+      await ApiClient().get('${ApiConstants.purchaseHistory}?type=$type');
 
       if (jsonData == null) {
-        errorMessage = "No response from server";
+        _historyErrors[type] = "No response from server";
+      } else if (jsonData['code'] == 200) {
+        if (type == 'INVOICE_HISTORY') {
+          invoiceHistory = InvoiceHistoryModel.fromJson(jsonData).data;
+        } else {
+          purchaseHistory = PurchaseHistoryResponse.fromJson(jsonData).data;
+        }
+        _loadedTypes.add(type);
+      } else {
+        _historyErrors[type] = jsonData['message'] ?? "Something went wrong";
       }
-      else if (jsonData['code'] == 200) {
-
-        final response = PurchaseHistoryResponse.fromJson(jsonData);
-
-        purchaseHistory = response.data;
-      }
-      else {
-        errorMessage = jsonData['message'] ?? "Something went wrong";
-      }
-
     } catch (e) {
-      errorMessage = e.toString();
+      _historyErrors[type] = e.toString();
     }
 
-    _setLoading(false);
+    _loadingTypes.remove(type);
+    notifyListeners();
   }
+
+  void resetHistory() {
+    _loadedTypes.clear();
+    _loadingTypes.clear();
+    _historyErrors.clear();
+    purchaseHistory = [];
+    invoiceHistory = [];
+  }
+
+  // Future<void> fetchPurchaseHistory({required String type}) async {
+  //   _setLoading(true);
+  //   errorMessage = null;
+  //
+  //   try {
+  //     final jsonData = await ApiClient().get('${ApiConstants.purchaseHistory}?type=$type');
+  //     // final jsonData = await callGetApi(ApiConstants.purchaseHistory);
+  //
+  //     if (jsonData == null) {
+  //       errorMessage = "No response from server";
+  //     }
+  //     else if (jsonData['code'] == 200) {
+  //
+  //       if (type == 'INVOICE_HISTORY') {
+  //         invoiceHistory = InvoiceHistoryModel.fromJson(jsonData).data;
+  //       } else {
+  //         purchaseHistory = PurchaseHistoryResponse.fromJson(jsonData).data;
+  //       }
+  //
+  //       // final response = PurchaseHistoryResponse.fromJson(jsonData);
+  //       // purchaseHistory = response.data;
+  //     }
+  //     else {
+  //       errorMessage = jsonData['message'] ?? "Something went wrong";
+  //     }
+  //
+  //   } catch (e) {
+  //     errorMessage = e.toString();
+  //   }
+  //
+  //   _setLoading(false);
+  // }
 
   Future<void> fetchPrivacyPolicy() async {
     _setLoading(true);
@@ -198,6 +259,30 @@ class CMSProvider extends ChangeNotifier {
     }
 
     _setLoading(false);
+  }
+
+
+
+  Future<void> fetchAcknowledgementDetail() async {
+    _setLoading(true);
+    errorMessage = null;
+
+    try {
+      final jsonData = await ApiClient().get(ApiConstants.getAcknowlege);
+
+      if (jsonData == null) {
+        errorMessage = "No response from server";
+      } else if (jsonData['code'] == 200) {
+        acknowledgementDetail =
+            AccknowlegementDetailsModel.fromJson(jsonData);
+      } else {
+        errorMessage = jsonData['message'] ?? "Something went wrong";
+      }
+    } catch (e) {
+      errorMessage = e.toString();
+    } finally {
+      _setLoading(false);
+    }
   }
 
 }

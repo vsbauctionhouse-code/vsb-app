@@ -27,6 +27,7 @@ class PastAuctionSection extends StatelessWidget {
           crossAxisAlignment:
           CrossAxisAlignment.start,
           children: [
+            const SizedBox(height: 15),
             TitleActionRow(
               title: 'Past Auctions',
               actionText: 'View All',

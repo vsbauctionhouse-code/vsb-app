@@ -1,4 +1,5 @@
 import 'package:Galleria/core/constant/colors.dart';
+import 'package:Galleria/modules/Auctions/auction/auction_screen.dart';
 import 'package:Galleria/modules/Profile/Bidding/bidding_screen.dart';
 import 'package:Galleria/modules/Profile/profile_section/screen/profile_screen.dart';
 import 'package:Galleria/modules/Profile/purchase_history/purchase_history.dart';
@@ -45,10 +46,10 @@ class _DashboardTabScreenState extends State<DashboardTabScreen> {
       screen: const HomeScreen(),
     ),
     BottomTab(
-      label: "History",
+      label: "Auction",
       icon: AppAssets.historyIcon,
       activeIcon: AppAssets.historyIcon,
-      screen: const PurchaseHistory(isTab: true),
+      screen: const AuctionScreen(isTab: true),
     ),
     BottomTab(
       label: "Search",

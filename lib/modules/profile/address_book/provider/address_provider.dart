@@ -7,11 +7,18 @@ import '../model/address_model.dart';
 
 class AddressProvider extends ChangeNotifier {
 
-  AddressResponse _userAddressResponse = AddressResponse(code: 0, message: '', data: []); //! User Address List
+  AddressResponse _userAddressResponse = AddressResponse(
+    code: 0,
+    message: '',
+    data: AddressData(
+      billingAddress: null,
+      addresses: [],
+    ),
+  ); //! User Address List
 
   AddressResponse get userAddressResponse => _userAddressResponse;
 
-  Address? _selectedAddress; //! Selected Address
+  Address? _selectedAddress;
   Address? get selectedAddress => _selectedAddress;
 
   bool _isLoading = false;
@@ -32,11 +39,10 @@ class AddressProvider extends ChangeNotifier {
       if (jsonData != null) {
         _userAddressResponse = AddressResponse.fromJson(jsonData);
 
-        if (_selectedAddress == null &&
-            _userAddressResponse.data != null &&
-            _userAddressResponse.data!.isNotEmpty) {
-          _selectedAddress = _userAddressResponse.data!.first;
-        }
+        _selectedAddress ??= _userAddressResponse.data?.billingAddress ??
+                  (_userAddressResponse.data?.addresses?.isNotEmpty == true
+                      ? _userAddressResponse.data!.addresses!.first
+                      : null);
       }
     } catch (e) {
       debugPrint('fetchUserAddresses Error: $e');
@@ -45,6 +51,45 @@ class AddressProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  // AddressResponse _userAddressResponse = AddressResponse(code: 0, message: '', data: []); //! User Address List
+  //
+  // AddressResponse get userAddressResponse => _userAddressResponse;
+  //
+  // Address? _selectedAddress; //! Selected Address
+  // Address? get selectedAddress => _selectedAddress;
+  //
+  // bool _isLoading = false;
+  // bool get isLoading => _isLoading;
+  //
+  // void selectAddress(Address address) {
+  //   _selectedAddress = address;
+  //   notifyListeners();
+  // }
+  //
+  // Future<void> fetchUserAddresses() async {
+  //   _isLoading = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     final jsonData = await ApiClient().get(ApiConstants.userAddress);
+  //
+  //     if (jsonData != null) {
+  //       _userAddressResponse = AddressResponse.fromJson(jsonData);
+  //
+  //       if (_selectedAddress == null &&
+  //           _userAddressResponse.data != null &&
+  //           _userAddressResponse.data!.isNotEmpty) {
+  //         _selectedAddress = _userAddressResponse.data!.first;
+  //       }
+  //     }
+  //   } catch (e) {
+  //     debugPrint('fetchUserAddresses Error: $e');
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   // Future<void> fetchUserAddresses() async {
   //   final jsonData = await ApiClient().get(ApiConstants.userAddress);
