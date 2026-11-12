@@ -329,7 +329,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  static const String _supportEmail = 'support@vsbstudio.com';
+  static const String _supportEmail = 'vsbauctionhouse@gmail.com';
   static const String _deleteSubject = 'Account Deletion Request';
   static const String _deleteBody =
       'Hello VSB Studio Team,\n\n'
