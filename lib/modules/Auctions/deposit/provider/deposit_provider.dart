@@ -1,10 +1,12 @@
 ﻿import 'package:Galleria/core/utils/provider_ref.dart';
+import 'package:Galleria/modules/dashboard/views/dashboard_tab_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/api/api_service.dart';
 import '../../../../core/common/toaster.dart';
 import '../../../../core/constant/api_url.dart';
 import '../../../../core/services/navigation_service.dart';
 import '../../../../core/services/razorpay_service.dart';
+import '../../../../core/widgets/payment_success_dialog.dart';
 import '../model/deposit_model.dart';
 import '../model/order_model.dart';
 
@@ -70,7 +72,8 @@ class DepositProvider extends ChangeNotifier {
         final orderModel = CreateOrderModel.fromJson(res);
 
         if (orderModel.data != null) {
-          _initAndStartRazorpay(orderModel.data!);
+         // _initAndStartRazorpay(orderModel.data!);
+          _initAndStartRazorpay(context, orderModel.data!);
         } else {
           _handleError("Invalid order data");
         }
@@ -82,17 +85,35 @@ class DepositProvider extends ChangeNotifier {
     }
   }
 
-  void _initAndStartRazorpay(OrderData data) {
+
+  void _initAndStartRazorpay(
+      BuildContext context,
+      OrderData data,
+      ) {
     _razorpayService.init(
       onSuccess: () async {
         isPaymentLoading = false;
         notifyListeners();
-        profileProvider().fetchProfile();
-          NavigationService.pop();
 
+        profileProvider().fetchProfile();
+
+        if (!context.mounted) return;
+
+        await PaymentSuccessDialog.show(
+          context,
+          title: 'Payment Successful!',
+          message:
+          'Your deposit has been completed successfully.',
+          buttonText: 'Done',
+          onDone: () {
+            NavigationService.pushAndRemoveUntil(
+              DashboardTabScreen(),
+            );
+          },
+        );
       },
       onFailure: () {
-        _handleError("Payment failed or cancelled");
+        _handleError('Payment failed or cancelled');
       },
     );
 
@@ -100,11 +121,36 @@ class DepositProvider extends ChangeNotifier {
       key: data.key,
       orderId: data.paymentOrderId,
       amountInPaise: data.amount,
-      name: "VSB Galleria",
+      name: 'VSB Galleria',
       contact: data.mobileNo ?? '',
       email: data.email,
     );
   }
+
+
+  // void _initAndStartRazorpay(OrderData data) {
+  //   _razorpayService.init(
+  //     onSuccess: () async {
+  //       isPaymentLoading = false;
+  //       notifyListeners();
+  //       profileProvider().fetchProfile();
+  //         NavigationService.pushAndRemoveUntil(DashboardTabScreen());
+  //
+  //     },
+  //     onFailure: () {
+  //       _handleError("Payment failed or cancelled");
+  //     },
+  //   );
+  //
+  //   _razorpayService.openCheckout(
+  //     key: data.key,
+  //     orderId: data.paymentOrderId,
+  //     amountInPaise: data.amount,
+  //     name: "VSB Galleria",
+  //     contact: data.mobileNo ?? '',
+  //     email: data.email,
+  //   );
+  // }
 
   void _handleError(String message) {
     isPaymentLoading = false;

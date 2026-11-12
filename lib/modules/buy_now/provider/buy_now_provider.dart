@@ -1,9 +1,11 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:Galleria/modules/dashboard/views/dashboard_tab_screen.dart';
+import 'package:flutter/material.dart';
 import '../../../core/api/api_service.dart';
 import '../../../core/common/toaster.dart';
 import '../../../core/constant/api_url.dart';
 import '../../../core/services/navigation_service.dart';
 import '../../../core/services/razorpay_service.dart';
+import '../../../core/widgets/payment_success_dialog.dart';
 import '../../Bag/model/purchase_buy_now_model.dart';
 import '../model/buy_now_model.dart';
 
@@ -231,7 +233,8 @@ class BuyNowProvider extends ChangeNotifier {
         final model = PurchaseBuyNowModelDart.fromJson(json);
 
         if (model.data != null) {
-          _initAndStartRazorpay(model.data!);
+         // _initAndStartRazorpay(model.data!);
+          _initAndStartRazorpay(context, model.data!);
         } else {
           setPurchasing(false);
           ToastUtil.showToast('Invalid order details received');
@@ -246,17 +249,37 @@ class BuyNowProvider extends ChangeNotifier {
     }
   }
 
-  void _initAndStartRazorpay(Data data) {
+
+  void _initAndStartRazorpay(
+      BuildContext context,
+      Data data,
+      ) {
     _razorpayService.init(
       onSuccess: () async {
         setPurchasing(false);
 
-        ToastUtil.showToast('Purchase Successful!');
-        NavigationService.pop();
+        if (!context.mounted) return;
+
+        await PaymentSuccessDialog.show(
+          context,
+          title: 'Purchase Successful!',
+          message:
+          'Your payment was successful. '
+              'Thank you for shopping with VSB Galleria!',
+          buttonText: 'Done',
+          onDone: () {
+            NavigationService.pushAndRemoveUntil(
+              DashboardTabScreen(),
+            );
+          },
+        );
       },
       onFailure: () {
         setPurchasing(false);
-        ToastUtil.showErrorToast('Payment failed or cancelled');
+
+        ToastUtil.showErrorToast(
+          'Payment failed or cancelled',
+        );
       },
     );
 
@@ -264,10 +287,35 @@ class BuyNowProvider extends ChangeNotifier {
       key: data.key,
       orderId: data.orderId,
       amountInPaise: data.amount.toInt(),
-      name: "VSB Galleria",
+      name: 'VSB Galleria',
       contact: data.mobileNo?.toString() ?? '',
       email: data.email,
     );
   }
+
+
+// void _initAndStartRazorpay(Data data) {
+  //   _razorpayService.init(
+  //     onSuccess: () async {
+  //       setPurchasing(false);
+  //
+  //       ToastUtil.showToast('Purchase Successful!');
+  //       NavigationService.pushAndRemoveUntil(DashboardTabScreen());
+  //     },
+  //     onFailure: () {
+  //       setPurchasing(false);
+  //       ToastUtil.showErrorToast('Payment failed or cancelled');
+  //     },
+  //   );
+  //
+  //   _razorpayService.openCheckout(
+  //     key: data.key,
+  //     orderId: data.orderId,
+  //     amountInPaise: data.amount.toInt(),
+  //     name: "VSB Galleria",
+  //     contact: data.mobileNo?.toString() ?? '',
+  //     email: data.email,
+  //   );
+  // }
 
 }
