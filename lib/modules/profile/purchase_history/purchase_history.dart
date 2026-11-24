@@ -80,8 +80,8 @@ class _PurchaseHistoryState extends State<PurchaseHistory>
           CustomTabBar(
             controller: _tabController,
             tabs: const [
-              "Purchase History",
-              "Invoice History",
+              "Purchase",
+              "Invoice",
             ],
             onTabTap: (index) {
               setState(() {});

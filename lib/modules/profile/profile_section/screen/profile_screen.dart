@@ -1,5 +1,4 @@
 ﻿import 'dart:io';
-
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:Galleria/core/services/storage_service.dart';
@@ -20,7 +19,6 @@ import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/custom_text.dart';
 import '../../../sell_with_us/sell/sell_screen.dart';
 import '../../bidding/bidding_screen.dart';
-import '../../favourites/favourites_screen.dart';
 import '../../help_and_support/help_and_support.dart';
 import '../../personal_info/personal_info.dart';
 import '../../purchase_history/purchase_history.dart';
@@ -61,7 +59,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 20),
             ProfileTile(
-                title: 'Profile Information',
+                title: 'Account Information',
                 icon: Icons.person,
                 ontap: () {
                   if (requireLogin()) {
