@@ -107,11 +107,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   child: Column(
                     children: [
-                    SearchFilterRow(
-                    readOnly: true,
-                    onTap: () { NavigationService.push(const SearchScreen(),);},
-                    onFilterTap: () { openFilterBottomSheet();},
-                  ),
+                  //   SearchFilterRow(
+                  //   readOnly: true,
+                  //   onTap: () { NavigationService.push(const SearchScreen(),);},
+                  //   onFilterTap: () { openFilterBottomSheet();},
+                  // ),
                       LiveAuctionSection(),
                       UpcomingAuctionSection(),
                       PastAuctionSection(),

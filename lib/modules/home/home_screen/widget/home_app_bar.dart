@@ -62,68 +62,83 @@ class HomeAppBar extends StatelessWidget
   }
 
   Widget _buildProfile() {
-    return Consumer<ProfileProvider>(
-      builder: (context, provider, _,) {
-        final profile = provider.profile;
-        final photo = profile?.profilePhoto;
-
-        return Row(
-          children: [
-            const SizedBox(width: 12),
-
-            GestureDetector(
-              onTap: () {
-                NavigationService.push(const ProfileScreen());
-              },
-              child: CircleAvatar(
-                radius: 18,
-                backgroundImage:
-                photo != null && photo.isNotEmpty ? NetworkImage(photo) : const AssetImage(
-                  AppAssets.userColor,
-                ),
-              ),
-            ),
-
-            const SizedBox(width: 10),
-
-            Flexible(
-              child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CustomTextRow(
-                    title: 'Hello ',
-                    value:
-                    '${profile?.fullName ?? 'User'} 👋',
-                    titleFontSize: 15,
-                    valueFontSize: 15,
-                    titleWeight:
-                    FontWeight.w700,
-                    valueWeight:
-                    FontWeight.w700,
-                    valueStyle:
-                    FontStyle.italic,
-                  ),
-
-                  const SizedBox(height: 2),
-
-                  const CustomText(
-                    text: "Let’s Make a Bid!",
-                    fontSize: 13,
-                    fontStyle:
-                    FontStyle.italic,
-                    fontWeight:
-                    FontWeight.w400,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
+    return Padding(
+      padding: const EdgeInsets.only(left: 12, right: 8),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Image.asset(
+          AppAssets.vsbLogoIcon,
+          height: 32,
+          fit: BoxFit.contain,
+          alignment: Alignment.centerLeft,
+        ),
+      ),
     );
   }
+
+  // Widget _buildProfile() {
+  //   return Consumer<ProfileProvider>(
+  //     builder: (context, provider, _,) {
+  //       final profile = provider.profile;
+  //       final photo = profile?.profilePhoto;
+  //
+  //       return Row(
+  //         children: [
+  //           const SizedBox(width: 12),
+  //
+  //           GestureDetector(
+  //             onTap: () {
+  //               NavigationService.push(const ProfileScreen());
+  //             },
+  //             child: CircleAvatar(
+  //               radius: 18,
+  //               backgroundImage:
+  //               photo != null && photo.isNotEmpty ? NetworkImage(photo) : const AssetImage(
+  //                 AppAssets.userColor,
+  //               ),
+  //             ),
+  //           ),
+  //
+  //           const SizedBox(width: 10),
+  //
+  //           Flexible(
+  //             child: Column(
+  //               crossAxisAlignment:
+  //               CrossAxisAlignment.start,
+  //               mainAxisSize: MainAxisSize.min,
+  //               children: [
+  //                 CustomTextRow(
+  //                   title: 'Hello ',
+  //                   value:
+  //                   '${profile?.fullName ?? 'User'} 👋',
+  //                   titleFontSize: 15,
+  //                   valueFontSize: 15,
+  //                   titleWeight:
+  //                   FontWeight.w700,
+  //                   valueWeight:
+  //                   FontWeight.w700,
+  //                   valueStyle:
+  //                   FontStyle.italic,
+  //                 ),
+  //
+  //                 const SizedBox(height: 2),
+  //
+  //                 const CustomText(
+  //                   text: "Let’s Make a Bid!",
+  //                   fontSize: 13,
+  //                   fontStyle:
+  //                   FontStyle.italic,
+  //                   fontWeight:
+  //                   FontWeight.w400,
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  // }
 
   Widget _buildCartButton() {
     return ValueListenableBuilder<Box<CartItem>>(

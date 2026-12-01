@@ -61,7 +61,7 @@ class _AuctionScreenState extends State<AuctionScreen>
     return Scaffold(
       backgroundColor: appWhite,
       appBar: CustomAppBar(
-        title: 'Auction',
+        title: 'Auctions',
         onBack: () {
           if (widget.isTab) {
             bottomTabsProvider().currentIndex = 0;
@@ -78,9 +78,9 @@ class _AuctionScreenState extends State<AuctionScreen>
           CustomTabBar(
             controller: _tabController,
             tabs: const [
-              'Live Auction',
-              'Upcoming Auction',
-              'Past Auction',
+              'Live',
+              'Upcoming',
+              'Past',
             ],
             onTabTap: (index) {
               setState(() {});

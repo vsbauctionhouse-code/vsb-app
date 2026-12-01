@@ -60,4 +60,6 @@ class AppAssets {
   static const searchIcon = '$svgBaseUrl/search_icon.svg';
   static const historyIcon = '$svgBaseUrl/history_icon.svg';
   static const profileIcon = '$svgBaseUrl/profile_icon.svg';
+  static const vsbLogoIcon = '$imagesBaseUrl/vsb_logo_icon.png';
+
 }
