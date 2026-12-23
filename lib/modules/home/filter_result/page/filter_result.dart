@@ -15,7 +15,7 @@ import '../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 import '../../../../core/widgets/custom_buttons.dart';
 
-import '../../../auctions/live_auction/lot_screen/item_detail_screen/item_detail_screen.dart';
+import '../../../Auctions/live_auction/lot_screen/item_detail_screen/item_detail_screen.dart';
 import '../../../buy_now/detail_page/buyDetail_page.dart';
 
 import '../provider/filter_provider.dart';

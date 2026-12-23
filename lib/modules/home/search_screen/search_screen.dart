@@ -16,8 +16,8 @@ import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/customtext_fields.dart';
 import '../../../core/widgets/shimmer_effects.dart';
-import '../../auctions/deposit/provider/current_bid_provider.dart';
-import '../../auctions/live_auction/lot_screen/item_detail_screen/item_detail_screen.dart';
+import '../../Auctions/deposit/provider/current_bid_provider.dart';
+import '../../Auctions/live_auction/lot_screen/item_detail_screen/item_detail_screen.dart';
 import '../../buy_now/detail_page/buyDetail_page.dart';
 
 class SearchScreen extends StatefulWidget {

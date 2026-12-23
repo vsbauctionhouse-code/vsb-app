@@ -10,20 +10,21 @@ import '../../../core/constant/colors.dart';
 import '../../../core/services/navigation_service.dart';
 import '../../../core/utils/provider_ref.dart';
 import '../../../core/widgets/live_auction_itemcard.dart';
-import '../../auctions/live_auction/bid_auction/model/user_bid_model.dart';
-import '../../auctions/live_auction/bid_auction/provider/user_bid_provider.dart';
-import '../../auctions/live_auction/lot_screen/lot_detail_screen/lot_detail_screen.dart';
-import '../../auctions/live_auction/lot_screen/item_detail_screen/item_detail_screen.dart';
+import '../../Auctions/live_auction/bid_auction/model/user_bid_model.dart';
+import '../../Auctions/live_auction/bid_auction/provider/user_bid_provider.dart';
+import '../../Auctions/live_auction/lot_screen/lot_detail_screen/lot_detail_screen.dart';
+import '../../Auctions/live_auction/lot_screen/item_detail_screen/item_detail_screen.dart';
 
 class BiddingScreen extends StatefulWidget {
-  const BiddingScreen({super.key,this.isTab=false});
+  const BiddingScreen({super.key, this.isTab = false});
   final bool isTab;
 
   @override
   State<BiddingScreen> createState() => _BiddingScreenState();
 }
 
-class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProviderStateMixin {
+class _BiddingScreenState extends State<BiddingScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -32,14 +33,15 @@ class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProvider
 
     _tabController = TabController(length: 3, vsync: this);
 
-    runAfterBuild(()async{
+    runAfterBuild(() async {
       final provider = userBidsProvider();
 
       await provider.fetchAuctionIds();
 
       if (provider.auctionIds.isNotEmpty) {
         await provider.fetchUserBidsForAllAuctions(
-          auctionIds: provider.auctionIds,type: typeByIndex(_tabController.index),
+          auctionIds: provider.auctionIds,
+          type: typeByIndex(_tabController.index),
         );
       }
     });
@@ -57,9 +59,7 @@ class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProvider
     // });
 
     _tabController.addListener(() {
-
       if (!_tabController.indexIsChanging) {
-
         final provider = context.read<UserBidsProvider>();
         if (provider.auctionIds.isEmpty) return;
 
@@ -70,7 +70,8 @@ class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProvider
           type = "LOSS";
         }
 
-        provider.fetchUserBidsForAllAuctions(auctionIds: provider.auctionIds,type: type);
+        provider.fetchUserBidsForAllAuctions(
+            auctionIds: provider.auctionIds, type: type);
       }
     });
   }
@@ -95,19 +96,17 @@ class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: appWhite,
-      appBar: CustomAppBar(
-          title: "Bidding",
-          onBack: () {
-            if(widget.isTab){
-              bottomTabsProvider().currentIndex = 0;
-            }else{
-              NavigationService.pop();
-            }
-          }
-      ),
-
-        body:Column(
+        backgroundColor: appWhite,
+        appBar: CustomAppBar(
+            title: "Bidding",
+            onBack: () {
+              if (widget.isTab) {
+                bottomTabsProvider().currentIndex = 0;
+              } else {
+                NavigationService.pop();
+              }
+            }),
+        body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const HeightGap(gap: 0.01),
@@ -121,7 +120,6 @@ class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProvider
             Expanded(
               child: Consumer<UserBidsProvider>(
                 builder: (context, provider, _) {
-
                   if (provider.isLoading) {
                     return const Center(child: CustomProgressIndicator());
                   }
@@ -132,7 +130,7 @@ class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProvider
 
                   List<UserBid> list;
 
-                  list = provider.bids;
+                  list = provider.bids.cast<UserBid>();
 
                   if (list.isEmpty) {
                     return const Center(child: Text("No bids found"));
@@ -142,14 +140,14 @@ class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProvider
                     itemCount: list.length,
                     padding: const EdgeInsets.only(top: 15, bottom: 15),
                     itemBuilder: (_, i) {
-
                       final bid = list[i];
 
                       if ((bid.highestBid) == 0 && (bid.yourBid) == 0) {
                         return const SizedBox();
                       }
                       return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 2),
                         child: BidItemCard(
                           image: bid.image,
                           title: bid.name,
@@ -160,7 +158,6 @@ class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProvider
                           buttonText: "Bid Now",
                           status: bid.status,
                           onButtonTap: () {
-
                             if (bid.isProduct && bid.productId != null) {
                               NavigationService.push(
                                 ItemDetailScreen(
@@ -168,10 +165,8 @@ class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProvider
                                   auctionId: provider.auctionIds.first,
                                   auctionTime: "",
                                 ),
-
                               );
-                            }
-                            else if (bid.isLot && bid.lotId != null) {
+                            } else if (bid.isLot && bid.lotId != null) {
                               NavigationService.push(
                                 LotDetailScreen(
                                   lotId: bid.lotId!,
@@ -190,7 +185,6 @@ class _BiddingScreenState extends State<BiddingScreen> with SingleTickerProvider
               ),
             ),
           ],
-        )
-    );
+        ));
   }
 }

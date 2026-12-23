@@ -3,7 +3,7 @@ import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../modules/auctions/provider/follow_provider.dart';
+import '../../modules/Auctions/provider/follow_provider.dart';
 import '../constant/app_assets.dart';
 import '../constant/colors.dart';
 import '../utils/is_login.dart';

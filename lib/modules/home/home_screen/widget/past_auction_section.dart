@@ -2,9 +2,9 @@ import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:Galleria/core/widgets/carousel_custom_cards.dart';
-import 'package:Galleria/modules/auctions/past_auction/past_auction_all/past_auction_all.dart';
-import 'package:Galleria/modules/auctions/provider/auction_provider.dart';
-import 'package:Galleria/modules/auctions/upcoming_auctions/upcoming_auction_screen/upcoming_auction_screen.dart';
+import 'package:Galleria/modules/Auctions/past_auction/past_auction_all/past_auction_all.dart';
+import 'package:Galleria/modules/Auctions/provider/auction_provider.dart';
+import 'package:Galleria/modules/Auctions/upcoming_auctions/upcoming_auction_screen/upcoming_auction_screen.dart';
 import '../../../../core/widgets/customtext_fields.dart';
 
 class PastAuctionSection extends StatelessWidget {
@@ -15,7 +15,11 @@ class PastAuctionSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<AuctionProvider>(
-      builder: (context, provider, _,) {
+      builder: (
+        context,
+        provider,
+        _,
+      ) {
         final auctions = provider.pastAuctions;
         final isLoading = provider.isLoadingPast;
 
@@ -24,8 +28,7 @@ class PastAuctionSection extends StatelessWidget {
         }
 
         return Column(
-          crossAxisAlignment:
-          CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 15),
             TitleActionRow(
@@ -35,18 +38,15 @@ class PastAuctionSection extends StatelessWidget {
                 NavigationService.push(const PastAuctionAll());
               },
             ),
-
             CommonCarouselSection(
               sectionTitle: 'Past Auctions',
               isLoading: isLoading,
               auctions: auctions,
               showTime: false,
-
               onAuctionTap: (auction) {
                 NavigationService.push(
                   UpcomingAuctionScreen(
-                    appBarTitle:
-                    'Past Auctions',
+                    appBarTitle: 'Past Auctions',
                     auctionId: auction.id,
                     banner: auction.auctionImage,
                     endDate: auction.endDate,
@@ -55,7 +55,6 @@ class PastAuctionSection extends StatelessWidget {
                 );
               },
             ),
-
             const SizedBox(height: 20),
           ],
         );

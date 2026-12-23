@@ -2,9 +2,9 @@ import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:Galleria/core/widgets/carousel_custom_cards.dart';
-import 'package:Galleria/modules/auctions/live_auction/live_auction_all/live_auction_all.dart';
-import 'package:Galleria/modules/auctions/live_auction/live_auction_screen/live_auction_screen.dart';
-import 'package:Galleria/modules/auctions/provider/auction_provider.dart';
+import 'package:Galleria/modules/Auctions/live_auction/live_auction_all/live_auction_all.dart';
+import 'package:Galleria/modules/Auctions/live_auction/live_auction_screen/live_auction_screen.dart';
+import 'package:Galleria/modules/Auctions/provider/auction_provider.dart';
 import '../../../../core/widgets/customtext_fields.dart';
 
 class LiveAuctionSection extends StatelessWidget {

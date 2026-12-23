@@ -1,10 +1,9 @@
+import 'base_url.dart';
+
 class ApiEndpoint {
- static const String baseUrl = 'https://api.vsbauctionhouse.online';
-  // static const String baseUrl = 'https://192.168.1.15:5006';
-  //static const String baseUrl = '  https://meningococcic-nonperpetually-tabetha.ngrok-free.dev';
-  //static const String baseUrl = 'https://sharpener-figment-mastiff.ngrok-free.dev';
-  static const String imageUrl = '$baseUrl/uploads/';
-  static const String apiBaseUrl = '$baseUrl/api/user';
+  static const String baseUrl = BaseUrl.baseUrl;
+  static const String imageUrl = BaseUrl.imageUrl;
+  static const String apiBaseUrl = BaseUrl.apiBaseUrl;
 
   //! Authentication
   static const String login = '$apiBaseUrl/login';
@@ -73,7 +72,6 @@ class ApiEndpoint {
   static const String termsCondition = '$apiBaseUrl/terms-and-condition';
   static const String privacyPolicy = '$apiBaseUrl/privacy-and-policy';
   static const String purchaseHistory = '$apiBaseUrl/purchase-history';
-
 
   //! Search & Filter
   static const String filter = '$apiBaseUrl/filter';

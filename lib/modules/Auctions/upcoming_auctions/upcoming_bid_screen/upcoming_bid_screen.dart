@@ -43,11 +43,10 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>
 
     _tabController = TabController(length: 3, vsync: this);
 
-
-    runAfterBuild(()async{
-      await userBidsProvider().fetchUserBids(auctionId: widget.auctionId, type: typeByIndex(_tabController.index));
+    runAfterBuild(() async {
+      await userBidsProvider().fetchUserBids(
+          auctionId: widget.auctionId, type: typeByIndex(_tabController.index));
     });
-
 
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
@@ -117,12 +116,15 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>
 
                   List<UserBid> list;
 
-                  list = provider.bids;
-                  if (list.isEmpty || widget.appBarTitle=='Upcoming Auctions') {
+                  list = provider.bids.cast<UserBid>();
+                  if (list.isEmpty ||
+                      widget.appBarTitle == 'Upcoming Auctions') {
                     return Center(
                         child: Text(
                       textAlign: TextAlign.center,
-                      widget.isPastAuction?'No past data auction found':"Bidding will be in ${widget.startTime}.\nPlease check back once the bid goes live",
+                      widget.isPastAuction
+                          ? 'No past data auction found'
+                          : "Bidding will be in ${widget.startTime}.\nPlease check back once the bid goes live",
                     ));
                   }
 
@@ -154,8 +156,6 @@ class _UpcomingBidScreenState extends State<UpcomingBidScreen>
                                   productId: bid.productId!,
                                   auctionId: widget.auctionId,
                                   auctionTime: "",
-
-
                                 ),
                               );
                             } else if (bid.isLot && bid.lotId != null) {

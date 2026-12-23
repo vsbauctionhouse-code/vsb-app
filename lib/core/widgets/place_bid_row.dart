@@ -4,7 +4,7 @@ import 'package:Galleria/core/network/api_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../../modules/auctions/deposit/provider/deposit_provider.dart';
+import '../../modules/Auctions/deposit/provider/deposit_provider.dart';
 
 class PlaceBidRow extends StatelessWidget {
   final TextEditingController controller;

@@ -10,7 +10,7 @@ import '../../../core/services/storage_service.dart';
 import '../screens/otp/otp_screen.dart';
 
 class AuthProvider extends ChangeNotifier {
-  final  _storageService  = StorageService.instance;
+  final _storageService = StorageService.instance;
 
   bool signupLoader = false;
   bool loginLoader = false;
@@ -23,7 +23,6 @@ class AuthProvider extends ChangeNotifier {
   //   _fcmToken = value;
   //   notifyListeners();
   // }
-
 
   String _fcmToken = "";
 
@@ -63,7 +62,8 @@ class AuthProvider extends ChangeNotifier {
       if (Platform.isIOS) {
         final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
         if (apnsToken == null) {
-          debugPrint("APNS token not available yet, postponing FCM token fetch.");
+          debugPrint(
+              "APNS token not available yet, postponing FCM token fetch.");
           return;
         }
       }
@@ -86,7 +86,7 @@ class AuthProvider extends ChangeNotifier {
   bool _isLoginLoading = false;
   bool get isLoginLoading => _isLoginLoading;
 
-  set isLoginLoading(bool value){
+  set isLoginLoading(bool value) {
     _isLoginLoading = value;
     notifyListeners();
   }
@@ -94,22 +94,21 @@ class AuthProvider extends ChangeNotifier {
   bool _isSignUpLoading = false;
   bool get isSignUpLoading => _isSignUpLoading;
 
-  set isSignUpLoading(bool value){
+  set isSignUpLoading(bool value) {
     _isSignUpLoading = value;
     notifyListeners();
   }
 
-
   bool _isOtpLoading = false;
   bool get isOtpLoading => _isOtpLoading;
 
-  set isOtpLoading(bool value){
+  set isOtpLoading(bool value) {
     _isOtpLoading = value;
     notifyListeners();
   }
 
-
   Future<void> signupApi(String email, String fullName) async {
+    print("Ayush Signup");
     isSignUpLoading = true;
 
     try {
@@ -122,9 +121,9 @@ class AuthProvider extends ChangeNotifier {
       );
 
       if (res['code'] == 201) {
-         _storageService.setBool(StorageKeys.isSignedUp, true);
-         _storageService.remove(StorageKeys.isGuestUser);
-         _storageService.setString(StorageKeys.userEmail,email);
+        _storageService.setBool(StorageKeys.isSignedUp, true);
+        _storageService.remove(StorageKeys.isGuestUser);
+        _storageService.setString(StorageKeys.userEmail, email);
         NavigationService.push(OtpScreen(email: email));
       } else {
         ToastUtil.showErrorToast(res['message'] ?? "Signup failed");
@@ -148,11 +147,10 @@ class AuthProvider extends ChangeNotifier {
       );
 
       if (res['code'] == 200 || res['code'] == 201) {
-         _storageService.setBool(StorageKeys.isSignedUp, true);
-         _storageService.remove(StorageKeys.isGuestUser);
+        _storageService.setBool(StorageKeys.isSignedUp, true);
+        _storageService.remove(StorageKeys.isGuestUser);
 
         NavigationService.push(OtpScreen(email: email));
-
       } else {
         ToastUtil.showErrorToast(res['message'] ?? "Login failed");
       }
@@ -163,11 +161,10 @@ class AuthProvider extends ChangeNotifier {
     isLoginLoading = false;
   }
 
-  Future<void> otpVerifyApi(String email,String otp) async {
+  Future<void> otpVerifyApi(String email, String otp) async {
     isOtpLoading = true;
 
     try {
-
       // if (_fcmToken.isEmpty) {
       //   final token = await FirebaseMessaging.instance.getToken();
       //
@@ -194,9 +191,9 @@ class AuthProvider extends ChangeNotifier {
           ToastUtil.showToast("Token not received from server");
         }
 
-         _storageService.setString(StorageKeys.token, token);
-         _storageService.setBool(StorageKeys.isOtpVerified, true);
-         _storageService.remove( StorageKeys.userEmail);
+        _storageService.setString(StorageKeys.token, token);
+        _storageService.setBool(StorageKeys.isOtpVerified, true);
+        _storageService.remove(StorageKeys.userEmail);
 
         // try {
         //   String? fcmToken = await FirebaseMessaging.instance.getToken();
@@ -209,18 +206,15 @@ class AuthProvider extends ChangeNotifier {
         // }
 
         NavigationService.pushAndRemoveUntil(DashboardTabScreen());
-
       } else {
         ToastUtil.showErrorToast(res['message'] ?? "OTP verification failed");
       }
-
     } catch (e) {
       ToastUtil.showErrorToast(e.toString());
     }
 
     isOtpLoading = false;
   }
-
 
   // Future<void> sendFcmTokenToServer(String token) async {
   //   try {
@@ -236,5 +230,4 @@ class AuthProvider extends ChangeNotifier {
   //     debugPrint(" Failed to save FCM token: $e");
   //   }
   // }
-
 }

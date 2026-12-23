@@ -41,6 +41,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
 
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController antiqueListingController = TextEditingController();
+  final TextEditingController acquiredFromController = TextEditingController();
 
   String? selectedCategory;
   String? selectedCategoryId;
@@ -198,7 +199,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
                       context: context,
                       categoryId: selectedCategoryId ?? "",
                       country: selectCountry ?? "",
-                      city: "Delhi",
+                      acquiredFrom: acquiredFromController.text.trim(),
                       listingPeriod: antiqueListingController.text,
                       description: descriptionController.text,
                       photos: imageFiles,
@@ -320,6 +321,7 @@ class _SubmissionFormState extends State<SubmissionForm> {
           ),
           SizedBox(height: 10),
           CustomTextField(
+            controller: acquiredFromController,
             label: "Where did you acquire it? (Optional)",
             hintText: "eg, London, Washington DC",
             isRequired: false,

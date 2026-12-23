@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../services/storage_service.dart';
 import '../services/navigation_service.dart';
@@ -10,7 +9,7 @@ import '../common/toaster.dart';
 /// GET — returns (responseBody, statusCode)
 Future<(dynamic, int)> callGetApi(String url) async {
   try {
-    final token =    StorageService.instance.getString(StorageKeys.token);
+    final token = StorageService.instance.getString(StorageKeys.token);
     final response = await http.get(
       Uri.parse(url),
       headers: {
@@ -24,7 +23,7 @@ Future<(dynamic, int)> callGetApi(String url) async {
     final body = jsonDecode(response.body);
 
     if (response.statusCode == 401) {
-    StorageService.instance.clear();
+      StorageService.instance.clear();
       // Navigate to login — handled by on next launch
     }
 
@@ -54,7 +53,7 @@ Future<void> sendJson({
   // }
 
   try {
-    final token =   StorageService.instance.getString(StorageKeys.token);
+    final token = StorageService.instance.getString(StorageKeys.token);
 
     final request = http.Request(method, Uri.parse(url))
       ..headers.addAll({
@@ -75,7 +74,7 @@ Future<void> sendJson({
     final jsonData = jsonDecode(responseBody) as Map<String, dynamic>;
 
     if (streamed.statusCode == 401) {
-   StorageService.instance.clear();
+      StorageService.instance.clear();
       return;
     }
 
@@ -90,7 +89,8 @@ Future<void> sendJson({
     } else {
       final ctx = NavigationService.context;
       if (ctx != null && ctx.mounted) {
-        showSnackBar(jsonData['message'] ?? 'Something went wrong', ctx, isError: true);
+        showSnackBar(jsonData['message'] ?? 'Something went wrong', ctx,
+            isError: true);
       }
     }
   } catch (e) {
@@ -111,7 +111,7 @@ Future<void> sendMultipart({
   Map<String, dynamic>? files,
 }) async {
   try {
-    final token =   StorageService.instance.getString(StorageKeys.token);
+    final token = StorageService.instance.getString(StorageKeys.token);
     final request = http.MultipartRequest(method, Uri.parse(url));
 
     if (token != null && token.isNotEmpty) {
@@ -124,10 +124,12 @@ Future<void> sendMultipart({
       for (final entry in files.entries) {
         final value = entry.value;
         if (value is String) {
-          request.files.add(await http.MultipartFile.fromPath(entry.key, value));
+          request.files
+              .add(await http.MultipartFile.fromPath(entry.key, value));
         } else if (value is List<String>) {
           for (final path in value) {
-            request.files.add(await http.MultipartFile.fromPath(entry.key, path));
+            request.files
+                .add(await http.MultipartFile.fromPath(entry.key, path));
           }
         }
       }
@@ -145,7 +147,8 @@ Future<void> sendMultipart({
     } else {
       final ctx = NavigationService.context;
       if (ctx != null && ctx.mounted) {
-        showSnackBar(jsonData['message'] ?? 'Upload failed', ctx, isError: true);
+        showSnackBar(jsonData['message'] ?? 'Upload failed', ctx,
+            isError: true);
       }
     }
   } catch (e) {
@@ -170,8 +173,5 @@ Future<void> sendDelete({
 }
 
 void developerPrint(dynamic e) {
-    log('Exception: $e');
-
+  log('Exception: $e');
 }
-
-

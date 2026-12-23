@@ -18,18 +18,19 @@ class LiveAuctionAll extends StatefulWidget {
 }
 
 class _LiveAuctionAllState extends State<LiveAuctionAll> {
-
   @override
   void initState() {
     super.initState();
-    runAfterBuild(()async{await auctionProvider().fetchAuctions('live');});
+    runAfterBuild(() async {
+      await auctionProvider().fetchAuctions('live');
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const CustomAppBar(
-        title:  "Live Auctions",
+        title: "Live Auctions",
       ),
       backgroundColor: appWhite,
       body: Consumer<AuctionProvider>(
@@ -51,13 +52,11 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
             );
           }
 
-
           if (auctions.isEmpty) {
             return const Center(
               child: Text("No live auctions found"),
             );
           }
-
 
           return ListView.builder(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -86,4 +85,3 @@ class _LiveAuctionAllState extends State<LiveAuctionAll> {
     );
   }
 }
-

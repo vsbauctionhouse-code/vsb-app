@@ -3,16 +3,17 @@ import 'package:Galleria/modules/dashboard/provider/bottom_tabs_provider.dart';
 import 'package:provider/provider.dart';
 import '../services/navigation_service.dart';
 import 'package:Galleria/modules/Authentication/provider/auth_provider.dart';
-import '../../modules/auctions/provider/auction_provider.dart';
-import '../../modules/auctions/provider/follow_provider.dart';
-import '../../modules/auctions/deposit/provider/deposit_provider.dart';
-import '../../modules/auctions/deposit/provider/bid_payment_provider.dart';
-import '../../modules/auctions/live_auction/bid_auction/provider/user_bid_provider.dart';
+import '../../modules/Auctions/provider/auction_provider.dart';
+import '../../modules/Auctions/provider/follow_provider.dart';
+import '../../modules/Auctions/deposit/provider/deposit_provider.dart';
+import '../../modules/Auctions/deposit/provider/bid_payment_provider.dart';
+import '../../modules/Auctions/live_auction/bid_auction/provider/user_bid_provider.dart';
 import '../../modules/buy_now/provider/buy_now_provider.dart';
 import '../../modules/category/provider/buy_now_category_provider.dart';
 import '../../modules/profile/address_book/provider/address_provider.dart';
 import '../../modules/profile/cms/provider/cms_provider.dart';
 import '../../modules/profile/favourites/provider/favourite_provider.dart';
+import '../../modules/profile/my_sell/provider/my_sell_provider.dart';
 import '../../modules/profile/profile_section/provider/profile_provider.dart';
 import '../../modules/home/filter_result/provider/filter_provider.dart';
 import '../../modules/home/notification_screen/provider/notification_provider.dart';
@@ -65,6 +66,9 @@ CMSProvider cmsProvider() =>
 
 SellWithUsProvider sellWithUsProvider() =>
     Provider.of<SellWithUsProvider>(NavigationService.context!, listen: false);
+
+MySellProvider mySellProvider() =>
+    Provider.of<MySellProvider>(NavigationService.context!, listen: false);
 
 FavouriteProvider favouriteProvider() =>
     Provider.of<FavouriteProvider>(NavigationService.context!, listen: false);

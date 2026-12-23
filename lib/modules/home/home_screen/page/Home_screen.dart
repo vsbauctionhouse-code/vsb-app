@@ -9,11 +9,8 @@ import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:Galleria/modules/category/provider/buy_now_category_provider.dart';
 import 'package:Galleria/modules/profile/favourites/provider/favourite_provider.dart';
 import '../../../../core/services/auth_service.dart';
-import '../../../../core/services/navigation_service.dart';
 import '../../../../core/utils/is_login.dart';
-import '../../../../core/widgets/customtext_fields.dart';
-import '../../bottomsheet/open_filter_bottom_sheet.dart';
-import '../../search_screen/search_screen.dart';
+
 import '../widget/buy_now_section.dart';
 import '../widget/category_section.dart';
 import '../widget/home_app_bar.dart';

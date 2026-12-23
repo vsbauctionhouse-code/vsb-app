@@ -1,5 +1,7 @@
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
+import '../../core/constants/base_url.dart';
+
 class SocketService {
   static final SocketService _instance = SocketService._internal();
   factory SocketService() => _instance;
@@ -18,10 +20,11 @@ class SocketService {
     }
 
     socket = IO.io(
-      // "http://192.168.1.28:5000",
-       "https://api.vsbauctionhouse.online",
+      BaseUrl.socketUrl,
       IO.OptionBuilder()
-          .setTransports(['websocket']).disableAutoConnect().build(),
+          .setTransports(['websocket'])
+          .disableAutoConnect()
+          .build(),
     );
 
     socket!.connect();
@@ -65,12 +68,10 @@ class SocketService {
     }
   }
 
-
   void disconnect() {
     socket?.dispose();
     socket = null;
   }
-
 
   Future<void> joinBidRoom({
     required String auctionId,
@@ -81,7 +82,8 @@ class SocketService {
 
     if (!isConnected) return;
 
-    final data = {"auctionId": auctionId,
+    final data = {
+      "auctionId": auctionId,
       if (productId != null) "productId": productId,
       if (lotId != null) "lotId": lotId,
     };

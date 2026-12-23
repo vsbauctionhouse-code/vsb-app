@@ -1,17 +1,19 @@
-﻿import 'package:Galleria/core/common/toaster.dart';
+﻿import 'package:Galleria/modules/Auctions/live_auction/live_auction_all/live_auction_all.dart';
+import 'package:Galleria/modules/Auctions/live_auction/live_auction_screen/live_auction_screen.dart';
+import 'package:Galleria/modules/Auctions/provider/auction_provider.dart';
+
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/constant/colors.dart';
 import 'package:Galleria/core/utils/run_after_build.dart';
+import 'package:Galleria/modules/Auctions/model/auction_model.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../../modules/auctions/model/auction_model.dart';
 import '../../modules/profile/address_book/address_book_screen/address_book.dart';
 import '../../modules/profile/address_book/provider/address_provider.dart';
 import '../common/dimensions.dart';
-import '../common/navigation.dart';
 import '../constant/app_assets.dart';
 import '../services/navigation_service.dart';
 import '../utils/provider_ref.dart';
@@ -54,7 +56,7 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
 
     if (difference.isNegative) {
       if (widget.isUpcoming) {
-        runAfterBuild(()async{
+        runAfterBuild(() async {
           final auctionProviders = auctionProvider();
           await auctionProviders.fetchAuctions('upcoming');
           await auctionProviders.fetchAuctions('live');
@@ -65,7 +67,6 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
 
       return "Ended";
     }
-
 
     // if (difference.isNegative) return "Ended";
 
@@ -106,7 +107,6 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const HeightGap(gap: 0.015),
-
         GestureDetector(
           onTap: () => widget.onAuctionTap(currentAuction),
           child: CarouselSlider.builder(
@@ -146,27 +146,34 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w700,fontFamily: AppFonts.helvetica),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: AppFonts.helvetica),
                 ),
               ),
               widget.showTime
                   ? Container(
-                     padding: EdgeInsets.symmetric(horizontal: 10,vertical: 4),
-                     decoration: BoxDecoration(
-                       color: cardBgColor,
-                       borderRadius: BorderRadius.circular(28),
-                     ),
-                    child: Row(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: cardBgColor,
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                      child: Row(
                         children: [
                           const Icon(Icons.access_time,
                               size: 16, color: Colors.grey),
                           const SizedBox(width: 4),
-                          Text(getTimeLeft(widget.isLive?currentAuction.endDate:currentAuction.startDate),
-                            style: const TextStyle(fontSize: 13, color: Colors.grey),
+                          Text(
+                            getTimeLeft(widget.isLive
+                                ? currentAuction.endDate
+                                : currentAuction.startDate),
+                            style: const TextStyle(
+                                fontSize: 13, color: Colors.grey),
                           ),
                         ],
                       ),
-                  )
+                    )
                   : const SizedBox(),
             ],
           ),
@@ -215,7 +222,6 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
               borderRadius: 8,
               fit: BoxFit.cover,
             ),
-
             Padding(
               padding: const EdgeInsets.all(12),
               child: Row(
@@ -232,7 +238,6 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
                       ),
                     ),
                   ),
-
                   if (widget.showTime) ...[
                     const SizedBox(width: 8),
                     Container(
@@ -277,8 +282,6 @@ class _CommonCarouselSectionState extends State<CommonCarouselSection> {
     );
   }
 }
-
-
 
 class AuctionCard extends StatelessWidget {
   final Auction auction;
@@ -480,7 +483,7 @@ class CommonItemCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
                           padding: const EdgeInsets.all(6),
-                          decoration:  BoxDecoration(
+                          decoration: BoxDecoration(
                             color: cardBgColor.withValues(alpha: 0.89),
                             shape: BoxShape.circle,
                           ),
@@ -508,11 +511,10 @@ class CommonItemCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  fontFamily: AppFonts.helvetica,
-                  color: themeBlack
-                ),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    fontFamily: AppFonts.helvetica,
+                    color: themeBlack),
               ),
             ),
             const HeightGap(gap: 0.004),
@@ -532,11 +534,10 @@ class CommonItemCard extends StatelessWidget {
                         Text(
                           label,
                           style: TextStyle(
-                            fontSize: 12,
-                            color: themeBlack.withValues(alpha: 0.8),
-                            fontWeight: FontWeight.w400,
-                            fontFamily: AppFonts.helvetica
-                          ),
+                              fontSize: 12,
+                              color: themeBlack.withValues(alpha: 0.8),
+                              fontWeight: FontWeight.w400,
+                              fontFamily: AppFonts.helvetica),
                         ),
                         Text(
                           amount,
@@ -544,8 +545,7 @@ class CommonItemCard extends StatelessWidget {
                               fontSize: 12,
                               color: themeBlack.withValues(alpha: 0.8),
                               fontWeight: FontWeight.w400,
-                              fontFamily: AppFonts.helvetica
-                          ),
+                              fontFamily: AppFonts.helvetica),
                         ),
                       ],
                     ),
@@ -560,7 +560,7 @@ class CommonItemCard extends StatelessWidget {
                       text: buttonText,
                       onTap: isDisabled ? null : onButtonTap,
                       backgroundColor: isDisabled ? Colors.grey : primaryColor,
-                      textColor: isDisabled? lightWhite: themeBlack2,
+                      textColor: isDisabled ? lightWhite : themeBlack2,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -604,7 +604,7 @@ class CommonCategoryCard extends StatelessWidget {
               children: [
                 image.startsWith('http')
                     ? CustomCachedImage(
-                       borderRadius: 0,
+                        borderRadius: 0,
                         imageUrl: image,
                         height: 160,
                         width: double.infinity,
@@ -635,11 +635,10 @@ class CommonCategoryCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: AppFonts.helvetica,
-                      color: themeBlack.withValues(alpha: 0.8)
-                    ),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: AppFonts.helvetica,
+                        color: themeBlack.withValues(alpha: 0.8)),
                   ),
                 ),
                 const HeightGap(gap: 0.0030),
@@ -651,8 +650,7 @@ class CommonCategoryCard extends StatelessWidget {
                       fontSize: 12,
                       fontWeight: FontWeight.w400,
                       fontFamily: AppFonts.helvetica,
-                      color: themeBlack.withValues(alpha: 0.8)
-                  ),
+                      color: themeBlack.withValues(alpha: 0.8)),
                 ),
               ],
             ),
@@ -676,20 +674,19 @@ class CommonFilterCard extends StatelessWidget {
   final bool others;
   final bool isPastAuction;
 
-  const CommonFilterCard({
-    super.key,
-    required this.image,
-    required this.timerText,
-    required this.title,
-    required this.label,
-    required this.estimate,
-    required this.amount,
-    required this.bidAmount,
-    this.onTap,
-    this.showTime = true,
-    this.others=false,
-    this.isPastAuction = true
-  });
+  const CommonFilterCard(
+      {super.key,
+      required this.image,
+      required this.timerText,
+      required this.title,
+      required this.label,
+      required this.estimate,
+      required this.amount,
+      required this.bidAmount,
+      this.onTap,
+      this.showTime = true,
+      this.others = false,
+      this.isPastAuction = true});
 
   @override
   Widget build(BuildContext context) {
@@ -772,87 +769,81 @@ class CommonFilterCard extends StatelessWidget {
                       fontSize: 13,
                       fontWeight: FontWeight.w400,
                       fontFamily: AppFonts.helvetica,
-                      color: themeBlack
-                  ),
+                      color: themeBlack),
                 ),
               ),
               const SizedBox(height: 2),
-              if(isPastAuction)...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 11,
-                          fontWeight: FontWeight.w400,
-                          fontFamily: AppFonts.helvetica,
-                          color: themeBlack.withValues(alpha: 0.8)
-                      ),
-                    ),
-                    Text(
-                      amount,
-                      style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w400,
-                          fontFamily: AppFonts.helvetica,
-                          color: themeBlack.withValues(alpha: 0.8)
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              ],
-              if(!others)...[
-              const HeightGap(gap: 0.0040),
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: cardBgColor,
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(8),
-                      bottomRight: Radius.circular(8),
-                    ),
-                  ),
+              if (isPastAuction) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Flexible(
-                        child: Text(
-                          estimate,
-                          maxLines: 1,
-                          style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w400,
-                              fontFamily: AppFonts.helvetica,
-                              color: themeBlack.withValues(alpha: 0.8)
-                          ),
-                        ),
+                      Text(
+                        label,
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w400,
+                            fontFamily: AppFonts.helvetica,
+                            color: themeBlack.withValues(alpha: 0.8)),
                       ),
-                      Flexible(
-                        child: Text(
-                          bidAmount,
-                          maxLines: 1,
-                          textAlign: TextAlign.end,
-                          style: TextStyle(
-
-                              fontSize: 11,
-                              fontWeight: FontWeight.w400,
-                              fontFamily: AppFonts.helvetica,
-                              color: themeBlack.withValues(alpha: 0.8)
-                          ),
-                        ),
+                      Text(
+                        amount,
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w400,
+                            fontFamily: AppFonts.helvetica,
+                            color: themeBlack.withValues(alpha: 0.8)),
                       ),
                     ],
                   ),
                 ),
-              ),
-             ]
+              ],
+              if (!others) ...[
+                const HeightGap(gap: 0.0040),
+                Expanded(
+                  child: Container(
+                    width: double.infinity,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: cardBgColor,
+                      borderRadius: const BorderRadius.only(
+                        bottomLeft: Radius.circular(8),
+                        bottomRight: Radius.circular(8),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            estimate,
+                            maxLines: 1,
+                            style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w400,
+                                fontFamily: AppFonts.helvetica,
+                                color: themeBlack.withValues(alpha: 0.8)),
+                          ),
+                        ),
+                        Flexible(
+                          child: Text(
+                            bidAmount,
+                            maxLines: 1,
+                            textAlign: TextAlign.end,
+                            style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w400,
+                                fontFamily: AppFonts.helvetica,
+                                color: themeBlack.withValues(alpha: 0.8)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ]
             ],
           ),
         ),
@@ -986,11 +977,10 @@ class InfoCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 13,
-                fontFamily: AppFonts.helvetica,
-                fontWeight: FontWeight.w700,
-                color: themeBlack.withValues(alpha: 0.8)
-              ),
+                  fontSize: 13,
+                  fontFamily: AppFonts.helvetica,
+                  fontWeight: FontWeight.w700,
+                  color: themeBlack.withValues(alpha: 0.8)),
             ),
 
             /// TOP CONTENT
@@ -1177,7 +1167,6 @@ class BuyNowCard extends StatelessWidget {
                               height: 137,
                               width: double.infinity,
                               fit: BoxFit.cover,
-
                             )
                           : Image.asset(
                               image.isNotEmpty
@@ -1226,10 +1215,9 @@ class BuyNowCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: AppFonts.helvetica
-                  ),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: AppFonts.helvetica),
                 ),
               ),
               const HeightGap(gap: 0.0026),
@@ -1248,15 +1236,18 @@ class BuyNowCard extends StatelessWidget {
                   children: [
                     Text(
                       estimate,
-                      style:
-                          const TextStyle(fontSize: 12, color: Colors.black54,fontFamily: AppFonts.helvetica),
+                      style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.black54,
+                          fontFamily: AppFonts.helvetica),
                     ),
                     Text(
                       estAmount,
                       style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.black,fontFamily: AppFonts.helvetica),
+                          color: Colors.black,
+                          fontFamily: AppFonts.helvetica),
                     ),
                   ],
                 ),
@@ -1303,19 +1294,17 @@ class DeliveryOptionSection extends StatelessWidget {
           const Text(
             "How would you like to receive your order?",
             style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              fontFamily: AppFonts.timesNewRoman
-            ),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                fontFamily: AppFonts.timesNewRoman),
           ),
           const HeightGap(gap: 0.0010),
           const Text(
             "Choose one option to continue",
             style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w400,
-                fontFamily: AppFonts.helvetica
-            ),
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+                fontFamily: AppFonts.helvetica),
           ),
           const HeightGap(gap: 0.010),
 
@@ -1351,21 +1340,18 @@ class DeliveryOptionSection extends StatelessWidget {
                             Text(
                               options[index]["title"]!,
                               style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: themeBlack,
-                                fontFamily: AppFonts.helvetica
-                              ),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: themeBlack,
+                                  fontFamily: AppFonts.helvetica),
                             ),
                             const HeightGap(gap: 0.010),
                             Text(
                               options[index]["subtitle"]!,
                               style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey,
-                                  fontFamily: AppFonts.helvetica
-
-                              ),
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                  fontFamily: AppFonts.helvetica),
                             ),
                           ],
                         ),
@@ -1428,7 +1414,7 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
                 ),
                 GestureDetector(
                     onTap: () {
-                      NavigationService.push( AddressBook());
+                      NavigationService.push(AddressBook());
                     },
                     child: Icon(Icons.edit, size: 18)),
               ],
@@ -1437,7 +1423,6 @@ class _ShippingAddSectionState extends State<ShippingAddSection> {
             if (address != null)
               Text(
                 "${address.addressLine1 ?? ''}, "
-
                 "${address.addressLine2 ?? ''}, "
                 "${address.locality ?? ''} - "
                 "${address.pincode ?? ''}",

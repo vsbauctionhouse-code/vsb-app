@@ -38,7 +38,6 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
           auctionId: widget.auctionId, type: typeByIndex(_tabController.index));
     });
 
-
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
         final provider = context.read<UserBidsProvider>();
@@ -103,7 +102,7 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
 
                   List<UserBid> list;
 
-                  list = provider.bids;
+                  list = provider.bids.cast<UserBid>();
 
                   if (list.isEmpty) {
                     return const Center(child: Text("No bids found"));
@@ -148,7 +147,6 @@ class _BidAuctionScreenState extends State<BidAuctionScreen>
                                   lotId: bid.lotId!,
                                   auctionId: widget.auctionId,
                                   auctionTime: "",
-
                                 ),
                               );
                             }

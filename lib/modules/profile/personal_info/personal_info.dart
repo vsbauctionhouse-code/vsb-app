@@ -7,12 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/common/dimensions.dart';
+import '../../../core/common/common_text.dart';
+import '../../../core/constant/app_fonts.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/custom_back_buttons.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_cached_image.dart';
-import '../../../core/widgets/customtext_fields.dart';
 import '../../../core/widgets/shimmer_effects.dart';
 import '../profile_section/model/profile_model.dart';
 import '../profile_section/provider/profile_provider.dart';
@@ -29,6 +29,9 @@ class _PersonalInfoState extends State<PersonalInfo> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController mobileController = TextEditingController();
+
+  final FocusNode _nameFocus = FocusNode();
+  final FocusNode _mobileFocus = FocusNode();
 
   bool _initialized = false;
 
@@ -68,12 +71,19 @@ class _PersonalInfoState extends State<PersonalInfo> {
   }
 
   @override
+  void dispose() {
+    _nameFocus.dispose();
+    _mobileFocus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return CustomStatusbarScreen(
       child: ChangeNotifierProvider(
         create: (_) => ProfileProvider()..fetchProfile(),
         child: Scaffold(
-            backgroundColor: appWhite,
+            backgroundColor: cardBgColor,
             appBar: AppBar(
               backgroundColor: appWhite,
               elevation: 0,
@@ -104,128 +114,219 @@ class _PersonalInfoState extends State<PersonalInfo> {
               }
       
               return SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
-                  child: Column(
-                    children: [
-                      const HeightGap(gap: 0.012),
-                      Center(
-                        child: Stack(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(75),
-                              child: _profileImage != null
-                                  ? Image.file(
-                                      _profileImage!,
-                                      height: 120,
-                                      width: 120,
-                                      fit: BoxFit.cover,
-                                    )
-                                  : (profile?.profilePhoto != null &&
-                                          profile!.profilePhoto!.isNotEmpty)
-                                      ? CustomCachedImage(
-                                          imageUrl: profile.profilePhoto!,
-                                          height: 120, width: 120,
-                                          fit: BoxFit.cover,
-                                          // errorBuilder: (_, e, __) {
-                                          //   return Image.asset(
-                                          //     AppAssets.phoneUser,
-                                          //     height: 120,width: 120,
-                                          //     fit: BoxFit.cover,
-                                          //   );
-                                          //   },
-                                        )
-                                      : Image.asset(
-                                          AppAssets.phoneUser,
-                                          height: 120,
-                                          width: 120,
-                                          fit: BoxFit.cover,
-                                        ),
-                            ),
-                            Positioned(
-                              right: 16,
-                              bottom: 4,
-                              child: GestureDetector(
-                                onTap: _pickImage,
-                                child: Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: const BoxDecoration(
-                                    color: Colors.black,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.camera_alt_outlined,
-                                    color: Colors.white,
-                                    size: 22,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const CommonText(
+                      text: "Personal Information",
+                      fontSize: 28,
+                      fontFamily: AppFonts.timesNewRoman,
+                      color: themeBlack2,
+                    ),
+                    const SizedBox(height: 22),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      decoration: BoxDecoration(
+                        color: appWhite,
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      const HeightGap(gap: 0.012),
-                      CustomTextField(
-                        label: "Full Name",
-                        hintText: "Enter Full name",
-                        controller: nameController,
-                        isRequired: true,
-                      ),
-                      const HeightGap(gap: 0.015),
-                      CustomTextField(
-                        label: "Email",
-                        hintText: "Enter Email",
-                        keyboardType: TextInputType.none,
-                        controller: emailController,
-                        readOnly: true,
-                       // enabled: false,
-                        isRequired: false,
-                      ),
-                      const HeightGap(gap: 0.015),
-                      CustomTextField(
-                        label: "Mobile Number",
-                        hintText: "Enter Mobile Number",
-                        controller: mobileController,
-                        keyboardType: TextInputType.phone,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(10),
+                      child: Column(
+                        children: [
+                          _photoRow(profile),
+                          _divider(),
+                          _infoRow(
+                            label: "Full Name",
+                            isRequired: true,
+                            controller: nameController,
+                            focusNode: _nameFocus,
+                            linkText: "Edit name",
+                            onLinkTap: _nameFocus.requestFocus,
+                          ),
+                          _divider(),
+                          _infoRow(
+                            label: "Email",
+                            controller: emailController,
+                            readOnly: true,
+                          ),
+                          _divider(),
+                          _infoRow(
+                            label: "Mobile Number",
+                            isRequired: true,
+                            controller: mobileController,
+                            focusNode: _mobileFocus,
+                            keyboardType: TextInputType.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                            ],
+                            linkText: "Edit mobile number",
+                            onLinkTap: _mobileFocus.requestFocus,
+                          ),
+                          _divider(),
+                          _infoRow(
+                            label: "Date of Birth",
+                            isRequired: true,
+                            controller: dobController,
+                            readOnly: true,
+                            onTap: _pickDob,
+                            linkText: "Change date of birth",
+                            onLinkTap: _pickDob,
+                          ),
                         ],
-                        isRequired: true,
                       ),
-                      const HeightGap(gap: 0.015),
-                      CustomTextField(
-                        label: "D.O.B",
-                        hintText: "Select D.O.B",
-                        keyboardType: TextInputType.none,
-                        isRequired: true,
-                        readOnly: true,
-                        // 👈 prevent keyboard
-                        onTap: () async {
-                          DateTime? pickedDate = await showDatePicker(
-                            context: context,
-                            initialDate: DateTime.now(),
-                            firstDate: DateTime(1900),
-                            lastDate: DateTime.now(),
-                          );
-                          if (pickedDate != null) {
-                            dobController.text =
-                                "${pickedDate.day.toString().padLeft(2, '0')}-"
-                                "${pickedDate.month.toString().padLeft(2, '0')}-"
-                                "${pickedDate.year}";
-                          }
-                        },
-                        controller: dobController,
-                      ),
-                      const HeightGap(gap: 0.020),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               );
             })),
       ),
     );
   }
+
+  Future<void> _pickDob() async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+    );
+    if (pickedDate != null) {
+      dobController.text =
+          "${pickedDate.day.toString().padLeft(2, '0')}-"
+          "${pickedDate.month.toString().padLeft(2, '0')}-"
+          "${pickedDate.year}";
+    }
+  }
+
+  Widget _photoRow(UserProfileModel? profile) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _label("Profile Photo"),
+                _link("Change photo", _pickImage),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: _pickImage,
+            child: ClipOval(
+              child: _profileImage != null
+                  ? Image.file(
+                      _profileImage!,
+                      height: 72,
+                      width: 72,
+                      fit: BoxFit.cover,
+                    )
+                  : (profile?.profilePhoto != null &&
+                          profile!.profilePhoto!.isNotEmpty)
+                      ? CustomCachedImage(
+                          imageUrl: profile.profilePhoto!,
+                          height: 72,
+                          width: 72,
+                          fit: BoxFit.cover,
+                        )
+                      : Image.asset(
+                          AppAssets.phoneUser,
+                          height: 72,
+                          width: 72,
+                          fit: BoxFit.cover,
+                        ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoRow({
+    required String label,
+    required TextEditingController controller,
+    bool isRequired = false,
+    bool readOnly = false,
+    FocusNode? focusNode,
+    TextInputType keyboardType = TextInputType.text,
+    List<TextInputFormatter>? inputFormatters,
+    VoidCallback? onTap,
+    String? linkText,
+    VoidCallback? onLinkTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _label(label, isRequired: isRequired),
+          const SizedBox(height: 4),
+          TextField(
+            controller: controller,
+            focusNode: focusNode,
+            readOnly: readOnly,
+            onTap: onTap,
+            keyboardType: readOnly ? TextInputType.none : keyboardType,
+            inputFormatters: inputFormatters,
+            cursorColor: themeBlack,
+            style: TextStyle(
+              fontSize: 15,
+              color: themeBlack.withValues(alpha: 0.75),
+              fontFamily: AppFonts.helvetica,
+            ),
+            decoration: const InputDecoration(
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(vertical: 4),
+              border: InputBorder.none,
+              hintText: "Not added",
+              hintStyle: TextStyle(
+                fontSize: 15,
+                color: themeRed,
+                fontFamily: AppFonts.helvetica,
+              ),
+            ),
+          ),
+          if (linkText != null && onLinkTap != null) _link(linkText, onLinkTap),
+        ],
+      ),
+    );
+  }
+
+  Widget _label(String text, {bool isRequired = false}) {
+    return Row(
+      children: [
+        Flexible(
+          child: CommonText(
+            text: text,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: themeBlack2,
+          ),
+        ),
+        if (isRequired)
+          const CommonText(text: " *", fontSize: 15, color: themeRed),
+      ],
+    );
+  }
+
+  Widget _link(String text, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: CommonText(
+          text: text,
+          color: themeBlack2,
+          decoration: TextDecoration.underline,
+        ),
+      ),
+    );
+  }
+
+  Widget _divider() =>
+      Divider(height: 1, thickness: 1, color: themeBlack.withValues(alpha: 0.1));
 
   Widget _bottomBar() {
     return SafeArea(

@@ -2,7 +2,7 @@
 
 import '../../../../../core/api/api_service.dart';
 import '../../../../../core/constant/api_url.dart';
-import '../../../../auctions/live_auction/bid_auction/model/user_bid_model.dart';
+import '../../../../Auctions/live_auction/bid_auction/model/user_bid_model.dart';
 
 
 class UserBidsProvider extends ChangeNotifier {

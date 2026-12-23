@@ -19,7 +19,7 @@ import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_cached_image.dart';
 import '../../../core/widgets/custom_rows.dart';
 import '../../home/bottomsheet/filter_bottom_sheet.dart';
-import '../../auctions/provider/auction_provider.dart';
+import '../../Auctions/provider/auction_provider.dart';
 import '../../authentication/hive_local_storage/cart_item.dart';
 
 class BuyDetailPage extends StatefulWidget {

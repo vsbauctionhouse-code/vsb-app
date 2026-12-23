@@ -73,7 +73,7 @@ class SellWithUsProvider extends ChangeNotifier {
     required BuildContext context,
     required String categoryId,
     required String country,
-    required String city,
+    required String acquiredFrom,
     required String listingPeriod,
     required String description,
     required String endPoint,
@@ -87,7 +87,7 @@ class SellWithUsProvider extends ChangeNotifier {
     Map<String, String> body = {
       "categoryId": categoryId,
       "country": country,
-      "city": city,
+      "acquiredFrom": acquiredFrom,
       "listingPeriod": listingPeriod,
       "description": description,
     };

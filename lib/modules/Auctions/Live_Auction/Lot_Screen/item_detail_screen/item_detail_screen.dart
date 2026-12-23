@@ -18,9 +18,9 @@ import '../../../../../core/widgets/custom_cached_image.dart';
 import '../../../../../core/widgets/custom_rows.dart';
 import '../../../../home/bottomsheet/filter_bottom_sheet.dart';
 import '../../../../../core/widgets/place_bid_row.dart';
-import '../../../../auctions/deposit/provider/bid_payment_provider.dart';
-import '../../../../auctions/deposit/provider/current_bid_provider.dart';
-import '../../../../auctions/provider/auction_provider.dart';
+import '../../../../Auctions/deposit/provider/bid_payment_provider.dart';
+import '../../../../Auctions/deposit/provider/current_bid_provider.dart';
+import '../../../../Auctions/provider/auction_provider.dart';
 import '../../../../profile/profile_section/provider/profile_provider.dart';
 
 class ItemDetailScreen extends StatefulWidget {

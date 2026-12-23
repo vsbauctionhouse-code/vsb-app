@@ -1,15 +1,14 @@
 ﻿import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:Galleria/core/widgets/custom_buttons.dart';
 
-import '../../../auctions/provider/auction_provider.dart';
+import '../../../Auctions/provider/auction_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/widgets/carousel_custom_cards.dart';
 import '../../../../core/widgets/custom_appbar.dart';
 
-import '../../../auctions/upcoming_auctions/upcoming_auction_screen/upcoming_auction_screen.dart';
+import '../../../Auctions/upcoming_auctions/upcoming_auction_screen/upcoming_auction_screen.dart';
 
 
 class PastAuctionAll extends StatefulWidget {

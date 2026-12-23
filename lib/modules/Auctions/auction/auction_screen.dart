@@ -10,9 +10,9 @@ import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/carousel_custom_cards.dart';
 
 import '../../../core/widgets/custom_buttons.dart';
-import '../../auctions/provider/auction_provider.dart';
-import '../../auctions/live_auction/live_auction_screen/live_auction_screen.dart';
-import '../../auctions/upcoming_auctions/upcoming_auction_screen/upcoming_auction_screen.dart';
+import '../../Auctions/provider/auction_provider.dart';
+import '../../Auctions/live_auction/live_auction_screen/live_auction_screen.dart';
+import '../../Auctions/upcoming_auctions/upcoming_auction_screen/upcoming_auction_screen.dart';
 
 class AuctionScreen extends StatefulWidget {
   const AuctionScreen({super.key, this.isTab = false});

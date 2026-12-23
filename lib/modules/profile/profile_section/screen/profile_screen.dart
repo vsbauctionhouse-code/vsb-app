@@ -20,6 +20,7 @@ import '../../../../core/widgets/custom_text.dart';
 import '../../../sell_with_us/sell/sell_screen.dart';
 import '../../bidding/bidding_screen.dart';
 import '../../help_and_support/help_and_support.dart';
+import 'package:Galleria/modules/profile/my_sell/screens/my_sell_screen.dart';
 import '../../personal_info/personal_info.dart';
 import '../../purchase_history/purchase_history.dart';
 import '../../privacy_policy/privacy_policy.dart';
@@ -85,6 +86,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   NavigationService.push(const PurchaseHistory());
                 },
                 icon: Icons.history),
+            ProfileTile(
+                title: 'My Sell',
+                ontap: () {
+                  if (requireLogin()) {
+                    return;
+                  }
+                  NavigationService.push(const MySellScreen());
+                },
+                icon: Icons.inventory_2_outlined),
             ProfileTile(
                 title: 'Address Book',
                 ontap: () {
