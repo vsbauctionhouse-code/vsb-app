@@ -112,7 +112,8 @@ class CurrentBidProvider extends ChangeNotifier {
   }
 
 
-  Future<void> fetchCurrentBidWithoutSocket({
+  /// Returns true when the server answered with the current bid.
+  Future<bool> fetchCurrentBidWithoutSocket({
     required String auctionId,
     String? productId,
     String? lotId,
@@ -131,10 +132,12 @@ class CurrentBidProvider extends ChangeNotifier {
         final model = CurrentBidResponse.fromJson(jsonData);
         currentBid = model.data?.currentBid ?? 0;
         notifyListeners();
+        return true;
       }
     } catch (e) {
       print("Refresh API error: $e");
     }
+    return false;
   }
   /// CLEANUP
   void disposeSocket() {

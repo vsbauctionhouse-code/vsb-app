@@ -1,6 +1,5 @@
 import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../modules/authentication/screens/sign_up/signup_screen.dart';
 import '../services/storage_service.dart';
 import '../utils/provider_ref.dart';

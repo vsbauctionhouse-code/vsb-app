@@ -1,9 +1,6 @@
 import 'dart:async';
-import 'dart:developer';
 
-import 'package:Galleria/core/common/toaster.dart';
 import 'package:Galleria/core/services/storage_service.dart';
-import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:Galleria/modules/Authentication/screens/sign_up/Signup_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../core/common/dimensions.dart';

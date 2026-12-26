@@ -51,6 +51,16 @@ class _MySellDetailScreenState extends State<MySellDetailScreen> {
               ],
             ),
             const SizedBox(height: 18),
+            if (item.adminMessage.isNotEmpty) ...[
+              _section(
+                title: 'Message from VSB',
+                child: SizedBox(
+                  width: double.infinity,
+                  child: CommonText(text: item.adminMessage),
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
             _section(
               title: 'Submission Details',
               child: Column(

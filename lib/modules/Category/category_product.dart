@@ -6,7 +6,6 @@ import 'package:Galleria/modules/category/provider/buy_now_category_provider.dar
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import '../../core/common/navigation.dart';
 import '../../core/constant/app_assets.dart';
 import '../../core/constant/colors.dart';
 import '../../core/services/navigation_service.dart';

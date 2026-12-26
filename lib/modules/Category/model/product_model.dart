@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 class ProductModel extends Equatable {
-  ProductModel({
+  const ProductModel({
      this.code = 0,
      this.message = "",
      this.data,
@@ -49,7 +49,7 @@ class ProductModel extends Equatable {
 }
 
 class ProductData extends Equatable {
-  ProductData({
+  const ProductData({
      this.auction = const [],
      this.buyNow = const [],
      this.others = const [],
@@ -97,7 +97,7 @@ class ProductData extends Equatable {
 }
 
 class Auction extends Equatable {
-  Auction({
+  const Auction({
     required this.id,
     required this.productName,
     required this.categoryId,

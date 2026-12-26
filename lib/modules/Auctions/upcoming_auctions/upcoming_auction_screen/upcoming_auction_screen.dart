@@ -6,7 +6,6 @@ import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
-import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/app_assets.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/utils/get_youtube_video_id.dart';

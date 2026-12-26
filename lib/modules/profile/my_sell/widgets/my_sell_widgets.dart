@@ -81,16 +81,28 @@ class SellStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isListed = status == 'Listed';
+    final isGood = status == 'Listed' || status == 'Approved';
+    final isRejected = status == 'Rejected';
+    final Color statusColor = isGood
+        ? greenColor
+        : isRejected
+            ? themeRed
+            : sellMutedText;
     return _Chip(
-      color: isListed ? greenColor.withValues(alpha: 0.15) : cardGrey,
+      color: isGood || isRejected
+          ? statusColor.withValues(alpha: 0.15)
+          : cardGrey,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            isListed ? Icons.check_circle : Icons.schedule,
+            isGood
+                ? Icons.check_circle
+                : isRejected
+                    ? Icons.cancel
+                    : Icons.schedule,
             size: 13,
-            color: isListed ? greenColor : sellMutedText,
+            color: statusColor,
           ),
           const SizedBox(width: 4),
           CommonText(

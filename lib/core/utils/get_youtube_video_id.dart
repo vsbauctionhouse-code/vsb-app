@@ -7,13 +7,15 @@ String? getYoutubeVideoId(String url) {
     }
     if (uri.pathSegments.contains('live')) {
       final index = uri.pathSegments.indexOf('live');
-      if (uri.pathSegments.length > index + 1)
+      if (uri.pathSegments.length > index + 1) {
         return uri.pathSegments[index + 1];
+      }
     }
     if (uri.pathSegments.contains('embed')) {
       final index = uri.pathSegments.indexOf('embed');
-      if (uri.pathSegments.length > index + 1)
+      if (uri.pathSegments.length > index + 1) {
         return uri.pathSegments[index + 1];
+      }
     }
     return null;
   } catch (e) {

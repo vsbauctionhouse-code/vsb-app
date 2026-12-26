@@ -1,7 +1,4 @@
-﻿import 'package:Galleria/modules/Auctions/live_auction/live_auction_all/live_auction_all.dart';
-import 'package:Galleria/modules/Auctions/live_auction/live_auction_screen/live_auction_screen.dart';
-import 'package:Galleria/modules/Auctions/provider/auction_provider.dart';
-
+﻿
 import 'package:Galleria/core/constant/app_fonts.dart';
 import 'package:Galleria/core/constant/colors.dart';
 import 'package:Galleria/core/utils/run_after_build.dart';

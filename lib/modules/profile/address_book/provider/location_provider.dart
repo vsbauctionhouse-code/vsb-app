@@ -34,7 +34,7 @@ class LocationProvider with ChangeNotifier {
   List<PlaceSuggestionsModel> _suggestPlace = [];
   List<PlaceSuggestionsModel> get suggestPlace => _suggestPlace;
 
-  clearSuggested() {
+  void clearSuggested() {
     if (suggestPlace.isNotEmpty) {
       _suggestPlace.clear();
     }
@@ -108,7 +108,7 @@ class LocationProvider with ChangeNotifier {
     return BitmapDescriptor.fromBytes(resizedData!.buffer.asUint8List());
   }
 
-  setMarkers() async {
+  Future<void> setMarkers() async {
     customIcon = await getResizedMarkerIcon(AppAssets.lock, 70);
     _pickedMarker = Marker(
       markerId: const MarkerId("picked_location"),

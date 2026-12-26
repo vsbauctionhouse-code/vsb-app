@@ -22,7 +22,7 @@ class ApiClient {
   Future<Map<String, String>> _getHeaders({bool withToken = true}) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     var token = prefs.getString("token");
-    log('token: ${token}');
+    log('token: $token');
     return {
       'Content-Type': 'application/json',
       if (withToken && token != null) 'Authorization': token,

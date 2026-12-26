@@ -6,7 +6,6 @@ import 'package:Galleria/modules/profile/favourites/provider/favourite_provider.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/common/navigation.dart';
 import '../../../core/constant/app_assets.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/carousel_custom_cards.dart';

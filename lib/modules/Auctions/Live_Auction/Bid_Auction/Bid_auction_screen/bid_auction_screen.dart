@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../../core/common/custom_tab_bar.dart';
 import '../../../../../core/common/dimensions.dart';
-import '../../../../../core/common/navigation.dart';
 import '../../../../../core/constant/colors.dart';
 import '../../../../../core/services/navigation_service.dart';
 import '../../../../../core/widgets/custom_appbar.dart';

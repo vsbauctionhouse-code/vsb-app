@@ -11,9 +11,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../core/common/dimensions.dart';
-import '../../../core/common/navigation.dart';
 import '../../../core/constant/colors.dart';
 import '../../../core/widgets/carousel_custom_cards.dart';
+import '../../../core/widgets/tap_zoom_image.dart';
 import '../../../core/widgets/custom_appbar.dart';
 import '../../../core/widgets/custom_buttons.dart';
 import '../../../core/widgets/custom_cached_image.dart';
@@ -637,8 +637,7 @@ class _ImageZoomViewerState extends State<_ImageZoomViewer> {
 
   int _currentIndex = 0;
 
-  final Map<int, TransformationController>
-  _controllers = {};
+  bool _isZoomed = false;
 
   @override
   void initState() {
@@ -649,19 +648,9 @@ class _ImageZoomViewerState extends State<_ImageZoomViewer> {
     );
   }
 
-  TransformationController _getController(int index) {
-    return _controllers.putIfAbsent(
-      index, () => TransformationController(),
-    );
-  }
-
   @override
   void dispose() {
     _pageController.dispose();
-
-    for (final controller in _controllers.values) {
-      controller.dispose();
-    }
 
     super.dispose();
   }
@@ -676,30 +665,25 @@ class _ImageZoomViewerState extends State<_ImageZoomViewer> {
           PageView.builder(
             controller: _pageController,
             itemCount: widget.images.length,
+
+            // When zoomed, the finger moves the photo instead of the page
+            physics: _isZoomed ? const NeverScrollableScrollPhysics() : null,
             onPageChanged: (index) {
               setState(() {
                 _currentIndex = index;
+                _isZoomed = false;
               });
             },
             itemBuilder: (context, index) {
-              final controller =
-              _getController(index);
-
-              return InteractiveViewer(
-                transformationController: controller,
-
-                minScale: 1.0,
-                maxScale: 4.0,
-
-                panEnabled: true,
-                scaleEnabled: true,
-
-                // boundaryMargin: const EdgeInsets.all(50),
-
-                clipBehavior: Clip.none,
-
+              return TapZoomImage(
+                onZoomChanged: (isZoomed) {
+                  setState(() {
+                    _isZoomed = isZoomed;
+                  });
+                },
                 child: CustomCachedImage(
                   imageUrl: widget.images[index],
+                  zoomable: true,
                   width: double.infinity,
                   height: double.infinity,
                   fit: BoxFit.contain,

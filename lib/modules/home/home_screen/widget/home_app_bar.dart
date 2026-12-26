@@ -2,12 +2,8 @@ import 'package:Galleria/core/services/navigation_service.dart';
 import 'package:flutter/material.dart';
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/constant/colors.dart';
-import 'package:Galleria/core/widgets/custom_text.dart';
 import 'package:Galleria/modules/bag/your_bag/your_bag.dart';
-import 'package:Galleria/modules/profile/profile_section/provider/profile_provider.dart';
-import 'package:Galleria/modules/profile/profile_section/screen/profile_screen.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:provider/provider.dart';
 import '../../../authentication/hive_local_storage/cart_item.dart';
 import '../../notification_screen/page/notification_screen.dart';
 

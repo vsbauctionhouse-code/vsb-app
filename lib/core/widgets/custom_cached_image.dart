@@ -12,6 +12,9 @@ class CustomCachedImage extends StatelessWidget {
 
   final String fallbackImageUrl;
 
+  /// Set to true where the user can zoom, so the photo is loaded sharper.
+  final bool zoomable;
+
   const CustomCachedImage({
     super.key,
     required this.imageUrl,
@@ -21,7 +24,21 @@ class CustomCachedImage extends StatelessWidget {
     this.borderRadius = 12,
     this.fallbackImageUrl =
         'https://cdn-icons-png.flaticon.com/512/2748/2748558.png',
+    this.zoomable = false,
   });
+
+  /// Photos can be 7000 pixels wide and use over 100 MB of memory each.
+  /// Loading them at the size shown on screen keeps the app smooth.
+  int _loadWidth(BuildContext context, double boxWidth, double boxHeight) {
+    final media = MediaQuery.of(context);
+    double size = boxWidth.isFinite ? boxWidth : media.size.width;
+
+    // A wide photo that fills a tall box needs more than the box width.
+    if (boxHeight.isFinite && boxHeight * 1.5 > size) size = boxHeight * 1.5;
+    if (zoomable) size = media.size.width * 2.5;
+
+    return (size * media.devicePixelRatio).round().clamp(1, 3000);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +53,7 @@ class CustomCachedImage extends StatelessWidget {
 
     final imageWidget = CachedNetworkImage(
       imageUrl: imageUrl,
+      memCacheWidth: _loadWidth(context, scaledWidth, scaledHeight),
       height: scaledHeight,
       width: scaledWidth,
       fit: fit,

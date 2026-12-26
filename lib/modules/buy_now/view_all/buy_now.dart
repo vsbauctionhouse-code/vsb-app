@@ -69,7 +69,7 @@ class _BuyNowState extends State<BuyNow> {
   }
 
   Future<void> _loadGuestStatus() async {
-    final value = await _storage.getBool(StorageKeys.isGuestUser);
+    final value = _storage.getBool(StorageKeys.isGuestUser);
 
     if (!mounted) return;
 

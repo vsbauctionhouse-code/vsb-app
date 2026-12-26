@@ -1,6 +1,5 @@
 ﻿import 'dart:async';
 import 'package:Galleria/core/common/dimensions.dart';
-import 'package:Galleria/core/common/toaster.dart';
 import 'package:Galleria/core/constant/app_assets.dart';
 import 'package:Galleria/core/network/api_helper.dart';
 import 'package:Galleria/core/services/navigation_service.dart';
@@ -9,7 +8,6 @@ import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
-import '../../../../core/common/navigation.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/utils/get_youtube_video_id.dart';
 import '../../../../core/utils/is_login.dart';
@@ -84,10 +82,11 @@ class _LiveAuctionsState extends State<LiveAuctions> {
     return Scaffold(
       appBar: const CustomAppBar(title: "Live Auctions"),
       backgroundColor: appWhite,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
-          child: Column(
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
+          sliver: SliverToBoxAdapter(child: Column(
             children: [
               SizedBox(
                 height: 189,
@@ -214,31 +213,40 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                 onFilterTap: () => openFilterBottomSheet(auctionId: widget.auctionId,isLiveAuction: true),
               ),
               const HeightGap(gap: 0.010),
-              Consumer<AuctionProvider>(
+            ],
+          )),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
+            sliver: Consumer<AuctionProvider>(
                 builder: (context, provider, _) {
                   final isLoading = provider.isProductLoading(widget.auctionId);
                   final products = provider.getProducts(widget.auctionId);
                   final error = provider.getProductError(widget.auctionId);
 
                   if (isLoading && products.isEmpty) {
-                    return buildProductGridShimmer();
+                    return SliverToBoxAdapter(child: buildProductGridShimmer());
                   }
 
                   if (error != null) {
-                    return Text(error, style: const TextStyle(color: Colors.red));
-                  }
-
-                  if (products.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.only(top: 40),
-                      child: Text("No products found"),
+                    return SliverToBoxAdapter(
+                      child: Center(
+                        child: Text(error, style: const TextStyle(color: Colors.red)),
+                      ),
                     );
                   }
 
-                  return GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: EdgeInsets.zero,
+                  if (products.isEmpty) {
+                    return const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 40),
+                        child: Center(child: Text("No products found")),
+                      ),
+                    );
+                  }
+
+                  // Builds only the products near the screen, not all at once
+                  return SliverGrid.builder(
                     itemCount: products.length,
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
@@ -273,9 +281,8 @@ class _LiveAuctionsState extends State<LiveAuctions> {
                   );
                 },
               ),
-            ],
           ),
-        ),
+        ],
       ),
       bottomNavigationBar: SafeArea(
         child: Container(

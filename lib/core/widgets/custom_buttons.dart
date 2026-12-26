@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 import 'package:Galleria/core/constant/app_fonts.dart';
-import 'package:Galleria/core/utils/run_after_build.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../modules/Auctions/provider/follow_provider.dart';

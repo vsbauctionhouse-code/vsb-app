@@ -112,7 +112,7 @@ class FilterProvider extends ChangeNotifier {
 
       final filterData = parsedResponse.data;
 
-      if (filterData == null || filterData.data.isEmpty) {
+      if (filterData.data.isEmpty) {
         currentPage = previousPage;
         if (!isPagination) {
           products.clear();

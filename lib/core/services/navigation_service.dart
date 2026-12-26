@@ -134,9 +134,8 @@ class SlideTransitionPageRoute extends PageRouteBuilder {
     required this.page,
     this.direction = SlideDirection.right,
     this.duration = const Duration(milliseconds: 200),
-    RouteSettings? settings,
+    super.settings,
   }) : super(
-    settings: settings,
     transitionDuration: duration,
     pageBuilder: (context, animation, secondaryAnimation) => page,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {

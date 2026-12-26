@@ -32,7 +32,7 @@ class InvoiceHistoryModel {
   Map<String, dynamic> toJson() => {
     "code": code,
     "message": message,
-    "data": data.map((x) => x?.toJson()).toList(),
+    "data": data.map((x) => x.toJson()).toList(),
   };
 
   @override
@@ -74,7 +74,7 @@ class InvoiceHistoryData {
     String? invoiceNumber,
     AuctionId? auctionId,
     ProductId? productId,
-    dynamic? lotId,
+    dynamic lotId,
     num? hammerPrice,
     num? totalAmount,
     DateTime? invoiceDate,

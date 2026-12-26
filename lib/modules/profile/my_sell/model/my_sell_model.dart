@@ -31,6 +31,7 @@ class MySellItem {
     this.categoryName = '',
     this.sellType = '',
     this.status = '',
+    this.adminMessage = '',
     this.description = '',
     this.country = '',
     this.acquiredFrom = '',
@@ -43,6 +44,7 @@ class MySellItem {
   final String categoryName;
   final String sellType;
   final String status;
+  final String adminMessage;
   final String description;
   final String country;
   final String acquiredFrom;
@@ -56,6 +58,7 @@ class MySellItem {
       categoryName: json['categoryName'] ?? '',
       sellType: json['sellType'] ?? '',
       status: json['status'] ?? '',
+      adminMessage: json['adminMessage'] ?? '',
       description: json['description'] ?? '',
       country: json['country'] ?? '',
       acquiredFrom: json['acquiredFrom'] ?? '',

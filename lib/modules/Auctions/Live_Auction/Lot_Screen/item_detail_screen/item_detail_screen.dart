@@ -12,6 +12,7 @@ import '../../../../../core/common/toaster.dart';
 import '../../../../../core/constant/colors.dart';
 import '../../../../../core/utils/is_login.dart';
 import '../../../../../core/widgets/carousel_custom_cards.dart';
+import '../../../../../core/widgets/tap_zoom_image.dart';
 import '../../../../../core/widgets/custom_appbar.dart';
 import '../../../../../core/widgets/custom_buttons.dart';
 import '../../../../../core/widgets/custom_cached_image.dart';
@@ -22,6 +23,11 @@ import '../../../../Auctions/deposit/provider/bid_payment_provider.dart';
 import '../../../../Auctions/deposit/provider/current_bid_provider.dart';
 import '../../../../Auctions/provider/auction_provider.dart';
 import '../../../../profile/profile_section/provider/profile_provider.dart';
+import '../../../../profile/cms/provider/cms_provider.dart';
+import '../../../../../socket/socket_service/socket_service.dart';
+import '../../../../../core/services/auth_service.dart';
+import '../../../../../core/widgets/shimmer_effects.dart';
+import 'bid_history.dart';
 
 class ItemDetailScreen extends StatefulWidget {
   final String productId;
@@ -65,7 +71,143 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   @override
   void initState() {
     super.initState();
-    runAfterBuild(()async{await auctionProvider().fetchProductDetails(widget.productId);});
+    runAfterBuild(()async{
+      await auctionProvider().fetchProductDetails(widget.productId);
+      _fillNextBid();
+    });
+    if (widget.showFollowButton) {
+      runAfterBuild(() => cmsProvider().fetchListingDetail());
+    }
+    _loadBidHistory();
+    if (_showsLiveBid) {
+      _loadCurrentBid();
+      _listenForBids();
+    }
+  }
+
+  @override
+  void dispose() {
+    _socketService.socket?.off("newBid", _onBidEvent);
+    _socketService.socket?.off("refresh", _onBidEvent);
+    _socketService.socket?.off("connect", _onSocketConnect);
+    _pageController.dispose();
+    bidController.dispose();
+    _bidFocus.dispose();
+    super.dispose();
+  }
+
+  // ---------- Live bid ----------
+
+  final SocketService _socketService = SocketService();
+  final CurrentBidProvider _bidLoader = CurrentBidProvider();
+  final FocusNode _bidFocus = FocusNode();
+
+  // Own copy, so another product's bids never show here.
+  final AuctionProvider _historyLoader = AuctionProvider();
+
+  bool get _showsBidHistory =>
+      widget.showFollowButton && !widget.isUpcomingAuction && !widget.others;
+
+  void _loadBidHistory() {
+    if (!_showsBidHistory || AuthService.instance.isGuestUser) return;
+    _historyLoader.fetchBidHistory(
+        auctionId: widget.auctionId, productId: widget.productId);
+  }
+
+  int? _currentBid; // null until the server answers
+  int _bidRequest = 0;
+  String _autoFilled = "";
+  DateTime? _lastBidAt;
+
+  bool get _showsLiveBid =>
+      widget.showcurrentbid &&
+      !widget.isUpcomingAuction &&
+      !widget.isPastAuction &&
+      !widget.others &&
+      widget.auctionId.isNotEmpty;
+
+  /// Same rule as the server: current bid + bid step, or the reserved price
+  /// when there is no bid yet.
+  int? get _nextBid {
+    final product = auctionProvider().getProductDetails(widget.productId);
+    final currentBid = _currentBid;
+    if (product == null || currentBid == null) return null;
+    return currentBid > 0 ? currentBid + product.stepBid : product.reservePrice;
+  }
+
+  /// The next bid, then one and two bid steps more.
+  List<int> get _quickAmounts {
+    final product = auctionProvider().getProductDetails(widget.productId);
+    final nextBid = _nextBid;
+    if (product == null || nextBid == null || nextBid <= 0) return const [];
+    if (product.stepBid <= 0) return [nextBid];
+    return [for (var i = 0; i < 3; i++) nextBid + product.stepBid * i];
+  }
+
+  Future<void> _loadCurrentBid() async {
+    final request = ++_bidRequest;
+    final loaded = await _bidLoader.fetchCurrentBidWithoutSocket(
+      auctionId: widget.auctionId,
+      productId: widget.productId,
+    );
+    if (!mounted || !loaded || request != _bidRequest) return;
+
+    setState(() => _currentBid = _bidLoader.currentBid);
+    _fillNextBid();
+    auctionProvider().updateCurrentBid(
+        widget.auctionId, widget.productId, _bidLoader.currentBid);
+  }
+
+  /// Puts the next bid in the box, but never while the user types an amount.
+  void _fillNextBid() {
+    if (!mounted) return;
+    final nextBid = _nextBid;
+    if (nextBid == null || nextBid <= 0) return;
+
+    final text = bidController.text.trim();
+    final isTooLow = (int.tryParse(text) ?? 0) < nextBid;
+    if (text == _autoFilled || (!_bidFocus.hasFocus && isTooLow)) {
+      _autoFilled = nextBid.toString();
+      bidController.text = _autoFilled;
+    }
+  }
+
+  void _addBidStep() {
+    final product = auctionProvider().getProductDetails(widget.productId);
+    final nextBid = _nextBid;
+    if (product == null || nextBid == null) return;
+
+    final entered = int.tryParse(bidController.text.trim()) ?? 0;
+    final amount = entered < nextBid ? nextBid : entered + product.stepBid;
+    bidController.text = amount.toString();
+    bidController.selection =
+        TextSelection.collapsed(offset: bidController.text.length);
+  }
+
+  void _listenForBids() {
+    _socketService.socket?.on("newBid", _onBidEvent);
+    _socketService.socket?.on("refresh", _onBidEvent);
+    _socketService.socket?.on("connect", _onSocketConnect);
+    _joinBidRoom();
+  }
+
+  void _joinBidRoom() => _socketService.joinBidRoom(
+      auctionId: widget.auctionId, productId: widget.productId);
+
+  // The message does not say which product it is for, so ask the server
+  // for this product's bid instead of using the amount in the message.
+  void _onBidEvent(dynamic _) {
+    if (!mounted) return;
+    _loadCurrentBid();
+    _loadBidHistory();
+  }
+
+  // After the internet comes back: join again and get what was missed.
+  void _onSocketConnect(dynamic _) {
+    if (!mounted) return;
+    _joinBidRoom();
+    _loadCurrentBid();
+    _loadBidHistory();
   }
 
   int selectedIndex = 0;
@@ -75,46 +217,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
       context: context,
       initialSize: 0.75,
       item: BidInstructionSheet(),
-    );
-  }
-
-  void transportCostSheet(BuildContext context) {
-    openCommonBottomSheet(
-      initialSize: 0.55,
-      builder: (controller) => TransportCostSheet(
-        scrollController: controller,
-      ),
-    );
-  }
-
-  void purchaseInfoSheet(BuildContext context) {
-    openCommonBottomSheet(
-      initialSize: 0.65,
-      builder: (controller) => PurchaseInfoSheet(
-        scrollController: controller,
-      ),
-    );
-  }
-
-  void contactInfoSheet(BuildContext context) {
-    openCommonBottomSheet(
-      initialSize: 0.50,
-      builder: (controller) => ContactInfoSheet(
-        scrollController: controller,
-      ),
-    );
-  }
-
-  void openHistorySheet() {
-    openCommonBottomSheet(
-      initialSize: 0.55,
-      builder: (controller) => BidHistorySheet(
-        scrollController: controller,
-        auctionId: widget.auctionId,
-        productId: widget.productId,
-        isUpcomingAuction: widget.isUpcomingAuction,
-        auctionTime: widget.startDate ?? "",
-      ),
     );
   }
 
@@ -347,7 +449,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                     label: widget.isPastAuction
                                         ? "Last Bid"
                                         : "Current Bid",
-                                    amount: widget.bidAmount??"",
+                                    amount: _currentBid != null
+                                        ? "$_currentBid INR"
+                                        : widget.bidAmount??"",
                                   ),
                               if (!widget.isUpcomingAuction)
                                 const HeightGap(gap: 0.010),
@@ -359,49 +463,26 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                               Html(
                                 data: product.productDescription,
                               ),
-                              if (widget.showFollowButton)...[
-                              const HeightGap(gap: 0.010),
-                              InfoRowContainer(
-                                backgroundColor: primaryColor,
-                                label: "What will the transport cost?",
-                                labelColor: themeBlack2,
-                                onTap: () {
-                                  transportCostSheet(context);
-                                },
-                              ),
-                              const HeightGap(gap: 0.010),
-                              InfoRowContainer(
-                                backgroundColor: primaryColor,
-                                label: "Purchasing info",
-                                labelColor: themeBlack2,
-                                onTap: () {
-                                  purchaseInfoSheet(context);
-                                },
-                              ),
-                              const HeightGap(gap: 0.010),
-                              InfoRowContainer(
-                                backgroundColor: primaryColor,
-                                label: "Contact Info",
-                                labelColor: themeBlack2,
-                                onTap: () {
-                                  contactInfoSheet(context);
-                                },
-                              ),
-                              const HeightGap(gap: 0.010),
-                              if (!widget.isUpcomingAuction && !widget.others)
-                                InfoRowContainer(
-                                  backgroundColor: primaryColor,
-                                  labelColor: themeBlack2,
-                                  label: "Check Bid History",
-                                  onTap: () {
-                                    if (requireLogin()) {
-                                      return;
-                                    }
-                                    openHistorySheet();
-                                  },
+                              if (_showsBidHistory)
+                                DetailSection(
+                                  title: "Bid History",
+                                  child: AuthService.instance.isGuestUser
+                                      ? Center(
+                                          child: TextButton(
+                                            onPressed: requireLogin,
+                                            child: const Text(
+                                              "Login to see the bid history",
+                                              style:
+                                                  TextStyle(color: themeBlack),
+                                            ),
+                                          ),
+                                        )
+                                      : BidHistorySection(
+                                          loader: _historyLoader,
+                                          onRetry: _loadBidHistory,
+                                        ),
                                 ),
-                              HeightGap(gap: 0.02),
-                              ],
+                              if (widget.showFollowButton) _infoSections(),
                               if (!widget.isUpcomingAuction && !widget.others)
                                 const HeightGap(gap: 0.01),
                               InfoCard(
@@ -424,6 +505,29 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         bottomNavigationBar: (widget.showBottomBar && (widget.activeStatus))
             ? _bottomBar()
             : null,
+      );
+    });
+  }
+
+  Widget _infoSections() {
+    return Consumer<CMSProvider>(builder: (context, provider, _) {
+      final info = provider.listingDetail;
+
+      Widget section(String title, String? text) => DetailSection(
+            title: title,
+            child: info == null && provider.isLoading
+                ? buildContactInfoShimmer()
+                : (text ?? "").trim().isEmpty
+                    ? const Text("Not available right now.")
+                    : Html(data: text),
+          );
+
+      return Column(
+        children: [
+          section("What will the transport cost?", info?.transportCost),
+          section("Purchasing info", info?.purchaseInfo),
+          section("Contact Info", info?.contactInfo),
+        ],
       );
     });
   }
@@ -458,6 +562,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                 builder: (context, provider, _) {
                   return PlaceBidRow(
                     controller: bidController,
+                    focusNode: _bidFocus,
+                    onAddStep: _showsLiveBid ? _addBidStep : null,
+                    quickAmounts: _showsLiveBid ? _quickAmounts : const [],
                     depositPaid: depositPaid,
                     isLoading: provider.isLoading,
                     onLockedTap: () {
@@ -481,12 +588,19 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
                         if (product == null) return;
 
-                        final currentBid =
-                            context.read<CurrentBidProvider>().currentBid;
+                        // The next amount fills in after a bid, so a quick
+                        // second tap must not place another bid.
+                        final lastBidAt = _lastBidAt;
+                        if (lastBidAt != null &&
+                            DateTime.now().difference(lastBidAt) <
+                                const Duration(seconds: 2)) {
+                          return;
+                        }
 
-                        if (enteredAmount <= currentBid) {
+                        final nextBid = _nextBid;
+                        if (nextBid != null && enteredAmount < nextBid) {
                           showSnackBar(
-                              "Bid must be higher than current bid", context);
+                              "Bid must be at least $nextBid", context);
                           return;
                         }
 
@@ -505,10 +619,16 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                           sellerId: sellerId,
                         );
 
+                        if (!context.mounted) return;
+
                         if (success) {
+                          _lastBidAt = DateTime.now();
                           FocusScope.of(context).unfocus();
                           bidController.clear();
+                          _autoFilled = "";
+                          _loadBidHistory();
                         }
+                        if (_showsLiveBid) _loadCurrentBid();
 
                     },
                   );
@@ -608,8 +728,7 @@ class _ImageZoomViewerState
 
   int _currentIndex = 0;
 
-  final Map<int, TransformationController>
-  _controllers = {};
+  bool _isZoomed = false;
 
   @override
   void initState() {
@@ -622,23 +741,9 @@ class _ImageZoomViewerState
     );
   }
 
-  TransformationController _getController(
-      int index,
-      ) {
-    return _controllers.putIfAbsent(
-      index,
-          () => TransformationController(),
-    );
-  }
-
   @override
   void dispose() {
     _pageController.dispose();
-
-    for (final controller
-    in _controllers.values) {
-      controller.dispose();
-    }
 
     super.dispose();
   }
@@ -656,33 +761,26 @@ class _ImageZoomViewerState
             controller: _pageController,
             itemCount: widget.images.length,
 
+            // When zoomed, the finger moves the photo instead of the page
+            physics: _isZoomed ? const NeverScrollableScrollPhysics() : null,
+
             onPageChanged: (index) {
               setState(() {
                 _currentIndex = index;
+                _isZoomed = false;
               });
             },
 
             itemBuilder: (context, index) {
-              final transformationController =
-              _getController(index);
-
-              return InteractiveViewer(
-                transformationController:
-                transformationController,
-
-                minScale: 1.0,
-                maxScale: 4.0,
-
-                panEnabled: true,
-                scaleEnabled: true,
-
-                //boundaryMargin: const EdgeInsets.all(50),
-
-                clipBehavior: Clip.none,
-
+              return TapZoomImage(
+                onZoomChanged: (isZoomed) {
+                  setState(() {
+                    _isZoomed = isZoomed;
+                  });
+                },
                 child: CustomCachedImage(
-                  imageUrl:
-                  widget.images[index],
+                  imageUrl: widget.images[index],
+                  zoomable: true,
                   width: double.infinity,
                   height: double.infinity,
                   fit: BoxFit.cover,
@@ -788,21 +886,36 @@ class _ImageZoomViewerState
   }
 }
 
-class FullImageGallery extends StatelessWidget {
+class FullImageGallery extends StatefulWidget {
   final List<String> images;
 
   const FullImageGallery({super.key, required this.images});
+
+  @override
+  State<FullImageGallery> createState() => _FullImageGalleryState();
+}
+
+class _FullImageGalleryState extends State<FullImageGallery> {
+  bool _isZoomed = false;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(),
       body: PageView.builder(
-        itemCount: images.length,
+        itemCount: widget.images.length,
+        physics: _isZoomed ? const NeverScrollableScrollPhysics() : null,
+        onPageChanged: (_) => setState(() => _isZoomed = false),
         itemBuilder: (context, index) {
-          return InteractiveViewer(
+          return TapZoomImage(
+            onZoomChanged: (isZoomed) {
+              setState(() {
+                _isZoomed = isZoomed;
+              });
+            },
             child: CustomCachedImage(
-              imageUrl: images[index],
+              imageUrl: widget.images[index],
+              zoomable: true,
               fit: BoxFit.contain,
             ),
           );

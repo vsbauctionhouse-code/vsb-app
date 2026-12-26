@@ -153,6 +153,29 @@ class AuctionProvider extends ChangeNotifier {
   }
 
 
+  /// Shows a new bid in the auction's product list without loading it again.
+  void updateCurrentBid(String auctionId, String productId, int bid) {
+    final products = auctionProducts[auctionId];
+    final index = products?.indexWhere((p) => p.id == productId) ?? -1;
+    if (products == null || index == -1) return;
+
+    final old = products[index];
+    if (old.currentBid == bid) return;
+
+    products[index] = AuctionProduct(
+      id: old.id,
+      productName: old.productName,
+      productPhotos: old.productPhotos,
+      estimatePrice: old.estimatePrice,
+      currentBid: bid,
+      isActive: old.isActive,
+      isFavourite: old.isFavourite,
+      isFollow: old.isFollow,
+      reservePrice: old.reservePrice,
+    );
+    notifyListeners();
+  }
+
   List<AuctionProduct> getProducts(String auctionId) => auctionProducts[auctionId] ?? [];
 
   bool isProductLoading(String auctionId) => productLoading[auctionId] ?? false;

@@ -22,7 +22,7 @@ class BottomTabsProvider with ChangeNotifier {
 
   DateTime lastBackPressed = DateTime.now();
   bool exitPop = false;
-  canPopScreen(BuildContext context) {
+  void canPopScreen(BuildContext context) {
     if (_currentIndex==0){
       if (DateTime.now().difference(lastBackPressed) >
           const Duration(milliseconds: 1200)) {
